@@ -13,21 +13,13 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "module": "src/index.ts",
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
-      "default": "./src/index.ts"
-    }
-  },
-  "publishConfig": {
-    "module": "src/index.ts",
-    "exports": {
-      ".": {
-        "types": "./lib/index.d.ts",
-        "bun": "./src/index.ts",
-        "worker": "./src/index.ts",
-        "default": "./lib/index.js"
-      }
+      "bun": "./src/index.ts",
+      "worker": "./src/index.ts",
+      "default": "./lib/index.js"
     }
   },
   "scripts": {

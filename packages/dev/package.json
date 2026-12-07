@@ -13,16 +13,8 @@
   "exports": {
     "./*": {
       "types": "./lib/*.d.ts",
-      "import": "./src/*.ts"
-    }
-  },
-  "publishConfig": {
-    "exports": {
-      "./*": {
-        "types": "./lib/*.d.ts",
-        "bun": "./src/*.ts",
-        "import": "./lib/*.js"
-      }
+      "bun": "./src/*.ts",
+      "import": "./lib/*.js"
     }
   },
   "scripts": {

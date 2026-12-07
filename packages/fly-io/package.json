@@ -13,135 +13,83 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "module": "src/index.ts",
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
-      "default": "./src/index.ts"
+      "bun": "./src/index.ts",
+      "worker": "./src/index.ts",
+      "default": "./lib/index.js"
     },
     "./Credentials": {
       "types": "./lib/credentials.d.ts",
-      "default": "./src/credentials.ts"
+      "bun": "./src/credentials.ts",
+      "worker": "./src/credentials.ts",
+      "default": "./lib/credentials.js"
     },
     "./Errors": {
       "types": "./lib/errors.d.ts",
-      "default": "./src/errors.ts"
+      "bun": "./src/errors.ts",
+      "worker": "./src/errors.ts",
+      "default": "./lib/errors.js"
     },
     "./Protocol": {
       "types": "./lib/protocol.d.ts",
-      "default": "./src/protocol.ts"
+      "bun": "./src/protocol.ts",
+      "worker": "./src/protocol.ts",
+      "default": "./lib/protocol.js"
     },
     "./Retry": {
       "types": "./lib/retry.d.ts",
-      "default": "./src/retry.ts"
+      "bun": "./src/retry.ts",
+      "worker": "./src/retry.ts",
+      "default": "./lib/retry.js"
     },
     "./Traits": {
       "types": "./lib/traits.d.ts",
-      "default": "./src/traits.ts"
+      "bun": "./src/traits.ts",
+      "worker": "./src/traits.ts",
+      "default": "./lib/traits.js"
     },
     "./Pagination": {
       "types": "./lib/pagination.d.ts",
-      "default": "./src/pagination.ts"
+      "bun": "./src/pagination.ts",
+      "worker": "./src/pagination.ts",
+      "default": "./lib/pagination.js"
     },
     "./machines": {
       "types": "./lib/services/machines.d.ts",
-      "default": "./src/services/machines.ts"
+      "bun": "./src/services/machines.ts",
+      "worker": "./src/services/machines.ts",
+      "distilled-lazy": "./lib/services.lazy/machines.js",
+      "default": "./lib/services/machines.js"
     },
     "./sprites": {
       "types": "./lib/services/sprites.d.ts",
-      "default": "./src/services/sprites.ts"
+      "bun": "./src/services/sprites.ts",
+      "worker": "./src/services/sprites.ts",
+      "distilled-lazy": "./lib/services.lazy/sprites.js",
+      "default": "./lib/services/sprites.js"
     },
     "./mpg": {
       "types": "./lib/services/mpg.d.ts",
-      "default": "./src/services/mpg.ts"
+      "bun": "./src/services/mpg.ts",
+      "worker": "./src/services/mpg.ts",
+      "distilled-lazy": "./lib/services.lazy/mpg.js",
+      "default": "./lib/services/mpg.js"
     },
     "./GraphQL": {
       "types": "./lib/graphql-index.d.ts",
-      "default": "./src/graphql-index.ts"
+      "bun": "./src/graphql-index.ts",
+      "worker": "./src/graphql-index.ts",
+      "default": "./lib/graphql-index.js"
     },
     "./*": {
       "types": "./lib/services/*.d.ts",
-      "default": "./src/services/*.ts"
-    }
-  },
-  "publishConfig": {
-    "module": "src/index.ts",
-    "exports": {
-      ".": {
-        "types": "./lib/index.d.ts",
-        "bun": "./src/index.ts",
-        "worker": "./src/index.ts",
-        "default": "./lib/index.js"
-      },
-      "./Credentials": {
-        "types": "./lib/credentials.d.ts",
-        "bun": "./src/credentials.ts",
-        "worker": "./src/credentials.ts",
-        "default": "./lib/credentials.js"
-      },
-      "./Errors": {
-        "types": "./lib/errors.d.ts",
-        "bun": "./src/errors.ts",
-        "worker": "./src/errors.ts",
-        "default": "./lib/errors.js"
-      },
-      "./Protocol": {
-        "types": "./lib/protocol.d.ts",
-        "bun": "./src/protocol.ts",
-        "worker": "./src/protocol.ts",
-        "default": "./lib/protocol.js"
-      },
-      "./Retry": {
-        "types": "./lib/retry.d.ts",
-        "bun": "./src/retry.ts",
-        "worker": "./src/retry.ts",
-        "default": "./lib/retry.js"
-      },
-      "./Traits": {
-        "types": "./lib/traits.d.ts",
-        "bun": "./src/traits.ts",
-        "worker": "./src/traits.ts",
-        "default": "./lib/traits.js"
-      },
-      "./Pagination": {
-        "types": "./lib/pagination.d.ts",
-        "bun": "./src/pagination.ts",
-        "worker": "./src/pagination.ts",
-        "default": "./lib/pagination.js"
-      },
-      "./machines": {
-        "types": "./lib/services/machines.d.ts",
-        "bun": "./src/services/machines.ts",
-        "worker": "./src/services/machines.ts",
-        "distilled-lazy": "./lib/services.lazy/machines.js",
-        "default": "./lib/services/machines.js"
-      },
-      "./sprites": {
-        "types": "./lib/services/sprites.d.ts",
-        "bun": "./src/services/sprites.ts",
-        "worker": "./src/services/sprites.ts",
-        "distilled-lazy": "./lib/services.lazy/sprites.js",
-        "default": "./lib/services/sprites.js"
-      },
-      "./mpg": {
-        "types": "./lib/services/mpg.d.ts",
-        "bun": "./src/services/mpg.ts",
-        "worker": "./src/services/mpg.ts",
-        "distilled-lazy": "./lib/services.lazy/mpg.js",
-        "default": "./lib/services/mpg.js"
-      },
-      "./GraphQL": {
-        "types": "./lib/graphql-index.d.ts",
-        "bun": "./src/graphql-index.ts",
-        "worker": "./src/graphql-index.ts",
-        "default": "./lib/graphql-index.js"
-      },
-      "./*": {
-        "types": "./lib/services/*.d.ts",
-        "bun": "./src/services/*.ts",
-        "worker": "./src/services/*.ts",
-        "distilled-lazy": "./lib/services.lazy/*.js",
-        "default": "./lib/services/*.js"
-      }
+      "bun": "./src/services/*.ts",
+      "worker": "./src/services/*.ts",
+      "distilled-lazy": "./lib/services.lazy/*.js",
+      "default": "./lib/services/*.js"
     }
   },
   "scripts": {

@@ -13,31 +13,19 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "module": "src/index.ts",
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
-      "default": "./src/index.ts"
+      "bun": "./src/index.ts",
+      "worker": "./src/index.ts",
+      "default": "./lib/index.js"
     },
     "./Credentials": {
       "types": "./lib/credentials.d.ts",
-      "default": "./src/credentials.ts"
-    }
-  },
-  "publishConfig": {
-    "module": "src/index.ts",
-    "exports": {
-      ".": {
-        "types": "./lib/index.d.ts",
-        "bun": "./src/index.ts",
-        "worker": "./src/index.ts",
-        "default": "./lib/index.js"
-      },
-      "./Credentials": {
-        "types": "./lib/credentials.d.ts",
-        "bun": "./src/credentials.ts",
-        "worker": "./src/credentials.ts",
-        "default": "./lib/credentials.js"
-      }
+      "bun": "./src/credentials.ts",
+      "worker": "./src/credentials.ts",
+      "default": "./lib/credentials.js"
     }
   },
   "scripts": {
