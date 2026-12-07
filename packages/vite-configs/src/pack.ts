@@ -1,6 +1,8 @@
 import type { UserConfig } from "vite-plus";
 import type { PackUserConfig } from "vite-plus/pack";
 
+type TaskDefinition = NonNullable<NonNullable<UserConfig["run"]>["tasks"]>[string];
+
 export const sdkPack = (): PackUserConfig => ({
   entry: ["src/**/*.ts", "!src/**/*.d.ts"],
   outDir: "lib",
@@ -11,15 +13,16 @@ export const sdkPack = (): PackUserConfig => ({
   dts: false,
 });
 
-export const buildTask = () => ({
+export const buildTask = (): TaskDefinition => ({
   command: ["vp pack", "tsrs -b --emitDeclarationOnly"],
+  dependsOn: [{ task: "build", from: ["dependencies", "devDependencies", "peerDependencies"] }],
   cache: {
     input: [{ auto: true }, "!lib/**"],
     output: [{ auto: true }, "lib/**/*.d.ts", "lib/**/*.d.ts.map", "lib/*.tsbuildinfo"],
   },
 });
 
-export const generateTask = (command: string) => ({
+export const generateTask = (command: string): TaskDefinition => ({
   command,
   cache: {
     env: ["DISTILLED_SPECS_LOCAL", "DISTILLED_SKIP_PATCHES"],
