@@ -69,7 +69,7 @@ export type Category =
  * Key for storing categories on error prototypes.
  * Shared across all SDKs so category checking works uniformly.
  */
-export const categoriesKey = "@distilled.cloud/error/categories";
+export const categoriesKey = "@distilled.cloud/error/categoriez";
 
 /**
  * Key for storing retryable trait on error prototypes.

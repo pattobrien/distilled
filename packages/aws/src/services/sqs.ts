@@ -2714,3 +2714,5 @@ function __c32(j: number): any {
 function __S(i: number, f: (j: number) => unknown, j: number): any {
   return (__s[i] ??= __L.at(f, j));
 }
+
+export const cacheProbe = { kind: "probe" as const };
