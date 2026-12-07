@@ -52,11 +52,7 @@ catalog:
   workerd: "1.20261026.1"
   yaml: "^2.9.1"
 
-# Effect releases newer than the minimum release age.
 minimumReleaseAgeExclude:
-  - "@effect/platform-node-shared@4.2.0"
-  - "@effect/platform-node@4.2.0"
-  - effect@4.2.0
   - "@oxfmt/binding-android-arm-eabi@0.82.0"
   - "@oxfmt/binding-android-arm64@0.82.0"
   - "@oxfmt/binding-darwin-arm64@0.82.0"
