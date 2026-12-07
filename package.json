@@ -5,7 +5,6 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "vp run -r build && vp run bundle",
     "generate": "vp run -r generate && oxfmt",
     "specs:sync": "git submodule sync && git submodule update --force --init --depth=1",
     "specs:local": "node scripts/specs.ts local",
