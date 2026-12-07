@@ -1,6 +1,7 @@
 {
   "files": [],
   "references": [
+    { "path": "./tsconfig.configs.json" },
     { "path": "./packages/acme/tsconfig.json" },
     { "path": "./packages/acme/tsconfig.test.json" },
     { "path": "./packages/acme/tsconfig.scripts.json" },
