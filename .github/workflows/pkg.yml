@@ -80,6 +80,7 @@ jobs:
         run: >-
           pnpm exec pkg pack
           ${{ contains(github.event.pull_request.labels.*.name, 'force-ci') && '--all' || '' }}
+          --rebuild-all-path 'packages/vite-configs/**'
           --group '@distilled.cloud[Collapsed]=./packages/*'
 
       - name: Vouch for the manifest

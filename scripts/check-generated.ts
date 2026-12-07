@@ -27,7 +27,7 @@ import { pathToFileURL } from "node:url";
 import type { UserConfig } from "vite-plus";
 
 const root = join(import.meta.dirname, "..");
-const SHARED = ["packages/dev/src/codegen/", "scripts/pack-config.ts"];
+const SHARED = ["packages/dev/src/codegen/", "packages/vite-configs/"];
 
 const base = process.argv[2];
 if (!base) {
