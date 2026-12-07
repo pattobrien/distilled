@@ -1,0 +1,12 @@
+{
+  "extends": "./tsconfig.base.json",
+  "include": ["vite.config.ts", "packages/*/vite.config.ts", "packages/vite-configs/src/**/*.ts"],
+  "compilerOptions": {
+    "composite": true,
+    "noEmit": false,
+    "emitDeclarationOnly": true,
+    "outDir": "./.scripts-types/configs",
+    "rootDir": ".",
+    "tsBuildInfoFile": "./.scripts-types/configs/tsconfig.configs.tsbuildinfo"
+  }
+}
