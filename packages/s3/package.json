@@ -10,7 +10,8 @@
   },
   "files": [
     "lib",
-    "src"
+    "src",
+    "!lib/*.tsbuildinfo"
   ],
   "type": "module",
   "sideEffects": false,
@@ -180,7 +181,6 @@
   },
   "scripts": {
     "typecheck": "tsrs",
-    "build": "tsrs -b",
     "fmt": "oxfmt --write src",
     "lint": "oxlint --fix src",
     "check": "tsrs && oxlint src && oxfmt --check src"
@@ -190,7 +190,9 @@
     "@distilled.cloud/core": "workspace:*"
   },
   "devDependencies": {
-    "@types/node": "catalog:"
+    "@distilled.cloud/vite-configs": "workspace:*",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "effect": "catalog:"

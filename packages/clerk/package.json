@@ -9,7 +9,8 @@
   },
   "files": [
     "lib",
-    "src"
+    "src",
+    "!lib/*.tsbuildinfo"
   ],
   "type": "module",
   "sideEffects": false,
@@ -73,9 +74,7 @@
     }
   },
   "scripts": {
-    "build": "tsrs -b",
     "convert": "node --conditions=bun scripts/convert.ts",
-    "generate": "node --conditions=bun scripts/generate.ts",
     "typecheck": "tsrs -p tsconfig.json",
     "specs:fetch": "git submodule update --force --init --depth=1 specs/spec-mirror-clerk",
     "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-clerk"
@@ -85,7 +84,9 @@
   },
   "devDependencies": {
     "@distilled.cloud/dev": "workspace:*",
-    "@types/node": "catalog:"
+    "@distilled.cloud/vite-configs": "workspace:*",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "effect": "catalog:"

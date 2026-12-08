@@ -9,7 +9,8 @@
   },
   "files": [
     "lib",
-    "src"
+    "src",
+    "!lib/*.tsbuildinfo"
   ],
   "type": "module",
   "sideEffects": false,
@@ -148,12 +149,10 @@
   },
   "scripts": {
     "typecheck": "tsrs",
-    "build": "tsrs -b",
     "fmt": "oxfmt --write src",
     "lint": "oxlint --fix src",
     "check": "tsrs && oxlint src && oxfmt --check src",
     "convert": "node --conditions=bun scripts/convert.ts",
-    "generate": "node --conditions=bun scripts/generate.ts",
     "specs:fetch": "git submodule update --force --init --depth=1 specs/spec-mirror-aws",
     "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-aws"
   },
@@ -163,7 +162,9 @@
   },
   "devDependencies": {
     "@distilled.cloud/dev": "workspace:*",
-    "@types/node": "catalog:"
+    "@distilled.cloud/vite-configs": "workspace:*",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "effect": "catalog:"

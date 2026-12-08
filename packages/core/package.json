@@ -9,7 +9,8 @@
   },
   "files": [
     "lib",
-    "src"
+    "src",
+    "!lib/*.tsbuildinfo"
   ],
   "type": "module",
   "sideEffects": false,
@@ -28,12 +29,11 @@
       "import": "./lib/*.js"
     }
   },
-  "scripts": {
-    "build": "tsrs -b"
-  },
   "devDependencies": {
+    "@distilled.cloud/vite-configs": "workspace:*",
     "@types/node": "catalog:",
     "effect": "catalog:",
+    "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
   "peerDependencies": {

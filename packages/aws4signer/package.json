@@ -10,7 +10,8 @@
   },
   "files": [
     "lib",
-    "src"
+    "src",
+    "!lib/*.tsbuildinfo"
   ],
   "type": "module",
   "sideEffects": false,
@@ -29,16 +30,17 @@
     }
   },
   "scripts": {
-    "build": "tsc -b",
-    "typecheck": "tsc -p tsconfig.json"
+    "typecheck": "tsrs"
   },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*"
   },
   "devDependencies": {
+    "@distilled.cloud/vite-configs": "workspace:*",
     "@types/node": "catalog:",
     "aws4fetch": "1.0.20",
-    "effect": "catalog:"
+    "effect": "catalog:",
+    "vite-plus": "catalog:"
   },
   "peerDependencies": {
     "effect": "catalog:"

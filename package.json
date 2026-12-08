@@ -5,7 +5,6 @@
   "license": "Apache-2.0",
   "type": "module",
   "scripts": {
-    "build": "tsrs -b && node scripts/bundle-lib.ts && node scripts/strip-lib-docs.ts",
     "generate": "node scripts/generate-all.ts",
     "specs:sync": "git submodule sync && git submodule update --force --init --depth=1",
     "specs:local": "node scripts/specs.ts local",
@@ -43,6 +42,7 @@
     "oxlint": "catalog:",
     "rolldown": "catalog:",
     "tsrs": "catalog:",
+    "vite-plus": "catalog:",
     "vitest": "catalog:"
   },
   "devEngines": {
@@ -54,5 +54,5 @@
       }
     ]
   },
-  "packageManager": "pnpm@12.9.1"
+  "packageManager": "pnpm@12.15.0"
 }

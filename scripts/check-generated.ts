@@ -8,10 +8,10 @@
  * It diffs <base-sha> against HEAD and picks the packages to regenerate:
  *
  * - a changed file under packages/<pkg>/, for a package with a `generate`
- *   script, picks <pkg> (a hand edit under src/services, a patch, a
+ *   task, picks <pkg> (a hand edit under src/services, a patch, a
  *   generator script, a spec-mirror bump);
  * - a changed file in the shared generator (packages/dev/src/codegen/, which
- *   every package's scripts import, or scripts/generate-all.ts) picks every
+ *   every package's scripts import, or packages/vite-configs/) picks every
  *   package.
  *
  * Each package's generator reads only its own spec mirror, so the script
@@ -21,11 +21,12 @@
  * check here: `pnpm format:check` already covers the generated files.
  */
 import { execFileSync, spawnSync } from "node:child_process";
-import { appendFileSync, existsSync, readdirSync, readFileSync } from "node:fs";
+import { appendFileSync } from "node:fs";
 import { join } from "node:path";
+import { generatedPackages } from "./generated-packages.ts";
 
 const root = join(import.meta.dirname, "..");
-const SHARED = ["packages/dev/src/codegen/", "scripts/generate-all.ts"];
+const SHARED = ["packages/dev/src/codegen/", "packages/vite-configs/"];
 
 const base = process.argv[2];
 if (!base) {
@@ -45,13 +46,8 @@ const summary = (text: string) => {
   if (file) appendFileSync(file, `${text}\n`);
 };
 
-/** packages/<name> directories with a `generate` script. */
-const generated = readdirSync(join(root, "packages"))
-  .filter((name) => {
-    const pkgJson = join(root, "packages", name, "package.json");
-    return existsSync(pkgJson) && JSON.parse(readFileSync(pkgJson, "utf8")).scripts?.generate;
-  })
-  .sort();
+/** packages/<name> directories with a `generate` task. */
+const generated = await generatedPackages(root);
 
 // A merge-queue checkout has only HEAD. Comparing two trees needs no history.
 if (spawnSync("git", ["cat-file", "-e", `${base}^{commit}`], { cwd: root }).status !== 0) {
@@ -95,7 +91,14 @@ console.log(
 
 const paths = picked.map((name) => `packages/${name}`);
 run("git", ["submodule", "update", "--init", "--depth=1", "--jobs=8", "--", ...paths]);
-run("pnpm", ["generate", ...picked]);
+run("pnpm", [
+  "exec",
+  "vp",
+  "run",
+  ...picked.flatMap((name) => ["--filter", `./packages/${name}`]),
+  "generate",
+]);
+run("pnpm", ["run", "format"]);
 
 const status = git(
   "status",

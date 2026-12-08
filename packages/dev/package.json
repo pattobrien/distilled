@@ -17,9 +17,6 @@
       "import": "./lib/*.js"
     }
   },
-  "scripts": {
-    "build": "tsrs -b"
-  },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*",
     "@effect/platform-node": "catalog:",
@@ -27,7 +24,9 @@
     "rolldown": "catalog:"
   },
   "devDependencies": {
+    "@distilled.cloud/vite-configs": "workspace:*",
     "@types/node": "catalog:",
+    "vite-plus": "catalog:",
     "vitest": "catalog:"
   }
 }
