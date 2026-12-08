@@ -1411,6 +1411,8 @@ export interface TokensPermissionGroupsGetResultItem {
   name?: string | null | undefined;
   /** Resources to which the Permission Group is scoped */
   scopes?: TokensPermissionGroupsGetResultItemScopesList | null | undefined;
+  /** Description of the access the permission group grants. */
+  description?: string | null | undefined;
 }
 export type TokensPermissionGroupsGetResultList = Array<TokensPermissionGroupsGetResultItem>;
 export type GetTokenPermissionGroupResponse = TokensPermissionGroupsGetResultList;
@@ -2133,6 +2135,8 @@ export interface ListTokensPermissionGroupsResultItem {
   name?: string | null | undefined;
   /** Resources to which the Permission Group is scoped */
   scopes?: ListTokensPermissionGroupsResultItemScopesList | null | undefined;
+  /** Description of the access the permission group grants. */
+  description?: string | null | undefined;
 }
 export type ListTokensPermissionGroupsResultList = Array<ListTokensPermissionGroupsResultItem>;
 export type ListTokensPermissionGroupsResponse = ListTokensPermissionGroupsResultList;
@@ -5219,6 +5223,7 @@ function __c40(j: number): any {
           isSelectable: S.optional(S.NullOr(S.Boolean).pipe(T.Body("is_selectable"))),
           name: S.optional(S.NullOr(S.String)),
           scopes: S.optional(S.NullOr(__S(624, __c39, 0))),
+          description: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "TokensPermissionGroupsGetResultItem" });
     case 1:
