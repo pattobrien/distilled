@@ -30,28 +30,31 @@ concurrency:
 
 permissions:
   contents: read
+  id-token: write
+
+env:
+  VP_REMOTE_CACHE_URL: https://vp-cache.finedesigns.io/projects/distilled
+  VP_REMOTE_CACHE: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'off' || github.event_name == 'merge_group' && 'read' || 'read-write' }}
+  VP_REMOTE_CACHE_HEADER_CF_ACCESS_CLIENT_ID: ${{ secrets.VP_CACHE_ACCESS_CLIENT_ID }}
+  VP_REMOTE_CACHE_HEADER_CF_ACCESS_CLIENT_SECRET: ${{ secrets.VP_CACHE_ACCESS_CLIENT_SECRET }}
 
 jobs:
   typecheck:
     name: Typecheck (all packages, generated code included)
-    runs-on: namespace-profile-linux-default
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm, Node.js and install dependencies
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
 
       - name: Run Typecheck
         run: pnpm typecheck:ci
 
   test:
     name: Test
-    runs-on: nscloud-ubuntu-24.04-amd64-4x16
+    runs-on: [nscloud-ubuntu-24.04-amd64-4x16-with-cache, nscloud-cache-tag-distilled]
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -61,12 +64,8 @@ jobs:
       - name: Fetch the conformance suites
         run: git submodule update --init --depth 1 -- packages/core/conformance/connect packages/core/conformance/protobuf
 
-      - name: Setup pnpm, Node.js and install dependencies
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
 
       # Building conformance_test_runner takes minutes; key it on the pinned
       # protobuf commit.
@@ -105,17 +104,13 @@ jobs:
 
   bundlers:
     name: Bundlers
-    runs-on: namespace-profile-linux-default
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm, Node.js and install dependencies
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
 
       # Builds and packs core, aws4signer, s3, aws, cloudflare and prisma, then
       # bundles a program that triggers every lazy import() of the published
@@ -126,17 +121,13 @@ jobs:
 
   lint:
     name: Lint
-    runs-on: namespace-profile-linux-default
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm, Node.js and install dependencies
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
 
       # oxlint (oxlint.config.ts). Errors fail the job; warnings don't. Shipped
       # SDK code (packages/*/src) must not die: no Effect.die / orDie, no
@@ -171,17 +162,13 @@ jobs:
 
   typecheck-stacks:
     name: Typecheck (deployment stacks)
-    runs-on: namespace-profile-linux-default
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm, Node.js and install dependencies
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
 
       # A recursive filter rather than a matrix, so a new stack is covered the
       # day it is added. Each stack's own `typecheck` script decides what that
@@ -212,24 +199,17 @@ jobs:
 
   website:
     name: Website (typecheck & static build)
-    runs-on: namespace-profile-linux-default
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm
-        uses: pnpm/setup@84cb39b217b10273981911c288cd62326dc7c6d2 # v2.0.2
-        with:
-          cache: true
-          install: false
-
-      - name: Install Node 24
-        run: pnpm runtime set node 24 -g
-
       # Same filter website.yml deploys with, so a lockfile problem that would
       # break the deploy fails here instead.
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter "./website..."
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
+        with:
+          install-args: --frozen-lockfile --filter "./website..."
 
       # website/ is a workspace member but is not under stacks/* and is not
       # in the root tsconfig project references (so `tsrs -b` never sees it).
@@ -251,17 +231,13 @@ jobs:
 
   format:
     name: Check formatting
-    runs-on: namespace-profile-linux-default
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm, Node.js and install dependencies
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
 
       - name: Check formatting
         run: pnpm format:check

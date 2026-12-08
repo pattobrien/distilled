@@ -41,7 +41,7 @@ jobs:
   build:
     name: Build and pack
     needs: compat
-    runs-on: namespace-profile-linux-default
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     permissions:
       contents: read
     outputs:
@@ -63,12 +63,8 @@ jobs:
           fetch-depth: 0
           token: ${{ steps.bot-token.outputs.token }}
 
-      - name: Setup pnpm, Node.js and install dependencies
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
 
       - id: release
         name: Prepare release
@@ -135,17 +131,14 @@ jobs:
           fetch-depth: 0
 
       # No dependency cache: other workflows write it, and this job runs the
-      # installed packages while it holds the publish identity.
-      - name: Setup pnpm and Node.js
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+      # installed packages while it holds the publish identity. Release
+      # scripts import changelogithub and effect, but publishing does not
+      # need package lifecycle scripts.
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
         with:
-          cache: false
-          install: false
-
-      # Release scripts import changelogithub and effect, but publishing does
-      # not need package lifecycle scripts.
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --ignore-scripts
+          install-args: --frozen-lockfile --ignore-scripts
+          pnpm-store: none
 
       - name: Remove token-based npm authentication
         run: sed -i '/always-auth/d' ~/.npmrc 2>/dev/null || true

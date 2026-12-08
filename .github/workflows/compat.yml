@@ -38,12 +38,13 @@ jobs:
           sparse-checkout: |
             scripts/compat
             package.json
+            pnpm-workspace.yaml
             .node-version
 
-      - name: Setup Node.js
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+      - name: Setup vp and Node.js
+        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
         with:
-          install: false
+          run-install: false
 
       - name: Open, update or close the issue
         env:

@@ -35,17 +35,13 @@ jobs:
   deploy:
     name: Deploy the spec-mirror repositories
     if: github.repository == 'alchemy-run/distilled'
-    runs-on: namespace-profile-linux-default
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm, Node.js and install dependencies
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
 
       # The Cloudflare state store is shared with alchemy's own CI, which
       # deploys alchemy main and upgrades the store as soon as main moves to a
@@ -85,12 +81,13 @@ jobs:
           sparse-checkout: |
             scripts/spec-mirrors
             package.json
+            pnpm-workspace.yaml
             .node-version
 
-      - name: Setup Node.js
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+      - name: Setup vp and Node.js
+        uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
         with:
-          install: false
+          run-install: false
 
       # Enabling a workflow needs Actions: Read and write on the mirrors,
       # which the org PAT carries next to Administration, Contents and
