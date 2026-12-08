@@ -1,0 +1,25 @@
+{
+  "description": "Add the description that GET /accounts/{account_id}/tokens/permission_groups returns for each permission group",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.accounts#TokensPermissionGroupsListResultItem/members/description",
+      "value": {
+        "target": "smithy.api#String",
+        "traits": {
+          "smithy.api#documentation": "Description of the access the permission group grants."
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.cloudflare.accounts#TokensPermissionGroupsGetResultItem/members/description",
+      "value": {
+        "target": "smithy.api#String",
+        "traits": {
+          "smithy.api#documentation": "Description of the access the permission group grants."
+        }
+      }
+    }
+  ]
+}
