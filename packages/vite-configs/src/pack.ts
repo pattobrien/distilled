@@ -51,7 +51,13 @@ export const testTask = (dir: string): TaskDefinition | undefined => {
   if (tests.length === 0) return undefined;
   return {
     command: `vitest run --root ../.. --no-cache --no-fsModuleCache packages/${path.basename(dir)}/`,
-    cache: { input: [{ auto: true }, { pattern: ".node-version", base: "workspace" }] },
+    cache: {
+      input: [
+        { auto: true },
+        { pattern: ".node-version", base: "workspace" },
+        { pattern: "!packages/aws/test/protocol-tests/.generated/**", base: "workspace" },
+      ],
+    },
   };
 };
 
