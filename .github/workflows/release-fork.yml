@@ -29,7 +29,7 @@ permissions:
 jobs:
   publish:
     name: Build and publish to GitHub Packages
-    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled-release
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     env:
       VP_REMOTE_CACHE_URL: https://vp-cache.finedesigns.io/projects/distilled
       VP_REMOTE_CACHE: ${{ github.ref_type == 'tag' && 'read' || 'read-write' }}
