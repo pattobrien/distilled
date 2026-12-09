@@ -33,9 +33,15 @@ export const buildTask = (bundled: boolean): TaskDefinition => ({
   },
 });
 
-export const packTask = (dir: string): TaskDefinition => ({
+const CORE = "@distilled.cloud/core";
+
+export const packTask = (dir: string, name: string): TaskDefinition => ({
   command: `node ../../scripts/bundle-lib.ts --only packages/${path.basename(dir)}`,
-  dependsOn: ["build", { task: "pack", from: ["dependencies"] }],
+  dependsOn: [
+    "build",
+    ...(name === CORE ? [] : [`${CORE}#pack`]),
+    { task: "pack", from: ["dependencies"] },
+  ],
   cache: {
     env: ["BUNDLE_LIB_MINIFY", "DISTILLED_LAZY_MIN_BYTES"],
     untrackedEnv: ["BUNDLE_LIB_BATCH_BYTES", "MIMALLOC_PURGE_DELAY", "MIMALLOC_PURGE_DECOMMITS"],
@@ -85,7 +91,8 @@ export const sdkConfig = (
   dir: string,
   options: { readonly generate?: string } = {},
 ): UserConfig => {
-  const bundled = JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8")).private !== true;
+  const manifest = JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
+  const bundled = manifest.private !== true;
   const test = testTask(dir);
   return {
     ...(bundled ? {} : { pack: sdkPack() }),
@@ -93,7 +100,7 @@ export const sdkConfig = (
       tasks: {
         build: buildTask(bundled),
         check: checkTask(dir),
-        ...(bundled ? { pack: packTask(dir) } : {}),
+        ...(bundled ? { pack: packTask(dir, manifest.name) } : {}),
         ...(test === undefined ? {} : { test }),
         ...(options.generate === undefined ? {} : { generate: generateTask(options.generate) }),
       },
