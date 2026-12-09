@@ -17,10 +17,6 @@ inputs:
     description: "Where the pnpm store is kept between runs, `cache-volume` (the Namespace runner's cache volume) or `none`"
     required: false
     default: cache-volume
-  task-cache:
-    description: "Whether vp's task cache is kept between runs on the Namespace runner's cache volume, `true` or `false`"
-    required: false
-    default: "false"
 runs:
   using: composite
   steps:
@@ -40,9 +36,3 @@ runs:
       if: ${{ inputs.install == 'true' }}
       shell: bash
       run: vp install ${{ inputs.install-args }}
-
-    - name: Mount the task cache from the cache volume
-      if: ${{ inputs.task-cache == 'true' }}
-      uses: namespacelabs/nscloud-cache-action@1124a6f3ce44e5cf84cc22111530961f4d2a15f9 # v1.7.0
-      with:
-        path: node_modules/.vite/task-cache
