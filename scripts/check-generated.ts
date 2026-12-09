@@ -18,7 +18,7 @@
  * fetches just those mirrors at their pinned commits, runs `pnpm generate`
  * on the picked packages and compares the result with HEAD. package.json is
  * left out: `distilled.generatedAt` is today's date. The formatter needs no
- * check here: `pnpm format:check` already covers the generated files.
+ * check here: `vp run check` already covers the generated files.
  */
 import { execFileSync, spawnSync } from "node:child_process";
 import { appendFileSync } from "node:fs";

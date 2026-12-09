@@ -171,7 +171,7 @@ pnpm install
 pnpm --filter "./website" run build      # writes dist/
 pnpm --filter "./website" run preview    # serves the built dist/ on :3000
 pnpm --filter "./website" run dev:site   # Vite dev server with HMR on :3000
-pnpm --filter "./website" run typecheck
+pnpm --filter "./website" run check
 cd website && pnpm exec alchemy          # CLI; stack typechecks via tsc
 ```
 
