@@ -85,10 +85,10 @@ export class NotFound
   ) {}
 
 export interface DeletePublicationsReadersRequest {
-  /** If set to true, any entitlements under the reader will also be purged. */
-  force?: boolean | undefined;
   /** Required. The resource name of the reader. Format: publications/{publication_id}/readers/{ppid} */
   name: string;
+  /** If set to true, any entitlements under the reader will also be purged. */
+  force?: boolean | undefined;
 }
 /** Response to deleting a reader of a publication. */
 export interface DeleteReaderResponse {}
@@ -110,10 +110,10 @@ export interface Entitlement {
 export type EntitlementList = Array<Entitlement>;
 /** A singleton containing all of a reader's entitlements for a publication. */
 export interface ReaderEntitlements {
-  /** Output only. The resource name of the singleton. */
-  name?: string | undefined;
   /** All of the entitlements for a publication reader. */
   entitlements?: EntitlementList | undefined;
+  /** Output only. The resource name of the singleton. */
+  name?: string | undefined;
 }
 export interface GetPublicationsReadersRequest {
   /** Required. The resource name of the reader. Format: publications/{publication_id}/readers/{ppid} */
@@ -121,16 +121,16 @@ export interface GetPublicationsReadersRequest {
 }
 /** A reader of a publication. */
 export interface Reader {
-  /** Output only. The SwG publication id that the reader's subscription linking was originating from. */
-  originatingPublicationId?: string | undefined;
   /** Output only. The SwG publication id that the reader has linked their subscription to. */
   publicationId?: string | undefined;
-  /** Output only. The publisher provided id of the reader. */
-  ppid?: string | undefined;
-  /** Output only. The resource name of the reader. The last part of ppid in the resource name is the publisher provided id. */
-  name?: string | undefined;
   /** Output only. Time the publication reader was created and associated with a Google user. */
   createTime?: string | undefined;
+  /** Output only. The publisher provided id of the reader. */
+  ppid?: string | undefined;
+  /** Output only. The SwG publication id that the reader's subscription linking was originating from. */
+  originatingPublicationId?: string | undefined;
+  /** Output only. The resource name of the reader. The last part of ppid in the resource name is the publisher provided id. */
+  name?: string | undefined;
 }
 export interface UpdateEntitlementsPublicationsReadersRequest extends Omit<
   ReaderEntitlements,
@@ -229,8 +229,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          force: S.optional(S.Boolean.pipe(T.Query())),
           name: S.String.pipe(T.Label()),
+          force: S.optional(S.Boolean.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -275,8 +275,8 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String),
           entitlements: S.optional(__S(9, __c2, 1)),
+          name: S.optional(S.String),
         }),
       ).annotate({ identifier: "ReaderEntitlements" });
   }
@@ -298,11 +298,11 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          originatingPublicationId: S.optional(S.String),
           publicationId: S.optional(S.String),
-          ppid: S.optional(S.String),
-          name: S.optional(S.String),
           createTime: S.optional(S.String),
+          ppid: S.optional(S.String),
+          originatingPublicationId: S.optional(S.String),
+          name: S.optional(S.String),
         }),
       ).annotate({ identifier: "Reader" });
   }

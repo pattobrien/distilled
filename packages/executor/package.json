@@ -41,12 +41,6 @@
       "worker": "./src/traits.ts",
       "default": "./lib/traits.js"
     },
-    "./Pagination": {
-      "types": "./lib/pagination.d.ts",
-      "bun": "./src/pagination.ts",
-      "worker": "./src/pagination.ts",
-      "default": "./lib/pagination.js"
-    },
     "./Protocol": {
       "types": "./lib/protocol.d.ts",
       "bun": "./src/protocol.ts",
@@ -86,6 +80,7 @@
     "effect": "catalog:"
   },
   "distilled": {
-    "generatedAt": "2026-12-03"
+    "generatedAt": "2026-12-04",
+    "specUpdatedAt": "2026-12-04"
   }
 }

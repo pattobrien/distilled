@@ -10,7 +10,6 @@ await runOpenApiConvert({
       specPath: "specs/spec-mirror-executor/specs/openapi.json",
     },
   ],
-  patchesDir: "patches",
   options: {
     namespace: "com.executor.api",
     serviceName: "Executor",

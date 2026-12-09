@@ -576,40 +576,46 @@ const KEY_DICTIONARY: Record<string, string | ReadonlyArray<string>> = {
 
 const KEY_DICTIONARY_1: Record<string, string | ReadonlyArray<string>> = {
   ...KEY_DICTIONARY,
-  pathPattern: "path_pattern",
+  deviceAuthorization: "device_authorization",
 };
 
 const KEY_DICTIONARY_2: Record<string, string | ReadonlyArray<string>> = {
   ...KEY_DICTIONARY,
-  serviceTokenTag: "service_token_tag",
+  pathPattern: "path_pattern",
 };
 
 const KEY_DICTIONARY_3: Record<string, string | ReadonlyArray<string>> = {
   ...KEY_DICTIONARY,
-  policyResolutionAccountId: "policy_resolution_account_id",
   serviceTokenTag: "service_token_tag",
 };
 
 const KEY_DICTIONARY_4: Record<string, string | ReadonlyArray<string>> = {
   ...KEY_DICTIONARY,
+  policyResolutionAccountId: "policy_resolution_account_id",
+  serviceTokenTag: "service_token_tag",
+};
+
+const KEY_DICTIONARY_5: Record<string, string | ReadonlyArray<string>> = {
+  ...KEY_DICTIONARY,
+  deviceAuthorization: "device_authorization",
   pathPattern: "path_pattern",
   policyResolutionAccountId: "policy_resolution_account_id",
   serviceTokenTag: "service_token_tag",
   userPopulations: "user_populations",
 };
 
-const KEY_DICTIONARY_5: Record<string, string | ReadonlyArray<string>> = {
+const KEY_DICTIONARY_6: Record<string, string | ReadonlyArray<string>> = {
   ...KEY_DICTIONARY,
   validatorIds: "validator_ids",
 };
 
-const KEY_DICTIONARY_6: Record<string, string | ReadonlyArray<string>> = {
+const KEY_DICTIONARY_7: Record<string, string | ReadonlyArray<string>> = {
   ...KEY_DICTIONARY,
   integrationId: "integration_id",
   validatorIds: "validator_ids",
 };
 
-const KEY_DICTIONARY_7: Record<string, string | ReadonlyArray<string>> = {
+const KEY_DICTIONARY_8: Record<string, string | ReadonlyArray<string>> = {
   ...KEY_DICTIONARY,
   forceAuthn: "force_authn",
   maxSsoUrlLength: "max_sso_url_length",
@@ -617,7 +623,7 @@ const KEY_DICTIONARY_7: Record<string, string | ReadonlyArray<string>> = {
   useLoginHint: "use_login_hint",
 };
 
-const KEY_DICTIONARY_8: Record<string, string | ReadonlyArray<string>> = {
+const KEY_DICTIONARY_9: Record<string, string | ReadonlyArray<string>> = {
   ...KEY_DICTIONARY,
   entryCount: "entry_count",
   referencedBy: "referenced_by",
@@ -2834,6 +2840,10 @@ export interface CreateAccessApplicationCaForZoneRequest {
   /** UUID. */
   appId: string;
 }
+export interface AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDeviceAuthorization {
+  /** Whether clients can use the device authorization grant for this application. Has no effect when the OAuth configuration is disabled. Defaults to `false` if omitted. */
+  enabled?: boolean | undefined;
+}
 export type AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDynamicClientRegistration {
@@ -2855,6 +2865,10 @@ export interface AccessApplicationsCreateRequestOauthConfigurationAccessEndUserP
   sessionDuration?: string | undefined;
 }
 export interface AccessApplicationsCreateRequestOauthConfigurationAccessEndUserProps {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDeviceAuthorization
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDynamicClientRegistration
@@ -2864,6 +2878,8 @@ export interface AccessApplicationsCreateRequestOauthConfigurationAccessEndUserP
   /** Settings for OAuth grant behavior. */
   grant?: AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsGrant | undefined;
 }
+export type AccessApplicationsCreateRequestOauthConfigurationSelfHostedApplicationDeviceAuthorization =
+  AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDeviceAuthorization;
 export type AccessApplicationsCreateRequestOauthConfigurationSelfHostedApplicationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsCreateRequestOauthConfigurationSelfHostedApplicationDynamicClientRegistration {
@@ -2881,6 +2897,10 @@ export interface AccessApplicationsCreateRequestOauthConfigurationSelfHostedAppl
 export type AccessApplicationsCreateRequestOauthConfigurationSelfHostedApplicationGrant =
   AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsGrant;
 export interface AccessApplicationsCreateRequestOauthConfigurationSelfHostedApplication {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDeviceAuthorization
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsCreateRequestOauthConfigurationSelfHostedApplicationDynamicClientRegistration
@@ -5080,6 +5100,10 @@ export interface CreateAccessApplicationForAccountRequest {
   skipAppLauncherLoginPage?: boolean | undefined;
   targetCriteria?: AccessApplicationsCreateRequestTargetCriteria | undefined;
 }
+export interface AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization {
+  /** Whether clients can use the device authorization grant for this application. Has no effect when the OAuth configuration is disabled. Defaults to `false` if omitted. */
+  enabled?: boolean | null | undefined;
+}
 export type AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDynamicClientRegistration {
@@ -5102,6 +5126,11 @@ export interface AccessApplicationsCreateResultEndUserApplicationOauthConfigurat
   sessionDuration?: string | null | undefined;
 }
 export interface AccessApplicationsCreateResultEndUserApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDynamicClientRegistration
@@ -5514,6 +5543,8 @@ export interface AccessApplicationsCreateResultSelfHostedApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsCreateResultSelfHostedApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsCreateResultSelfHostedApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsCreateResultSelfHostedApplicationOauthConfigurationDynamicClientRegistration {
@@ -5532,6 +5563,11 @@ export interface AccessApplicationsCreateResultSelfHostedApplicationOauthConfigu
 export type AccessApplicationsCreateResultSelfHostedApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsCreateResultSelfHostedApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsCreateResultSelfHostedApplicationOauthConfigurationDynamicClientRegistration
@@ -7536,6 +7572,8 @@ export interface AccessApplicationsCreateResultBrowserSSHApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsCreateResultBrowserSSHApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsCreateResultBrowserSSHApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsCreateResultBrowserSSHApplicationOauthConfigurationDynamicClientRegistration {
@@ -7554,6 +7592,11 @@ export interface AccessApplicationsCreateResultBrowserSSHApplicationOauthConfigu
 export type AccessApplicationsCreateResultBrowserSSHApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsCreateResultBrowserSSHApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsCreateResultBrowserSSHApplicationOauthConfigurationDynamicClientRegistration
@@ -8599,6 +8642,8 @@ export interface AccessApplicationsCreateResultBrowserVNCApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsCreateResultBrowserVNCApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsCreateResultBrowserVNCApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsCreateResultBrowserVNCApplicationOauthConfigurationDynamicClientRegistration {
@@ -8617,6 +8662,11 @@ export interface AccessApplicationsCreateResultBrowserVNCApplicationOauthConfigu
 export type AccessApplicationsCreateResultBrowserVNCApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsCreateResultBrowserVNCApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsCreateResultBrowserVNCApplicationOauthConfigurationDynamicClientRegistration
@@ -13524,6 +13574,8 @@ export interface AccessApplicationsCreateResultBrowserRDPApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsCreateResultBrowserRDPApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsCreateResultBrowserRDPApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsCreateResultBrowserRDPApplicationOauthConfigurationDynamicClientRegistration {
@@ -13542,6 +13594,11 @@ export interface AccessApplicationsCreateResultBrowserRDPApplicationOauthConfigu
 export type AccessApplicationsCreateResultBrowserRDPApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsCreateResultBrowserRDPApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsCreateResultBrowserRDPApplicationOauthConfigurationDynamicClientRegistration
@@ -14528,6 +14585,8 @@ export type AccessApplicationsCreateResultMcpServerApplicationDestinationsItem =
   | AccessApplicationsCreateResultMcpServerApplicationDestinationsItemAllPreviewWorkersDestination;
 export type AccessApplicationsCreateResultMcpServerApplicationDestinationsList =
   Array<AccessApplicationsCreateResultMcpServerApplicationDestinationsItem>;
+export type AccessApplicationsCreateResultMcpServerApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsCreateResultMcpServerApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsCreateResultMcpServerApplicationOauthConfigurationDynamicClientRegistration {
@@ -14546,6 +14605,11 @@ export interface AccessApplicationsCreateResultMcpServerApplicationOauthConfigur
 export type AccessApplicationsCreateResultMcpServerApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsCreateResultMcpServerApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsCreateResultMcpServerApplicationOauthConfigurationDynamicClientRegistration
@@ -15501,6 +15565,8 @@ export type AccessApplicationsCreateResultMcpServerPortalApplicationDestinations
   | AccessApplicationsCreateResultMcpServerPortalApplicationDestinationsItemAllPreviewWorkersDestination;
 export type AccessApplicationsCreateResultMcpServerPortalApplicationDestinationsList =
   Array<AccessApplicationsCreateResultMcpServerPortalApplicationDestinationsItem>;
+export type AccessApplicationsCreateResultMcpServerPortalApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsCreateResultMcpServerPortalApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsCreateResultMcpServerPortalApplicationOauthConfigurationDynamicClientRegistration {
@@ -15519,6 +15585,11 @@ export interface AccessApplicationsCreateResultMcpServerPortalApplicationOauthCo
 export type AccessApplicationsCreateResultMcpServerPortalApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsCreateResultMcpServerPortalApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsCreateResultMcpServerPortalApplicationOauthConfigurationDynamicClientRegistration
@@ -20237,6 +20308,8 @@ export interface CreateCasbIntegrationResponseConfigGitlabGroupsItem {
   displayName: string;
   /** Full GitLab resource path. */
   path: string;
+  /** URI of the GitLab resource page. */
+  uri: string;
 }
 export type CreateCasbIntegrationResponseConfigGitlabGroupsList =
   Array<CreateCasbIntegrationResponseConfigGitlabGroupsItem>;
@@ -21292,6 +21365,16 @@ export interface CreateDeviceNetworkResponse {
   /** The type of device managed network. */
   type?: DevicesNetworksCreateResponseType | null | undefined;
 }
+export type DevicesPoliciesCustomCreateRequestAlwaysExcludeItemMap = {
+  [key: string]: unknown | undefined;
+};
+export type DevicesPoliciesCustomCreateRequestAlwaysExcludeList =
+  Array<DevicesPoliciesCustomCreateRequestAlwaysExcludeItemMap>;
+export type DevicesPoliciesCustomCreateRequestAlwaysIncludeItemMap = {
+  [key: string]: unknown | undefined;
+};
+export type DevicesPoliciesCustomCreateRequestAlwaysIncludeList =
+  Array<DevicesPoliciesCustomCreateRequestAlwaysIncludeItemMap>;
 export type DevicesPoliciesCustomCreateRequestBrowserExtensionConfigProxyControl =
   | "unlocked"
   | "locked";
@@ -21311,30 +21394,30 @@ export interface DevicesPoliciesCustomCreateRequestDnsSearchSuffixesItem {
 }
 export type DevicesPoliciesCustomCreateRequestDnsSearchSuffixesList =
   Array<DevicesPoliciesCustomCreateRequestDnsSearchSuffixesItem>;
-export interface DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest {
+export interface DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress {
   /** The address in CIDR format to exclude from the tunnel. If `address` is present, `host` must not be present. */
   address: string;
-  /** A description of the Split Tunnel item, displayed in the client UI. Null is treated as an empty description. */
+  /** A description of the Split Tunnel item, displayed in the client UI. */
   description?: string | undefined;
 }
-export interface DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest {
+export interface DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost {
   /** The domain name to exclude from the tunnel. If `host` is present, `address` must not be present. */
   host: string;
-  /** A description of the Split Tunnel item, displayed in the client UI. Null is treated as an empty description. */
+  /** A description of the Split Tunnel item, displayed in the client UI. */
   description?: string | undefined;
 }
 export type DevicesPoliciesCustomCreateRequestExcludeItem =
-  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest
-  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest;
+  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress
+  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost;
 export type DevicesPoliciesCustomCreateRequestExcludeList =
   Array<DevicesPoliciesCustomCreateRequestExcludeItem>;
 export type DevicesPoliciesCustomCreateRequestFallbackDomainsItemDnsServerList = Array<string>;
 export interface DevicesPoliciesCustomCreateRequestFallbackDomainsItem {
   /** The domain suffix to match when resolving locally. */
   suffix: string;
-  /** A description of the fallback domain, displayed in the client UI. */
+  /** A description of the fallback domain, displayed in the client UI. Null is treated as an empty description. */
   description?: string | undefined;
-  /** A list of IP addresses to handle domain resolution. */
+  /** A list of IP addresses to handle domain resolution. Null is treated as an empty list. */
   dnsServer?: DevicesPoliciesCustomCreateRequestFallbackDomainsItemDnsServerList | undefined;
 }
 export type DevicesPoliciesCustomCreateRequestFallbackDomainsList =
@@ -21357,21 +21440,21 @@ export interface DevicesPoliciesCustomCreateRequestGlobalAcceleration {
   /** Automatically switch Global Acceleration regions based on device location. Defaults to false when not provided. */
   autoswitch?: boolean | undefined;
 }
-export interface DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest {
+export interface DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress {
   /** The address in CIDR format to include in the tunnel. If `address` is present, `host` must not be present. */
   address: string;
-  /** A description of the Split Tunnel item, displayed in the client UI. Null is treated as an empty description. */
+  /** A description of the Split Tunnel item, displayed in the client UI. */
   description?: string | undefined;
 }
-export interface DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest {
+export interface DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost {
   /** The domain name to include in the tunnel. If `host` is present, `address` must not be present. */
   host: string;
-  /** A description of the Split Tunnel item, displayed in the client UI. Null is treated as an empty description. */
+  /** A description of the Split Tunnel item, displayed in the client UI. */
   description?: string | undefined;
 }
 export type DevicesPoliciesCustomCreateRequestIncludeItem =
-  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest
-  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest;
+  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress
+  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost;
 export type DevicesPoliciesCustomCreateRequestIncludeList =
   Array<DevicesPoliciesCustomCreateRequestIncludeItem>;
 export type DevicesPoliciesCustomCreateRequestProfileType = "warp" | "browser_extension";
@@ -21381,6 +21464,9 @@ export interface DevicesPoliciesCustomCreateRequestServiceModeV2 {
   /** The port number when used with proxy mode. */
   port?: number | undefined;
 }
+export type DevicesPoliciesCustomCreateRequestSpeedTestSettingsMap = {
+  [key: string]: unknown | undefined;
+};
 export type DevicesPoliciesCustomCreateRequestVirtualNetworksAllowedList = Array<string>;
 export interface DevicesPoliciesCustomCreateRequestVirtualNetworks {
   /** List of virtual network IDs the device is allowed to access. When virtual_networks is set, at least one entry is required. */
@@ -21398,6 +21484,10 @@ export interface CreateDevicePolicyCustomRequest {
   allowUpdates?: boolean | undefined;
   /** Whether to allow devices to leave the organization. */
   allowedToLeave?: boolean | undefined;
+  /** Deprecated and unused. This field is ignored by the server. */
+  alwaysExclude?: DevicesPoliciesCustomCreateRequestAlwaysExcludeList | undefined;
+  /** Deprecated and unused. This field is ignored by the server. */
+  alwaysInclude?: DevicesPoliciesCustomCreateRequestAlwaysIncludeList | undefined;
   /** The amount of time in seconds to reconnect after having been disabled. */
   autoConnect?: number | undefined;
   /** Browser extension proxy settings. Required when profile_type is browser_extension and invalid for WARP profiles. */
@@ -21435,13 +21525,15 @@ export interface CreateDevicePolicyCustomRequest {
   match?: string | undefined;
   /** The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field. */
   precedence?: number | undefined;
-  /** The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed. */
+  /** The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates. */
   profileType?: DevicesPoliciesCustomCreateRequestProfileType | (string & {}) | undefined;
   /** Determines if the operating system will register WARP's local interface IP with your on-premises DNS server. */
   registerInterfaceIpWithDns?: boolean | undefined;
   /** Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only). */
   sccmVpnBoundarySupport?: boolean | undefined;
   serviceModeV2?: DevicesPoliciesCustomCreateRequestServiceModeV2 | undefined;
+  /** Deprecated and unused. This field is ignored by the server. */
+  speedTestSettings?: DevicesPoliciesCustomCreateRequestSpeedTestSettingsMap | undefined;
   /** The URL to launch when the Send Feedback button is clicked. */
   supportUrl?: string | undefined;
   /** Whether to allow the user to turn off the WARP switch and disconnect the client. */
@@ -21578,7 +21670,7 @@ export interface CreateDevicePolicyCustomResponse {
   captivePortal?: number | null | undefined;
   /** Whether the policy is the account default. WARP group profiles cannot set this field. */
   default?: boolean | null | undefined;
-  /** A description of the policy. */
+  /** A description of the profile. */
   description?: string | null | undefined;
   /** If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`. */
   disableAutoFallback?: boolean | null | undefined;
@@ -21611,7 +21703,7 @@ export interface CreateDevicePolicyCustomResponse {
   policyId?: string | null | undefined;
   /** The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field. */
   precedence?: number | null | undefined;
-  /** The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed. */
+  /** The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates. */
   profileType?: DevicesPoliciesCustomCreateResponseProfileType | null | undefined;
   /** Determines if the operating system will register WARP's local interface IP with your on-premises DNS server. */
   registerInterfaceIpWithDns?: boolean | null | undefined;
@@ -28298,7 +28390,7 @@ export interface DevicesPoliciesCustomDeleteResultItem {
   captivePortal?: number | null | undefined;
   /** Whether the policy is the account default. WARP group profiles cannot set this field. */
   default?: boolean | null | undefined;
-  /** A description of the policy. */
+  /** A description of the profile. */
   description?: string | null | undefined;
   /** If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`. */
   disableAutoFallback?: boolean | null | undefined;
@@ -28331,7 +28423,7 @@ export interface DevicesPoliciesCustomDeleteResultItem {
   policyId?: string | null | undefined;
   /** The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field. */
   precedence?: number | null | undefined;
-  /** The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed. */
+  /** The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates. */
   profileType?: DevicesPoliciesCustomDeleteResultItemProfileType | null | undefined;
   /** Determines if the operating system will register WARP's local interface IP with your on-premises DNS server. */
   registerInterfaceIpWithDns?: boolean | null | undefined;
@@ -29352,6 +29444,8 @@ export interface GetAccessApplicationForAccountRequest {
   /** Identifier. */
   appId: string;
 }
+export type AccessApplicationsGetResultEndUserApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsGetResultEndUserApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsGetResultEndUserApplicationOauthConfigurationDynamicClientRegistration {
@@ -29370,6 +29464,11 @@ export interface AccessApplicationsGetResultEndUserApplicationOauthConfiguration
 export type AccessApplicationsGetResultEndUserApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsGetResultEndUserApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsGetResultEndUserApplicationOauthConfigurationDynamicClientRegistration
@@ -29779,6 +29878,8 @@ export interface AccessApplicationsGetResultSelfHostedApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsGetResultSelfHostedApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsGetResultSelfHostedApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsGetResultSelfHostedApplicationOauthConfigurationDynamicClientRegistration {
@@ -29797,6 +29898,11 @@ export interface AccessApplicationsGetResultSelfHostedApplicationOauthConfigurat
 export type AccessApplicationsGetResultSelfHostedApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsGetResultSelfHostedApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsGetResultSelfHostedApplicationOauthConfigurationDynamicClientRegistration
@@ -31756,6 +31862,8 @@ export interface AccessApplicationsGetResultBrowserSSHApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsGetResultBrowserSSHApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsGetResultBrowserSSHApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsGetResultBrowserSSHApplicationOauthConfigurationDynamicClientRegistration {
@@ -31774,6 +31882,11 @@ export interface AccessApplicationsGetResultBrowserSSHApplicationOauthConfigurat
 export type AccessApplicationsGetResultBrowserSSHApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsGetResultBrowserSSHApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsGetResultBrowserSSHApplicationOauthConfigurationDynamicClientRegistration
@@ -32812,6 +32925,8 @@ export interface AccessApplicationsGetResultBrowserVNCApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsGetResultBrowserVNCApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsGetResultBrowserVNCApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsGetResultBrowserVNCApplicationOauthConfigurationDynamicClientRegistration {
@@ -32830,6 +32945,11 @@ export interface AccessApplicationsGetResultBrowserVNCApplicationOauthConfigurat
 export type AccessApplicationsGetResultBrowserVNCApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsGetResultBrowserVNCApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsGetResultBrowserVNCApplicationOauthConfigurationDynamicClientRegistration
@@ -37704,6 +37824,8 @@ export interface AccessApplicationsGetResultBrowserRDPApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsGetResultBrowserRDPApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsGetResultBrowserRDPApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsGetResultBrowserRDPApplicationOauthConfigurationDynamicClientRegistration {
@@ -37722,6 +37844,11 @@ export interface AccessApplicationsGetResultBrowserRDPApplicationOauthConfigurat
 export type AccessApplicationsGetResultBrowserRDPApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsGetResultBrowserRDPApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsGetResultBrowserRDPApplicationOauthConfigurationDynamicClientRegistration
@@ -38701,6 +38828,8 @@ export type AccessApplicationsGetResultMcpServerApplicationDestinationsItem =
   | AccessApplicationsGetResultMcpServerApplicationDestinationsItemAllPreviewWorkersDestination;
 export type AccessApplicationsGetResultMcpServerApplicationDestinationsList =
   Array<AccessApplicationsGetResultMcpServerApplicationDestinationsItem>;
+export type AccessApplicationsGetResultMcpServerApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsGetResultMcpServerApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsGetResultMcpServerApplicationOauthConfigurationDynamicClientRegistration {
@@ -38719,6 +38848,11 @@ export interface AccessApplicationsGetResultMcpServerApplicationOauthConfigurati
 export type AccessApplicationsGetResultMcpServerApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsGetResultMcpServerApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsGetResultMcpServerApplicationOauthConfigurationDynamicClientRegistration
@@ -39662,6 +39796,8 @@ export type AccessApplicationsGetResultMcpServerPortalApplicationDestinationsIte
   | AccessApplicationsGetResultMcpServerPortalApplicationDestinationsItemAllPreviewWorkersDestination;
 export type AccessApplicationsGetResultMcpServerPortalApplicationDestinationsList =
   Array<AccessApplicationsGetResultMcpServerPortalApplicationDestinationsItem>;
+export type AccessApplicationsGetResultMcpServerPortalApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsGetResultMcpServerPortalApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsGetResultMcpServerPortalApplicationOauthConfigurationDynamicClientRegistration {
@@ -39680,6 +39816,11 @@ export interface AccessApplicationsGetResultMcpServerPortalApplicationOauthConfi
 export type AccessApplicationsGetResultMcpServerPortalApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsGetResultMcpServerPortalApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsGetResultMcpServerPortalApplicationOauthConfigurationDynamicClientRegistration
@@ -44402,6 +44543,7 @@ export type DevicesOverrideCodesGetResponseDisableForTimeMap = {
 };
 /** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
 export interface GetDeviceOverrideCodeResponse {
+  /** Admin override codes keyed by the number of hours they remain valid. */
   disableForTime?: DevicesOverrideCodesGetResponseDisableForTimeMap | null | undefined;
 }
 export interface GetDevicePolicyCustomRequest {
@@ -44501,7 +44643,7 @@ export interface GetDevicePolicyCustomResponse {
   captivePortal?: number | null | undefined;
   /** Whether the policy is the account default. WARP group profiles cannot set this field. */
   default?: boolean | null | undefined;
-  /** A description of the policy. */
+  /** A description of the profile. */
   description?: string | null | undefined;
   /** If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`. */
   disableAutoFallback?: boolean | null | undefined;
@@ -44534,7 +44676,7 @@ export interface GetDevicePolicyCustomResponse {
   policyId?: string | null | undefined;
   /** The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field. */
   precedence?: number | null | undefined;
-  /** The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed. */
+  /** The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates. */
   profileType?: DevicesPoliciesCustomGetResponseProfileType | null | undefined;
   /** Determines if the operating system will register WARP's local interface IP with your on-premises DNS server. */
   registerInterfaceIpWithDns?: boolean | null | undefined;
@@ -44690,6 +44832,8 @@ export interface GetDevicePolicyDefaultResponse {
   captivePortal?: number | null | undefined;
   /** Whether the policy will be applied to matching devices. */
   default?: boolean | null | undefined;
+  /** A description of the profile. */
+  description?: string | null | undefined;
   /** If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`. */
   disableAutoFallback?: boolean | null | undefined;
   /** List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear. */
@@ -44715,7 +44859,7 @@ export interface GetDevicePolicyDefaultResponse {
   /** The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset. */
   lanAllowSubnetSize?: number | null | undefined;
   policyId?: string | null | undefined;
-  /** The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed. */
+  /** The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates. */
   profileType?: DevicesPoliciesDefaultGetResponseProfileType | null | undefined;
   /** Determines if the operating system will register WARP's local interface IP with your on-premises DNS server. */
   registerInterfaceIpWithDns?: boolean | null | undefined;
@@ -51369,7 +51513,7 @@ export interface RiskScoringSummaryGetResponseUsersItem {
   eventCount: number;
   /** Time of the most recent risk event of the user. */
   lastEvent: string;
-  /** Highest risk level. The value is unset when no event maps to a configured behavior. */
+  /** Highest recorded risk level. The value is unset when no event has a recognized level. */
   maxRiskLevel: RiskScoringSummaryGetResponseUsersItemMaxRiskLevel;
   /** Name of the user. */
   name: string;
@@ -53232,6 +53376,8 @@ export interface ListAccessApplicationsForAccountRequest {
   /** Target Criteria attributes in key=value format. */
   targetAttributes?: string | undefined;
 }
+export type AccessApplicationsListResultItemEndUserApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsListResultItemEndUserApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsListResultItemEndUserApplicationOauthConfigurationDynamicClientRegistration {
@@ -53250,6 +53396,11 @@ export interface AccessApplicationsListResultItemEndUserApplicationOauthConfigur
 export type AccessApplicationsListResultItemEndUserApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsListResultItemEndUserApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsListResultItemEndUserApplicationOauthConfigurationDynamicClientRegistration
@@ -53665,6 +53816,8 @@ export interface AccessApplicationsListResultItemSelfHostedApplicationMfaConfig 
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsListResultItemSelfHostedApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsListResultItemSelfHostedApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsListResultItemSelfHostedApplicationOauthConfigurationDynamicClientRegistration {
@@ -53683,6 +53836,11 @@ export interface AccessApplicationsListResultItemSelfHostedApplicationOauthConfi
 export type AccessApplicationsListResultItemSelfHostedApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsListResultItemSelfHostedApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsListResultItemSelfHostedApplicationOauthConfigurationDynamicClientRegistration
@@ -55671,6 +55829,8 @@ export interface AccessApplicationsListResultItemBrowserSSHApplicationMfaConfig 
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsListResultItemBrowserSSHApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsListResultItemBrowserSSHApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsListResultItemBrowserSSHApplicationOauthConfigurationDynamicClientRegistration {
@@ -55689,6 +55849,11 @@ export interface AccessApplicationsListResultItemBrowserSSHApplicationOauthConfi
 export type AccessApplicationsListResultItemBrowserSSHApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsListResultItemBrowserSSHApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsListResultItemBrowserSSHApplicationOauthConfigurationDynamicClientRegistration
@@ -56734,6 +56899,8 @@ export interface AccessApplicationsListResultItemBrowserVNCApplicationMfaConfig 
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsListResultItemBrowserVNCApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsListResultItemBrowserVNCApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsListResultItemBrowserVNCApplicationOauthConfigurationDynamicClientRegistration {
@@ -56752,6 +56919,11 @@ export interface AccessApplicationsListResultItemBrowserVNCApplicationOauthConfi
 export type AccessApplicationsListResultItemBrowserVNCApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsListResultItemBrowserVNCApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsListResultItemBrowserVNCApplicationOauthConfigurationDynamicClientRegistration
@@ -61655,6 +61827,8 @@ export interface AccessApplicationsListResultItemBrowserRDPApplicationMfaConfig 
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsListResultItemBrowserRDPApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsListResultItemBrowserRDPApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsListResultItemBrowserRDPApplicationOauthConfigurationDynamicClientRegistration {
@@ -61673,6 +61847,11 @@ export interface AccessApplicationsListResultItemBrowserRDPApplicationOauthConfi
 export type AccessApplicationsListResultItemBrowserRDPApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsListResultItemBrowserRDPApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsListResultItemBrowserRDPApplicationOauthConfigurationDynamicClientRegistration
@@ -62659,6 +62838,8 @@ export type AccessApplicationsListResultItemMcpServerApplicationDestinationsItem
   | AccessApplicationsListResultItemMcpServerApplicationDestinationsItemAllPreviewWorkersDestination;
 export type AccessApplicationsListResultItemMcpServerApplicationDestinationsList =
   Array<AccessApplicationsListResultItemMcpServerApplicationDestinationsItem>;
+export type AccessApplicationsListResultItemMcpServerApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsListResultItemMcpServerApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsListResultItemMcpServerApplicationOauthConfigurationDynamicClientRegistration {
@@ -62677,6 +62858,11 @@ export interface AccessApplicationsListResultItemMcpServerApplicationOauthConfig
 export type AccessApplicationsListResultItemMcpServerApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsListResultItemMcpServerApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsListResultItemMcpServerApplicationOauthConfigurationDynamicClientRegistration
@@ -63634,6 +63820,8 @@ export type AccessApplicationsListResultItemMcpServerPortalApplicationDestinatio
   | AccessApplicationsListResultItemMcpServerPortalApplicationDestinationsItemAllPreviewWorkersDestination;
 export type AccessApplicationsListResultItemMcpServerPortalApplicationDestinationsList =
   Array<AccessApplicationsListResultItemMcpServerPortalApplicationDestinationsItem>;
+export type AccessApplicationsListResultItemMcpServerPortalApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsListResultItemMcpServerPortalApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsListResultItemMcpServerPortalApplicationOauthConfigurationDynamicClientRegistration {
@@ -63652,6 +63840,11 @@ export interface AccessApplicationsListResultItemMcpServerPortalApplicationOauth
 export type AccessApplicationsListResultItemMcpServerPortalApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsListResultItemMcpServerPortalApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsListResultItemMcpServerPortalApplicationOauthConfigurationDynamicClientRegistration
@@ -68403,7 +68596,7 @@ export interface DevicesPoliciesCustomListResultItem {
   captivePortal?: number | null | undefined;
   /** Whether the policy is the account default. WARP group profiles cannot set this field. */
   default?: boolean | null | undefined;
-  /** A description of the policy. */
+  /** A description of the profile. */
   description?: string | null | undefined;
   /** If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`. */
   disableAutoFallback?: boolean | null | undefined;
@@ -68436,7 +68629,7 @@ export interface DevicesPoliciesCustomListResultItem {
   policyId?: string | null | undefined;
   /** The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field. */
   precedence?: number | null | undefined;
-  /** The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed. */
+  /** The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates. */
   profileType?: DevicesPoliciesCustomListResultItemProfileType | null | undefined;
   /** Determines if the operating system will register WARP's local interface IP with your on-premises DNS server. */
   registerInterfaceIpWithDns?: boolean | null | undefined;
@@ -74921,6 +75114,16 @@ export interface PatchDeviceIpProfileResponse {
   /** The RFC3339Nano timestamp when the Device IP profile was last updated. */
   updatedAt: string;
 }
+export type DevicesPoliciesCustomEditRequestAlwaysExcludeItemMap = {
+  [key: string]: unknown | undefined;
+};
+export type DevicesPoliciesCustomEditRequestAlwaysExcludeList =
+  Array<DevicesPoliciesCustomEditRequestAlwaysExcludeItemMap>;
+export type DevicesPoliciesCustomEditRequestAlwaysIncludeItemMap = {
+  [key: string]: unknown | undefined;
+};
+export type DevicesPoliciesCustomEditRequestAlwaysIncludeList =
+  Array<DevicesPoliciesCustomEditRequestAlwaysIncludeItemMap>;
 export type DevicesPoliciesCustomEditRequestBrowserExtensionConfigProxyControl =
   | "unlocked"
   | "locked";
@@ -74934,13 +75137,13 @@ export type DevicesPoliciesCustomEditRequestDnsSearchSuffixesItem =
   DevicesPoliciesCustomCreateRequestDnsSearchSuffixesItem;
 export type DevicesPoliciesCustomEditRequestDnsSearchSuffixesList =
   Array<DevicesPoliciesCustomCreateRequestDnsSearchSuffixesItem>;
-export type DevicesPoliciesCustomEditRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest =
-  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest;
-export type DevicesPoliciesCustomEditRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest =
-  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest;
+export type DevicesPoliciesCustomEditRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress =
+  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress;
+export type DevicesPoliciesCustomEditRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost =
+  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost;
 export type DevicesPoliciesCustomEditRequestExcludeItem =
-  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest
-  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest;
+  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress
+  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost;
 export type DevicesPoliciesCustomEditRequestExcludeList =
   Array<DevicesPoliciesCustomEditRequestExcludeItem>;
 export type DevicesPoliciesCustomEditRequestGlobalAccelerationApiEndpointsList = Array<string>;
@@ -74961,23 +75164,27 @@ export interface DevicesPoliciesCustomEditRequestGlobalAcceleration {
   /** Automatically switch Global Acceleration regions based on device location. Defaults to false when not provided. */
   autoswitch?: boolean | undefined;
 }
-export type DevicesPoliciesCustomEditRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest =
-  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest;
-export type DevicesPoliciesCustomEditRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest =
-  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest;
+export type DevicesPoliciesCustomEditRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress =
+  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress;
+export type DevicesPoliciesCustomEditRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost =
+  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost;
 export type DevicesPoliciesCustomEditRequestIncludeItem =
-  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest
-  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest;
+  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress
+  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost;
 export type DevicesPoliciesCustomEditRequestIncludeList =
   Array<DevicesPoliciesCustomEditRequestIncludeItem>;
+export type DevicesPoliciesCustomEditRequestProfileType = "warp" | "browser_extension";
 export type DevicesPoliciesCustomEditRequestServiceModeV2 =
   DevicesPoliciesCustomCreateRequestServiceModeV2;
+export type DevicesPoliciesCustomEditRequestSpeedTestSettingsMap = {
+  [key: string]: unknown | undefined;
+};
 export type DevicesPoliciesCustomEditRequestVirtualNetworksAllowedList = Array<string>;
 export interface DevicesPoliciesCustomEditRequestVirtualNetworks {
   /** List of virtual network IDs the device is allowed to access. When virtual_networks is set, at least one entry is required. */
-  allowed: DevicesPoliciesCustomEditRequestVirtualNetworksAllowedList;
+  allowed?: DevicesPoliciesCustomEditRequestVirtualNetworksAllowedList | undefined;
   /** The default virtual network ID. Must be included in the `allowed` list. */
-  default: string;
+  default?: string | undefined;
 }
 export interface PatchDevicePolicyCustomRequest {
   accountId: string;
@@ -74988,6 +75195,10 @@ export interface PatchDevicePolicyCustomRequest {
   allowUpdates?: boolean | undefined;
   /** Whether to allow devices to leave the organization. */
   allowedToLeave?: boolean | undefined;
+  /** Deprecated and unused. This field is ignored by the server. */
+  alwaysExclude?: DevicesPoliciesCustomEditRequestAlwaysExcludeList | undefined;
+  /** Deprecated and unused. This field is ignored by the server. */
+  alwaysInclude?: DevicesPoliciesCustomEditRequestAlwaysIncludeList | undefined;
   /** The amount of time in seconds to reconnect after having been disabled. */
   autoConnect?: number | undefined;
   /** Browser extension proxy settings. Required when profile_type is browser_extension and invalid for WARP profiles. */
@@ -74996,7 +75207,7 @@ export interface PatchDevicePolicyCustomRequest {
   captivePortal?: number | undefined;
   /** Whether the policy is the account default. WARP group profiles cannot set this field. */
   default?: boolean | undefined;
-  /** A description of the policy. */
+  /** A description of the profile. Set to null to unset. */
   description?: string | undefined;
   /** If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`. */
   disableAutoFallback?: boolean | undefined;
@@ -75026,11 +75237,15 @@ export interface PatchDevicePolicyCustomRequest {
   name?: string | undefined;
   /** The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field. */
   precedence?: number | undefined;
+  /** The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates. */
+  profileType?: DevicesPoliciesCustomEditRequestProfileType | (string & {}) | undefined;
   /** Determines if the operating system will register WARP's local interface IP with your on-premises DNS server. */
   registerInterfaceIpWithDns?: boolean | undefined;
   /** Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only). */
   sccmVpnBoundarySupport?: boolean | undefined;
   serviceModeV2?: DevicesPoliciesCustomCreateRequestServiceModeV2 | undefined;
+  /** Deprecated and unused. This field is ignored by the server. */
+  speedTestSettings?: DevicesPoliciesCustomEditRequestSpeedTestSettingsMap | undefined;
   /** The URL to launch when the Send Feedback button is clicked. */
   supportUrl?: string | undefined;
   /** Whether to allow the user to turn off the WARP switch and disconnect the client. */
@@ -75039,7 +75254,7 @@ export interface PatchDevicePolicyCustomRequest {
   tunnelProtocol?: string | undefined;
   /** Determines whether uninstalling the WARP client requires an override code. (Windows only). */
   uninstallProtection?: boolean | undefined;
-  /** Virtual network access settings for the device. */
+  /** Virtual network access settings for the device. Both `allowed` and `default` are required when configuring `virtual_networks` for the first time; either may be omitted when updating an existing configuration. */
   virtualNetworks?: DevicesPoliciesCustomEditRequestVirtualNetworks | undefined;
 }
 export type DevicesPoliciesCustomEditResponseBrowserExtensionConfigProxyControl =
@@ -75135,7 +75350,7 @@ export interface PatchDevicePolicyCustomResponse {
   captivePortal?: number | null | undefined;
   /** Whether the policy is the account default. WARP group profiles cannot set this field. */
   default?: boolean | null | undefined;
-  /** A description of the policy. */
+  /** A description of the profile. */
   description?: string | null | undefined;
   /** If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`. */
   disableAutoFallback?: boolean | null | undefined;
@@ -75168,7 +75383,7 @@ export interface PatchDevicePolicyCustomResponse {
   policyId?: string | null | undefined;
   /** The precedence of the policy. Lower values indicate higher precedence. Policies will be evaluated in ascending order of this field. */
   precedence?: number | null | undefined;
-  /** The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed. */
+  /** The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates. */
   profileType?: DevicesPoliciesCustomEditResponseProfileType | null | undefined;
   /** Determines if the operating system will register WARP's local interface IP with your on-premises DNS server. */
   registerInterfaceIpWithDns?: boolean | null | undefined;
@@ -75187,17 +75402,27 @@ export interface PatchDevicePolicyCustomResponse {
   /** Virtual network access settings for the device. */
   virtualNetworks?: DevicesPoliciesCustomEditResponseVirtualNetworks | null | undefined;
 }
+export type DevicesPoliciesDefaultEditRequestAlwaysExcludeItemMap = {
+  [key: string]: unknown | undefined;
+};
+export type DevicesPoliciesDefaultEditRequestAlwaysExcludeList =
+  Array<DevicesPoliciesDefaultEditRequestAlwaysExcludeItemMap>;
+export type DevicesPoliciesDefaultEditRequestAlwaysIncludeItemMap = {
+  [key: string]: unknown | undefined;
+};
+export type DevicesPoliciesDefaultEditRequestAlwaysIncludeList =
+  Array<DevicesPoliciesDefaultEditRequestAlwaysIncludeItemMap>;
 export type DevicesPoliciesDefaultEditRequestDnsSearchSuffixesItem =
   DevicesPoliciesCustomCreateRequestDnsSearchSuffixesItem;
 export type DevicesPoliciesDefaultEditRequestDnsSearchSuffixesList =
   Array<DevicesPoliciesCustomCreateRequestDnsSearchSuffixesItem>;
-export type DevicesPoliciesDefaultEditRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest =
-  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest;
-export type DevicesPoliciesDefaultEditRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest =
-  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest;
+export type DevicesPoliciesDefaultEditRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress =
+  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress;
+export type DevicesPoliciesDefaultEditRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost =
+  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost;
 export type DevicesPoliciesDefaultEditRequestExcludeItem =
-  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest
-  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest;
+  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress
+  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost;
 export type DevicesPoliciesDefaultEditRequestExcludeList =
   Array<DevicesPoliciesDefaultEditRequestExcludeItem>;
 export type DevicesPoliciesDefaultEditRequestGlobalAccelerationApiEndpointsList = Array<string>;
@@ -75218,23 +75443,26 @@ export interface DevicesPoliciesDefaultEditRequestGlobalAcceleration {
   /** Automatically switch Global Acceleration regions based on device location. Defaults to false when not provided. */
   autoswitch?: boolean | undefined;
 }
-export type DevicesPoliciesDefaultEditRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest =
-  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest;
-export type DevicesPoliciesDefaultEditRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest =
-  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest;
+export type DevicesPoliciesDefaultEditRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress =
+  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress;
+export type DevicesPoliciesDefaultEditRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost =
+  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost;
 export type DevicesPoliciesDefaultEditRequestIncludeItem =
-  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest
-  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest;
+  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress
+  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost;
 export type DevicesPoliciesDefaultEditRequestIncludeList =
   Array<DevicesPoliciesDefaultEditRequestIncludeItem>;
 export type DevicesPoliciesDefaultEditRequestServiceModeV2 =
   DevicesPoliciesCustomCreateRequestServiceModeV2;
+export type DevicesPoliciesDefaultEditRequestSpeedTestSettingsMap = {
+  [key: string]: unknown | undefined;
+};
 export type DevicesPoliciesDefaultEditRequestVirtualNetworksAllowedList = Array<string>;
 export interface DevicesPoliciesDefaultEditRequestVirtualNetworks {
   /** List of virtual network IDs the device is allowed to access. When virtual_networks is set, at least one entry is required. */
-  allowed: DevicesPoliciesDefaultEditRequestVirtualNetworksAllowedList;
+  allowed?: DevicesPoliciesDefaultEditRequestVirtualNetworksAllowedList | undefined;
   /** The default virtual network ID. Must be included in the `allowed` list. */
-  default: string;
+  default?: string | undefined;
 }
 export interface PatchDevicePolicyDefaultRequest {
   accountId: string;
@@ -75244,10 +75472,16 @@ export interface PatchDevicePolicyDefaultRequest {
   allowUpdates?: boolean | undefined;
   /** Whether to allow devices to leave the organization. */
   allowedToLeave?: boolean | undefined;
+  /** Deprecated and unused. This field is ignored by the server. */
+  alwaysExclude?: DevicesPoliciesDefaultEditRequestAlwaysExcludeList | undefined;
+  /** Deprecated and unused. This field is ignored by the server. */
+  alwaysInclude?: DevicesPoliciesDefaultEditRequestAlwaysIncludeList | undefined;
   /** The amount of time in seconds to reconnect after having been disabled. */
   autoConnect?: number | undefined;
   /** Turn on the captive portal after the specified amount of time. */
   captivePortal?: number | undefined;
+  /** A description of the profile. Set to null to unset. */
+  description?: string | undefined;
   /** If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`. */
   disableAutoFallback?: boolean | undefined;
   /** List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear. */
@@ -75273,6 +75507,8 @@ export interface PatchDevicePolicyDefaultRequest {
   /** Determines whether the WARP client indicates to SCCM that it is inside a VPN boundary. (Windows only). */
   sccmVpnBoundarySupport?: boolean | undefined;
   serviceModeV2?: DevicesPoliciesCustomCreateRequestServiceModeV2 | undefined;
+  /** Deprecated and unused. This field is ignored by the server. */
+  speedTestSettings?: DevicesPoliciesDefaultEditRequestSpeedTestSettingsMap | undefined;
   /** The URL to launch when the Send Feedback button is clicked. */
   supportUrl?: string | undefined;
   /** Whether to allow the user to turn off the WARP switch and disconnect the client. */
@@ -75281,7 +75517,7 @@ export interface PatchDevicePolicyDefaultRequest {
   tunnelProtocol?: string | undefined;
   /** Determines whether uninstalling the WARP client requires an override code. (Windows only). */
   uninstallProtection?: boolean | undefined;
-  /** Virtual network access settings for the device. */
+  /** Virtual network access settings for the device. Both `allowed` and `default` are required when configuring `virtual_networks` for the first time; either may be omitted when updating an existing configuration. */
   virtualNetworks?: DevicesPoliciesDefaultEditRequestVirtualNetworks | undefined;
 }
 export type DevicesPoliciesDefaultEditResponseDnsSearchSuffixesItem =
@@ -75359,6 +75595,8 @@ export interface PatchDevicePolicyDefaultResponse {
   captivePortal?: number | null | undefined;
   /** Whether the policy will be applied to matching devices. */
   default?: boolean | null | undefined;
+  /** A description of the profile. */
+  description?: string | null | undefined;
   /** If the `dns_server` field of a fallback domain is not present, the client will fall back to a best guess of the default/system DNS resolvers unless this policy option is set to `true`. */
   disableAutoFallback?: boolean | null | undefined;
   /** List of DNS search suffixes to apply to clients. Suffixes are evaluated in order. Use an empty array to clear. */
@@ -75384,7 +75622,7 @@ export interface PatchDevicePolicyDefaultResponse {
   /** The size of the subnet for the local access network. Note that this field is omitted from the response if null or unset. */
   lanAllowSubnetSize?: number | null | undefined;
   policyId?: string | null | undefined;
-  /** The client type to which the device settings profile applies. This field is set when the profile is created and cannot be changed. */
+  /** The client type to which the device settings profile applies. This field is set when the profile is created, cannot be changed, and is ignored on updates. */
   profileType?: DevicesPoliciesDefaultEditResponseProfileType | null | undefined;
   /** Determines if the operating system will register WARP's local interface IP with your on-premises DNS server. */
   registerInterfaceIpWithDns?: boolean | null | undefined;
@@ -76449,13 +76687,13 @@ export interface PutAccessKeyResponse {
   /** The timestamp of the previous key rotation. */
   lastKeyRotationAt?: string | null | undefined;
 }
-export type DevicesPoliciesCustomExcludesUpdateRequestBodyItemTeamsDevicesExcludeSplitTunnelWithAddressRequest =
-  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest;
-export type DevicesPoliciesCustomExcludesUpdateRequestBodyItemTeamsDevicesExcludeSplitTunnelWithHostRequest =
-  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest;
+export type DevicesPoliciesCustomExcludesUpdateRequestBodyItemTeamsDevicesExcludeSplitTunnelWithAddress =
+  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress;
+export type DevicesPoliciesCustomExcludesUpdateRequestBodyItemTeamsDevicesExcludeSplitTunnelWithHost =
+  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost;
 export type DevicesPoliciesCustomExcludesUpdateRequestBodyItem =
-  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest
-  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest;
+  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress
+  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost;
 export type DevicesPoliciesCustomExcludesUpdateRequestBodyList =
   Array<DevicesPoliciesCustomExcludesUpdateRequestBodyItem>;
 export interface PutDevicePolicyCustomExcludeRequest {
@@ -76483,9 +76721,9 @@ export type DevicesPoliciesCustomFallbackDomainsUpdateRequestDomainsItemDnsServe
 export interface DevicesPoliciesCustomFallbackDomainsUpdateRequestDomainsItem {
   /** The domain suffix to match when resolving locally. */
   suffix: string;
-  /** A description of the fallback domain, displayed in the client UI. */
+  /** A description of the fallback domain, displayed in the client UI. Null is treated as an empty description. */
   description?: string | undefined;
-  /** A list of IP addresses to handle domain resolution. */
+  /** A list of IP addresses to handle domain resolution. Null is treated as an empty list. */
   dnsServer?: DevicesPoliciesCustomFallbackDomainsUpdateRequestDomainsItemDnsServerList | undefined;
 }
 export type DevicesPoliciesCustomFallbackDomainsUpdateRequestDomainsList =
@@ -76512,13 +76750,13 @@ export interface PutDevicePolicyCustomFallbackDomainResponse {
   /** Pagination info from the envelope's `result_info`. */
   resultInfo?: ResultInfo | null | undefined;
 }
-export type DevicesPoliciesCustomIncludesUpdateRequestBodyItemTeamsDevicesIncludeSplitTunnelWithAddressRequest =
-  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest;
-export type DevicesPoliciesCustomIncludesUpdateRequestBodyItemTeamsDevicesIncludeSplitTunnelWithHostRequest =
-  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest;
+export type DevicesPoliciesCustomIncludesUpdateRequestBodyItemTeamsDevicesIncludeSplitTunnelWithAddress =
+  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress;
+export type DevicesPoliciesCustomIncludesUpdateRequestBodyItemTeamsDevicesIncludeSplitTunnelWithHost =
+  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost;
 export type DevicesPoliciesCustomIncludesUpdateRequestBodyItem =
-  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest
-  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest;
+  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress
+  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost;
 export type DevicesPoliciesCustomIncludesUpdateRequestBodyList =
   Array<DevicesPoliciesCustomIncludesUpdateRequestBodyItem>;
 export interface PutDevicePolicyCustomIncludeRequest {
@@ -76541,13 +76779,13 @@ export interface PutDevicePolicyCustomIncludeResponse {
   /** Pagination info from the envelope's `result_info`. */
   resultInfo?: ResultInfo | null | undefined;
 }
-export type DevicesPoliciesDefaultExcludesUpdateRequestBodyItemTeamsDevicesExcludeSplitTunnelWithAddressRequest =
-  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest;
-export type DevicesPoliciesDefaultExcludesUpdateRequestBodyItemTeamsDevicesExcludeSplitTunnelWithHostRequest =
-  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest;
+export type DevicesPoliciesDefaultExcludesUpdateRequestBodyItemTeamsDevicesExcludeSplitTunnelWithAddress =
+  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress;
+export type DevicesPoliciesDefaultExcludesUpdateRequestBodyItemTeamsDevicesExcludeSplitTunnelWithHost =
+  DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost;
 export type DevicesPoliciesDefaultExcludesUpdateRequestBodyItem =
-  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddressRequest
-  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHostRequest;
+  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithAddress
+  | DevicesPoliciesCustomCreateRequestExcludeItemTeamsDevicesExcludeSplitTunnelWithHost;
 export type DevicesPoliciesDefaultExcludesUpdateRequestBodyList =
   Array<DevicesPoliciesDefaultExcludesUpdateRequestBodyItem>;
 export interface PutDevicePolicyDefaultExcludeRequest {
@@ -76574,9 +76812,9 @@ export type DevicesPoliciesDefaultFallbackDomainsUpdateRequestDomainsItemDnsServ
 export interface DevicesPoliciesDefaultFallbackDomainsUpdateRequestDomainsItem {
   /** The domain suffix to match when resolving locally. */
   suffix: string;
-  /** A description of the fallback domain, displayed in the client UI. */
+  /** A description of the fallback domain, displayed in the client UI. Null is treated as an empty description. */
   description?: string | undefined;
-  /** A list of IP addresses to handle domain resolution. */
+  /** A list of IP addresses to handle domain resolution. Null is treated as an empty list. */
   dnsServer?:
     | DevicesPoliciesDefaultFallbackDomainsUpdateRequestDomainsItemDnsServerList
     | undefined;
@@ -76604,13 +76842,13 @@ export interface PutDevicePolicyDefaultFallbackDomainResponse {
   /** Pagination info from the envelope's `result_info`. */
   resultInfo?: ResultInfo | null | undefined;
 }
-export type DevicesPoliciesDefaultIncludesUpdateRequestBodyItemTeamsDevicesIncludeSplitTunnelWithAddressRequest =
-  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest;
-export type DevicesPoliciesDefaultIncludesUpdateRequestBodyItemTeamsDevicesIncludeSplitTunnelWithHostRequest =
-  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest;
+export type DevicesPoliciesDefaultIncludesUpdateRequestBodyItemTeamsDevicesIncludeSplitTunnelWithAddress =
+  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress;
+export type DevicesPoliciesDefaultIncludesUpdateRequestBodyItemTeamsDevicesIncludeSplitTunnelWithHost =
+  DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost;
 export type DevicesPoliciesDefaultIncludesUpdateRequestBodyItem =
-  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddressRequest
-  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHostRequest;
+  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithAddress
+  | DevicesPoliciesCustomCreateRequestIncludeItemTeamsDevicesIncludeSplitTunnelWithHost;
 export type DevicesPoliciesDefaultIncludesUpdateRequestBodyList =
   Array<DevicesPoliciesDefaultIncludesUpdateRequestBodyItem>;
 export interface PutDevicePolicyDefaultIncludeRequest {
@@ -79015,6 +79253,8 @@ export interface UpdateAccessAiControlMcpServerResponse {
   /** Server-wide tool capability overrides. */
   updatedTools?: AccessAiControlsMcpServersUpdateResponseUpdatedToolsList | null | undefined;
 }
+export type AccessApplicationsUpdateRequestOauthConfigurationAccessEndUserPropsDeviceAuthorization =
+  AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDeviceAuthorization;
 export type AccessApplicationsUpdateRequestOauthConfigurationAccessEndUserPropsDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsUpdateRequestOauthConfigurationAccessEndUserPropsDynamicClientRegistration {
@@ -79032,6 +79272,10 @@ export interface AccessApplicationsUpdateRequestOauthConfigurationAccessEndUserP
 export type AccessApplicationsUpdateRequestOauthConfigurationAccessEndUserPropsGrant =
   AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsGrant;
 export interface AccessApplicationsUpdateRequestOauthConfigurationAccessEndUserProps {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDeviceAuthorization
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsUpdateRequestOauthConfigurationAccessEndUserPropsDynamicClientRegistration
@@ -79041,6 +79285,8 @@ export interface AccessApplicationsUpdateRequestOauthConfigurationAccessEndUserP
   /** Settings for OAuth grant behavior. */
   grant?: AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsGrant | undefined;
 }
+export type AccessApplicationsUpdateRequestOauthConfigurationSelfHostedApplicationDeviceAuthorization =
+  AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDeviceAuthorization;
 export type AccessApplicationsUpdateRequestOauthConfigurationSelfHostedApplicationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsUpdateRequestOauthConfigurationSelfHostedApplicationDynamicClientRegistration {
@@ -79058,6 +79304,10 @@ export interface AccessApplicationsUpdateRequestOauthConfigurationSelfHostedAppl
 export type AccessApplicationsUpdateRequestOauthConfigurationSelfHostedApplicationGrant =
   AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsGrant;
 export interface AccessApplicationsUpdateRequestOauthConfigurationSelfHostedApplication {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDeviceAuthorization
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsUpdateRequestOauthConfigurationSelfHostedApplicationDynamicClientRegistration
@@ -80662,6 +80912,8 @@ export interface UpdateAccessApplicationForAccountRequest {
   skipAppLauncherLoginPage?: boolean | undefined;
   targetCriteria?: AccessApplicationsUpdateRequestTargetCriteria | undefined;
 }
+export type AccessApplicationsUpdateResultEndUserApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsUpdateResultEndUserApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsUpdateResultEndUserApplicationOauthConfigurationDynamicClientRegistration {
@@ -80680,6 +80932,11 @@ export interface AccessApplicationsUpdateResultEndUserApplicationOauthConfigurat
 export type AccessApplicationsUpdateResultEndUserApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsUpdateResultEndUserApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsUpdateResultEndUserApplicationOauthConfigurationDynamicClientRegistration
@@ -81092,6 +81349,8 @@ export interface AccessApplicationsUpdateResultSelfHostedApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsUpdateResultSelfHostedApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsUpdateResultSelfHostedApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsUpdateResultSelfHostedApplicationOauthConfigurationDynamicClientRegistration {
@@ -81110,6 +81369,11 @@ export interface AccessApplicationsUpdateResultSelfHostedApplicationOauthConfigu
 export type AccessApplicationsUpdateResultSelfHostedApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsUpdateResultSelfHostedApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsUpdateResultSelfHostedApplicationOauthConfigurationDynamicClientRegistration
@@ -83083,6 +83347,8 @@ export interface AccessApplicationsUpdateResultBrowserSSHApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsUpdateResultBrowserSSHApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsUpdateResultBrowserSSHApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsUpdateResultBrowserSSHApplicationOauthConfigurationDynamicClientRegistration {
@@ -83101,6 +83367,11 @@ export interface AccessApplicationsUpdateResultBrowserSSHApplicationOauthConfigu
 export type AccessApplicationsUpdateResultBrowserSSHApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsUpdateResultBrowserSSHApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsUpdateResultBrowserSSHApplicationOauthConfigurationDynamicClientRegistration
@@ -84146,6 +84417,8 @@ export interface AccessApplicationsUpdateResultBrowserVNCApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsUpdateResultBrowserVNCApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsUpdateResultBrowserVNCApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsUpdateResultBrowserVNCApplicationOauthConfigurationDynamicClientRegistration {
@@ -84164,6 +84437,11 @@ export interface AccessApplicationsUpdateResultBrowserVNCApplicationOauthConfigu
 export type AccessApplicationsUpdateResultBrowserVNCApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsUpdateResultBrowserVNCApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsUpdateResultBrowserVNCApplicationOauthConfigurationDynamicClientRegistration
@@ -89061,6 +89339,8 @@ export interface AccessApplicationsUpdateResultBrowserRDPApplicationMfaConfig {
   /** Defines the duration of an MFA session. Must be in minutes (m) or hours (h). Minimum: 0m. Maximum: 720h (30 days). Examples:`5m` or `24h`. */
   sessionDuration?: string | null | undefined;
 }
+export type AccessApplicationsUpdateResultBrowserRDPApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsUpdateResultBrowserRDPApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsUpdateResultBrowserRDPApplicationOauthConfigurationDynamicClientRegistration {
@@ -89079,6 +89359,11 @@ export interface AccessApplicationsUpdateResultBrowserRDPApplicationOauthConfigu
 export type AccessApplicationsUpdateResultBrowserRDPApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsUpdateResultBrowserRDPApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsUpdateResultBrowserRDPApplicationOauthConfigurationDynamicClientRegistration
@@ -90065,6 +90350,8 @@ export type AccessApplicationsUpdateResultMcpServerApplicationDestinationsItem =
   | AccessApplicationsUpdateResultMcpServerApplicationDestinationsItemAllPreviewWorkersDestination;
 export type AccessApplicationsUpdateResultMcpServerApplicationDestinationsList =
   Array<AccessApplicationsUpdateResultMcpServerApplicationDestinationsItem>;
+export type AccessApplicationsUpdateResultMcpServerApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsUpdateResultMcpServerApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsUpdateResultMcpServerApplicationOauthConfigurationDynamicClientRegistration {
@@ -90083,6 +90370,11 @@ export interface AccessApplicationsUpdateResultMcpServerApplicationOauthConfigur
 export type AccessApplicationsUpdateResultMcpServerApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsUpdateResultMcpServerApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsUpdateResultMcpServerApplicationOauthConfigurationDynamicClientRegistration
@@ -91038,6 +91330,8 @@ export type AccessApplicationsUpdateResultMcpServerPortalApplicationDestinations
   | AccessApplicationsUpdateResultMcpServerPortalApplicationDestinationsItemAllPreviewWorkersDestination;
 export type AccessApplicationsUpdateResultMcpServerPortalApplicationDestinationsList =
   Array<AccessApplicationsUpdateResultMcpServerPortalApplicationDestinationsItem>;
+export type AccessApplicationsUpdateResultMcpServerPortalApplicationOauthConfigurationDeviceAuthorization =
+  AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization;
 export type AccessApplicationsUpdateResultMcpServerPortalApplicationOauthConfigurationDynamicClientRegistrationAllowedUrisList =
   Array<string>;
 export interface AccessApplicationsUpdateResultMcpServerPortalApplicationOauthConfigurationDynamicClientRegistration {
@@ -91056,6 +91350,11 @@ export interface AccessApplicationsUpdateResultMcpServerPortalApplicationOauthCo
 export type AccessApplicationsUpdateResultMcpServerPortalApplicationOauthConfigurationGrant =
   AccessApplicationsCreateResultEndUserApplicationOauthConfigurationGrant;
 export interface AccessApplicationsUpdateResultMcpServerPortalApplicationOauthConfiguration {
+  /** Settings for the OAuth 2.0 Device Authorization Grant ([RFC 8628](https://datatracker.ietf.org/doc/html/rfc8628)), which lets input-constrained devices and command-line tools obtain tokens by having the user approve the request on another device. */
+  deviceAuthorization?:
+    | AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization
+    | null
+    | undefined;
   /** Settings for OAuth dynamic client registration. */
   dynamicClientRegistration?:
     | AccessApplicationsUpdateResultMcpServerPortalApplicationOauthConfigurationDynamicClientRegistration
@@ -101271,8 +101570,8 @@ export const bulkPatchDlpEmailRules: API.OperationMethod<
   BulkPatchDlpEmailRulesError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18433, __c576, 1) as any as S.Schema<BulkPatchDlpEmailRulesRequest>,
-  output: __S(18437, __c576, 5) as any as S.Schema<BulkPatchDlpEmailRulesResponse>,
+  input: __S(18465, __c577, 1) as any as S.Schema<BulkPatchDlpEmailRulesRequest>,
+  output: __S(18469, __c577, 5) as any as S.Schema<BulkPatchDlpEmailRulesResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101291,8 +101590,8 @@ export const bulkPutAccessInfrastructureTargets: API.PaginatedOperationMethod<
   AccessInfrastructureTargetsBulkUpdateResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(18882, __c590, 2) as any as S.Schema<BulkPutAccessInfrastructureTargetsRequest>,
-    output: __S(18914, __c591, 2) as any as S.Schema<BulkPutAccessInfrastructureTargetsResponse>,
+    input: __S(18914, __c591, 2) as any as S.Schema<BulkPutAccessInfrastructureTargetsRequest>,
+    output: __S(18946, __c592, 2) as any as S.Schema<BulkPutAccessInfrastructureTargetsResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -101312,8 +101611,8 @@ export const casbPostureFindingsIgnore: API.OperationMethod<
   CasbPostureFindingsIgnoreError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19360, __c605, 0) as any as S.Schema<CasbPostureFindingsIgnoreRequest>,
-  output: __S(19392, __c606, 0) as any as S.Schema<CasbPostureFindingsIgnoreResponse>,
+  input: __S(19392, __c606, 0) as any as S.Schema<CasbPostureFindingsIgnoreRequest>,
+  output: __S(19424, __c607, 0) as any as S.Schema<CasbPostureFindingsIgnoreResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101330,8 +101629,8 @@ export const casbPostureFindingsResetSeverity: API.OperationMethod<
   CasbPostureFindingsResetSeverityError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19872, __c621, 0) as any as S.Schema<CasbPostureFindingsResetSeverityRequest>,
-  output: __S(19392, __c606, 0) as any as S.Schema<CasbPostureFindingsResetSeverityResponse>,
+  input: __S(19904, __c622, 0) as any as S.Schema<CasbPostureFindingsResetSeverityRequest>,
+  output: __S(19424, __c607, 0) as any as S.Schema<CasbPostureFindingsResetSeverityResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101348,8 +101647,8 @@ export const casbPostureFindingsTuneSeverity: API.OperationMethod<
   CasbPostureFindingsTuneSeverityError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20224, __c632, 0) as any as S.Schema<CasbPostureFindingsTuneSeverityRequest>,
-  output: __S(19392, __c606, 0) as any as S.Schema<CasbPostureFindingsTuneSeverityResponse>,
+  input: __S(20256, __c633, 0) as any as S.Schema<CasbPostureFindingsTuneSeverityRequest>,
+  output: __S(19424, __c607, 0) as any as S.Schema<CasbPostureFindingsTuneSeverityResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101366,8 +101665,8 @@ export const casbPostureFindingsUnignore: API.OperationMethod<
   CasbPostureFindingsUnignoreError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20576, __c643, 0) as any as S.Schema<CasbPostureFindingsUnignoreRequest>,
-  output: __S(19392, __c606, 0) as any as S.Schema<CasbPostureFindingsUnignoreResponse>,
+  input: __S(20608, __c644, 0) as any as S.Schema<CasbPostureFindingsUnignoreRequest>,
+  output: __S(19424, __c607, 0) as any as S.Schema<CasbPostureFindingsUnignoreResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101384,8 +101683,8 @@ export const casbPostureWebhooksEvaluate: API.OperationMethod<
   CasbPostureWebhooksEvaluateError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20928, __c654, 0) as any as S.Schema<CasbPostureWebhooksEvaluateRequest>,
-  output: __S(20960, __c655, 0) as any as S.Schema<CasbPostureWebhooksEvaluateResponse>,
+  input: __S(20960, __c655, 0) as any as S.Schema<CasbPostureWebhooksEvaluateRequest>,
+  output: __S(20992, __c656, 0) as any as S.Schema<CasbPostureWebhooksEvaluateResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101402,8 +101701,8 @@ export const casbPostureWebhooksEvaluateExisting: API.OperationMethod<
   CasbPostureWebhooksEvaluateExistingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21408, __c669, 0) as any as S.Schema<CasbPostureWebhooksEvaluateExistingRequest>,
-  output: __S(20960, __c655, 0) as any as S.Schema<CasbPostureWebhooksEvaluateExistingResponse>,
+  input: __S(21440, __c670, 0) as any as S.Schema<CasbPostureWebhooksEvaluateExistingRequest>,
+  output: __S(20992, __c656, 0) as any as S.Schema<CasbPostureWebhooksEvaluateExistingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101423,8 +101722,8 @@ export const createAccessAiControlMcpPortal: API.OperationMethod<
   CreateAccessAiControlMcpPortalError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21792, __c681, 0) as any as S.Schema<CreateAccessAiControlMcpPortalRequest>,
-  output: __S(21856, __c683, 0) as any as S.Schema<CreateAccessAiControlMcpPortalResponse>,
+  input: __S(21824, __c682, 0) as any as S.Schema<CreateAccessAiControlMcpPortalRequest>,
+  output: __S(21888, __c684, 0) as any as S.Schema<CreateAccessAiControlMcpPortalResponse>,
   errors: [McpPortalHostnameInUse, Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101441,8 +101740,8 @@ export const createAccessAiControlMcpServer: API.OperationMethod<
   CreateAccessAiControlMcpServerError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22336, __c698, 0) as any as S.Schema<CreateAccessAiControlMcpServerRequest>,
-  output: __S(22400, __c700, 0) as any as S.Schema<CreateAccessAiControlMcpServerResponse>,
+  input: __S(22368, __c699, 0) as any as S.Schema<CreateAccessAiControlMcpServerRequest>,
+  output: __S(22432, __c701, 0) as any as S.Schema<CreateAccessAiControlMcpServerResponse>,
   errors: [Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101459,8 +101758,8 @@ export const createAccessApplicationCaForAccount: API.OperationMethod<
   CreateAccessApplicationCaForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22752, __c711, 0) as any as S.Schema<CreateAccessApplicationCaForAccountRequest>,
-  output: __S(22784, __c712, 0) as any as S.Schema<CreateAccessApplicationCaResponse>,
+  input: __S(22784, __c712, 0) as any as S.Schema<CreateAccessApplicationCaForAccountRequest>,
+  output: __S(22816, __c713, 0) as any as S.Schema<CreateAccessApplicationCaResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101477,8 +101776,8 @@ export const createAccessApplicationCaForZone: API.OperationMethod<
   CreateAccessApplicationCaForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23168, __c724, 0) as any as S.Schema<CreateAccessApplicationCaForZoneRequest>,
-  output: __S(22784, __c712, 0) as any as S.Schema<CreateAccessApplicationCaResponse>,
+  input: __S(23200, __c725, 0) as any as S.Schema<CreateAccessApplicationCaForZoneRequest>,
+  output: __S(22816, __c713, 0) as any as S.Schema<CreateAccessApplicationCaResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101498,8 +101797,8 @@ export const createAccessApplicationForAccount: API.OperationMethod<
   CreateAccessApplicationForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23553, __c736, 1) as any as S.Schema<CreateAccessApplicationForAccountRequest>,
-  output: __S(23592, __c737, 8) as any as S.Schema<CreateAccessApplicationResponse>,
+  input: __S(23585, __c737, 1) as any as S.Schema<CreateAccessApplicationForAccountRequest>,
+  output: __S(23624, __c738, 8) as any as S.Schema<CreateAccessApplicationResponse>,
   errors: [AccessReferenceNotFound, AccessDestinationConflict],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101516,8 +101815,8 @@ export const createAccessApplicationForZone: API.OperationMethod<
   CreateAccessApplicationForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24033, __c751, 1) as any as S.Schema<CreateAccessApplicationForZoneRequest>,
-  output: __S(23592, __c737, 8) as any as S.Schema<CreateAccessApplicationResponse>,
+  input: __S(24065, __c752, 1) as any as S.Schema<CreateAccessApplicationForZoneRequest>,
+  output: __S(23624, __c738, 8) as any as S.Schema<CreateAccessApplicationResponse>,
   errors: [AccessReferenceNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101534,8 +101833,8 @@ export const createAccessApplicationPolicyForAccount: API.OperationMethod<
   CreateAccessApplicationPolicyForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24066, __c752, 2) as any as S.Schema<CreateAccessApplicationPolicyForAccountRequest>,
-  output: __S(24068, __c752, 4) as any as S.Schema<CreateAccessApplicationPolicyForAccountResponse>,
+  input: __S(24098, __c753, 2) as any as S.Schema<CreateAccessApplicationPolicyForAccountRequest>,
+  output: __S(24100, __c753, 4) as any as S.Schema<CreateAccessApplicationPolicyForAccountResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101552,8 +101851,8 @@ export const createAccessApplicationPolicyForZone: API.OperationMethod<
   CreateAccessApplicationPolicyForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24162, __c755, 2) as any as S.Schema<CreateAccessApplicationPolicyForZoneRequest>,
-  output: __S(24164, __c755, 4) as any as S.Schema<CreateAccessApplicationPolicyForZoneResponse>,
+  input: __S(24194, __c756, 2) as any as S.Schema<CreateAccessApplicationPolicyForZoneRequest>,
+  output: __S(24196, __c756, 4) as any as S.Schema<CreateAccessApplicationPolicyForZoneResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101570,8 +101869,8 @@ export const createAccessApplicationPolicyTest: API.OperationMethod<
   CreateAccessApplicationPolicyTestError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24194, __c756, 2) as any as S.Schema<CreateAccessApplicationPolicyTestRequest>,
-  output: __S(24195, __c756, 3) as any as S.Schema<CreateAccessApplicationPolicyTestResponse>,
+  input: __S(24226, __c757, 2) as any as S.Schema<CreateAccessApplicationPolicyTestRequest>,
+  output: __S(24227, __c757, 3) as any as S.Schema<CreateAccessApplicationPolicyTestResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101588,8 +101887,8 @@ export const createAccessBookmark: API.OperationMethod<
   CreateAccessBookmarkError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24224, __c757, 0) as any as S.Schema<CreateAccessBookmarkRequest>,
-  output: __S(24256, __c758, 0) as any as S.Schema<CreateAccessBookmarkResponse>,
+  input: __S(24256, __c758, 0) as any as S.Schema<CreateAccessBookmarkRequest>,
+  output: __S(24288, __c759, 0) as any as S.Schema<CreateAccessBookmarkResponse>,
   errors: [AccessBookmarkNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101608,8 +101907,8 @@ export const createAccessCertificateForAccount: API.OperationMethod<
   CreateAccessCertificateForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24288, __c759, 0) as any as S.Schema<CreateAccessCertificateForAccountRequest>,
-  output: __S(24320, __c760, 0) as any as S.Schema<CreateAccessCertificateResponse>,
+  input: __S(24320, __c760, 0) as any as S.Schema<CreateAccessCertificateForAccountRequest>,
+  output: __S(24352, __c761, 0) as any as S.Schema<CreateAccessCertificateResponse>,
   errors: [AccessCertificateQuotaExceeded],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101628,8 +101927,8 @@ export const createAccessCertificateForZone: API.OperationMethod<
   CreateAccessCertificateForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24352, __c761, 0) as any as S.Schema<CreateAccessCertificateForZoneRequest>,
-  output: __S(24320, __c760, 0) as any as S.Schema<CreateAccessCertificateResponse>,
+  input: __S(24384, __c762, 0) as any as S.Schema<CreateAccessCertificateForZoneRequest>,
+  output: __S(24352, __c761, 0) as any as S.Schema<CreateAccessCertificateResponse>,
   errors: [AccessCertificateQuotaExceeded],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101646,8 +101945,8 @@ export const createAccessCustomPage: API.OperationMethod<
   CreateAccessCustomPageError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24384, __c762, 0) as any as S.Schema<CreateAccessCustomPageRequest>,
-  output: __S(24448, __c764, 0) as any as S.Schema<CreateAccessCustomPageResponse>,
+  input: __S(24416, __c763, 0) as any as S.Schema<CreateAccessCustomPageRequest>,
+  output: __S(24480, __c765, 0) as any as S.Schema<CreateAccessCustomPageResponse>,
   errors: [AccessCustomPagesNotEntitled],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101664,8 +101963,8 @@ export const createAccessGatewayCa: API.OperationMethod<
   CreateAccessGatewayCaError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24480, __c765, 0) as any as S.Schema<CreateAccessGatewayCaRequest>,
-  output: __S(24481, __c765, 1) as any as S.Schema<CreateAccessGatewayCaResponse>,
+  input: __S(24512, __c766, 0) as any as S.Schema<CreateAccessGatewayCaRequest>,
+  output: __S(24513, __c766, 1) as any as S.Schema<CreateAccessGatewayCaResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101682,8 +101981,8 @@ export const createAccessGroupForAccount: API.OperationMethod<
   CreateAccessGroupForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24512, __c766, 0) as any as S.Schema<CreateAccessGroupForAccountRequest>,
-  output: __S(24552, __c767, 8) as any as S.Schema<CreateAccessGroupResponse>,
+  input: __S(24544, __c767, 0) as any as S.Schema<CreateAccessGroupForAccountRequest>,
+  output: __S(24584, __c768, 8) as any as S.Schema<CreateAccessGroupResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101700,8 +101999,8 @@ export const createAccessGroupForZone: API.OperationMethod<
   CreateAccessGroupForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24576, __c768, 0) as any as S.Schema<CreateAccessGroupForZoneRequest>,
-  output: __S(24552, __c767, 8) as any as S.Schema<CreateAccessGroupResponse>,
+  input: __S(24608, __c769, 0) as any as S.Schema<CreateAccessGroupForZoneRequest>,
+  output: __S(24584, __c768, 8) as any as S.Schema<CreateAccessGroupResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101718,8 +102017,8 @@ export const createAccessIdpFederationGrant: API.OperationMethod<
   CreateAccessIdpFederationGrantError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24608, __c769, 0) as any as S.Schema<CreateAccessIdpFederationGrantRequest>,
-  output: __S(24640, __c770, 0) as any as S.Schema<CreateAccessIdpFederationGrantResponse>,
+  input: __S(24640, __c770, 0) as any as S.Schema<CreateAccessIdpFederationGrantRequest>,
+  output: __S(24672, __c771, 0) as any as S.Schema<CreateAccessIdpFederationGrantResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101736,8 +102035,8 @@ export const createAccessInfrastructureTarget: API.OperationMethod<
   CreateAccessInfrastructureTargetError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24672, __c771, 0) as any as S.Schema<CreateAccessInfrastructureTargetRequest>,
-  output: __S(24704, __c772, 0) as any as S.Schema<CreateAccessInfrastructureTargetResponse>,
+  input: __S(24704, __c772, 0) as any as S.Schema<CreateAccessInfrastructureTargetRequest>,
+  output: __S(24736, __c773, 0) as any as S.Schema<CreateAccessInfrastructureTargetResponse>,
   errors: [Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101754,8 +102053,8 @@ export const createAccessPolicy: API.OperationMethod<
   CreateAccessPolicyError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24738, __c773, 2) as any as S.Schema<CreateAccessPolicyRequest>,
-  output: __S(24745, __c773, 9) as any as S.Schema<CreateAccessPolicyResponse>,
+  input: __S(24770, __c774, 2) as any as S.Schema<CreateAccessPolicyRequest>,
+  output: __S(24777, __c774, 9) as any as S.Schema<CreateAccessPolicyResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101772,8 +102071,8 @@ export const createAccessServiceTokenForAccount: API.OperationMethod<
   CreateAccessServiceTokenForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24832, __c776, 0) as any as S.Schema<CreateAccessServiceTokenForAccountRequest>,
-  output: __S(24864, __c777, 0) as any as S.Schema<CreateAccessServiceTokenResponse>,
+  input: __S(24864, __c777, 0) as any as S.Schema<CreateAccessServiceTokenForAccountRequest>,
+  output: __S(24896, __c778, 0) as any as S.Schema<CreateAccessServiceTokenResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101790,8 +102089,8 @@ export const createAccessServiceTokenForZone: API.OperationMethod<
   CreateAccessServiceTokenForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24896, __c778, 0) as any as S.Schema<CreateAccessServiceTokenForZoneRequest>,
-  output: __S(24864, __c777, 0) as any as S.Schema<CreateAccessServiceTokenResponse>,
+  input: __S(24928, __c779, 0) as any as S.Schema<CreateAccessServiceTokenForZoneRequest>,
+  output: __S(24896, __c778, 0) as any as S.Schema<CreateAccessServiceTokenResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101808,8 +102107,8 @@ export const createAccessTag: API.OperationMethod<
   CreateAccessTagError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24928, __c779, 0) as any as S.Schema<CreateAccessTagRequest>,
-  output: __S(24960, __c780, 0) as any as S.Schema<CreateAccessTagResponse>,
+  input: __S(24960, __c780, 0) as any as S.Schema<CreateAccessTagRequest>,
+  output: __S(24992, __c781, 0) as any as S.Schema<CreateAccessTagResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101826,8 +102125,8 @@ export const createAccessUser: API.OperationMethod<
   CreateAccessUserError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24992, __c781, 0) as any as S.Schema<CreateAccessUserRequest>,
-  output: __S(25024, __c782, 0) as any as S.Schema<CreateAccessUserResponse>,
+  input: __S(25024, __c782, 0) as any as S.Schema<CreateAccessUserRequest>,
+  output: __S(25056, __c783, 0) as any as S.Schema<CreateAccessUserResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101844,8 +102143,8 @@ export const createAccessUserPopulation: API.OperationMethod<
   CreateAccessUserPopulationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25056, __c783, 0) as any as S.Schema<CreateAccessUserPopulationRequest>,
-  output: __S(25088, __c784, 0) as any as S.Schema<CreateAccessUserPopulationResponse>,
+  input: __S(25088, __c784, 0) as any as S.Schema<CreateAccessUserPopulationRequest>,
+  output: __S(25120, __c785, 0) as any as S.Schema<CreateAccessUserPopulationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101862,8 +102161,8 @@ export const createAccessUserPopulationsUser: API.OperationMethod<
   CreateAccessUserPopulationsUserError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25120, __c785, 0) as any as S.Schema<CreateAccessUserPopulationsUserRequest>,
-  output: __S(25216, __c788, 0) as any as S.Schema<CreateAccessUserPopulationsUserResponse>,
+  input: __S(25152, __c786, 0) as any as S.Schema<CreateAccessUserPopulationsUserRequest>,
+  output: __S(25248, __c789, 0) as any as S.Schema<CreateAccessUserPopulationsUserResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101880,8 +102179,8 @@ export const createCasbIntegration: API.OperationMethod<
   CreateCasbIntegrationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25280, __c790, 0) as any as S.Schema<CreateCasbIntegrationRequest>,
-  output: __S(25345, __c792, 1) as any as S.Schema<CreateCasbIntegrationResponse>,
+  input: __S(25312, __c791, 0) as any as S.Schema<CreateCasbIntegrationRequest>,
+  output: __S(25377, __c793, 1) as any as S.Schema<CreateCasbIntegrationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101898,8 +102197,8 @@ export const createCasbPostureFindingType: API.OperationMethod<
   CreateCasbPostureFindingTypeError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25376, __c793, 0) as any as S.Schema<CreateCasbPostureFindingTypeRequest>,
-  output: __S(25408, __c794, 0) as any as S.Schema<CreateCasbPostureFindingTypeResponse>,
+  input: __S(25408, __c794, 0) as any as S.Schema<CreateCasbPostureFindingTypeRequest>,
+  output: __S(25440, __c795, 0) as any as S.Schema<CreateCasbPostureFindingTypeResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101916,8 +102215,8 @@ export const createCasbPosturePolicy: API.OperationMethod<
   CreateCasbPosturePolicyError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25440, __c795, 0) as any as S.Schema<CreateCasbPosturePolicyRequest>,
-  output: __S(25504, __c797, 0) as any as S.Schema<CreateCasbPosturePolicyResponse>,
+  input: __S(25472, __c796, 0) as any as S.Schema<CreateCasbPosturePolicyRequest>,
+  output: __S(25536, __c798, 0) as any as S.Schema<CreateCasbPosturePolicyResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101934,8 +102233,8 @@ export const createCasbPostureRemediationsJob: API.OperationMethod<
   CreateCasbPostureRemediationsJobError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25568, __c799, 0) as any as S.Schema<CreateCasbPostureRemediationsJobRequest>,
-  output: __S(25577, __c799, 9) as any as S.Schema<CreateCasbPostureRemediationsJobResponse>,
+  input: __S(25600, __c800, 0) as any as S.Schema<CreateCasbPostureRemediationsJobRequest>,
+  output: __S(25609, __c800, 9) as any as S.Schema<CreateCasbPostureRemediationsJobResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101952,8 +102251,8 @@ export const createCasbPostureWebhook: API.OperationMethod<
   CreateCasbPostureWebhookError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25632, __c801, 0) as any as S.Schema<CreateCasbPostureWebhookRequest>,
-  output: __S(25696, __c803, 0) as any as S.Schema<CreateCasbPostureWebhookResponse>,
+  input: __S(25664, __c802, 0) as any as S.Schema<CreateCasbPostureWebhookRequest>,
+  output: __S(25728, __c804, 0) as any as S.Schema<CreateCasbPostureWebhookResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101970,8 +102269,8 @@ export const createCasbPostureWebhooksJob: API.OperationMethod<
   CreateCasbPostureWebhooksJobError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25728, __c804, 0) as any as S.Schema<CreateCasbPostureWebhooksJobRequest>,
-  output: __S(25734, __c804, 6) as any as S.Schema<CreateCasbPostureWebhooksJobResponse>,
+  input: __S(25760, __c805, 0) as any as S.Schema<CreateCasbPostureWebhooksJobRequest>,
+  output: __S(25766, __c805, 6) as any as S.Schema<CreateCasbPostureWebhooksJobResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -101988,8 +102287,8 @@ export const createCwsBasicAuthCredentials: API.OperationMethod<
   CreateCwsBasicAuthCredentialsError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25760, __c805, 0) as any as S.Schema<CreateCwsBasicAuthCredentialsRequest>,
-  output: __S(25792, __c806, 0) as any as S.Schema<CreateCwsBasicAuthCredentialsResponse>,
+  input: __S(25792, __c806, 0) as any as S.Schema<CreateCwsBasicAuthCredentialsRequest>,
+  output: __S(25824, __c807, 0) as any as S.Schema<CreateCwsBasicAuthCredentialsResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -102006,8 +102305,8 @@ export const createCwsBasicAuthCredentialsSecret: API.OperationMethod<
   CreateCwsBasicAuthCredentialsSecretError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25824, __c807, 0) as any as S.Schema<CreateCwsBasicAuthCredentialsSecretRequest>,
-  output: __S(25856, __c808, 0) as any as S.Schema<CreateCwsBasicAuthCredentialsSecretResponse>,
+  input: __S(25856, __c808, 0) as any as S.Schema<CreateCwsBasicAuthCredentialsSecretRequest>,
+  output: __S(25888, __c809, 0) as any as S.Schema<CreateCwsBasicAuthCredentialsSecretResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -102024,8 +102323,8 @@ export const createCwsDeployment: API.OperationMethod<
   CreateCwsDeploymentError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25888, __c809, 0) as any as S.Schema<CreateCwsDeploymentRequest>,
-  output: __S(25920, __c810, 0) as any as S.Schema<CreateCwsDeploymentResponse>,
+  input: __S(25920, __c810, 0) as any as S.Schema<CreateCwsDeploymentRequest>,
+  output: __S(25952, __c811, 0) as any as S.Schema<CreateCwsDeploymentResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -102042,8 +102341,8 @@ export const createCwsDomainAcl: API.OperationMethod<
   CreateCwsDomainAclError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(25952, __c811, 0) as any as S.Schema<CreateCwsDomainAclRequest>,
-  output: __S(26016, __c813, 0) as any as S.Schema<CreateCwsDomainAclResponse>,
+  input: __S(25984, __c812, 0) as any as S.Schema<CreateCwsDomainAclRequest>,
+  output: __S(26048, __c814, 0) as any as S.Schema<CreateCwsDomainAclResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -102060,8 +102359,8 @@ export const createCwsPolicy: API.OperationMethod<
   CreateCwsPolicyError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(26048, __c814, 0) as any as S.Schema<CreateCwsPolicyRequest>,
-  output: __S(26080, __c815, 0) as any as S.Schema<CreateCwsPolicyResponse>,
+  input: __S(26080, __c815, 0) as any as S.Schema<CreateCwsPolicyRequest>,
+  output: __S(26112, __c816, 0) as any as S.Schema<CreateCwsPolicyResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -102078,8 +102377,8 @@ export const createCwsPolicySet: API.OperationMethod<
   CreateCwsPolicySetError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(26112, __c816, 0) as any as S.Schema<CreateCwsPolicySetRequest>,
-  output: __S(26176, __c818, 0) as any as S.Schema<CreateCwsPolicySetResponse>,
+  input: __S(26144, __c817, 0) as any as S.Schema<CreateCwsPolicySetRequest>,
+  output: __S(26208, __c819, 0) as any as S.Schema<CreateCwsPolicySetResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -102096,8 +102395,8 @@ export const createCwsRegoMetadata: API.OperationMethod<
   CreateCwsRegoMetadataError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(26240, __c820, 0) as any as S.Schema<CreateCwsRegoMetadataRequest>,
-  output: __S(26272, __c821, 0) as any as S.Schema<CreateCwsRegoMetadataResponse>,
+  input: __S(26272, __c821, 0) as any as S.Schema<CreateCwsRegoMetadataRequest>,
+  output: __S(26304, __c822, 0) as any as S.Schema<CreateCwsRegoMetadataResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -102114,8 +102413,8 @@ export const createCwsRegoModule: API.OperationMethod<
   CreateCwsRegoModuleError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(26304, __c822, 0) as any as S.Schema<CreateCwsRegoModuleRequest>,
-  output: __S(26336, __c823, 0) as any as S.Schema<CreateCwsRegoModuleResponse>,
+  input: __S(26336, __c823, 0) as any as S.Schema<CreateCwsRegoModuleRequest>,
+  output: __S(26368, __c824, 0) as any as S.Schema<CreateCwsRegoModuleResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -103212,7 +103511,7 @@ export const deleteAccessAiControlMcpServer: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4288, __c134, 0) as any as S.Schema<DeleteAccessAiControlMcpServerRequest>,
-  output: __S(22400, __c700, 0) as any as S.Schema<DeleteAccessAiControlMcpServerResponse>,
+  output: __S(22432, __c701, 0) as any as S.Schema<DeleteAccessAiControlMcpServerResponse>,
   errors: [McpServerNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -104952,7 +105251,7 @@ export const getAccessApplicationCaForAccount: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7744, __c242, 0) as any as S.Schema<GetAccessApplicationCaForAccountRequest>,
-  output: __S(22784, __c712, 0) as any as S.Schema<GetAccessApplicationCaResponse>,
+  output: __S(22816, __c713, 0) as any as S.Schema<GetAccessApplicationCaResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -104970,7 +105269,7 @@ export const getAccessApplicationCaForZone: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(7776, __c243, 0) as any as S.Schema<GetAccessApplicationCaForZoneRequest>,
-  output: __S(22784, __c712, 0) as any as S.Schema<GetAccessApplicationCaResponse>,
+  output: __S(22816, __c713, 0) as any as S.Schema<GetAccessApplicationCaResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105081,7 +105380,7 @@ export const getAccessBookmark: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8000, __c250, 0) as any as S.Schema<GetAccessBookmarkRequest>,
-  output: __S(24256, __c758, 0) as any as S.Schema<GetAccessBookmarkResponse>,
+  output: __S(24288, __c759, 0) as any as S.Schema<GetAccessBookmarkResponse>,
   errors: [AccessBookmarkNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105099,7 +105398,7 @@ export const getAccessCertificateForAccount: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8032, __c251, 0) as any as S.Schema<GetAccessCertificateForAccountRequest>,
-  output: __S(24320, __c760, 0) as any as S.Schema<GetAccessCertificateResponse>,
+  output: __S(24352, __c761, 0) as any as S.Schema<GetAccessCertificateResponse>,
   errors: [AccessCertificateNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105117,7 +105416,7 @@ export const getAccessCertificateForZone: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8064, __c252, 0) as any as S.Schema<GetAccessCertificateForZoneRequest>,
-  output: __S(24320, __c760, 0) as any as S.Schema<GetAccessCertificateResponse>,
+  output: __S(24352, __c761, 0) as any as S.Schema<GetAccessCertificateResponse>,
   errors: [AccessCertificateNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105235,7 +105534,7 @@ export const getAccessIdpFederationGrant: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8320, __c260, 0) as any as S.Schema<GetAccessIdpFederationGrantRequest>,
-  output: __S(24640, __c770, 0) as any as S.Schema<GetAccessIdpFederationGrantResponse>,
+  output: __S(24672, __c771, 0) as any as S.Schema<GetAccessIdpFederationGrantResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105253,7 +105552,7 @@ export const getAccessInfrastructureTarget: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8352, __c261, 0) as any as S.Schema<GetAccessInfrastructureTargetRequest>,
-  output: __S(24704, __c772, 0) as any as S.Schema<GetAccessInfrastructureTargetResponse>,
+  output: __S(24736, __c773, 0) as any as S.Schema<GetAccessInfrastructureTargetResponse>,
   errors: [TargetNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105379,7 +105678,7 @@ export const getAccessTag: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8640, __c270, 0) as any as S.Schema<GetAccessTagRequest>,
-  output: __S(24960, __c780, 0) as any as S.Schema<GetAccessTagResponse>,
+  output: __S(24992, __c781, 0) as any as S.Schema<GetAccessTagResponse>,
   errors: [AccessTagNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105397,7 +105696,7 @@ export const getAccessUser: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8672, __c271, 0) as any as S.Schema<GetAccessUserRequest>,
-  output: __S(25024, __c782, 0) as any as S.Schema<GetAccessUserResponse>,
+  output: __S(25056, __c783, 0) as any as S.Schema<GetAccessUserResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105451,7 +105750,7 @@ export const getAccessUserPopulation: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8832, __c276, 0) as any as S.Schema<GetAccessUserPopulationRequest>,
-  output: __S(25088, __c784, 0) as any as S.Schema<GetAccessUserPopulationResponse>,
+  output: __S(25120, __c785, 0) as any as S.Schema<GetAccessUserPopulationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105469,7 +105768,7 @@ export const getAccessUserPopulationsUser: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8864, __c277, 0) as any as S.Schema<GetAccessUserPopulationsUserRequest>,
-  output: __S(25216, __c788, 0) as any as S.Schema<GetAccessUserPopulationsUserResponse>,
+  output: __S(25248, __c789, 0) as any as S.Schema<GetAccessUserPopulationsUserResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105505,7 +105804,7 @@ export const getCasbIntegration: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(8960, __c280, 0) as any as S.Schema<GetCasbIntegrationRequest>,
-  output: __S(25345, __c792, 1) as any as S.Schema<GetCasbIntegrationResponse>,
+  output: __S(25377, __c793, 1) as any as S.Schema<GetCasbIntegrationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105559,7 +105858,7 @@ export const getCasbPostureFinding: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9056, __c283, 0) as any as S.Schema<GetCasbPostureFindingRequest>,
-  output: __S(19392, __c606, 0) as any as S.Schema<GetCasbPostureFindingResponse>,
+  output: __S(19424, __c607, 0) as any as S.Schema<GetCasbPostureFindingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105613,7 +105912,7 @@ export const getCasbPosturePolicy: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9152, __c286, 0) as any as S.Schema<GetCasbPosturePolicyRequest>,
-  output: __S(25504, __c797, 0) as any as S.Schema<GetCasbPosturePolicyResponse>,
+  output: __S(25536, __c798, 0) as any as S.Schema<GetCasbPosturePolicyResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105631,7 +105930,7 @@ export const getCasbPostureWebhook: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9184, __c287, 0) as any as S.Schema<GetCasbPostureWebhookRequest>,
-  output: __S(25696, __c803, 0) as any as S.Schema<GetCasbPostureWebhookResponse>,
+  output: __S(25728, __c804, 0) as any as S.Schema<GetCasbPostureWebhookResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105667,7 +105966,7 @@ export const getCwsBasicAuthCredentials: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9280, __c290, 0) as any as S.Schema<GetCwsBasicAuthCredentialsRequest>,
-  output: __S(25792, __c806, 0) as any as S.Schema<GetCwsBasicAuthCredentialsResponse>,
+  output: __S(25824, __c807, 0) as any as S.Schema<GetCwsBasicAuthCredentialsResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105685,7 +105984,7 @@ export const getCwsBasicAuthCredentialsSecret: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9312, __c291, 0) as any as S.Schema<GetCwsBasicAuthCredentialsSecretRequest>,
-  output: __S(25856, __c808, 0) as any as S.Schema<GetCwsBasicAuthCredentialsSecretResponse>,
+  output: __S(25888, __c809, 0) as any as S.Schema<GetCwsBasicAuthCredentialsSecretResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105703,7 +106002,7 @@ export const getCwsDeployment: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9344, __c292, 0) as any as S.Schema<GetCwsDeploymentRequest>,
-  output: __S(25920, __c810, 0) as any as S.Schema<GetCwsDeploymentResponse>,
+  output: __S(25952, __c811, 0) as any as S.Schema<GetCwsDeploymentResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105721,7 +106020,7 @@ export const getCwsDomainAcl: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9376, __c293, 0) as any as S.Schema<GetCwsDomainAclRequest>,
-  output: __S(26016, __c813, 0) as any as S.Schema<GetCwsDomainAclResponse>,
+  output: __S(26048, __c814, 0) as any as S.Schema<GetCwsDomainAclResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105739,7 +106038,7 @@ export const getCwsPolicy: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9408, __c294, 0) as any as S.Schema<GetCwsPolicyRequest>,
-  output: __S(26080, __c815, 0) as any as S.Schema<GetCwsPolicyResponse>,
+  output: __S(26112, __c816, 0) as any as S.Schema<GetCwsPolicyResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105757,7 +106056,7 @@ export const getCwsPolicySet: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9440, __c295, 0) as any as S.Schema<GetCwsPolicySetRequest>,
-  output: __S(26176, __c818, 0) as any as S.Schema<GetCwsPolicySetResponse>,
+  output: __S(26208, __c819, 0) as any as S.Schema<GetCwsPolicySetResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105775,7 +106074,7 @@ export const getCwsRegoMetadata: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9472, __c296, 0) as any as S.Schema<GetCwsRegoMetadataRequest>,
-  output: __S(26272, __c821, 0) as any as S.Schema<GetCwsRegoMetadataResponse>,
+  output: __S(26304, __c822, 0) as any as S.Schema<GetCwsRegoMetadataResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -105793,7 +106092,7 @@ export const getCwsRegoModule: API.OperationMethod<
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(9504, __c297, 0) as any as S.Schema<GetCwsRegoModuleRequest>,
-  output: __S(26336, __c823, 0) as any as S.Schema<GetCwsRegoModuleResponse>,
+  output: __S(26368, __c824, 0) as any as S.Schema<GetCwsRegoModuleResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -107295,7 +107594,7 @@ export const getResourceLibraryCategory: API.OperationMethod<
 }));
 
 export type GetRiskScoringError = CloudflareOpError;
-/** Gets the risk level, the last reset time, and the risk events of one user. The server reads risk events from at most 180 days before the current time, and after the last reset of the user. Returns 404 when the request reaches a server outside of the configured region of the account. */
+/** Gets the highest recorded risk level after the user's last reset, the reset time, and the user's event history. History can include events before the reset, up to 180 days ago. Returns 404 when the request reaches a server outside of the configured region of the account. */
 export const getRiskScoring: API.OperationMethod<
   GetRiskScoringRequest,
   GetRiskScoringResponse,
@@ -107370,7 +107669,7 @@ export const getRiskScoringIntegrationReference: API.OperationMethod<
 }));
 
 export type GetRiskScoringSummaryError = CloudflareOpError;
-/** Gets the users in an account that have risk events, with the highest risk level, the event count, and the time of the last event for each user. The server reads risk events from at most 180 days before the current time, and after the last reset of each user. Returns 404 when the request reaches a server outside of the configured region of the account. */
+/** Gets the users in an account that have risk events, with the highest recorded risk level, the event count, and the time of the last event for each user. The server reads risk events from at most 180 days before the current time, and after the last reset of each user. Returns 404 when the request reaches a server outside of the configured region of the account. */
 export const getRiskScoringSummary: API.OperationMethod<
   GetRiskScoringSummaryRequest,
   GetRiskScoringSummaryResponse,
@@ -108108,7 +108407,7 @@ export const listAccessInfrastructureTargets: API.PaginatedOperationMethod<
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
     input: __S(14112, __c441, 0) as any as S.Schema<ListAccessInfrastructureTargetsRequest>,
-    output: __S(18914, __c591, 2) as any as S.Schema<ListAccessInfrastructureTargetsResponse>,
+    output: __S(18946, __c592, 2) as any as S.Schema<ListAccessInfrastructureTargetsResponse>,
     errors: [Forbidden],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -110563,8 +110862,8 @@ export const patchDevicePolicyDefault: API.OperationMethod<
   PatchDevicePolicyDefaultError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18340, __c573, 4) as any as S.Schema<PatchDevicePolicyDefaultRequest>,
-  output: __S(18345, __c573, 9) as any as S.Schema<PatchDevicePolicyDefaultResponse>,
+  input: __S(18372, __c574, 4) as any as S.Schema<PatchDevicePolicyDefaultRequest>,
+  output: __S(18377, __c574, 9) as any as S.Schema<PatchDevicePolicyDefaultResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -110581,7 +110880,7 @@ export const patchDevicePolicyDefaultCertificate: API.OperationMethod<
   PatchDevicePolicyDefaultCertificateError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18368, __c574, 0) as any as S.Schema<PatchDevicePolicyDefaultCertificateRequest>,
+  input: __S(18400, __c575, 0) as any as S.Schema<PatchDevicePolicyDefaultCertificateRequest>,
   output: __S(10304, __c322, 0) as any as S.Schema<PatchDevicePolicyDefaultCertificateResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -110603,7 +110902,7 @@ export const patchDevicePostureIntegration: API.OperationMethod<
   PatchDevicePostureIntegrationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18400, __c575, 0) as any as S.Schema<PatchDevicePostureIntegrationRequest>,
+  input: __S(18432, __c576, 0) as any as S.Schema<PatchDevicePostureIntegrationRequest>,
   output: __S(992, __c31, 0) as any as S.Schema<PatchDevicePostureIntegrationResponse>,
   errors: [DevicePostureIntegrationNotFound, InvalidPostureIntegrationConfig, Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -110621,7 +110920,7 @@ export const patchDeviceSetting: API.OperationMethod<
   PatchDeviceSettingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18496, __c578, 0) as any as S.Schema<PatchDeviceSettingRequest>,
+  input: __S(18528, __c579, 0) as any as S.Schema<PatchDeviceSettingRequest>,
   output: __S(6048, __c189, 0) as any as S.Schema<PatchDeviceSettingResponse>,
   errors: [Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -110639,7 +110938,7 @@ export const patchDexRule: API.OperationMethod<
   PatchDexRuleError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18528, __c579, 0) as any as S.Schema<PatchDexRuleRequest>,
+  input: __S(18560, __c580, 0) as any as S.Schema<PatchDexRuleRequest>,
   output: __S(1280, __c40, 0) as any as S.Schema<PatchDexRuleResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -110657,7 +110956,7 @@ export const patchDlpSetting: API.OperationMethod<
   PatchDlpSettingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18560, __c580, 0) as any as S.Schema<PatchDlpSettingRequest>,
+  input: __S(18592, __c581, 0) as any as S.Schema<PatchDlpSettingRequest>,
   output: __S(6625, __c207, 1) as any as S.Schema<PatchDlpSettingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -110675,7 +110974,7 @@ export const patchGatewayConfiguration: API.OperationMethod<
   PatchGatewayConfigurationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18624, __c582, 0) as any as S.Schema<PatchGatewayConfigurationRequest>,
+  input: __S(18656, __c583, 0) as any as S.Schema<PatchGatewayConfigurationRequest>,
   output: __S(11852, __c370, 12) as any as S.Schema<PatchGatewayConfigurationResponse>,
   errors: [Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -110693,7 +110992,7 @@ export const patchGatewayList: API.OperationMethod<
   PatchGatewayListError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18688, __c584, 0) as any as S.Schema<PatchGatewayListRequest>,
+  input: __S(18720, __c585, 0) as any as S.Schema<PatchGatewayListRequest>,
   output: __S(11936, __c373, 0) as any as S.Schema<PatchGatewayListResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -110711,8 +111010,8 @@ export const patchGatewayProxyEndpoint: API.OperationMethod<
   PatchGatewayProxyEndpointError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18720, __c585, 0) as any as S.Schema<PatchGatewayProxyEndpointRequest>,
-  output: __S(18722, __c585, 2) as any as S.Schema<PatchGatewayProxyEndpointResponse>,
+  input: __S(18752, __c586, 0) as any as S.Schema<PatchGatewayProxyEndpointRequest>,
+  output: __S(18754, __c586, 2) as any as S.Schema<PatchGatewayProxyEndpointResponse>,
   errors: [ProxyEndpointNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -110733,7 +111032,7 @@ export const patchNetworkHostnameRoute: API.OperationMethod<
   PatchNetworkHostnameRouteError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18752, __c586, 0) as any as S.Schema<PatchNetworkHostnameRouteRequest>,
+  input: __S(18784, __c587, 0) as any as S.Schema<PatchNetworkHostnameRouteRequest>,
   output: __S(3360, __c105, 0) as any as S.Schema<PatchNetworkHostnameRouteResponse>,
   errors: [HostnameRouteNotFound, HostnameRouteAlreadyRouted, Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -110751,7 +111050,7 @@ export const patchNetworkRoute: API.OperationMethod<
   PatchNetworkRouteError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18784, __c587, 0) as any as S.Schema<PatchNetworkRouteRequest>,
+  input: __S(18816, __c588, 0) as any as S.Schema<PatchNetworkRouteRequest>,
   output: __S(3424, __c107, 0) as any as S.Schema<PatchNetworkRouteResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -110769,7 +111068,7 @@ export const patchNetworkRouteNetwork: API.OperationMethod<
   PatchNetworkRouteNetworkError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18816, __c588, 0) as any as S.Schema<PatchNetworkRouteNetworkRequest>,
+  input: __S(18848, __c589, 0) as any as S.Schema<PatchNetworkRouteNetworkRequest>,
   output: __S(3424, __c107, 0) as any as S.Schema<PatchNetworkRouteNetworkResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -110787,7 +111086,7 @@ export const patchNetworkSubnetCloudflareSource: API.OperationMethod<
   PatchNetworkSubnetCloudflareSourceError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(18848, __c589, 0) as any as S.Schema<PatchNetworkSubnetCloudflareSourceRequest>,
+  input: __S(18880, __c590, 0) as any as S.Schema<PatchNetworkSubnetCloudflareSourceRequest>,
   output: __S(3552, __c111, 0) as any as S.Schema<PatchNetworkSubnetCloudflareSourceResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -110805,7 +111104,7 @@ export const patchNetworkSubnetWarp: API.OperationMethod<
   PatchNetworkSubnetWarpError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19040, __c595, 0) as any as S.Schema<PatchNetworkSubnetWarpRequest>,
+  input: __S(19072, __c596, 0) as any as S.Schema<PatchNetworkSubnetWarpRequest>,
   output: __S(3552, __c111, 0) as any as S.Schema<PatchNetworkSubnetWarpResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -110823,7 +111122,7 @@ export const patchNetworkVirtualNetwork: API.OperationMethod<
   PatchNetworkVirtualNetworkError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19072, __c596, 0) as any as S.Schema<PatchNetworkVirtualNetworkRequest>,
+  input: __S(19104, __c597, 0) as any as S.Schema<PatchNetworkVirtualNetworkRequest>,
   output: __S(3616, __c113, 0) as any as S.Schema<PatchNetworkVirtualNetworkResponse>,
   errors: [VirtualNetworkNotFound],
   serviceErrors: CloudflareServiceErrors,
@@ -110843,8 +111142,8 @@ export const patchSeat: API.PaginatedOperationMethod<
   SeatsEditResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(19106, __c597, 2) as any as S.Schema<PatchSeatRequest>,
-    output: __S(19109, __c597, 5) as any as S.Schema<PatchSeatResponse>,
+    input: __S(19138, __c598, 2) as any as S.Schema<PatchSeatRequest>,
+    output: __S(19141, __c598, 5) as any as S.Schema<PatchSeatResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -110864,7 +111163,7 @@ export const patchTunnelCloudflared: API.OperationMethod<
   PatchTunnelCloudflaredError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19136, __c598, 0) as any as S.Schema<PatchTunnelCloudflaredRequest>,
+  input: __S(19168, __c599, 0) as any as S.Schema<PatchTunnelCloudflaredRequest>,
   output: __S(3968, __c124, 0) as any as S.Schema<PatchTunnelCloudflaredResponse>,
   errors: [TunnelNotFound, DuplicateTunnelName],
   serviceErrors: CloudflareServiceErrors,
@@ -110886,7 +111185,7 @@ export const patchTunnelWarpConnector: API.OperationMethod<
   PatchTunnelWarpConnectorError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19168, __c599, 0) as any as S.Schema<PatchTunnelWarpConnectorRequest>,
+  input: __S(19200, __c600, 0) as any as S.Schema<PatchTunnelWarpConnectorRequest>,
   output: __S(4096, __c128, 0) as any as S.Schema<PatchTunnelWarpConnectorResponse>,
   errors: [TunnelNotFound, DuplicateTunnelName, Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -110904,8 +111203,8 @@ export const pauseCasbIntegration: API.OperationMethod<
   PauseCasbIntegrationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19200, __c600, 0) as any as S.Schema<PauseCasbIntegrationRequest>,
-  output: __S(25345, __c792, 1) as any as S.Schema<PauseCasbIntegrationResponse>,
+  input: __S(19232, __c601, 0) as any as S.Schema<PauseCasbIntegrationRequest>,
+  output: __S(25377, __c793, 1) as any as S.Schema<PauseCasbIntegrationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -110922,7 +111221,7 @@ export const putAccessApplicationSettingForAccount: API.OperationMethod<
   PutAccessApplicationSettingForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19232, __c601, 0) as any as S.Schema<PutAccessApplicationSettingForAccountRequest>,
+  input: __S(19264, __c602, 0) as any as S.Schema<PutAccessApplicationSettingForAccountRequest>,
   output: __S(18144, __c567, 0) as any as S.Schema<PutAccessApplicationSettingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -110940,7 +111239,7 @@ export const putAccessApplicationSettingForZone: API.OperationMethod<
   PutAccessApplicationSettingForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19264, __c602, 0) as any as S.Schema<PutAccessApplicationSettingForZoneRequest>,
+  input: __S(19296, __c603, 0) as any as S.Schema<PutAccessApplicationSettingForZoneRequest>,
   output: __S(18144, __c567, 0) as any as S.Schema<PutAccessApplicationSettingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -110960,7 +111259,7 @@ export const putAccessCertificateSettingForAccount: API.PaginatedOperationMethod
   AccessCertificatesSettingsGetResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(19296, __c603, 0) as any as S.Schema<PutAccessCertificateSettingForAccountRequest>,
+    input: __S(19328, __c604, 0) as any as S.Schema<PutAccessCertificateSettingForAccountRequest>,
     output: __S(8130, __c254, 2) as any as S.Schema<PutAccessCertificateSettingResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
@@ -110983,7 +111282,7 @@ export const putAccessCertificateSettingForZone: API.PaginatedOperationMethod<
   AccessCertificatesSettingsGetResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(19328, __c604, 0) as any as S.Schema<PutAccessCertificateSettingForZoneRequest>,
+    input: __S(19360, __c605, 0) as any as S.Schema<PutAccessCertificateSettingForZoneRequest>,
     output: __S(8130, __c254, 2) as any as S.Schema<PutAccessCertificateSettingResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
@@ -111004,7 +111303,7 @@ export const putAccessKey: API.OperationMethod<
   PutAccessKeyError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19552, __c611, 0) as any as S.Schema<PutAccessKeyRequest>,
+  input: __S(19584, __c612, 0) as any as S.Schema<PutAccessKeyRequest>,
   output: __S(8416, __c263, 0) as any as S.Schema<PutAccessKeyResponse>,
   errors: [Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -111027,8 +111326,8 @@ export const putDevicePolicyCustomExclude: API.PaginatedOperationMethod<
   DevicesPoliciesCustomExcludesUpdateResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(19586, __c612, 2) as any as S.Schema<PutDevicePolicyCustomExcludeRequest>,
-    output: __S(19589, __c612, 5) as any as S.Schema<PutDevicePolicyCustomExcludeResponse>,
+    input: __S(19618, __c613, 2) as any as S.Schema<PutDevicePolicyCustomExcludeRequest>,
+    output: __S(19621, __c613, 5) as any as S.Schema<PutDevicePolicyCustomExcludeResponse>,
     errors: [DevicePolicyNotFound, Forbidden],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -111053,7 +111352,7 @@ export const putDevicePolicyCustomFallbackDomain: API.PaginatedOperationMethod<
   DevicesPoliciesCustomFallbackDomainsUpdateResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(19616, __c613, 0) as any as S.Schema<PutDevicePolicyCustomFallbackDomainRequest>,
+    input: __S(19648, __c614, 0) as any as S.Schema<PutDevicePolicyCustomFallbackDomainRequest>,
     output: __S(10176, __c318, 0) as any as S.Schema<PutDevicePolicyCustomFallbackDomainResponse>,
     errors: [DevicePolicyNotFound, Forbidden],
     serviceErrors: CloudflareServiceErrors,
@@ -111079,8 +111378,8 @@ export const putDevicePolicyCustomInclude: API.PaginatedOperationMethod<
   DevicesPoliciesCustomIncludesUpdateResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(19650, __c614, 2) as any as S.Schema<PutDevicePolicyCustomIncludeRequest>,
-    output: __S(19653, __c614, 5) as any as S.Schema<PutDevicePolicyCustomIncludeResponse>,
+    input: __S(19682, __c615, 2) as any as S.Schema<PutDevicePolicyCustomIncludeRequest>,
+    output: __S(19685, __c615, 5) as any as S.Schema<PutDevicePolicyCustomIncludeResponse>,
     errors: [DevicePolicyNotFound, Forbidden],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -111102,8 +111401,8 @@ export const putDevicePolicyDefaultExclude: API.PaginatedOperationMethod<
   DevicesPoliciesDefaultExcludesUpdateResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(19682, __c615, 2) as any as S.Schema<PutDevicePolicyDefaultExcludeRequest>,
-    output: __S(19685, __c615, 5) as any as S.Schema<PutDevicePolicyDefaultExcludeResponse>,
+    input: __S(19714, __c616, 2) as any as S.Schema<PutDevicePolicyDefaultExcludeRequest>,
+    output: __S(19717, __c616, 5) as any as S.Schema<PutDevicePolicyDefaultExcludeResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -111125,7 +111424,7 @@ export const putDevicePolicyDefaultFallbackDomain: API.PaginatedOperationMethod<
   DevicesPoliciesDefaultFallbackDomainsUpdateResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(19712, __c616, 0) as any as S.Schema<PutDevicePolicyDefaultFallbackDomainRequest>,
+    input: __S(19744, __c617, 0) as any as S.Schema<PutDevicePolicyDefaultFallbackDomainRequest>,
     output: __S(10176, __c318, 0) as any as S.Schema<PutDevicePolicyDefaultFallbackDomainResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
@@ -111148,8 +111447,8 @@ export const putDevicePolicyDefaultInclude: API.PaginatedOperationMethod<
   DevicesPoliciesDefaultIncludesUpdateResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(19746, __c617, 2) as any as S.Schema<PutDevicePolicyDefaultIncludeRequest>,
-    output: __S(19749, __c617, 5) as any as S.Schema<PutDevicePolicyDefaultIncludeResponse>,
+    input: __S(19778, __c618, 2) as any as S.Schema<PutDevicePolicyDefaultIncludeRequest>,
+    output: __S(19781, __c618, 5) as any as S.Schema<PutDevicePolicyDefaultIncludeResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -111169,7 +111468,7 @@ export const putDeviceSetting: API.OperationMethod<
   PutDeviceSettingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19776, __c618, 0) as any as S.Schema<PutDeviceSettingRequest>,
+  input: __S(19808, __c619, 0) as any as S.Schema<PutDeviceSettingRequest>,
   output: __S(6048, __c189, 0) as any as S.Schema<PutDeviceSettingResponse>,
   errors: [Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -111187,7 +111486,7 @@ export const putDlpPayloadLog: API.OperationMethod<
   PutDlpPayloadLogError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19808, __c619, 0) as any as S.Schema<PutDlpPayloadLogRequest>,
+  input: __S(19840, __c620, 0) as any as S.Schema<PutDlpPayloadLogRequest>,
   output: __S(11360, __c355, 0) as any as S.Schema<PutDlpPayloadLogResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111205,8 +111504,8 @@ export const putDlpProfilePredefined: API.OperationMethod<
   PutDlpProfilePredefinedError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19842, __c620, 2) as any as S.Schema<PutDlpProfilePredefinedRequest>,
-  output: __S(19845, __c620, 5) as any as S.Schema<PutDlpProfilePredefinedResponse>,
+  input: __S(19874, __c621, 2) as any as S.Schema<PutDlpProfilePredefinedRequest>,
+  output: __S(19877, __c621, 5) as any as S.Schema<PutDlpProfilePredefinedResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111223,7 +111522,7 @@ export const putDlpSensitivityGroupLevelOrder: API.OperationMethod<
   PutDlpSensitivityGroupLevelOrderError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19904, __c622, 0) as any as S.Schema<PutDlpSensitivityGroupLevelOrderRequest>,
+  input: __S(19936, __c623, 0) as any as S.Schema<PutDlpSensitivityGroupLevelOrderRequest>,
   output: __S(11584, __c362, 0) as any as S.Schema<PutDlpSensitivityGroupLevelOrderResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111241,7 +111540,7 @@ export const putDlpSetting: API.OperationMethod<
   PutDlpSettingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19936, __c623, 0) as any as S.Schema<PutDlpSettingRequest>,
+  input: __S(19968, __c624, 0) as any as S.Schema<PutDlpSettingRequest>,
   output: __S(6625, __c207, 1) as any as S.Schema<PutDlpSettingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111259,7 +111558,7 @@ export const putGatewayAuditSshSetting: API.OperationMethod<
   PutGatewayAuditSshSettingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(19968, __c624, 0) as any as S.Schema<PutGatewayAuditSshSettingRequest>,
+  input: __S(20000, __c625, 0) as any as S.Schema<PutGatewayAuditSshSettingRequest>,
   output: __S(11744, __c367, 0) as any as S.Schema<PutGatewayAuditSshSettingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111277,7 +111576,7 @@ export const putGatewayConfiguration: API.OperationMethod<
   PutGatewayConfigurationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20000, __c625, 0) as any as S.Schema<PutGatewayConfigurationRequest>,
+  input: __S(20032, __c626, 0) as any as S.Schema<PutGatewayConfigurationRequest>,
   output: __S(11852, __c370, 12) as any as S.Schema<PutGatewayConfigurationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111295,7 +111594,7 @@ export const putGatewayLogging: API.OperationMethod<
   PutGatewayLoggingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20034, __c626, 2) as any as S.Schema<PutGatewayLoggingRequest>,
+  input: __S(20066, __c627, 2) as any as S.Schema<PutGatewayLoggingRequest>,
   output: __S(12034, __c376, 2) as any as S.Schema<PutGatewayLoggingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111313,7 +111612,7 @@ export const putOrganizationDoh: API.OperationMethod<
   PutOrganizationDohError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20064, __c627, 0) as any as S.Schema<PutOrganizationDohRequest>,
+  input: __S(20096, __c628, 0) as any as S.Schema<PutOrganizationDohRequest>,
   output: __S(12576, __c393, 0) as any as S.Schema<PutOrganizationDohResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111331,7 +111630,7 @@ export const putRiskScoringBehaviour: API.OperationMethod<
   PutRiskScoringBehaviourError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20098, __c628, 2) as any as S.Schema<PutRiskScoringBehaviourRequest>,
+  input: __S(20130, __c629, 2) as any as S.Schema<PutRiskScoringBehaviourRequest>,
   output: __S(12834, __c401, 2) as any as S.Schema<PutRiskScoringBehaviourResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111349,7 +111648,7 @@ export const putTunnelCloudflaredConfiguration: API.OperationMethod<
   PutTunnelCloudflaredConfigurationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20133, __c629, 5) as any as S.Schema<PutTunnelCloudflaredConfigurationRequest>,
+  input: __S(20165, __c630, 5) as any as S.Schema<PutTunnelCloudflaredConfigurationRequest>,
   output: __S(13029, __c407, 5) as any as S.Schema<PutTunnelCloudflaredConfigurationResponse>,
   errors: [TunnelNotFound],
   serviceErrors: CloudflareServiceErrors,
@@ -111367,8 +111666,8 @@ export const putTunnelWarpConnectorConfiguration: API.OperationMethod<
   PutTunnelWarpConnectorConfigurationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20160, __c630, 0) as any as S.Schema<PutTunnelWarpConnectorConfigurationRequest>,
-  output: __S(20162, __c630, 2) as any as S.Schema<PutTunnelWarpConnectorConfigurationResponse>,
+  input: __S(20192, __c631, 0) as any as S.Schema<PutTunnelWarpConnectorConfigurationRequest>,
+  output: __S(20194, __c631, 2) as any as S.Schema<PutTunnelWarpConnectorConfigurationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111385,7 +111684,7 @@ export const putTunnelWarpConnectorFailover: API.OperationMethod<
   PutTunnelWarpConnectorFailoverError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20192, __c631, 0) as any as S.Schema<PutTunnelWarpConnectorFailoverRequest>,
+  input: __S(20224, __c632, 0) as any as S.Schema<PutTunnelWarpConnectorFailoverRequest>,
   output: __S(17696, __c553, 0) as any as S.Schema<PutTunnelWarpConnectorFailoverResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111403,8 +111702,8 @@ export const readAccessAiControlMcpPortal: API.OperationMethod<
   ReadAccessAiControlMcpPortalError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20256, __c633, 0) as any as S.Schema<ReadAccessAiControlMcpPortalRequest>,
-  output: __S(21856, __c683, 0) as any as S.Schema<ReadAccessAiControlMcpPortalResponse>,
+  input: __S(20288, __c634, 0) as any as S.Schema<ReadAccessAiControlMcpPortalRequest>,
+  output: __S(21888, __c684, 0) as any as S.Schema<ReadAccessAiControlMcpPortalResponse>,
   errors: [McpPortalNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111425,8 +111724,8 @@ export const readAccessAiControlMcpServer: API.OperationMethod<
   ReadAccessAiControlMcpServerError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20288, __c634, 0) as any as S.Schema<ReadAccessAiControlMcpServerRequest>,
-  output: __S(22400, __c700, 0) as any as S.Schema<ReadAccessAiControlMcpServerResponse>,
+  input: __S(20320, __c635, 0) as any as S.Schema<ReadAccessAiControlMcpServerRequest>,
+  output: __S(22432, __c701, 0) as any as S.Schema<ReadAccessAiControlMcpServerResponse>,
   errors: [McpServerNotFound, Forbidden, McpServerInvalidId],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111443,7 +111742,7 @@ export const refreshAccessServiceToken: API.OperationMethod<
   RefreshAccessServiceTokenError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20320, __c635, 0) as any as S.Schema<RefreshAccessServiceTokenRequest>,
+  input: __S(20352, __c636, 0) as any as S.Schema<RefreshAccessServiceTokenRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<RefreshAccessServiceTokenResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111461,8 +111760,8 @@ export const replaceAccessUserPopulationsUser: API.OperationMethod<
   ReplaceAccessUserPopulationsUserError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20352, __c636, 0) as any as S.Schema<ReplaceAccessUserPopulationsUserRequest>,
-  output: __S(25216, __c788, 0) as any as S.Schema<ReplaceAccessUserPopulationsUserResponse>,
+  input: __S(20384, __c637, 0) as any as S.Schema<ReplaceAccessUserPopulationsUserRequest>,
+  output: __S(25248, __c789, 0) as any as S.Schema<ReplaceAccessUserPopulationsUserResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111479,7 +111778,7 @@ export const replaceOrganizationsTrustSettings: API.OperationMethod<
   ReplaceOrganizationsTrustSettingsError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20384, __c637, 0) as any as S.Schema<ReplaceOrganizationsTrustSettingsRequest>,
+  input: __S(20416, __c638, 0) as any as S.Schema<ReplaceOrganizationsTrustSettingsRequest>,
   output: __S(7200, __c225, 0) as any as S.Schema<ReplaceOrganizationsTrustSettingsResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111497,7 +111796,7 @@ export const resetExpirationGatewayRule: API.OperationMethod<
   ResetExpirationGatewayRuleError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20416, __c638, 0) as any as S.Schema<ResetExpirationGatewayRuleRequest>,
+  input: __S(20448, __c639, 0) as any as S.Schema<ResetExpirationGatewayRuleRequest>,
   output: __S(3008, __c94, 0) as any as S.Schema<ResetExpirationGatewayRuleResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111515,7 +111814,7 @@ export const resetRiskScoring: API.OperationMethod<
   ResetRiskScoringError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20448, __c639, 0) as any as S.Schema<ResetRiskScoringRequest>,
+  input: __S(20480, __c640, 0) as any as S.Schema<ResetRiskScoringRequest>,
   output: __S(17696, __c553, 0) as any as S.Schema<ResetRiskScoringResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111533,8 +111832,8 @@ export const resumeCasbIntegration: API.OperationMethod<
   ResumeCasbIntegrationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20480, __c640, 0) as any as S.Schema<ResumeCasbIntegrationRequest>,
-  output: __S(25345, __c792, 1) as any as S.Schema<ResumeCasbIntegrationResponse>,
+  input: __S(20512, __c641, 0) as any as S.Schema<ResumeCasbIntegrationRequest>,
+  output: __S(25377, __c793, 1) as any as S.Schema<ResumeCasbIntegrationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111551,7 +111850,7 @@ export const revokeDeviceDevices: API.OperationMethod<
   RevokeDeviceDevicesError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20512, __c641, 0) as any as S.Schema<RevokeDeviceDevicesRequest>,
+  input: __S(20544, __c642, 0) as any as S.Schema<RevokeDeviceDevicesRequest>,
   output: __S(17696, __c553, 0) as any as S.Schema<RevokeDeviceDevicesResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111569,7 +111868,7 @@ export const revokeDeviceRegistration: API.OperationMethod<
   RevokeDeviceRegistrationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20544, __c642, 0) as any as S.Schema<RevokeDeviceRegistrationRequest>,
+  input: __S(20576, __c643, 0) as any as S.Schema<RevokeDeviceRegistrationRequest>,
   output: __S(17696, __c553, 0) as any as S.Schema<RevokeDeviceRegistrationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111587,7 +111886,7 @@ export const revokeTokensAccessApplicationForAccount: API.OperationMethod<
   RevokeTokensAccessApplicationForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20608, __c644, 0) as any as S.Schema<RevokeTokensAccessApplicationForAccountRequest>,
+  input: __S(20640, __c645, 0) as any as S.Schema<RevokeTokensAccessApplicationForAccountRequest>,
   output: __S(17696, __c553, 0) as any as S.Schema<RevokeTokensAccessApplicationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111605,7 +111904,7 @@ export const revokeTokensAccessApplicationForZone: API.OperationMethod<
   RevokeTokensAccessApplicationForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20640, __c645, 0) as any as S.Schema<RevokeTokensAccessApplicationForZoneRequest>,
+  input: __S(20672, __c646, 0) as any as S.Schema<RevokeTokensAccessApplicationForZoneRequest>,
   output: __S(17696, __c553, 0) as any as S.Schema<RevokeTokensAccessApplicationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111623,7 +111922,7 @@ export const revokeUsersOrganizationForAccount: API.OperationMethod<
   RevokeUsersOrganizationForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20672, __c646, 0) as any as S.Schema<RevokeUsersOrganizationForAccountRequest>,
+  input: __S(20704, __c647, 0) as any as S.Schema<RevokeUsersOrganizationForAccountRequest>,
   output: __S(6112, __c191, 0) as any as S.Schema<RevokeUsersOrganizationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111641,7 +111940,7 @@ export const revokeUsersOrganizationForZone: API.OperationMethod<
   RevokeUsersOrganizationForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20704, __c647, 0) as any as S.Schema<RevokeUsersOrganizationForZoneRequest>,
+  input: __S(20736, __c648, 0) as any as S.Schema<RevokeUsersOrganizationForZoneRequest>,
   output: __S(6112, __c191, 0) as any as S.Schema<RevokeUsersOrganizationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111659,7 +111958,7 @@ export const rotateAccessKey: API.OperationMethod<
   RotateAccessKeyError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20736, __c648, 0) as any as S.Schema<RotateAccessKeyRequest>,
+  input: __S(20768, __c649, 0) as any as S.Schema<RotateAccessKeyRequest>,
   output: __S(8416, __c263, 0) as any as S.Schema<RotateAccessKeyResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111677,7 +111976,7 @@ export const rotateAccessSamlCertificate: API.OperationMethod<
   RotateAccessSamlCertificateError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20768, __c649, 0) as any as S.Schema<RotateAccessSamlCertificateRequest>,
+  input: __S(20800, __c650, 0) as any as S.Schema<RotateAccessSamlCertificateRequest>,
   output: __S(3296, __c103, 0) as any as S.Schema<RotateAccessSamlCertificateResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111695,8 +111994,8 @@ export const rotateAccessServiceToken: API.OperationMethod<
   RotateAccessServiceTokenError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20800, __c650, 0) as any as S.Schema<RotateAccessServiceTokenRequest>,
-  output: __S(24864, __c777, 0) as any as S.Schema<RotateAccessServiceTokenResponse>,
+  input: __S(20832, __c651, 0) as any as S.Schema<RotateAccessServiceTokenRequest>,
+  output: __S(24896, __c778, 0) as any as S.Schema<RotateAccessServiceTokenResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111713,7 +112012,7 @@ export const rotateSeedGatewayAuditSshSetting: API.OperationMethod<
   RotateSeedGatewayAuditSshSettingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20832, __c651, 0) as any as S.Schema<RotateSeedGatewayAuditSshSettingRequest>,
+  input: __S(20864, __c652, 0) as any as S.Schema<RotateSeedGatewayAuditSshSettingRequest>,
   output: __S(11744, __c367, 0) as any as S.Schema<RotateSeedGatewayAuditSshSettingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111735,8 +112034,8 @@ export const syncAccessAiControlMcpServer: API.OperationMethod<
   SyncAccessAiControlMcpServerError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20864, __c652, 0) as any as S.Schema<SyncAccessAiControlMcpServerRequest>,
-  output: __S(20865, __c652, 1) as any as S.Schema<SyncAccessAiControlMcpServerResponse>,
+  input: __S(20896, __c653, 0) as any as S.Schema<SyncAccessAiControlMcpServerRequest>,
+  output: __S(20897, __c653, 1) as any as S.Schema<SyncAccessAiControlMcpServerResponse>,
   errors: [McpServerNotFound, Forbidden, McpServerSyncFailure],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111753,8 +112052,8 @@ export const testNetworkPathDexTraceroute: API.OperationMethod<
   TestNetworkPathDexTracerouteError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(20896, __c653, 0) as any as S.Schema<TestNetworkPathDexTracerouteRequest>,
-  output: __S(20901, __c653, 5) as any as S.Schema<TestNetworkPathDexTracerouteResponse>,
+  input: __S(20928, __c654, 0) as any as S.Schema<TestNetworkPathDexTracerouteRequest>,
+  output: __S(20933, __c654, 5) as any as S.Schema<TestNetworkPathDexTracerouteResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111771,8 +112070,8 @@ export const testPercentilesDexTraceroute: API.OperationMethod<
   TestPercentilesDexTracerouteError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21024, __c657, 0) as any as S.Schema<TestPercentilesDexTracerouteRequest>,
-  output: __S(21025, __c657, 1) as any as S.Schema<TestPercentilesDexTracerouteResponse>,
+  input: __S(21056, __c658, 0) as any as S.Schema<TestPercentilesDexTracerouteRequest>,
+  output: __S(21057, __c658, 1) as any as S.Schema<TestPercentilesDexTracerouteResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111789,7 +112088,7 @@ export const unarchiveCasbPostureFindingsInstance: API.OperationMethod<
   UnarchiveCasbPostureFindingsInstanceError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21056, __c658, 0) as any as S.Schema<UnarchiveCasbPostureFindingsInstanceRequest>,
+  input: __S(21088, __c659, 0) as any as S.Schema<UnarchiveCasbPostureFindingsInstanceRequest>,
   output: __S(16768, __c524, 0) as any as S.Schema<UnarchiveCasbPostureFindingsInstanceResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111807,7 +112106,7 @@ export const unrevokeDeviceRegistration: API.OperationMethod<
   UnrevokeDeviceRegistrationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21088, __c659, 0) as any as S.Schema<UnrevokeDeviceRegistrationRequest>,
+  input: __S(21120, __c660, 0) as any as S.Schema<UnrevokeDeviceRegistrationRequest>,
   output: __S(17696, __c553, 0) as any as S.Schema<UnrevokeDeviceRegistrationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -111829,8 +112128,8 @@ export const updateAccessAiControlMcpPortal: API.OperationMethod<
   UpdateAccessAiControlMcpPortalError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21120, __c660, 0) as any as S.Schema<UpdateAccessAiControlMcpPortalRequest>,
-  output: __S(21856, __c683, 0) as any as S.Schema<UpdateAccessAiControlMcpPortalResponse>,
+  input: __S(21152, __c661, 0) as any as S.Schema<UpdateAccessAiControlMcpPortalRequest>,
+  output: __S(21888, __c684, 0) as any as S.Schema<UpdateAccessAiControlMcpPortalResponse>,
   errors: [McpPortalNotFound, McpPortalHostnameInUse, Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111847,8 +112146,8 @@ export const updateAccessAiControlMcpServer: API.OperationMethod<
   UpdateAccessAiControlMcpServerError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21152, __c661, 0) as any as S.Schema<UpdateAccessAiControlMcpServerRequest>,
-  output: __S(22400, __c700, 0) as any as S.Schema<UpdateAccessAiControlMcpServerResponse>,
+  input: __S(21184, __c662, 0) as any as S.Schema<UpdateAccessAiControlMcpServerRequest>,
+  output: __S(22432, __c701, 0) as any as S.Schema<UpdateAccessAiControlMcpServerResponse>,
   errors: [McpServerNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111865,8 +112164,8 @@ export const updateAccessApplicationForAccount: API.OperationMethod<
   UpdateAccessApplicationForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21185, __c662, 1) as any as S.Schema<UpdateAccessApplicationForAccountRequest>,
-  output: __S(21224, __c663, 8) as any as S.Schema<UpdateAccessApplicationResponse>,
+  input: __S(21217, __c663, 1) as any as S.Schema<UpdateAccessApplicationForAccountRequest>,
+  output: __S(21256, __c664, 8) as any as S.Schema<UpdateAccessApplicationResponse>,
   errors: [AccessReferenceNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111883,8 +112182,8 @@ export const updateAccessApplicationForZone: API.OperationMethod<
   UpdateAccessApplicationForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21249, __c664, 1) as any as S.Schema<UpdateAccessApplicationForZoneRequest>,
-  output: __S(21224, __c663, 8) as any as S.Schema<UpdateAccessApplicationResponse>,
+  input: __S(21281, __c665, 1) as any as S.Schema<UpdateAccessApplicationForZoneRequest>,
+  output: __S(21256, __c664, 8) as any as S.Schema<UpdateAccessApplicationResponse>,
   errors: [AccessReferenceNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111901,8 +112200,8 @@ export const updateAccessApplicationPolicyForAccount: API.OperationMethod<
   UpdateAccessApplicationPolicyForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21282, __c665, 2) as any as S.Schema<UpdateAccessApplicationPolicyForAccountRequest>,
-  output: __S(21284, __c665, 4) as any as S.Schema<UpdateAccessApplicationPolicyForAccountResponse>,
+  input: __S(21314, __c666, 2) as any as S.Schema<UpdateAccessApplicationPolicyForAccountRequest>,
+  output: __S(21316, __c666, 4) as any as S.Schema<UpdateAccessApplicationPolicyForAccountResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111919,8 +112218,8 @@ export const updateAccessApplicationPolicyForZone: API.OperationMethod<
   UpdateAccessApplicationPolicyForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21346, __c667, 2) as any as S.Schema<UpdateAccessApplicationPolicyForZoneRequest>,
-  output: __S(21348, __c667, 4) as any as S.Schema<UpdateAccessApplicationPolicyForZoneResponse>,
+  input: __S(21378, __c668, 2) as any as S.Schema<UpdateAccessApplicationPolicyForZoneRequest>,
+  output: __S(21380, __c668, 4) as any as S.Schema<UpdateAccessApplicationPolicyForZoneResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111937,8 +112236,8 @@ export const updateAccessBookmark: API.OperationMethod<
   UpdateAccessBookmarkError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21376, __c668, 0) as any as S.Schema<UpdateAccessBookmarkRequest>,
-  output: __S(24256, __c758, 0) as any as S.Schema<UpdateAccessBookmarkResponse>,
+  input: __S(21408, __c669, 0) as any as S.Schema<UpdateAccessBookmarkRequest>,
+  output: __S(24288, __c759, 0) as any as S.Schema<UpdateAccessBookmarkResponse>,
   errors: [AccessBookmarkNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111955,8 +112254,8 @@ export const updateAccessCertificateForAccount: API.OperationMethod<
   UpdateAccessCertificateForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21440, __c670, 0) as any as S.Schema<UpdateAccessCertificateForAccountRequest>,
-  output: __S(24320, __c760, 0) as any as S.Schema<UpdateAccessCertificateResponse>,
+  input: __S(21472, __c671, 0) as any as S.Schema<UpdateAccessCertificateForAccountRequest>,
+  output: __S(24352, __c761, 0) as any as S.Schema<UpdateAccessCertificateResponse>,
   errors: [AccessCertificateNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111973,8 +112272,8 @@ export const updateAccessCertificateForZone: API.OperationMethod<
   UpdateAccessCertificateForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21472, __c671, 0) as any as S.Schema<UpdateAccessCertificateForZoneRequest>,
-  output: __S(24320, __c760, 0) as any as S.Schema<UpdateAccessCertificateResponse>,
+  input: __S(21504, __c672, 0) as any as S.Schema<UpdateAccessCertificateForZoneRequest>,
+  output: __S(24352, __c761, 0) as any as S.Schema<UpdateAccessCertificateResponse>,
   errors: [AccessCertificateNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -111991,8 +112290,8 @@ export const updateAccessCustomPage: API.OperationMethod<
   UpdateAccessCustomPageError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21504, __c672, 0) as any as S.Schema<UpdateAccessCustomPageRequest>,
-  output: __S(24448, __c764, 0) as any as S.Schema<UpdateAccessCustomPageResponse>,
+  input: __S(21536, __c673, 0) as any as S.Schema<UpdateAccessCustomPageRequest>,
+  output: __S(24480, __c765, 0) as any as S.Schema<UpdateAccessCustomPageResponse>,
   errors: [AccessCustomPageNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112009,8 +112308,8 @@ export const updateAccessGroupForAccount: API.OperationMethod<
   UpdateAccessGroupForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21536, __c673, 0) as any as S.Schema<UpdateAccessGroupForAccountRequest>,
-  output: __S(21576, __c674, 8) as any as S.Schema<UpdateAccessGroupResponse>,
+  input: __S(21568, __c674, 0) as any as S.Schema<UpdateAccessGroupForAccountRequest>,
+  output: __S(21608, __c675, 8) as any as S.Schema<UpdateAccessGroupResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112027,8 +112326,8 @@ export const updateAccessGroupForZone: API.OperationMethod<
   UpdateAccessGroupForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21600, __c675, 0) as any as S.Schema<UpdateAccessGroupForZoneRequest>,
-  output: __S(21576, __c674, 8) as any as S.Schema<UpdateAccessGroupResponse>,
+  input: __S(21632, __c676, 0) as any as S.Schema<UpdateAccessGroupForZoneRequest>,
+  output: __S(21608, __c675, 8) as any as S.Schema<UpdateAccessGroupResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112045,8 +112344,8 @@ export const updateAccessInfrastructureTarget: API.OperationMethod<
   UpdateAccessInfrastructureTargetError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21632, __c676, 0) as any as S.Schema<UpdateAccessInfrastructureTargetRequest>,
-  output: __S(24704, __c772, 0) as any as S.Schema<UpdateAccessInfrastructureTargetResponse>,
+  input: __S(21664, __c677, 0) as any as S.Schema<UpdateAccessInfrastructureTargetRequest>,
+  output: __S(24736, __c773, 0) as any as S.Schema<UpdateAccessInfrastructureTargetResponse>,
   errors: [TargetNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112063,8 +112362,8 @@ export const updateAccessPolicy: API.OperationMethod<
   UpdateAccessPolicyError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21666, __c677, 2) as any as S.Schema<UpdateAccessPolicyRequest>,
-  output: __S(21673, __c677, 9) as any as S.Schema<UpdateAccessPolicyResponse>,
+  input: __S(21698, __c678, 2) as any as S.Schema<UpdateAccessPolicyRequest>,
+  output: __S(21705, __c678, 9) as any as S.Schema<UpdateAccessPolicyResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112081,7 +112380,7 @@ export const updateAccessServiceTokenForAccount: API.OperationMethod<
   UpdateAccessServiceTokenForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21696, __c678, 0) as any as S.Schema<UpdateAccessServiceTokenForAccountRequest>,
+  input: __S(21728, __c679, 0) as any as S.Schema<UpdateAccessServiceTokenForAccountRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<UpdateAccessServiceTokenResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112099,7 +112398,7 @@ export const updateAccessServiceTokenForZone: API.OperationMethod<
   UpdateAccessServiceTokenForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21728, __c679, 0) as any as S.Schema<UpdateAccessServiceTokenForZoneRequest>,
+  input: __S(21760, __c680, 0) as any as S.Schema<UpdateAccessServiceTokenForZoneRequest>,
   output: __S(4896, __c153, 0) as any as S.Schema<UpdateAccessServiceTokenResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112117,8 +112416,8 @@ export const updateAccessTag: API.OperationMethod<
   UpdateAccessTagError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(21760, __c680, 0) as any as S.Schema<UpdateAccessTagRequest>,
-  output: __S(24960, __c780, 0) as any as S.Schema<UpdateAccessTagResponse>,
+  input: __S(21792, __c681, 0) as any as S.Schema<UpdateAccessTagRequest>,
+  output: __S(24992, __c781, 0) as any as S.Schema<UpdateAccessTagResponse>,
   errors: [AccessTagNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112135,8 +112434,8 @@ export const updateAccessUser: API.OperationMethod<
   UpdateAccessUserError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22016, __c688, 0) as any as S.Schema<UpdateAccessUserRequest>,
-  output: __S(25024, __c782, 0) as any as S.Schema<UpdateAccessUserResponse>,
+  input: __S(22048, __c689, 0) as any as S.Schema<UpdateAccessUserRequest>,
+  output: __S(25056, __c783, 0) as any as S.Schema<UpdateAccessUserResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112153,8 +112452,8 @@ export const updateAccessUserPopulation: API.OperationMethod<
   UpdateAccessUserPopulationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22048, __c689, 0) as any as S.Schema<UpdateAccessUserPopulationRequest>,
-  output: __S(25088, __c784, 0) as any as S.Schema<UpdateAccessUserPopulationResponse>,
+  input: __S(22080, __c690, 0) as any as S.Schema<UpdateAccessUserPopulationRequest>,
+  output: __S(25120, __c785, 0) as any as S.Schema<UpdateAccessUserPopulationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112171,8 +112470,8 @@ export const updateAccessUserPopulationsUser: API.OperationMethod<
   UpdateAccessUserPopulationsUserError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22083, __c690, 3) as any as S.Schema<UpdateAccessUserPopulationsUserRequest>,
-  output: __S(25216, __c788, 0) as any as S.Schema<UpdateAccessUserPopulationsUserResponse>,
+  input: __S(22115, __c691, 3) as any as S.Schema<UpdateAccessUserPopulationsUserRequest>,
+  output: __S(25248, __c789, 0) as any as S.Schema<UpdateAccessUserPopulationsUserResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112189,8 +112488,8 @@ export const updateCasbIntegration: API.OperationMethod<
   UpdateCasbIntegrationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22114, __c691, 2) as any as S.Schema<UpdateCasbIntegrationRequest>,
-  output: __S(25345, __c792, 1) as any as S.Schema<UpdateCasbIntegrationResponse>,
+  input: __S(22146, __c692, 2) as any as S.Schema<UpdateCasbIntegrationRequest>,
+  output: __S(25377, __c793, 1) as any as S.Schema<UpdateCasbIntegrationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112207,8 +112506,8 @@ export const updateCasbPostureFindingType: API.OperationMethod<
   UpdateCasbPostureFindingTypeError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22144, __c692, 0) as any as S.Schema<UpdateCasbPostureFindingTypeRequest>,
-  output: __S(25408, __c794, 0) as any as S.Schema<UpdateCasbPostureFindingTypeResponse>,
+  input: __S(22176, __c693, 0) as any as S.Schema<UpdateCasbPostureFindingTypeRequest>,
+  output: __S(25440, __c795, 0) as any as S.Schema<UpdateCasbPostureFindingTypeResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112225,8 +112524,8 @@ export const updateCasbPosturePolicy: API.OperationMethod<
   UpdateCasbPosturePolicyError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22176, __c693, 0) as any as S.Schema<UpdateCasbPosturePolicyRequest>,
-  output: __S(25504, __c797, 0) as any as S.Schema<UpdateCasbPosturePolicyResponse>,
+  input: __S(22208, __c694, 0) as any as S.Schema<UpdateCasbPosturePolicyRequest>,
+  output: __S(25536, __c798, 0) as any as S.Schema<UpdateCasbPosturePolicyResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112243,8 +112542,8 @@ export const updateCasbPostureWebhook: API.OperationMethod<
   UpdateCasbPostureWebhookError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22208, __c694, 0) as any as S.Schema<UpdateCasbPostureWebhookRequest>,
-  output: __S(25696, __c803, 0) as any as S.Schema<UpdateCasbPostureWebhookResponse>,
+  input: __S(22240, __c695, 0) as any as S.Schema<UpdateCasbPostureWebhookRequest>,
+  output: __S(25728, __c804, 0) as any as S.Schema<UpdateCasbPostureWebhookResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112261,8 +112560,8 @@ export const updateCwsDeployment: API.OperationMethod<
   UpdateCwsDeploymentError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22240, __c695, 0) as any as S.Schema<UpdateCwsDeploymentRequest>,
-  output: __S(25920, __c810, 0) as any as S.Schema<UpdateCwsDeploymentResponse>,
+  input: __S(22272, __c696, 0) as any as S.Schema<UpdateCwsDeploymentRequest>,
+  output: __S(25952, __c811, 0) as any as S.Schema<UpdateCwsDeploymentResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112279,8 +112578,8 @@ export const updateCwsDomainAcl: API.OperationMethod<
   UpdateCwsDomainAclError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22272, __c696, 0) as any as S.Schema<UpdateCwsDomainAclRequest>,
-  output: __S(26016, __c813, 0) as any as S.Schema<UpdateCwsDomainAclResponse>,
+  input: __S(22304, __c697, 0) as any as S.Schema<UpdateCwsDomainAclRequest>,
+  output: __S(26048, __c814, 0) as any as S.Schema<UpdateCwsDomainAclResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112297,8 +112596,8 @@ export const updateCwsPolicy: API.OperationMethod<
   UpdateCwsPolicyError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22304, __c697, 0) as any as S.Schema<UpdateCwsPolicyRequest>,
-  output: __S(26080, __c815, 0) as any as S.Schema<UpdateCwsPolicyResponse>,
+  input: __S(22336, __c698, 0) as any as S.Schema<UpdateCwsPolicyRequest>,
+  output: __S(26112, __c816, 0) as any as S.Schema<UpdateCwsPolicyResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112315,8 +112614,8 @@ export const updateCwsPolicySet: API.OperationMethod<
   UpdateCwsPolicySetError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22432, __c701, 0) as any as S.Schema<UpdateCwsPolicySetRequest>,
-  output: __S(26176, __c818, 0) as any as S.Schema<UpdateCwsPolicySetResponse>,
+  input: __S(22464, __c702, 0) as any as S.Schema<UpdateCwsPolicySetRequest>,
+  output: __S(26208, __c819, 0) as any as S.Schema<UpdateCwsPolicySetResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112333,8 +112632,8 @@ export const updateCwsRegoMetadata: API.OperationMethod<
   UpdateCwsRegoMetadataError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22464, __c702, 0) as any as S.Schema<UpdateCwsRegoMetadataRequest>,
-  output: __S(26272, __c821, 0) as any as S.Schema<UpdateCwsRegoMetadataResponse>,
+  input: __S(22496, __c703, 0) as any as S.Schema<UpdateCwsRegoMetadataRequest>,
+  output: __S(26304, __c822, 0) as any as S.Schema<UpdateCwsRegoMetadataResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112351,8 +112650,8 @@ export const updateCwsRegoModule: API.OperationMethod<
   UpdateCwsRegoModuleError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22496, __c703, 0) as any as S.Schema<UpdateCwsRegoModuleRequest>,
-  output: __S(26336, __c823, 0) as any as S.Schema<UpdateCwsRegoModuleResponse>,
+  input: __S(22528, __c704, 0) as any as S.Schema<UpdateCwsRegoModuleRequest>,
+  output: __S(26368, __c824, 0) as any as S.Schema<UpdateCwsRegoModuleResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112369,7 +112668,7 @@ export const updateCwsTenantStructure: API.OperationMethod<
   UpdateCwsTenantStructureError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22528, __c704, 0) as any as S.Schema<UpdateCwsTenantStructureRequest>,
+  input: __S(22560, __c705, 0) as any as S.Schema<UpdateCwsTenantStructureRequest>,
   output: __S(32, __c1, 0) as any as S.Schema<UpdateCwsTenantStructureResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112387,7 +112686,7 @@ export const updateCwsTenantStructuresNode: API.OperationMethod<
   UpdateCwsTenantStructuresNodeError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22560, __c705, 0) as any as S.Schema<UpdateCwsTenantStructuresNodeRequest>,
+  input: __S(22592, __c706, 0) as any as S.Schema<UpdateCwsTenantStructuresNodeRequest>,
   output: __S(96, __c3, 0) as any as S.Schema<UpdateCwsTenantStructuresNodeResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112405,7 +112704,7 @@ export const updateCwsWorkload: API.OperationMethod<
   UpdateCwsWorkloadError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22592, __c706, 0) as any as S.Schema<UpdateCwsWorkloadRequest>,
+  input: __S(22624, __c707, 0) as any as S.Schema<UpdateCwsWorkloadRequest>,
   output: __S(160, __c5, 0) as any as S.Schema<UpdateCwsWorkloadResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112423,7 +112722,7 @@ export const updateDeviceDexTest: API.OperationMethod<
   UpdateDeviceDexTestError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22624, __c707, 0) as any as S.Schema<UpdateDeviceDexTestRequest>,
+  input: __S(22656, __c708, 0) as any as S.Schema<UpdateDeviceDexTestRequest>,
   output: __S(384, __c12, 0) as any as S.Schema<UpdateDeviceDexTestResponse>,
   errors: [DexTestNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -112441,7 +112740,7 @@ export const updateDeviceNetwork: API.OperationMethod<
   UpdateDeviceNetworkError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22656, __c708, 0) as any as S.Schema<UpdateDeviceNetworkRequest>,
+  input: __S(22688, __c709, 0) as any as S.Schema<UpdateDeviceNetworkRequest>,
   output: __S(576, __c18, 0) as any as S.Schema<UpdateDeviceNetworkResponse>,
   errors: [DeviceNetworkNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -112459,8 +112758,8 @@ export const updateDevicePosture: API.OperationMethod<
   UpdateDevicePostureError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22689, __c709, 1) as any as S.Schema<UpdateDevicePostureRequest>,
-  output: __S(22691, __c709, 3) as any as S.Schema<UpdateDevicePostureResponse>,
+  input: __S(22721, __c710, 1) as any as S.Schema<UpdateDevicePostureRequest>,
+  output: __S(22723, __c710, 3) as any as S.Schema<UpdateDevicePostureResponse>,
   errors: [PostureRuleNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112477,7 +112776,7 @@ export const updateDevicesDevice: API.OperationMethod<
   UpdateDevicesDeviceError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22720, __c710, 0) as any as S.Schema<UpdateDevicesDeviceRequest>,
+  input: __S(22752, __c711, 0) as any as S.Schema<UpdateDevicesDeviceRequest>,
   output: __S(9824, __c307, 0) as any as S.Schema<UpdateDevicesDeviceResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112495,7 +112794,7 @@ export const updateDlpCustomPromptTopic: API.OperationMethod<
   UpdateDlpCustomPromptTopicError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22816, __c713, 0) as any as S.Schema<UpdateDlpCustomPromptTopicRequest>,
+  input: __S(22848, __c714, 0) as any as S.Schema<UpdateDlpCustomPromptTopicRequest>,
   output: __S(1440, __c45, 0) as any as S.Schema<UpdateDlpCustomPromptTopicResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112513,7 +112812,7 @@ export const updateDlpDataClass: API.OperationMethod<
   UpdateDlpDataClassError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22848, __c714, 0) as any as S.Schema<UpdateDlpDataClassRequest>,
+  input: __S(22880, __c715, 0) as any as S.Schema<UpdateDlpDataClassRequest>,
   output: __S(1536, __c48, 0) as any as S.Schema<UpdateDlpDataClassResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112531,7 +112830,7 @@ export const updateDlpDataset: API.OperationMethod<
   UpdateDlpDatasetError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22880, __c715, 0) as any as S.Schema<UpdateDlpDatasetRequest>,
+  input: __S(22912, __c716, 0) as any as S.Schema<UpdateDlpDatasetRequest>,
   output: __S(7520, __c235, 0) as any as S.Schema<UpdateDlpDatasetResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112549,7 +112848,7 @@ export const updateDlpDataTagCategory: API.OperationMethod<
   UpdateDlpDataTagCategoryError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22912, __c716, 0) as any as S.Schema<UpdateDlpDataTagCategoryRequest>,
+  input: __S(22944, __c717, 0) as any as S.Schema<UpdateDlpDataTagCategoryRequest>,
   output: __S(1856, __c58, 0) as any as S.Schema<UpdateDlpDataTagCategoryResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112567,7 +112866,7 @@ export const updateDlpDataTagCategoryDataTag: API.OperationMethod<
   UpdateDlpDataTagCategoryDataTagError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(22976, __c718, 0) as any as S.Schema<UpdateDlpDataTagCategoryDataTagRequest>,
+  input: __S(23008, __c719, 0) as any as S.Schema<UpdateDlpDataTagCategoryDataTagRequest>,
   output: __S(1920, __c60, 0) as any as S.Schema<UpdateDlpDataTagCategoryDataTagResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112585,8 +112884,8 @@ export const updateDlpEmailRule: API.OperationMethod<
   UpdateDlpEmailRuleError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23011, __c719, 3) as any as S.Schema<UpdateDlpEmailRuleRequest>,
-  output: __S(23015, __c719, 7) as any as S.Schema<UpdateDlpEmailRuleResponse>,
+  input: __S(23043, __c720, 3) as any as S.Schema<UpdateDlpEmailRuleRequest>,
+  output: __S(23047, __c720, 7) as any as S.Schema<UpdateDlpEmailRuleResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112603,8 +112902,8 @@ export const updateDlpEntry: API.OperationMethod<
   UpdateDlpEntryError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23040, __c720, 0) as any as S.Schema<UpdateDlpEntryRequest>,
-  output: __S(23042, __c720, 2) as any as S.Schema<UpdateDlpEntryResponse>,
+  input: __S(23072, __c721, 0) as any as S.Schema<UpdateDlpEntryRequest>,
+  output: __S(23074, __c721, 2) as any as S.Schema<UpdateDlpEntryResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112621,7 +112920,7 @@ export const updateDlpEntryCustom: API.OperationMethod<
   UpdateDlpEntryCustomError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23072, __c721, 0) as any as S.Schema<UpdateDlpEntryCustomRequest>,
+  input: __S(23104, __c722, 0) as any as S.Schema<UpdateDlpEntryCustomRequest>,
   output: __S(1377, __c43, 1) as any as S.Schema<UpdateDlpEntryCustomResponse>,
   errors: [DlpEntryNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -112639,7 +112938,7 @@ export const updateDlpEntryIntegration: API.OperationMethod<
   UpdateDlpEntryIntegrationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23104, __c722, 0) as any as S.Schema<UpdateDlpEntryIntegrationRequest>,
+  input: __S(23136, __c723, 0) as any as S.Schema<UpdateDlpEntryIntegrationRequest>,
   output: __S(2112, __c66, 0) as any as S.Schema<UpdateDlpEntryIntegrationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112657,8 +112956,8 @@ export const updateDlpEntryPredefined: API.OperationMethod<
   UpdateDlpEntryPredefinedError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23136, __c723, 0) as any as S.Schema<UpdateDlpEntryPredefinedRequest>,
-  output: __S(23138, __c723, 2) as any as S.Schema<UpdateDlpEntryPredefinedResponse>,
+  input: __S(23168, __c724, 0) as any as S.Schema<UpdateDlpEntryPredefinedRequest>,
+  output: __S(23170, __c724, 2) as any as S.Schema<UpdateDlpEntryPredefinedResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112675,8 +112974,8 @@ export const updateDlpProfileCustom: API.OperationMethod<
   UpdateDlpProfileCustomError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23202, __c725, 2) as any as S.Schema<UpdateDlpProfileCustomRequest>,
-  output: __S(23204, __c725, 4) as any as S.Schema<UpdateDlpProfileCustomResponse>,
+  input: __S(23234, __c726, 2) as any as S.Schema<UpdateDlpProfileCustomRequest>,
+  output: __S(23236, __c726, 4) as any as S.Schema<UpdateDlpProfileCustomResponse>,
   errors: [DlpProfileNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112693,7 +112992,7 @@ export const updateDlpSensitivityGroup: API.OperationMethod<
   UpdateDlpSensitivityGroupError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23232, __c726, 0) as any as S.Schema<UpdateDlpSensitivityGroupRequest>,
+  input: __S(23264, __c727, 0) as any as S.Schema<UpdateDlpSensitivityGroupRequest>,
   output: __S(2304, __c72, 0) as any as S.Schema<UpdateDlpSensitivityGroupResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112711,7 +113010,7 @@ export const updateDlpSensitivityGroupLevel: API.OperationMethod<
   UpdateDlpSensitivityGroupLevelError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23264, __c727, 0) as any as S.Schema<UpdateDlpSensitivityGroupLevelRequest>,
+  input: __S(23296, __c728, 0) as any as S.Schema<UpdateDlpSensitivityGroupLevelRequest>,
   output: __S(1920, __c60, 0) as any as S.Schema<UpdateDlpSensitivityGroupLevelResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112729,7 +113028,7 @@ export const updateDlpValidatorsProximityWord: API.OperationMethod<
   UpdateDlpValidatorsProximityWordError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23296, __c728, 0) as any as S.Schema<UpdateDlpValidatorsProximityWordRequest>,
+  input: __S(23328, __c729, 0) as any as S.Schema<UpdateDlpValidatorsProximityWordRequest>,
   output: __S(2405, __c75, 5) as any as S.Schema<UpdateDlpValidatorsProximityWordResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112747,7 +113046,7 @@ export const updateGatewayList: API.OperationMethod<
   UpdateGatewayListError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23328, __c729, 0) as any as S.Schema<UpdateGatewayListRequest>,
+  input: __S(23360, __c730, 0) as any as S.Schema<UpdateGatewayListRequest>,
   output: __S(11936, __c373, 0) as any as S.Schema<UpdateGatewayListResponse>,
   errors: [GatewayListNotFound],
   serviceErrors: CloudflareServiceErrors,
@@ -112768,7 +113067,7 @@ export const updateGatewayLocation: API.OperationMethod<
   UpdateGatewayLocationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23360, __c730, 0) as any as S.Schema<UpdateGatewayLocationRequest>,
+  input: __S(23392, __c731, 0) as any as S.Schema<UpdateGatewayLocationRequest>,
   output: __S(2752, __c86, 0) as any as S.Schema<UpdateGatewayLocationResponse>,
   errors: [GatewayLocationNotFound, CannotDemoteDefaultGatewayLocation],
   serviceErrors: CloudflareServiceErrors,
@@ -112786,7 +113085,7 @@ export const updateGatewayPacfile: API.OperationMethod<
   UpdateGatewayPacfileError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23392, __c731, 0) as any as S.Schema<UpdateGatewayPacfileRequest>,
+  input: __S(23424, __c732, 0) as any as S.Schema<UpdateGatewayPacfileRequest>,
   output: __S(2848, __c89, 0) as any as S.Schema<UpdateGatewayPacfileResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112804,7 +113103,7 @@ export const updateGatewayRule: API.OperationMethod<
   UpdateGatewayRuleError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23424, __c732, 0) as any as S.Schema<UpdateGatewayRuleRequest>,
+  input: __S(23456, __c733, 0) as any as S.Schema<UpdateGatewayRuleRequest>,
   output: __S(3008, __c94, 0) as any as S.Schema<UpdateGatewayRuleResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112824,8 +113123,8 @@ export const updateIdentityProviderForAccount: API.OperationMethod<
   UpdateIdentityProviderForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23456, __c733, 0) as any as S.Schema<UpdateIdentityProviderForAccountRequest>,
-  output: __S(23490, __c734, 2) as any as S.Schema<UpdateIdentityProviderResponse>,
+  input: __S(23488, __c734, 0) as any as S.Schema<UpdateIdentityProviderForAccountRequest>,
+  output: __S(23522, __c735, 2) as any as S.Schema<UpdateIdentityProviderResponse>,
   errors: [AccessIdentityProviderNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112842,8 +113141,8 @@ export const updateIdentityProviderForZone: API.OperationMethod<
   UpdateIdentityProviderForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23520, __c735, 0) as any as S.Schema<UpdateIdentityProviderForZoneRequest>,
-  output: __S(23490, __c734, 2) as any as S.Schema<UpdateIdentityProviderResponse>,
+  input: __S(23552, __c736, 0) as any as S.Schema<UpdateIdentityProviderForZoneRequest>,
+  output: __S(23522, __c735, 2) as any as S.Schema<UpdateIdentityProviderResponse>,
   errors: [AccessIdentityProviderNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -112860,7 +113159,7 @@ export const updateNetworksSubnetsInitialResolvedIp: API.OperationMethod<
   UpdateNetworksSubnetsInitialResolvedIpError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23680, __c740, 0) as any as S.Schema<UpdateNetworksSubnetsInitialResolvedIpRequest>,
+  input: __S(23712, __c741, 0) as any as S.Schema<UpdateNetworksSubnetsInitialResolvedIpRequest>,
   output: __S(3552, __c111, 0) as any as S.Schema<UpdateNetworksSubnetsInitialResolvedIpResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112878,7 +113177,7 @@ export const updateOrganizationForAccount: API.OperationMethod<
   UpdateOrganizationForAccountError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23712, __c741, 0) as any as S.Schema<UpdateOrganizationForAccountRequest>,
+  input: __S(23744, __c742, 0) as any as S.Schema<UpdateOrganizationForAccountRequest>,
   output: __S(3715, __c116, 3) as any as S.Schema<UpdateOrganizationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112896,7 +113195,7 @@ export const updateOrganizationForZone: API.OperationMethod<
   UpdateOrganizationForZoneError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23776, __c743, 0) as any as S.Schema<UpdateOrganizationForZoneRequest>,
+  input: __S(23808, __c744, 0) as any as S.Schema<UpdateOrganizationForZoneRequest>,
   output: __S(3715, __c116, 3) as any as S.Schema<UpdateOrganizationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112914,7 +113213,7 @@ export const updateOrganizationsTrustSettings: API.OperationMethod<
   UpdateOrganizationsTrustSettingsError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23808, __c744, 0) as any as S.Schema<UpdateOrganizationsTrustSettingsRequest>,
+  input: __S(23840, __c745, 0) as any as S.Schema<UpdateOrganizationsTrustSettingsRequest>,
   output: __S(7200, __c225, 0) as any as S.Schema<UpdateOrganizationsTrustSettingsResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112932,7 +113231,7 @@ export const updateRegion: API.OperationMethod<
   UpdateRegionError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23840, __c745, 0) as any as S.Schema<UpdateRegionRequest>,
+  input: __S(23872, __c746, 0) as any as S.Schema<UpdateRegionRequest>,
   output: __S(7264, __c227, 0) as any as S.Schema<UpdateRegionResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112950,7 +113249,7 @@ export const updateResourceLibraryApplication: API.OperationMethod<
   UpdateResourceLibraryApplicationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23872, __c746, 0) as any as S.Schema<UpdateResourceLibraryApplicationRequest>,
+  input: __S(23904, __c747, 0) as any as S.Schema<UpdateResourceLibraryApplicationRequest>,
   output: __S(3808, __c119, 0) as any as S.Schema<UpdateResourceLibraryApplicationResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -112971,7 +113270,7 @@ export const updateRiskScoringIntegration: API.OperationMethod<
   UpdateRiskScoringIntegrationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23904, __c747, 0) as any as S.Schema<UpdateRiskScoringIntegrationRequest>,
+  input: __S(23936, __c748, 0) as any as S.Schema<UpdateRiskScoringIntegrationRequest>,
   output: __S(3872, __c121, 0) as any as S.Schema<UpdateRiskScoringIntegrationResponse>,
   errors: [RiskScoringIntegrationNotFound, Forbidden],
   serviceErrors: CloudflareServiceErrors,
@@ -112989,8 +113288,8 @@ export const validateAccessCustomPage: API.OperationMethod<
   ValidateAccessCustomPageError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23936, __c748, 0) as any as S.Schema<ValidateAccessCustomPageRequest>,
-  output: __S(23937, __c748, 1) as any as S.Schema<ValidateAccessCustomPageResponse>,
+  input: __S(23968, __c749, 0) as any as S.Schema<ValidateAccessCustomPageRequest>,
+  output: __S(23969, __c749, 1) as any as S.Schema<ValidateAccessCustomPageResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -113007,8 +113306,8 @@ export const validateCasbPostureFindingType: API.OperationMethod<
   ValidateCasbPostureFindingTypeError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(23968, __c749, 0) as any as S.Schema<ValidateCasbPostureFindingTypeRequest>,
-  output: __S(23971, __c749, 3) as any as S.Schema<ValidateCasbPostureFindingTypeResponse>,
+  input: __S(24000, __c750, 0) as any as S.Schema<ValidateCasbPostureFindingTypeRequest>,
+  output: __S(24003, __c750, 3) as any as S.Schema<ValidateCasbPostureFindingTypeResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -113025,8 +113324,8 @@ export const validateDlpPattern: API.OperationMethod<
   ValidateDlpPatternError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(24000, __c750, 0) as any as S.Schema<ValidateDlpPatternRequest>,
-  output: __S(24001, __c750, 1) as any as S.Schema<ValidateDlpPatternResponse>,
+  input: __S(24032, __c751, 0) as any as S.Schema<ValidateDlpPatternRequest>,
+  output: __S(24033, __c751, 1) as any as S.Schema<ValidateDlpPatternResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -113168,7 +113467,7 @@ function __c4(j: number): any {
           filter: S.String,
           name: S.String,
           description: S.optional(S.String),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(T.Http({ method: "POST", uri: "/accounts/{account_id}/cws/workloads", code: 200 }))
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
@@ -113184,7 +113483,7 @@ function __c5(j: number): any {
           createdAt: S.String.pipe(T.Body("created_at")),
           filter: S.String,
           name: S.String,
-          tags: __S(19008, __c594, 0),
+          tags: __S(19040, __c595, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           description: S.optional(S.NullOr(S.String)),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
@@ -113454,6 +113753,8 @@ function __c20(j: number): any {
           allowModeSwitch: S.optional(S.Boolean.pipe(T.Body("allow_mode_switch"))),
           allowUpdates: S.optional(S.Boolean.pipe(T.Body("allow_updates"))),
           allowedToLeave: S.optional(S.Boolean.pipe(T.Body("allowed_to_leave"))),
+          alwaysExclude: S.optional(__S(19520, __c610, 0).pipe(T.Body("always_exclude"))),
+          alwaysInclude: S.optional(__S(19520, __c610, 0).pipe(T.Body("always_include"))),
           autoConnect: S.optional(S.Number.pipe(T.Body("auto_connect"))),
           browserExtensionConfig: S.optional(
             __S(736, __c23, 0).pipe(T.Body("browser_extension_config")),
@@ -113483,6 +113784,7 @@ function __c20(j: number): any {
           ),
           sccmVpnBoundarySupport: S.optional(S.Boolean.pipe(T.Body("sccm_vpn_boundary_support"))),
           serviceModeV2: S.optional(__S(771, __c24, 3).pipe(T.Body("service_mode_v2"))),
+          speedTestSettings: S.optional(__S(16832, __c526, 0).pipe(T.Body("speed_test_settings"))),
           supportUrl: S.optional(S.String.pipe(T.Body("support_url"))),
           switchLocked: S.optional(S.Boolean.pipe(T.Body("switch_locked"))),
           tunnelProtocol: S.optional(S.String.pipe(T.Body("tunnel_protocol"))),
@@ -113870,7 +114172,7 @@ function __c29(j: number): any {
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          config: __S(19008, __c594, 0),
+          config: __S(19040, __c595, 0),
           interval: S.String,
           name: S.String,
           type: S.String,
@@ -114034,7 +114336,7 @@ function __c37(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.NullOr(S.String)),
-          args: S.optional(S.NullOr(__S(19008, __c594, 0))),
+          args: S.optional(S.NullOr(__S(19040, __c595, 0))),
           deviceId: S.optional(S.NullOr(S.String).pipe(T.Body("device_id"))),
           registrationId: S.optional(S.NullOr(S.String).pipe(T.Body("registration_id"))),
           status: S.optional(S.NullOr(S.String)),
@@ -114600,7 +114902,7 @@ function __c62(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          action: __S(18464, __c577, 0),
+          action: __S(18496, __c578, 0),
           conditions: __S(1990, __c62, 6),
           createdAt: S.String.pipe(T.Body("created_at")),
           enabled: S.Boolean,
@@ -114817,11 +115119,11 @@ function __c69(j: number): any {
           ],
           { key: "type", values: ["custom", "predefined", "integration"] },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
       );
     case 4:
       return S.suspend(() =>
-        __S(2211, __c69, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
+        __S(2211, __c69, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_7)),
       ).annotate({ identifier: "CreateDlpProfileCustomResponse" });
   }
 }
@@ -115099,7 +115401,10 @@ function __c83(j: number): any {
         S.Struct({
           enabled: S.optional(S.NullOr(S.Boolean)),
         }),
-      ).annotate({ identifier: "GatewayLocationsCreateResponseEndpointsIpv4" });
+      ).annotate({
+        identifier:
+          "AccessApplicationsCreateResultEndUserApplicationOauthConfigurationDeviceAuthorization",
+      });
   }
 }
 function __c84(j: number): any {
@@ -115109,7 +115414,10 @@ function __c84(j: number): any {
         S.Struct({
           enabled: S.optional(S.Boolean),
         }),
-      ).annotate({ identifier: "GatewayLocationsCreateRequestEndpointsIpv4" });
+      ).annotate({
+        identifier:
+          "AccessApplicationsCreateRequestOauthConfigurationAccessEndUserPropsDeviceAuthorization",
+      });
   }
 }
 function __c85(j: number): any {
@@ -115303,7 +115611,7 @@ function __c91(j: number): any {
           devicePosture: S.optional(S.String.pipe(T.Body("device_posture"))),
           enabled: S.optional(S.Boolean),
           expiration: S.optional(__S(3072, __c96, 0)),
-          filters: S.optional(__S(23648, __c739, 0)),
+          filters: S.optional(__S(23680, __c740, 0)),
           identity: S.optional(S.String),
           precedence: S.optional(S.Number),
           ruleSettings: S.optional(__S(3085, __c96, 13).pipe(T.Body("rule_settings"))),
@@ -115416,7 +115724,7 @@ function __c93(j: number): any {
     case 11:
       return S.suspend(() =>
         S.Struct({
-          fileTypes: S.optional(S.NullOr(__S(23648, __c739, 0)).pipe(T.Body("file_types"))),
+          fileTypes: S.optional(S.NullOr(__S(23680, __c740, 0)).pipe(T.Body("file_types"))),
         }),
       ).annotate({ identifier: "GatewayRulesCreateResponseRuleSettingsQuarantine" });
     case 12:
@@ -115509,7 +115817,7 @@ function __c94(j: number): any {
         S.Struct({
           action: S.String,
           enabled: S.Boolean,
-          filters: __S(23648, __c739, 0),
+          filters: __S(23680, __c740, 0),
           name: S.String,
           precedence: S.Number,
           traffic: S.String,
@@ -115625,7 +115933,7 @@ function __c96(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          fileTypes: S.optional(__S(23648, __c739, 0).pipe(T.Body("file_types"))),
+          fileTypes: S.optional(__S(23680, __c740, 0).pipe(T.Body("file_types"))),
         }),
       ).annotate({ identifier: "GatewayRulesCreateRequestRuleSettingsQuarantine" });
     case 10:
@@ -115806,7 +116114,7 @@ function __c98(j: number): any {
           ["redirectUrl", "restrictToAccountMembers"],
           ["loginPageAutoPrompt", "redirectUrl"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_8),
       );
     case 1:
       return S.Unknown.pipe(
@@ -115982,11 +116290,11 @@ function __c98(j: number): any {
             "scimConfig",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_8),
       );
     case 2:
       return S.suspend(() =>
-        __S(3137, __c98, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_7)),
+        __S(3137, __c98, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_8)),
       ).annotate({ identifier: "CreateIdentityProviderResponse" });
   }
 }
@@ -116353,7 +116661,7 @@ function __c115(j: number): any {
       return S.suspend(() =>
         S.Struct({
           allowedAuthenticators: S.optional(
-            S.NullOr(__S(23648, __c739, 0)).pipe(T.Body("allowed_authenticators")),
+            S.NullOr(__S(23680, __c740, 0)).pipe(T.Body("allowed_authenticators")),
           ),
           amrMatchingSessionDuration: S.optional(
             S.NullOr(S.String).pipe(T.Body("amr_matching_session_duration")),
@@ -116368,7 +116676,7 @@ function __c115(j: number): any {
           pinPolicy: S.optional(S.NullOr(S.String).pipe(T.Body("pin_policy"))),
           requireFipsDevice: S.optional(S.NullOr(S.Boolean).pipe(T.Body("require_fips_device"))),
           sshKeySize: S.optional(S.NullOr(__S(3680, __c115, 0)).pipe(T.Body("ssh_key_size"))),
-          sshKeyType: S.optional(S.NullOr(__S(23648, __c739, 0)).pipe(T.Body("ssh_key_type"))),
+          sshKeyType: S.optional(S.NullOr(__S(23680, __c740, 0)).pipe(T.Body("ssh_key_type"))),
           touchPolicy: S.optional(S.NullOr(S.String).pipe(T.Body("touch_policy"))),
         }),
       ).annotate({ identifier: "OrganizationsCreateResponseMfaPivKeyRequirements" });
@@ -116390,7 +116698,7 @@ function __c116(j: number): any {
       return S.suspend(() =>
         S.Struct({
           allowedAuthenticators: S.optional(
-            __S(23648, __c739, 0).pipe(T.Body("allowed_authenticators")),
+            __S(23680, __c740, 0).pipe(T.Body("allowed_authenticators")),
           ),
           amrMatchingSessionDuration: S.optional(
             S.String.pipe(T.Body("amr_matching_session_duration")),
@@ -116405,7 +116713,7 @@ function __c116(j: number): any {
           pinPolicy: S.optional(S.String.pipe(T.Body("pin_policy"))),
           requireFipsDevice: S.optional(S.Boolean.pipe(T.Body("require_fips_device"))),
           sshKeySize: S.optional(__S(3680, __c115, 0).pipe(T.Body("ssh_key_size"))),
-          sshKeyType: S.optional(__S(23648, __c739, 0).pipe(T.Body("ssh_key_type"))),
+          sshKeyType: S.optional(__S(23680, __c740, 0).pipe(T.Body("ssh_key_type"))),
           touchPolicy: S.optional(S.String.pipe(T.Body("touch_policy"))),
         }),
       ).annotate({ identifier: "OrganizationsCreateRequestMfaPivKeyRequirements" });
@@ -116549,7 +116857,7 @@ function __c119(j: number): any {
           name: S.String,
           portProtocols: __S(16800, __c525, 0).pipe(T.Body("port_protocols")),
           supportDomains: __S(16800, __c525, 0).pipe(T.Body("support_domains")),
-          supported: __S(23648, __c739, 0),
+          supported: __S(23680, __c740, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           version: S.String,
           applicationScoreComposition: S.optional(
@@ -116660,7 +116968,7 @@ function __c125(j: number): any {
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           tunnelId: S.String.pipe(T.Label("tunnel_id")),
-          resources: __S(23648, __c739, 0),
+          resources: __S(23680, __c740, 0),
         })
           .pipe(
             T.Http({
@@ -117214,7 +117522,7 @@ function __c153(j: number): any {
           leakReportedAt: S.optional(S.NullOr(S.String).pipe(T.Body("leak_reported_at"))),
           leakReporter: S.optional(S.NullOr(S.String).pipe(T.Body("leak_reporter"))),
           name: S.optional(S.NullOr(S.String)),
-          tags: S.optional(S.NullOr(__S(19008, __c594, 0))),
+          tags: S.optional(S.NullOr(__S(19040, __c595, 0))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "DeleteAccessServiceTokenResponse" });
   }
@@ -118183,7 +118491,7 @@ function __c198(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          action: __S(18464, __c577, 0),
+          action: __S(18496, __c578, 0),
           conditions: __S(6339, __c198, 3),
           createdAt: S.String.pipe(T.Body("created_at")),
           enabled: S.Boolean,
@@ -118936,7 +119244,7 @@ function __c236(j: number): any {
           minAfflictionDate: S.optional(S.String.pipe(T.Body("min_affliction_date"))),
           orders: S.optional(__S(7585, __c237, 1)),
           search: S.optional(S.String),
-          vendors: S.optional(__S(23648, __c739, 0)),
+          vendors: S.optional(__S(23680, __c740, 0)),
         })
           .pipe(
             T.Http({
@@ -118992,8 +119300,8 @@ function __c239(j: number): any {
           orders: S.optional(__S(7585, __c237, 1)),
           product: S.optional(S.String),
           search: S.optional(S.String),
-          severities: S.optional(__S(23648, __c739, 0)),
-          vendors: S.optional(__S(23648, __c739, 0)),
+          severities: S.optional(__S(23680, __c740, 0)),
+          vendors: S.optional(__S(23680, __c740, 0)),
         })
           .pipe(
             T.Http({
@@ -119041,7 +119349,7 @@ function __c241(j: number): any {
           minUpdatedAt: S.optional(S.String.pipe(T.Body("min_updated_at"))),
           orders: S.optional(__S(7585, __c237, 1)),
           search: S.optional(S.String),
-          status: S.optional(__S(23648, __c739, 0)),
+          status: S.optional(__S(23680, __c740, 0)),
         })
           .pipe(
             T.Http({
@@ -119445,11 +119753,11 @@ function __c245(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
       );
     case 1:
       return S.suspend(() =>
-        __S(7840, __c245, 0).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
+        __S(7840, __c245, 0).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
       ).annotate({ identifier: "GetAccessApplicationResponse" });
   }
 }
@@ -119522,11 +119830,11 @@ function __c247(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.suspend(() =>
-        __S(7905, __c247, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_3)),
+        __S(7905, __c247, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "GetAccessApplicationPolicyForAccountResponse" });
   }
 }
@@ -119586,11 +119894,11 @@ function __c248(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.suspend(() =>
-        __S(7937, __c248, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_3)),
+        __S(7937, __c248, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "GetAccessApplicationPolicyForZoneResponse" });
   }
 }
@@ -119825,7 +120133,7 @@ function __c258(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
       return S.Array(__S(8256, __c258, 0));
@@ -119860,7 +120168,7 @@ function __c258(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 3:
       return S.Array(__S(8258, __c258, 2));
@@ -119895,7 +120203,7 @@ function __c258(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 5:
       return S.Array(__S(8260, __c258, 4));
@@ -120098,7 +120406,7 @@ function __c265(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 2:
       return S.Array(__S(8481, __c265, 1));
@@ -120133,7 +120441,7 @@ function __c265(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 4:
       return S.Array(__S(8483, __c265, 3));
@@ -120168,7 +120476,7 @@ function __c265(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 6:
       return S.Array(__S(8485, __c265, 5));
@@ -120179,18 +120487,18 @@ function __c265(j: number): any {
           accountId: S.optional(S.NullOr(S.String).pipe(T.Body("account_id"))),
           appCount: S.optional(S.NullOr(S.Number).pipe(T.Body("app_count"))),
           approvalGroups: S.optional(
-            S.NullOr(__S(24770, __c774, 2)).pipe(T.Body("approval_groups")),
+            S.NullOr(__S(24802, __c775, 2)).pipe(T.Body("approval_groups")),
           ),
           approvalRequired: S.optional(S.NullOr(S.Boolean).pipe(T.Body("approval_required"))),
           connectionRules: S.optional(
-            S.NullOr(__S(24773, __c774, 5)).pipe(T.Body("connection_rules")),
+            S.NullOr(__S(24805, __c775, 5)).pipe(T.Body("connection_rules")),
           ),
           createdAt: S.optional(S.NullOr(S.String).pipe(T.Body("created_at"))),
           decision: S.optional(S.NullOr(S.String)),
           exclude: S.optional(S.NullOr(__S(8482, __c265, 2))),
           include: S.optional(S.NullOr(__S(8484, __c265, 4))),
           isolationRequired: S.optional(S.NullOr(S.Boolean).pipe(T.Body("isolation_required"))),
-          mfaConfig: S.optional(S.NullOr(__S(24768, __c774, 0)).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(S.NullOr(__S(24800, __c775, 0)).pipe(T.Body("mfa_config"))),
           name: S.optional(S.NullOr(S.String)),
           policyResolutionAccountId: S.optional(
             S.NullOr(S.String).pipe(T.Body("policy_resolution_account_id")),
@@ -120261,7 +120569,7 @@ function __c268(j: number): any {
           leakReportedAt: S.optional(S.NullOr(S.String).pipe(T.Body("leak_reported_at"))),
           leakReporter: S.optional(S.NullOr(S.String).pipe(T.Body("leak_reporter"))),
           name: S.optional(S.NullOr(S.String)),
-          tags: S.optional(S.NullOr(__S(19008, __c594, 0))),
+          tags: S.optional(S.NullOr(__S(19040, __c595, 0))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "GetAccessServiceTokenResponse" });
   }
@@ -120739,7 +121047,7 @@ function __c285(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          category: __S(19520, __c610, 0),
+          category: __S(19552, __c611, 0),
           name: S.String,
           severity: S.String,
           vendor: S.String,
@@ -121173,7 +121481,7 @@ function __c307(j: number): any {
           createdAt: S.String.pipe(T.Body("created_at")),
           lastSeenAt: S.String.pipe(T.Body("last_seen_at")),
           name: S.String,
-          tags: __S(19008, __c594, 0),
+          tags: __S(19040, __c595, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           clientVersion: S.optional(S.NullOr(S.String).pipe(T.Body("client_version"))),
           deletedAt: S.optional(S.NullOr(S.String).pipe(T.Body("deleted_at"))),
@@ -121419,7 +121727,7 @@ function __c314(j: number): any {
       return S.suspend(() =>
         S.Struct({
           disableForTime: S.optional(
-            S.NullOr(__S(19008, __c594, 0)).pipe(T.Body("disable_for_time")),
+            S.NullOr(__S(19040, __c595, 0)).pipe(T.Body("disable_for_time")),
           ),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "GetDeviceOverrideCodeResponse" });
@@ -121657,6 +121965,7 @@ function __c320(j: number): any {
           autoConnect: S.optional(S.NullOr(S.Number).pipe(T.Body("auto_connect"))),
           captivePortal: S.optional(S.NullOr(S.Number).pipe(T.Body("captive_portal"))),
           default: S.optional(S.NullOr(S.Boolean)),
+          description: S.optional(S.NullOr(S.String)),
           disableAutoFallback: S.optional(
             S.NullOr(S.Boolean).pipe(T.Body("disable_auto_fallback")),
           ),
@@ -122521,11 +122830,11 @@ function __c343(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.suspend(() =>
-        __S(10977, __c343, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
+        __S(10977, __c343, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
       ).annotate({ identifier: "GetDlpCustomEntryResponse" });
   }
 }
@@ -122692,7 +123001,7 @@ function __c350(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          action: __S(18464, __c577, 0),
+          action: __S(18496, __c578, 0),
           conditions: __S(11203, __c350, 3),
           createdAt: S.String.pipe(T.Body("created_at")),
           enabled: S.Boolean,
@@ -122824,11 +123133,11 @@ function __c351(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.suspend(() =>
-        __S(11233, __c351, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
+        __S(11233, __c351, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
       ).annotate({ identifier: "GetDlpEntriesIntegrationResponse" });
   }
 }
@@ -122951,11 +123260,11 @@ function __c352(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.suspend(() =>
-        __S(11265, __c352, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
+        __S(11265, __c352, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
       ).annotate({ identifier: "GetDlpEntriesPredefinedResponse" });
   }
 }
@@ -123078,11 +123387,11 @@ function __c353(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.suspend(() =>
-        __S(11297, __c353, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
+        __S(11297, __c353, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
       ).annotate({ identifier: "GetDlpEntryResponse" });
   }
 }
@@ -123175,11 +123484,11 @@ function __c356(j: number): any {
           ],
           { key: "type", values: ["custom", "predefined", "integration"] },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
       );
     case 2:
       return S.suspend(() =>
-        __S(11393, __c356, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
+        __S(11393, __c356, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_7)),
       ).annotate({ identifier: "GetDlpProfileResponse" });
   }
 }
@@ -123248,11 +123557,11 @@ function __c357(j: number): any {
           ],
           { key: "type", values: ["custom", "predefined", "integration"] },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
       );
     case 2:
       return S.suspend(() =>
-        __S(11425, __c357, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
+        __S(11425, __c357, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_7)),
       ).annotate({ identifier: "GetDlpProfileCustomResponse" });
   }
 }
@@ -123319,7 +123628,7 @@ function __c358(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.Array(__S(11457, __c358, 1));
@@ -123454,11 +123763,11 @@ function __c364(j: number): any {
           ],
           { key: "kind", values: ["proximity_words", "worker"] },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_8),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_9),
       );
     case 2:
       return S.suspend(() =>
-        __S(11649, __c364, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_8)),
+        __S(11649, __c364, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_9)),
       ).annotate({ identifier: "GetDlpValidatorResponse" });
   }
 }
@@ -124063,11 +124372,11 @@ function __c381(j: number): any {
             "scimConfig",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_8),
       );
     case 1:
       return S.suspend(() =>
-        __S(12192, __c381, 0).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_7)),
+        __S(12192, __c381, 0).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_8)),
       ).annotate({ identifier: "GetIdentityProviderResponse" });
   }
 }
@@ -124167,7 +124476,7 @@ function __c385(j: number): any {
           id: S.optional(S.NullOr(S.String)),
           active: S.optional(S.NullOr(S.Boolean)),
           displayName: S.optional(S.NullOr(S.String)),
-          emails: S.optional(S.NullOr(__S(25153, __c786, 1))),
+          emails: S.optional(S.NullOr(__S(25185, __c787, 1))),
           externalId: S.optional(S.NullOr(S.String)),
           meta: S.optional(S.NullOr(__S(12288, __c384, 0))),
           schemas: S.optional(S.NullOr(__S(16800, __c525, 0))),
@@ -124341,7 +124650,7 @@ function __c393(j: number): any {
           leakReportedAt: S.optional(S.NullOr(S.String).pipe(T.Body("leak_reported_at"))),
           leakReporter: S.optional(S.NullOr(S.String).pipe(T.Body("leak_reporter"))),
           name: S.optional(S.NullOr(S.String)),
-          tags: S.optional(S.NullOr(__S(19008, __c594, 0))),
+          tags: S.optional(S.NullOr(__S(19040, __c595, 0))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "GetOrganizationDohResponse" });
   }
@@ -124996,7 +125305,7 @@ function __c417(j: number): any {
           id: S.String,
           hostname: S.String,
           name: S.String,
-          servers: __S(21827, __c682, 3),
+          servers: __S(21859, __c683, 3),
           allowCodeMode: S.optional(S.NullOr(S.Boolean).pipe(T.Body("allow_code_mode"))),
           codeMode: S.optional(S.NullOr(S.String).pipe(T.Body("code_mode"))),
           createdAt: S.optional(S.NullOr(S.String).pipe(T.Body("created_at"))),
@@ -125044,10 +125353,10 @@ function __c418(j: number): any {
           authType: S.String.pipe(T.Body("auth_type")),
           hostname: S.String,
           name: S.String,
-          prompts: __S(19488, __c609, 0),
-          tools: __S(19488, __c609, 0),
+          prompts: __S(19520, __c610, 0),
+          tools: __S(19520, __c610, 0),
           authConfigSummary: S.optional(
-            S.NullOr(__S(21954, __c686, 2)).pipe(T.Body("auth_config_summary")),
+            S.NullOr(__S(21986, __c687, 2)).pipe(T.Body("auth_config_summary")),
           ),
           authenticationStatus: S.optional(
             S.NullOr(S.String).pipe(T.Body("authentication_status")),
@@ -125056,7 +125365,7 @@ function __c418(j: number): any {
           createdBy: S.optional(S.NullOr(S.String).pipe(T.Body("created_by"))),
           description: S.optional(S.NullOr(S.String)),
           error: S.optional(S.NullOr(S.String)),
-          errorDetails: S.optional(S.NullOr(__S(21920, __c685, 0)).pipe(T.Body("error_details"))),
+          errorDetails: S.optional(S.NullOr(__S(21952, __c686, 0)).pipe(T.Body("error_details"))),
           isSharedOauthCallbackEnabled: S.optional(
             S.NullOr(S.Boolean).pipe(T.Body("is_shared_oauth_callback_enabled")),
           ),
@@ -125068,9 +125377,9 @@ function __c418(j: number): any {
           secureWebGateway: S.optional(S.NullOr(S.Boolean).pipe(T.Body("secure_web_gateway"))),
           status: S.optional(S.NullOr(S.String)),
           updatedPrompts: S.optional(
-            S.NullOr(__S(22369, __c699, 1)).pipe(T.Body("updated_prompts")),
+            S.NullOr(__S(22401, __c700, 1)).pipe(T.Body("updated_prompts")),
           ),
-          updatedTools: S.optional(S.NullOr(__S(22369, __c699, 1)).pipe(T.Body("updated_tools"))),
+          updatedTools: S.optional(S.NullOr(__S(22401, __c700, 1)).pipe(T.Body("updated_tools"))),
         }),
       ).annotate({ identifier: "AccessAiControlsMcpServersListResultItem" });
     case 2:
@@ -125190,7 +125499,7 @@ function __c422(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.Array(__S(13505, __c422, 1));
@@ -125260,7 +125569,7 @@ function __c423(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 2:
       return S.Array(__S(13537, __c423, 1));
@@ -125671,7 +125980,7 @@ function __c426(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
       );
     case 1:
       return S.Array(__S(13632, __c426, 0));
@@ -125891,7 +126200,7 @@ function __c435(j: number): any {
           type: S.String,
           contractVersion: S.optional(S.NullOr(S.Number).pipe(T.Body("contract_version"))),
           uid: S.optional(S.NullOr(S.String)),
-          warnings: S.optional(S.NullOr(__S(24417, __c763, 1))),
+          warnings: S.optional(S.NullOr(__S(24449, __c764, 1))),
         }),
       ).annotate({ identifier: "AccessCustomPagesListResultItem" });
     case 2:
@@ -125984,7 +126293,7 @@ function __c438(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
       return S.Array(__S(14016, __c438, 0));
@@ -126019,7 +126328,7 @@ function __c438(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 3:
       return S.Array(__S(14018, __c438, 2));
@@ -126054,7 +126363,7 @@ function __c438(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 5:
       return S.Array(__S(14020, __c438, 4));
@@ -126236,12 +126545,12 @@ function __c443(j: number): any {
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.Number.pipe(T.Query())),
           perPage: S.optional(S.Number.pipe(T.Query("per_page"))),
-          requestMethod: S.optional(__S(23648, __c739, 0).pipe(T.Query("request_method"))),
+          requestMethod: S.optional(__S(23680, __c740, 0).pipe(T.Query("request_method"))),
           resourceGroupName: S.optional(__S(16800, __c525, 0).pipe(T.Query("resource_group_name"))),
-          resourceType: S.optional(__S(23648, __c739, 0).pipe(T.Query("resource_type"))),
+          resourceType: S.optional(__S(23680, __c740, 0).pipe(T.Query("resource_type"))),
           resourceUserEmail: S.optional(__S(16800, __c525, 0).pipe(T.Query("resource_user_email"))),
           since: S.optional(S.String.pipe(T.Query())),
-          status: S.optional(__S(23648, __c739, 0).pipe(T.Query())),
+          status: S.optional(__S(23680, __c740, 0).pipe(T.Query())),
           until: S.optional(S.String.pipe(T.Query())),
         })
           .pipe(
@@ -126403,7 +126712,7 @@ function __c446(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 2:
       return S.Array(__S(14273, __c446, 1));
@@ -126438,7 +126747,7 @@ function __c446(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 4:
       return S.Array(__S(14275, __c446, 3));
@@ -126473,7 +126782,7 @@ function __c446(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 6:
       return S.Array(__S(14277, __c446, 5));
@@ -126484,18 +126793,18 @@ function __c446(j: number): any {
           accountId: S.optional(S.NullOr(S.String).pipe(T.Body("account_id"))),
           appCount: S.optional(S.NullOr(S.Number).pipe(T.Body("app_count"))),
           approvalGroups: S.optional(
-            S.NullOr(__S(24770, __c774, 2)).pipe(T.Body("approval_groups")),
+            S.NullOr(__S(24802, __c775, 2)).pipe(T.Body("approval_groups")),
           ),
           approvalRequired: S.optional(S.NullOr(S.Boolean).pipe(T.Body("approval_required"))),
           connectionRules: S.optional(
-            S.NullOr(__S(24773, __c774, 5)).pipe(T.Body("connection_rules")),
+            S.NullOr(__S(24805, __c775, 5)).pipe(T.Body("connection_rules")),
           ),
           createdAt: S.optional(S.NullOr(S.String).pipe(T.Body("created_at"))),
           decision: S.optional(S.NullOr(S.String)),
           exclude: S.optional(S.NullOr(__S(14274, __c446, 2))),
           include: S.optional(S.NullOr(__S(14276, __c446, 4))),
           isolationRequired: S.optional(S.NullOr(S.Boolean).pipe(T.Body("isolation_required"))),
-          mfaConfig: S.optional(S.NullOr(__S(24768, __c774, 0)).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(S.NullOr(__S(24800, __c775, 0)).pipe(T.Body("mfa_config"))),
           name: S.optional(S.NullOr(S.String)),
           policyResolutionAccountId: S.optional(
             S.NullOr(S.String).pipe(T.Body("policy_resolution_account_id")),
@@ -126601,7 +126910,7 @@ function __c449(j: number): any {
           leakReportedAt: S.optional(S.NullOr(S.String).pipe(T.Body("leak_reported_at"))),
           leakReporter: S.optional(S.NullOr(S.String).pipe(T.Body("leak_reporter"))),
           name: S.optional(S.NullOr(S.String)),
-          tags: S.optional(S.NullOr(__S(19008, __c594, 0))),
+          tags: S.optional(S.NullOr(__S(19040, __c595, 0))),
         }),
       ).annotate({ identifier: "AccessServiceTokensListResultItem" });
     case 1:
@@ -126813,10 +127122,10 @@ function __c455(j: number): any {
           id: S.optional(S.NullOr(S.String)),
           active: S.optional(S.NullOr(S.Boolean)),
           displayName: S.optional(S.NullOr(S.String)),
-          emails: S.optional(S.NullOr(__S(25153, __c786, 1))),
+          emails: S.optional(S.NullOr(__S(25185, __c787, 1))),
           externalId: S.optional(S.NullOr(S.String)),
-          meta: S.optional(S.NullOr(__S(25184, __c787, 0))),
-          name: S.optional(S.NullOr(__S(25185, __c787, 1))),
+          meta: S.optional(S.NullOr(__S(25216, __c788, 0))),
+          name: S.optional(S.NullOr(__S(25217, __c788, 1))),
           schemas: S.optional(S.NullOr(__S(16800, __c525, 0))),
           userName: S.optional(S.NullOr(S.String)),
         }),
@@ -127030,7 +127339,7 @@ function __c460(j: number): any {
           ),
           formFields: S.optional(S.NullOr(__S(14724, __c460, 4)).pipe(T.Body("form_fields"))),
           isRequired: S.optional(S.NullOr(S.Boolean).pipe(T.Body("is_required"))),
-          parameters: S.optional(S.NullOr(__S(19008, __c594, 0))),
+          parameters: S.optional(S.NullOr(__S(19040, __c595, 0))),
           title: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "ListCasbApplicationsSetupFlowsResponseStepsItem" });
@@ -127085,9 +127394,9 @@ function __c461(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          application: __S(19008, __c594, 0),
+          application: __S(19040, __c595, 0),
           authMethod: __S(14656, __c458, 0).pipe(T.Body("auth_method")),
-          config: __S(25315, __c791, 3),
+          config: __S(25347, __c792, 3),
           created: S.String,
           isPaused: S.Boolean.pipe(T.Body("is_paused")),
           name: S.String,
@@ -127182,7 +127491,7 @@ function __c463(j: number): any {
           dlpContexts: __S(16705, __c522, 1).pipe(T.Body("dlp_contexts")),
           dlpProfileCount: S.Number.pipe(T.Body("dlp_profile_count")),
           dlpProfileIds: __S(16800, __c525, 0).pipe(T.Body("dlp_profile_ids")),
-          integration: __S(19428, __c607, 4),
+          integration: __S(19460, __c608, 4),
           latestAfflictionDate: S.String.pipe(T.Body("latest_affliction_date")),
         }),
       ).annotate({ identifier: "ListCasbPostureContentResultItem" });
@@ -127272,13 +127581,13 @@ function __c465(j: number): any {
           id: S.String,
           activeCount: S.Number.pipe(T.Body("active_count")),
           archivedCount: S.Number.pipe(T.Body("archived_count")),
-          finding: __S(19457, __c608, 1),
+          finding: __S(19489, __c609, 1),
           ignored: S.Boolean,
           instanceCount: S.Number.pipe(T.Body("instance_count")),
-          integration: __S(19428, __c607, 4),
+          integration: __S(19460, __c608, 4),
           latestAfflictionDate: S.String.pipe(T.Body("latest_affliction_date")),
           severityOverride: S.optional(
-            S.NullOr(__S(19458, __c608, 2)).pipe(T.Body("severity_override")),
+            S.NullOr(__S(19490, __c609, 2)).pipe(T.Body("severity_override")),
           ),
         }),
       ).annotate({ identifier: "ListCasbPostureFindingsResultItem" });
@@ -127310,7 +127619,7 @@ function __c466(j: number): any {
           page: S.optional(S.Number.pipe(T.Query())),
           perPage: S.optional(S.Number.pipe(T.Query("per_page"))),
           remediationStatuses: S.optional(
-            __S(23648, __c739, 0).pipe(T.Query("remediation_statuses")),
+            __S(23680, __c740, 0).pipe(T.Query("remediation_statuses")),
           ),
           search: S.optional(S.String.pipe(T.Query())),
         })
@@ -127353,14 +127662,14 @@ function __c467(j: number): any {
           maxUpdatedAt: S.optional(S.String.pipe(T.Query("max_updated_at"))),
           minUpdatedAt: S.optional(S.String.pipe(T.Query("min_updated_at"))),
           order: S.optional(S.String.pipe(T.Query())),
-          origins: S.optional(__S(23648, __c739, 0).pipe(T.Query())),
+          origins: S.optional(__S(23680, __c740, 0).pipe(T.Query())),
           page: S.optional(S.Number.pipe(T.Query())),
           perPage: S.optional(S.Number.pipe(T.Query("per_page"))),
           quarantined: S.optional(S.Boolean.pipe(T.Query())),
           search: S.optional(S.String.pipe(T.Query())),
-          severities: S.optional(__S(23648, __c739, 0).pipe(T.Query())),
-          types: S.optional(__S(23648, __c739, 0).pipe(T.Query())),
-          vendors: S.optional(__S(23648, __c739, 0).pipe(T.Query())),
+          severities: S.optional(__S(23680, __c740, 0).pipe(T.Query())),
+          types: S.optional(__S(23680, __c740, 0).pipe(T.Query())),
+          vendors: S.optional(__S(23680, __c740, 0).pipe(T.Query())),
         })
           .pipe(
             T.Http({
@@ -127375,7 +127684,7 @@ function __c467(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          category: __S(19520, __c610, 0),
+          category: __S(19552, __c611, 0),
           name: S.String,
           severity: S.String,
           vendor: S.String,
@@ -127465,7 +127774,7 @@ function __c469(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          actions: __S(25476, __c796, 4),
+          actions: __S(25508, __c797, 4),
           appliesToAllIntegrations: S.Boolean.pipe(T.Body("applies_to_all_integrations")),
           createdAt: S.String.pipe(T.Body("created_at")),
           description: S.String,
@@ -127502,7 +127811,7 @@ function __c470(j: number): any {
           perPage: S.optional(S.Number.pipe(T.Query("per_page"))),
           search: S.optional(S.String.pipe(T.Query())),
           status: S.optional(S.String.pipe(T.Query())),
-          triggeredByActor: S.optional(__S(23648, __c739, 0).pipe(T.Query("triggered_by_actor"))),
+          triggeredByActor: S.optional(__S(23680, __c740, 0).pipe(T.Query("triggered_by_actor"))),
         })
           .pipe(
             T.Http({
@@ -127529,7 +127838,7 @@ function __c470(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          category: __S(25600, __c800, 0),
+          category: __S(25632, __c801, 0),
           externalId: S.String.pipe(T.Body("external_id")),
           fields: __S(15043, __c470, 3),
           name: S.String,
@@ -127590,7 +127899,7 @@ function __c471(j: number): any {
           status: S.String,
           updatedAt: S.String.pipe(T.Body("updated_at")),
           version: S.Number,
-          headers: S.optional(S.NullOr(__S(25665, __c802, 1))),
+          headers: S.optional(S.NullOr(__S(25697, __c803, 1))),
         }),
       ).annotate({ identifier: "ListCasbPostureWebhooksResultItem" });
     case 2:
@@ -127703,7 +128012,7 @@ function __c474(j: number): any {
           onErrorAction: S.String.pipe(T.Body("on_error_action")),
           policySetIds: __S(16800, __c525, 0).pipe(T.Body("policy_set_ids")),
           regoRaiseError: S.Boolean.pipe(T.Body("rego_raise_error")),
-          tags: __S(19008, __c594, 0),
+          tags: __S(19040, __c595, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           description: S.optional(S.NullOr(S.String)),
           domainAclId: S.optional(S.NullOr(S.String).pipe(T.Body("domain_acl_id"))),
@@ -127739,7 +128048,7 @@ function __c475(j: number): any {
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
           defaultAction: S.String.pipe(T.Body("default_action")),
-          entries: __S(25985, __c812, 1),
+          entries: __S(26017, __c813, 1),
           name: S.String,
           updatedAt: S.String.pipe(T.Body("updated_at")),
         }),
@@ -127779,7 +128088,7 @@ function __c476(j: number): any {
           name: S.String,
           packagePath: S.String.pipe(T.Body("package_path")),
           regoSource: S.String.pipe(T.Body("rego_source")),
-          tags: __S(19008, __c594, 0),
+          tags: __S(19040, __c595, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           description: S.optional(S.NullOr(S.String)),
         }),
@@ -127816,8 +128125,8 @@ function __c477(j: number): any {
           excludeWorkloadIds: __S(16800, __c525, 0).pipe(T.Body("exclude_workload_ids")),
           includeWorkloadIds: __S(16800, __c525, 0).pipe(T.Body("include_workload_ids")),
           name: S.String,
-          policies: __S(26145, __c817, 1),
-          tags: __S(19008, __c594, 0),
+          policies: __S(26177, __c818, 1),
+          tags: __S(19040, __c595, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           description: S.optional(S.NullOr(S.String)),
         }),
@@ -127999,7 +128308,7 @@ function __c482(j: number): any {
           createdAt: S.String.pipe(T.Body("created_at")),
           filter: S.String,
           name: S.String,
-          tags: __S(19008, __c594, 0),
+          tags: __S(19040, __c595, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           description: S.optional(S.NullOr(S.String)),
         }),
@@ -128109,7 +128418,7 @@ function __c484(j: number): any {
           createdAt: S.String.pipe(T.Body("created_at")),
           lastSeenAt: S.String.pipe(T.Body("last_seen_at")),
           name: S.String,
-          tags: __S(19008, __c594, 0),
+          tags: __S(19040, __c595, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           clientVersion: S.optional(S.NullOr(S.String).pipe(T.Body("client_version"))),
           deletedAt: S.optional(S.NullOr(S.String).pipe(T.Body("deleted_at"))),
@@ -129165,7 +129474,7 @@ function __c502(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.Array(__S(16065, __c502, 1));
@@ -129401,7 +129710,7 @@ function __c511(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          action: __S(18464, __c577, 0),
+          action: __S(18496, __c578, 0),
           conditions: __S(16355, __c511, 3),
           createdAt: S.String.pipe(T.Body("created_at")),
           enabled: S.Boolean,
@@ -129528,7 +129837,7 @@ function __c512(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.Array(__S(16385, __c512, 1));
@@ -129646,7 +129955,7 @@ function __c513(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.Array(__S(16417, __c513, 1));
@@ -129764,7 +130073,7 @@ function __c514(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.Array(__S(16449, __c514, 1));
@@ -129859,7 +130168,7 @@ function __c516(j: number): any {
           ],
           { key: "type", values: ["custom", "predefined", "integration"] },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
       );
     case 2:
       return S.Array(__S(16513, __c516, 1));
@@ -129959,11 +130268,11 @@ function __c519(j: number): any {
           ],
           { key: "kind", values: ["proximity_words", "worker"] },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_8),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_9),
       );
     case 2:
       return S.suspend(() =>
-        __S(16609, __c519, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_8)),
+        __S(16609, __c519, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_9)),
       ).annotate({ identifier: "ListDlpValidatorsResponse" });
   }
 }
@@ -130491,7 +130800,7 @@ function __c537(j: number): any {
         S.Struct({
           action: S.String,
           enabled: S.Boolean,
-          filters: __S(23648, __c739, 0),
+          filters: __S(23680, __c740, 0),
           name: S.String,
           precedence: S.Number,
           traffic: S.String,
@@ -130634,7 +130943,7 @@ function __c542(j: number): any {
           id: S.optional(S.NullOr(S.String)),
           active: S.optional(S.NullOr(S.Boolean)),
           displayName: S.optional(S.NullOr(S.String)),
-          emails: S.optional(S.NullOr(__S(25153, __c786, 1))),
+          emails: S.optional(S.NullOr(__S(25185, __c787, 1))),
           externalId: S.optional(S.NullOr(S.String)),
           meta: S.optional(S.NullOr(__S(12288, __c384, 0))),
           schemas: S.optional(S.NullOr(__S(16800, __c525, 0))),
@@ -130848,7 +131157,7 @@ function __c544(j: number): any {
             "scimConfig",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_8),
       );
     case 1:
       return S.Array(__S(17408, __c544, 0));
@@ -130940,7 +131249,7 @@ function __c547(j: number): any {
           page: S.optional(S.Number.pipe(T.Query())),
           perPage: S.optional(S.Number.pipe(T.Query("per_page"))),
           routeId: S.optional(S.String.pipe(T.Query("route_id"))),
-          tunTypes: S.optional(__S(23648, __c739, 0).pipe(T.Query("tun_types"))),
+          tunTypes: S.optional(__S(23680, __c740, 0).pipe(T.Query("tun_types"))),
           tunnelId: S.optional(S.String.pipe(T.Query("tunnel_id"))),
           virtualNetworkId: S.optional(S.String.pipe(T.Query("virtual_network_id"))),
         })
@@ -131258,7 +131567,7 @@ function __c556(j: number): any {
           supportDomains: S.optional(
             S.NullOr(__S(16800, __c525, 0)).pipe(T.Body("support_domains")),
           ),
-          supported: S.optional(S.NullOr(__S(23648, __c739, 0))),
+          supported: S.optional(S.NullOr(__S(23680, __c740, 0))),
           updatedAt: S.optional(S.NullOr(S.String).pipe(T.Body("updated_at"))),
           version: S.optional(S.NullOr(S.String)),
         }),
@@ -131435,7 +131744,7 @@ function __c561(j: number): any {
           page: S.optional(S.Number.pipe(T.Query())),
           perPage: S.optional(S.Number.pipe(T.Query("per_page"))),
           status: S.optional(S.String.pipe(T.Query())),
-          tunTypes: S.optional(__S(23648, __c739, 0).pipe(T.Query("tun_types"))),
+          tunTypes: S.optional(__S(23680, __c740, 0).pipe(T.Query("tun_types"))),
           uuid: S.optional(S.String.pipe(T.Query())),
           wasActiveAt: S.optional(S.String.pipe(T.Query("was_active_at"))),
           wasInactiveAt: S.optional(S.String.pipe(T.Query("was_inactive_at"))),
@@ -131793,6 +132102,8 @@ function __c572(j: number): any {
           allowModeSwitch: S.optional(S.Boolean.pipe(T.Body("allow_mode_switch"))),
           allowUpdates: S.optional(S.Boolean.pipe(T.Body("allow_updates"))),
           allowedToLeave: S.optional(S.Boolean.pipe(T.Body("allowed_to_leave"))),
+          alwaysExclude: S.optional(__S(19520, __c610, 0).pipe(T.Body("always_exclude"))),
+          alwaysInclude: S.optional(__S(19520, __c610, 0).pipe(T.Body("always_include"))),
           autoConnect: S.optional(S.Number.pipe(T.Body("auto_connect"))),
           browserExtensionConfig: S.optional(
             __S(736, __c23, 0).pipe(T.Body("browser_extension_config")),
@@ -131816,16 +132127,18 @@ function __c572(j: number): any {
           match: S.optional(S.String),
           name: S.optional(S.String),
           precedence: S.optional(S.Number),
+          profileType: S.optional(S.String.pipe(T.Body("profile_type"))),
           registerInterfaceIpWithDns: S.optional(
             S.Boolean.pipe(T.Body("register_interface_ip_with_dns")),
           ),
           sccmVpnBoundarySupport: S.optional(S.Boolean.pipe(T.Body("sccm_vpn_boundary_support"))),
           serviceModeV2: S.optional(__S(771, __c24, 3).pipe(T.Body("service_mode_v2"))),
+          speedTestSettings: S.optional(__S(16832, __c526, 0).pipe(T.Body("speed_test_settings"))),
           supportUrl: S.optional(S.String.pipe(T.Body("support_url"))),
           switchLocked: S.optional(S.Boolean.pipe(T.Body("switch_locked"))),
           tunnelProtocol: S.optional(S.String.pipe(T.Body("tunnel_protocol"))),
           uninstallProtection: S.optional(S.Boolean.pipe(T.Body("uninstall_protection"))),
-          virtualNetworks: S.optional(__S(704, __c22, 0).pipe(T.Body("virtual_networks"))),
+          virtualNetworks: S.optional(__S(18336, __c573, 0).pipe(T.Body("virtual_networks"))),
         })
           .pipe(
             T.Http({
@@ -131917,6 +132230,17 @@ function __c572(j: number): any {
 function __c573(j: number): any {
   switch (j) {
     case 0:
+      return S.suspend(() =>
+        S.Struct({
+          allowed: S.optional(__S(16800, __c525, 0)),
+          default: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "DevicesPoliciesCustomEditRequestVirtualNetworks" });
+  }
+}
+function __c574(j: number): any {
+  switch (j) {
+    case 0:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
           ["address", "description"],
@@ -131924,7 +132248,7 @@ function __c573(j: number): any {
         ]),
       );
     case 1:
-      return S.Array(__S(18336, __c573, 0));
+      return S.Array(__S(18368, __c574, 0));
     case 2:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -131933,7 +132257,7 @@ function __c573(j: number): any {
         ]),
       );
     case 3:
-      return S.Array(__S(18338, __c573, 2));
+      return S.Array(__S(18370, __c574, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -131941,18 +132265,21 @@ function __c573(j: number): any {
           allowModeSwitch: S.optional(S.Boolean.pipe(T.Body("allow_mode_switch"))),
           allowUpdates: S.optional(S.Boolean.pipe(T.Body("allow_updates"))),
           allowedToLeave: S.optional(S.Boolean.pipe(T.Body("allowed_to_leave"))),
+          alwaysExclude: S.optional(__S(19520, __c610, 0).pipe(T.Body("always_exclude"))),
+          alwaysInclude: S.optional(__S(19520, __c610, 0).pipe(T.Body("always_include"))),
           autoConnect: S.optional(S.Number.pipe(T.Body("auto_connect"))),
           captivePortal: S.optional(S.Number.pipe(T.Body("captive_portal"))),
+          description: S.optional(S.String),
           disableAutoFallback: S.optional(S.Boolean.pipe(T.Body("disable_auto_fallback"))),
           dnsSearchSuffixes: S.optional(__S(769, __c24, 1).pipe(T.Body("dns_search_suffixes"))),
           enableDeviceCredentialAuthentication: S.optional(
             S.Boolean.pipe(T.Body("enable_device_credential_authentication")),
           ),
           enableNetbt: S.optional(S.Boolean.pipe(T.Body("enable_netbt"))),
-          exclude: S.optional(__S(18337, __c573, 1)),
+          exclude: S.optional(__S(18369, __c574, 1)),
           excludeOfficeIps: S.optional(S.Boolean.pipe(T.Body("exclude_office_ips"))),
           globalAcceleration: S.optional(__S(770, __c24, 2).pipe(T.Body("global_acceleration"))),
-          include: S.optional(__S(18339, __c573, 3)),
+          include: S.optional(__S(18371, __c574, 3)),
           lanAllowMinutes: S.optional(S.Number.pipe(T.Body("lan_allow_minutes"))),
           lanAllowSubnetSize: S.optional(S.Number.pipe(T.Body("lan_allow_subnet_size"))),
           registerInterfaceIpWithDns: S.optional(
@@ -131960,11 +132287,12 @@ function __c573(j: number): any {
           ),
           sccmVpnBoundarySupport: S.optional(S.Boolean.pipe(T.Body("sccm_vpn_boundary_support"))),
           serviceModeV2: S.optional(__S(771, __c24, 3).pipe(T.Body("service_mode_v2"))),
+          speedTestSettings: S.optional(__S(16832, __c526, 0).pipe(T.Body("speed_test_settings"))),
           supportUrl: S.optional(S.String.pipe(T.Body("support_url"))),
           switchLocked: S.optional(S.Boolean.pipe(T.Body("switch_locked"))),
           tunnelProtocol: S.optional(S.String.pipe(T.Body("tunnel_protocol"))),
           uninstallProtection: S.optional(S.Boolean.pipe(T.Body("uninstall_protection"))),
-          virtualNetworks: S.optional(__S(704, __c22, 0).pipe(T.Body("virtual_networks"))),
+          virtualNetworks: S.optional(__S(18336, __c573, 0).pipe(T.Body("virtual_networks"))),
         })
           .pipe(
             T.Http({ method: "PATCH", uri: "/accounts/{account_id}/devices/policy", code: 200 }),
@@ -131979,7 +132307,7 @@ function __c573(j: number): any {
         ]),
       );
     case 6:
-      return S.Array(__S(18341, __c573, 5));
+      return S.Array(__S(18373, __c574, 5));
     case 7:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -131988,7 +132316,7 @@ function __c573(j: number): any {
         ]),
       );
     case 8:
-      return S.Array(__S(18343, __c573, 7));
+      return S.Array(__S(18375, __c574, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
@@ -131998,6 +132326,7 @@ function __c573(j: number): any {
           autoConnect: S.optional(S.NullOr(S.Number).pipe(T.Body("auto_connect"))),
           captivePortal: S.optional(S.NullOr(S.Number).pipe(T.Body("captive_portal"))),
           default: S.optional(S.NullOr(S.Boolean)),
+          description: S.optional(S.NullOr(S.String)),
           disableAutoFallback: S.optional(
             S.NullOr(S.Boolean).pipe(T.Body("disable_auto_fallback")),
           ),
@@ -132009,7 +132338,7 @@ function __c573(j: number): any {
           ),
           enableNetbt: S.optional(S.NullOr(S.Boolean).pipe(T.Body("enable_netbt"))),
           enabled: S.optional(S.NullOr(S.Boolean)),
-          exclude: S.optional(S.NullOr(__S(18342, __c573, 6))),
+          exclude: S.optional(S.NullOr(__S(18374, __c574, 6))),
           excludeOfficeIps: S.optional(S.NullOr(S.Boolean).pipe(T.Body("exclude_office_ips"))),
           fallbackDomains: S.optional(
             S.NullOr(__S(673, __c21, 1)).pipe(T.Body("fallback_domains")),
@@ -132018,7 +132347,7 @@ function __c573(j: number): any {
           globalAcceleration: S.optional(
             S.NullOr(__S(707, __c22, 3)).pipe(T.Body("global_acceleration")),
           ),
-          include: S.optional(S.NullOr(__S(18344, __c573, 8))),
+          include: S.optional(S.NullOr(__S(18376, __c574, 8))),
           lanAllowMinutes: S.optional(S.NullOr(S.Number).pipe(T.Body("lan_allow_minutes"))),
           lanAllowSubnetSize: S.optional(S.NullOr(S.Number).pipe(T.Body("lan_allow_subnet_size"))),
           policyId: S.optional(S.NullOr(S.String).pipe(T.Body("policy_id"))),
@@ -132041,7 +132370,7 @@ function __c573(j: number): any {
       ).annotate({ identifier: "PatchDevicePolicyDefaultResponse" });
   }
 }
-function __c574(j: number): any {
+function __c575(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132060,14 +132389,14 @@ function __c574(j: number): any {
       ).annotate({ identifier: "PatchDevicePolicyDefaultCertificateRequest" });
   }
 }
-function __c575(j: number): any {
+function __c576(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           integrationId: S.String.pipe(T.Label("integration_id")),
-          config: S.optional(__S(19008, __c594, 0)),
+          config: S.optional(__S(19040, __c595, 0)),
           interval: S.optional(S.String),
           name: S.optional(S.String),
           type: S.optional(S.String),
@@ -132083,7 +132412,7 @@ function __c575(j: number): any {
       ).annotate({ identifier: "PatchDevicePostureIntegrationRequest" });
   }
 }
-function __c576(j: number): any {
+function __c577(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.Number);
@@ -132091,7 +132420,7 @@ function __c576(j: number): any {
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          newPriorities: __S(18432, __c576, 0).pipe(T.Body("new_priorities")),
+          newPriorities: __S(18464, __c577, 0).pipe(T.Body("new_priorities")),
         })
           .pipe(
             T.Http({ method: "PATCH", uri: "/accounts/{account_id}/dlp/email/rules", code: 200 }),
@@ -132105,16 +132434,16 @@ function __c576(j: number): any {
         S.Struct({
           operator: S.String,
           selector: S.String,
-          value: __S(18434, __c576, 2),
+          value: __S(18466, __c577, 2),
         }),
       ).annotate({ identifier: "DlpEmailRulesBulkEditResponseConditionsItem" });
     case 4:
-      return S.Array(__S(18435, __c576, 3));
+      return S.Array(__S(18467, __c577, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          action: __S(18464, __c577, 0),
-          conditions: __S(18436, __c576, 4),
+          action: __S(18496, __c578, 0),
+          conditions: __S(18468, __c577, 4),
           createdAt: S.String.pipe(T.Body("created_at")),
           enabled: S.Boolean,
           name: S.String,
@@ -132126,7 +132455,7 @@ function __c576(j: number): any {
       ).annotate({ identifier: "BulkPatchDlpEmailRulesResponse" });
   }
 }
-function __c577(j: number): any {
+function __c578(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132137,7 +132466,7 @@ function __c577(j: number): any {
       ).annotate({ identifier: "DlpEmailRulesBulkEditResponseAction" });
   }
 }
-function __c578(j: number): any {
+function __c579(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132170,7 +132499,7 @@ function __c578(j: number): any {
       ).annotate({ identifier: "PatchDeviceSettingRequest" });
   }
 }
-function __c579(j: number): any {
+function __c580(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132192,7 +132521,7 @@ function __c579(j: number): any {
       ).annotate({ identifier: "PatchDexRuleRequest" });
   }
 }
-function __c580(j: number): any {
+function __c581(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132200,14 +132529,14 @@ function __c580(j: number): any {
           accountId: S.String.pipe(T.Label("account_id")),
           aiContextAnalysis: S.optional(S.Boolean.pipe(T.Body("ai_context_analysis"))),
           ocr: S.optional(S.Boolean),
-          payloadLogging: S.optional(__S(18592, __c581, 0).pipe(T.Body("payload_logging"))),
+          payloadLogging: S.optional(__S(18624, __c582, 0).pipe(T.Body("payload_logging"))),
         })
           .pipe(T.Http({ method: "PATCH", uri: "/accounts/{account_id}/dlp/settings", code: 200 }))
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "PatchDlpSettingRequest" });
   }
 }
-function __c581(j: number): any {
+function __c582(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132218,13 +132547,13 @@ function __c581(j: number): any {
       ).annotate({ identifier: "DlpSettingsEditRequestPayloadLogging" });
   }
 }
-function __c582(j: number): any {
+function __c583(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          settings: S.optional(__S(18667, __c583, 11)),
+          settings: S.optional(__S(18699, __c584, 11)),
         })
           .pipe(
             T.Http({
@@ -132237,7 +132566,7 @@ function __c582(j: number): any {
       ).annotate({ identifier: "PatchGatewayConfigurationRequest" });
   }
 }
-function __c583(j: number): any {
+function __c584(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132323,7 +132652,7 @@ function __c583(j: number): any {
         }),
       ).annotate({ identifier: "GatewayConfigurationsEditRequestSettingsRegionsValue" });
     case 9:
-      return S.Record(S.String, __S(18664, __c583, 8));
+      return S.Record(S.String, __S(18696, __c584, 8));
     case 10:
       return S.suspend(() =>
         S.Struct({
@@ -132335,28 +132664,28 @@ function __c583(j: number): any {
       return S.suspend(() =>
         S.Struct({
           activityLog: S.optional(__S(2688, __c84, 0).pipe(T.Body("activity_log"))),
-          antivirus: S.optional(__S(18656, __c583, 0)),
-          blockPage: S.optional(__S(18657, __c583, 1).pipe(T.Body("block_page"))),
-          bodyScanning: S.optional(__S(18658, __c583, 2).pipe(T.Body("body_scanning"))),
-          browserIsolation: S.optional(__S(18659, __c583, 3).pipe(T.Body("browser_isolation"))),
+          antivirus: S.optional(__S(18688, __c584, 0)),
+          blockPage: S.optional(__S(18689, __c584, 1).pipe(T.Body("block_page"))),
+          bodyScanning: S.optional(__S(18690, __c584, 2).pipe(T.Body("body_scanning"))),
+          browserIsolation: S.optional(__S(18691, __c584, 3).pipe(T.Body("browser_isolation"))),
           certificate: S.optional(__S(4160, __c130, 0)),
-          customCertificate: S.optional(__S(18660, __c583, 4).pipe(T.Body("custom_certificate"))),
+          customCertificate: S.optional(__S(18692, __c584, 4).pipe(T.Body("custom_certificate"))),
           extendedEmailMatching: S.optional(
-            __S(18661, __c583, 5).pipe(T.Body("extended_email_matching")),
+            __S(18693, __c584, 5).pipe(T.Body("extended_email_matching")),
           ),
-          fips: S.optional(__S(18662, __c583, 6)),
+          fips: S.optional(__S(18694, __c584, 6)),
           hostSelector: S.optional(__S(2688, __c84, 0).pipe(T.Body("host_selector"))),
-          inspection: S.optional(__S(18663, __c583, 7)),
+          inspection: S.optional(__S(18695, __c584, 7)),
           maxTtlSecs: S.optional(S.Number.pipe(T.Body("max_ttl_secs"))),
           protocolDetection: S.optional(__S(2688, __c84, 0).pipe(T.Body("protocol_detection"))),
-          regions: S.optional(__S(18665, __c583, 9)),
-          sandbox: S.optional(__S(18666, __c583, 10)),
+          regions: S.optional(__S(18697, __c584, 9)),
+          sandbox: S.optional(__S(18698, __c584, 10)),
           tlsDecrypt: S.optional(__S(2688, __c84, 0).pipe(T.Body("tls_decrypt"))),
         }),
       ).annotate({ identifier: "GatewayConfigurationsEditRequestSettings" });
   }
 }
-function __c584(j: number): any {
+function __c585(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132377,7 +132706,7 @@ function __c584(j: number): any {
       ).annotate({ identifier: "PatchGatewayListRequest" });
   }
 }
-function __c585(j: number): any {
+function __c586(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132408,11 +132737,11 @@ function __c585(j: number): any {
       );
     case 2:
       return S.suspend(() =>
-        __S(18721, __c585, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+        __S(18753, __c586, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "PatchGatewayProxyEndpointResponse" });
   }
 }
-function __c586(j: number): any {
+function __c587(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132434,7 +132763,7 @@ function __c586(j: number): any {
       ).annotate({ identifier: "PatchNetworkHostnameRouteRequest" });
   }
 }
-function __c587(j: number): any {
+function __c588(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132457,7 +132786,7 @@ function __c587(j: number): any {
       ).annotate({ identifier: "PatchNetworkRouteRequest" });
   }
 }
-function __c588(j: number): any {
+function __c589(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132476,7 +132805,7 @@ function __c588(j: number): any {
       ).annotate({ identifier: "PatchNetworkRouteNetworkRequest" });
   }
 }
-function __c589(j: number): any {
+function __c590(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132498,23 +132827,23 @@ function __c589(j: number): any {
       ).annotate({ identifier: "PatchNetworkSubnetCloudflareSourceRequest" });
   }
 }
-function __c590(j: number): any {
+function __c591(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           hostname: S.String,
-          ip: __S(18977, __c593, 1),
-          tags: S.optional(__S(19008, __c594, 0)),
+          ip: __S(19009, __c594, 1),
+          tags: S.optional(__S(19040, __c595, 0)),
         }),
       ).annotate({ identifier: "AccessInfrastructureTargetsBulkUpdateRequestBodyItem" });
     case 1:
-      return S.Array(__S(18880, __c590, 0));
+      return S.Array(__S(18912, __c591, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          body: __S(18881, __c590, 1).pipe(T.HttpBody()),
+          body: __S(18913, __c591, 1).pipe(T.HttpBody()),
         })
           .pipe(
             T.Http({
@@ -132527,7 +132856,7 @@ function __c590(j: number): any {
       ).annotate({ identifier: "BulkPutAccessInfrastructureTargetsRequest" });
   }
 }
-function __c591(j: number): any {
+function __c592(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132535,23 +132864,23 @@ function __c591(j: number): any {
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
           hostname: S.String,
-          ip: __S(18945, __c592, 1),
+          ip: __S(18977, __c593, 1),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
-          tags: S.optional(S.NullOr(__S(19008, __c594, 0))),
+          tags: S.optional(S.NullOr(__S(19040, __c595, 0))),
         }),
       ).annotate({ identifier: "AccessInfrastructureTargetsBulkUpdateResultItem" });
     case 1:
-      return S.Array(__S(18912, __c591, 0));
+      return S.Array(__S(18944, __c592, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          result: __S(18913, __c591, 1).pipe(T.EnvelopePayload()),
+          result: __S(18945, __c592, 1).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "BulkPutAccessInfrastructureTargetsResponse" });
   }
 }
-function __c592(j: number): any {
+function __c593(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132563,13 +132892,13 @@ function __c592(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ipv4: S.optional(S.NullOr(__S(18944, __c592, 0))),
-          ipv6: S.optional(S.NullOr(__S(18944, __c592, 0))),
+          ipv4: S.optional(S.NullOr(__S(18976, __c593, 0))),
+          ipv6: S.optional(S.NullOr(__S(18976, __c593, 0))),
         }),
       ).annotate({ identifier: "AccessInfrastructureTargetsBulkUpdateResultItemIp" });
   }
 }
-function __c593(j: number): any {
+function __c594(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132581,19 +132910,19 @@ function __c593(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          ipv4: S.optional(__S(18976, __c593, 0)),
-          ipv6: S.optional(__S(18976, __c593, 0)),
+          ipv4: S.optional(__S(19008, __c594, 0)),
+          ipv6: S.optional(__S(19008, __c594, 0)),
         }),
       ).annotate({ identifier: "AccessInfrastructureTargetsBulkUpdateRequestBodyItemIp" });
   }
 }
-function __c594(j: number): any {
+function __c595(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.String);
   }
 }
-function __c595(j: number): any {
+function __c596(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132615,7 +132944,7 @@ function __c595(j: number): any {
       ).annotate({ identifier: "PatchNetworkSubnetWarpRequest" });
   }
 }
-function __c596(j: number): any {
+function __c597(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132637,7 +132966,7 @@ function __c596(j: number): any {
       ).annotate({ identifier: "PatchNetworkVirtualNetworkRequest" });
   }
 }
-function __c597(j: number): any {
+function __c598(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132648,12 +132977,12 @@ function __c597(j: number): any {
         }),
       ).annotate({ identifier: "SeatsEditRequestBodyItem" });
     case 1:
-      return S.Array(__S(19104, __c597, 0));
+      return S.Array(__S(19136, __c598, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          body: __S(19105, __c597, 1).pipe(T.HttpBody()),
+          body: __S(19137, __c598, 1).pipe(T.HttpBody()),
         })
           .pipe(T.Http({ method: "PATCH", uri: "/accounts/{account_id}/access/seats", code: 200 }))
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
@@ -132669,17 +132998,17 @@ function __c597(j: number): any {
         }),
       ).annotate({ identifier: "SeatsEditResultItem" });
     case 4:
-      return S.Array(__S(19107, __c597, 3));
+      return S.Array(__S(19139, __c598, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          result: __S(19108, __c597, 4).pipe(T.EnvelopePayload()),
+          result: __S(19140, __c598, 4).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "PatchSeatResponse" });
   }
 }
-function __c598(j: number): any {
+function __c599(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132700,7 +133029,7 @@ function __c598(j: number): any {
       ).annotate({ identifier: "PatchTunnelCloudflaredRequest" });
   }
 }
-function __c599(j: number): any {
+function __c600(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132721,7 +133050,7 @@ function __c599(j: number): any {
       ).annotate({ identifier: "PatchTunnelWarpConnectorRequest" });
   }
 }
-function __c600(j: number): any {
+function __c601(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132740,7 +133069,7 @@ function __c600(j: number): any {
       ).annotate({ identifier: "PauseCasbIntegrationRequest" });
   }
 }
-function __c601(j: number): any {
+function __c602(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132761,7 +133090,7 @@ function __c601(j: number): any {
       ).annotate({ identifier: "PutAccessApplicationSettingForAccountRequest" });
   }
 }
-function __c602(j: number): any {
+function __c603(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132782,7 +133111,7 @@ function __c602(j: number): any {
       ).annotate({ identifier: "PutAccessApplicationSettingForZoneRequest" });
   }
 }
-function __c603(j: number): any {
+function __c604(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132801,7 +133130,7 @@ function __c603(j: number): any {
       ).annotate({ identifier: "PutAccessCertificateSettingForAccountRequest" });
   }
 }
-function __c604(j: number): any {
+function __c605(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132820,7 +133149,7 @@ function __c604(j: number): any {
       ).annotate({ identifier: "PutAccessCertificateSettingForZoneRequest" });
   }
 }
-function __c605(j: number): any {
+function __c606(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132839,7 +133168,7 @@ function __c605(j: number): any {
       ).annotate({ identifier: "CasbPostureFindingsIgnoreRequest" });
   }
 }
-function __c606(j: number): any {
+function __c607(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132847,19 +133176,19 @@ function __c606(j: number): any {
           id: S.String,
           activeCount: S.Number.pipe(T.Body("active_count")),
           archivedCount: S.Number.pipe(T.Body("archived_count")),
-          finding: __S(19457, __c608, 1),
+          finding: __S(19489, __c609, 1),
           ignored: S.Boolean,
           instanceCount: S.Number.pipe(T.Body("instance_count")),
-          integration: __S(19428, __c607, 4),
+          integration: __S(19460, __c608, 4),
           latestAfflictionDate: S.String.pipe(T.Body("latest_affliction_date")),
           severityOverride: S.optional(
-            S.NullOr(__S(19458, __c608, 2)).pipe(T.Body("severity_override")),
+            S.NullOr(__S(19490, __c609, 2)).pipe(T.Body("severity_override")),
           ),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CasbPostureFindingsIgnoreResponse" });
   }
 }
-function __c607(j: number): any {
+function __c608(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132883,7 +133212,7 @@ function __c607(j: number): any {
           name: S.String,
           staticLogo: S.String.pipe(T.Body("static_logo")),
           ztEnrollments: __S(16800, __c525, 0).pipe(T.Body("zt_enrollments")),
-          policies: S.optional(S.NullOr(__S(19488, __c609, 0))),
+          policies: S.optional(S.NullOr(__S(19520, __c610, 0))),
         }),
       ).annotate({ identifier: "CasbPostureFindingsIgnoreResponseIntegrationVendor" });
     case 2:
@@ -132896,7 +133225,7 @@ function __c607(j: number): any {
         }),
       ).annotate({ identifier: "CasbPostureFindingsIgnoreResponseIntegrationZtEnrollmentsItem" });
     case 3:
-      return S.Array(__S(19426, __c607, 2));
+      return S.Array(__S(19458, __c608, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -132904,12 +133233,12 @@ function __c607(j: number): any {
           lastHydrated: S.String.pipe(T.Body("last_hydrated")),
           name: S.String,
           permissions: __S(16800, __c525, 0),
-          policy: __S(19424, __c607, 0),
+          policy: __S(19456, __c608, 0),
           status: S.String,
           updated: S.String,
           upgradable: S.Boolean,
-          vendor: __S(19425, __c607, 1),
-          ztEnrollments: __S(19427, __c607, 3).pipe(T.Body("zt_enrollments")),
+          vendor: __S(19457, __c608, 1),
+          ztEnrollments: __S(19459, __c608, 3).pipe(T.Body("zt_enrollments")),
           id: S.optional(S.NullOr(S.String)),
           credentialHealthStatus: S.optional(
             S.NullOr(S.String).pipe(T.Body("credential_health_status")),
@@ -132921,7 +133250,7 @@ function __c607(j: number): any {
       ).annotate({ identifier: "CasbPostureFindingsIgnoreResponseIntegration" });
   }
 }
-function __c608(j: number): any {
+function __c609(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132938,7 +133267,7 @@ function __c608(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          category: __S(19520, __c610, 0),
+          category: __S(19552, __c611, 0),
           name: S.String,
           severity: S.String,
           vendor: S.String,
@@ -132956,7 +133285,7 @@ function __c608(j: number): any {
           matchCount: S.optional(S.NullOr(S.Number).pipe(T.Body("match_count"))),
           origin: S.optional(S.NullOr(S.String)),
           quarantined: S.optional(S.NullOr(S.Boolean)),
-          remediation: S.optional(S.NullOr(__S(19456, __c608, 0))),
+          remediation: S.optional(S.NullOr(__S(19488, __c609, 0))),
           updatedAt: S.optional(S.NullOr(S.String).pipe(T.Body("updated_at"))),
           version: S.optional(S.NullOr(S.Number)),
         }),
@@ -132970,13 +133299,13 @@ function __c608(j: number): any {
       ).annotate({ identifier: "CasbPostureFindingsIgnoreResponseSeverityOverride" });
   }
 }
-function __c609(j: number): any {
+function __c610(j: number): any {
   switch (j) {
     case 0:
       return S.Array(__S(16832, __c526, 0));
   }
 }
-function __c610(j: number): any {
+function __c611(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -132988,7 +133317,7 @@ function __c610(j: number): any {
       ).annotate({ identifier: "CasbPostureFindingsIgnoreResponseFindingCategory" });
   }
 }
-function __c611(j: number): any {
+function __c612(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133001,7 +133330,7 @@ function __c611(j: number): any {
       ).annotate({ identifier: "PutAccessKeyRequest" });
   }
 }
-function __c612(j: number): any {
+function __c613(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -133011,13 +133340,13 @@ function __c612(j: number): any {
         ]),
       );
     case 1:
-      return S.Array(__S(19584, __c612, 0));
+      return S.Array(__S(19616, __c613, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           policyId: S.String.pipe(T.Label("policy_id")),
-          body: __S(19585, __c612, 1).pipe(T.HttpBody()),
+          body: __S(19617, __c613, 1).pipe(T.HttpBody()),
         })
           .pipe(
             T.Http({
@@ -133036,17 +133365,17 @@ function __c612(j: number): any {
         ]),
       );
     case 4:
-      return S.Array(__S(19587, __c612, 3));
+      return S.Array(__S(19619, __c613, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          result: __S(19588, __c612, 4).pipe(T.EnvelopePayload()),
+          result: __S(19620, __c613, 4).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "PutDevicePolicyCustomExcludeResponse" });
   }
 }
-function __c613(j: number): any {
+function __c614(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133066,7 +133395,7 @@ function __c613(j: number): any {
       ).annotate({ identifier: "PutDevicePolicyCustomFallbackDomainRequest" });
   }
 }
-function __c614(j: number): any {
+function __c615(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -133076,13 +133405,13 @@ function __c614(j: number): any {
         ]),
       );
     case 1:
-      return S.Array(__S(19648, __c614, 0));
+      return S.Array(__S(19680, __c615, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           policyId: S.String.pipe(T.Label("policy_id")),
-          body: __S(19649, __c614, 1).pipe(T.HttpBody()),
+          body: __S(19681, __c615, 1).pipe(T.HttpBody()),
         })
           .pipe(
             T.Http({
@@ -133101,17 +133430,17 @@ function __c614(j: number): any {
         ]),
       );
     case 4:
-      return S.Array(__S(19651, __c614, 3));
+      return S.Array(__S(19683, __c615, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          result: __S(19652, __c614, 4).pipe(T.EnvelopePayload()),
+          result: __S(19684, __c615, 4).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "PutDevicePolicyCustomIncludeResponse" });
   }
 }
-function __c615(j: number): any {
+function __c616(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -133121,12 +133450,12 @@ function __c615(j: number): any {
         ]),
       );
     case 1:
-      return S.Array(__S(19680, __c615, 0));
+      return S.Array(__S(19712, __c616, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          body: __S(19681, __c615, 1).pipe(T.HttpBody()),
+          body: __S(19713, __c616, 1).pipe(T.HttpBody()),
         })
           .pipe(
             T.Http({
@@ -133145,17 +133474,17 @@ function __c615(j: number): any {
         ]),
       );
     case 4:
-      return S.Array(__S(19683, __c615, 3));
+      return S.Array(__S(19715, __c616, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          result: __S(19684, __c615, 4).pipe(T.EnvelopePayload()),
+          result: __S(19716, __c616, 4).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "PutDevicePolicyDefaultExcludeResponse" });
   }
 }
-function __c616(j: number): any {
+function __c617(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133174,7 +133503,7 @@ function __c616(j: number): any {
       ).annotate({ identifier: "PutDevicePolicyDefaultFallbackDomainRequest" });
   }
 }
-function __c617(j: number): any {
+function __c618(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -133184,12 +133513,12 @@ function __c617(j: number): any {
         ]),
       );
     case 1:
-      return S.Array(__S(19744, __c617, 0));
+      return S.Array(__S(19776, __c618, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          body: __S(19745, __c617, 1).pipe(T.HttpBody()),
+          body: __S(19777, __c618, 1).pipe(T.HttpBody()),
         })
           .pipe(
             T.Http({
@@ -133208,17 +133537,17 @@ function __c617(j: number): any {
         ]),
       );
     case 4:
-      return S.Array(__S(19747, __c617, 3));
+      return S.Array(__S(19779, __c618, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          result: __S(19748, __c617, 4).pipe(T.EnvelopePayload()),
+          result: __S(19780, __c618, 4).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "PutDevicePolicyDefaultIncludeResponse" });
   }
 }
-function __c618(j: number): any {
+function __c619(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133251,7 +133580,7 @@ function __c618(j: number): any {
       ).annotate({ identifier: "PutDeviceSettingRequest" });
   }
 }
-function __c619(j: number): any {
+function __c620(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133265,7 +133594,7 @@ function __c619(j: number): any {
       ).annotate({ identifier: "PutDlpPayloadLogRequest" });
   }
 }
-function __c620(j: number): any {
+function __c621(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133275,7 +133604,7 @@ function __c620(j: number): any {
         }),
       ).annotate({ identifier: "DlpProfilesPredefinedUpdateRequestEntriesItem" });
     case 1:
-      return S.Array(__S(19840, __c620, 0));
+      return S.Array(__S(19872, __c621, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -133285,7 +133614,7 @@ function __c620(j: number): any {
           allowedMatchCount: S.optional(S.Number.pipe(T.Body("allowed_match_count"))),
           confidenceThreshold: S.optional(S.String.pipe(T.Body("confidence_threshold"))),
           enabledEntries: S.optional(__S(16800, __c525, 0).pipe(T.Body("enabled_entries"))),
-          entries: S.optional(__S(19841, __c620, 1)),
+          entries: S.optional(__S(19873, __c621, 1)),
           ocrEnabled: S.optional(S.Boolean.pipe(T.Body("ocr_enabled"))),
         })
           .pipe(
@@ -133343,10 +133672,10 @@ function __c620(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 4:
-      return S.Array(__S(19843, __c620, 3));
+      return S.Array(__S(19875, __c621, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -133354,7 +133683,7 @@ function __c620(j: number): any {
           allowedMatchCount: S.Number.pipe(T.Body("allowed_match_count")),
           confidenceThreshold: S.String.pipe(T.Body("confidence_threshold")),
           enabledEntries: __S(16800, __c525, 0).pipe(T.Body("enabled_entries")),
-          entries: __S(19844, __c620, 4),
+          entries: __S(19876, __c621, 4),
           name: S.String,
           aiContextEnabled: S.optional(S.NullOr(S.Boolean).pipe(T.Body("ai_context_enabled"))),
           ocrEnabled: S.optional(S.NullOr(S.Boolean).pipe(T.Body("ocr_enabled"))),
@@ -133363,7 +133692,7 @@ function __c620(j: number): any {
       ).annotate({ identifier: "PutDlpProfilePredefinedResponse" });
   }
 }
-function __c621(j: number): any {
+function __c622(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133382,7 +133711,7 @@ function __c621(j: number): any {
       ).annotate({ identifier: "CasbPostureFindingsResetSeverityRequest" });
   }
 }
-function __c622(j: number): any {
+function __c623(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133402,7 +133731,7 @@ function __c622(j: number): any {
       ).annotate({ identifier: "PutDlpSensitivityGroupLevelOrderRequest" });
   }
 }
-function __c623(j: number): any {
+function __c624(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133410,14 +133739,14 @@ function __c623(j: number): any {
           accountId: S.String.pipe(T.Label("account_id")),
           aiContextAnalysis: S.optional(S.Boolean.pipe(T.Body("ai_context_analysis"))),
           ocr: S.optional(S.Boolean),
-          payloadLogging: S.optional(__S(18592, __c581, 0).pipe(T.Body("payload_logging"))),
+          payloadLogging: S.optional(__S(18624, __c582, 0).pipe(T.Body("payload_logging"))),
         })
           .pipe(T.Http({ method: "PUT", uri: "/accounts/{account_id}/dlp/settings", code: 200 }))
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "PutDlpSettingRequest" });
   }
 }
-function __c624(j: number): any {
+function __c625(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133436,13 +133765,13 @@ function __c624(j: number): any {
       ).annotate({ identifier: "PutGatewayAuditSshSettingRequest" });
   }
 }
-function __c625(j: number): any {
+function __c626(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          settings: S.optional(__S(18667, __c583, 11)),
+          settings: S.optional(__S(18699, __c584, 11)),
         })
           .pipe(
             T.Http({
@@ -133455,7 +133784,7 @@ function __c625(j: number): any {
       ).annotate({ identifier: "PutGatewayConfigurationRequest" });
   }
 }
-function __c626(j: number): any {
+function __c627(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133467,9 +133796,9 @@ function __c626(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          dns: S.optional(__S(20032, __c626, 0)),
-          http: S.optional(__S(20032, __c626, 0)),
-          l4: S.optional(__S(20032, __c626, 0)),
+          dns: S.optional(__S(20064, __c627, 0)),
+          http: S.optional(__S(20064, __c627, 0)),
+          l4: S.optional(__S(20064, __c627, 0)),
         }),
       ).annotate({ identifier: "GatewayLoggingUpdateRequestSettingsByRuleType" });
     case 2:
@@ -133478,7 +133807,7 @@ function __c626(j: number): any {
           accountId: S.String.pipe(T.Label("account_id")),
           redactPii: S.optional(S.Boolean.pipe(T.Body("redact_pii"))),
           settingsByRuleType: S.optional(
-            __S(20033, __c626, 1).pipe(T.Body("settings_by_rule_type")),
+            __S(20065, __c627, 1).pipe(T.Body("settings_by_rule_type")),
           ),
         })
           .pipe(T.Http({ method: "PUT", uri: "/accounts/{account_id}/gateway/logging", code: 200 }))
@@ -133486,7 +133815,7 @@ function __c626(j: number): any {
       ).annotate({ identifier: "PutGatewayLoggingRequest" });
   }
 }
-function __c627(j: number): any {
+function __c628(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133506,7 +133835,7 @@ function __c627(j: number): any {
       ).annotate({ identifier: "PutOrganizationDohRequest" });
   }
 }
-function __c628(j: number): any {
+function __c629(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133517,12 +133846,12 @@ function __c628(j: number): any {
         }),
       ).annotate({ identifier: "RiskScoringBehavioursUpdateRequestBehaviorsValue" });
     case 1:
-      return S.Record(S.String, __S(20096, __c628, 0));
+      return S.Record(S.String, __S(20128, __c629, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          behaviors: __S(20097, __c628, 1),
+          behaviors: __S(20129, __c629, 1),
         })
           .pipe(
             T.Http({
@@ -133535,7 +133864,7 @@ function __c628(j: number): any {
       ).annotate({ identifier: "PutRiskScoringBehaviourRequest" });
   }
 }
-function __c629(j: number): any {
+function __c630(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133551,7 +133880,7 @@ function __c629(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          access: S.optional(__S(20128, __c629, 0)),
+          access: S.optional(__S(20160, __c630, 0)),
           caPool: S.optional(S.String),
           connectTimeout: S.optional(S.Number),
           disableChunkedEncoding: S.optional(S.Boolean),
@@ -133575,17 +133904,17 @@ function __c629(j: number): any {
         S.Struct({
           hostname: S.optional(S.String),
           service: S.String,
-          originRequest: S.optional(__S(20129, __c629, 1)),
+          originRequest: S.optional(__S(20161, __c630, 1)),
           path: S.optional(S.String),
         }),
       ).annotate({ identifier: "TunnelsCloudflaredConfigurationsUpdateRequestConfigIngressItem" });
     case 3:
-      return S.Array(__S(20130, __c629, 2));
+      return S.Array(__S(20162, __c630, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          ingress: S.optional(__S(20131, __c629, 3)),
-          originRequest: S.optional(__S(20129, __c629, 1)),
+          ingress: S.optional(__S(20163, __c630, 3)),
+          originRequest: S.optional(__S(20161, __c630, 1)),
         }),
       ).annotate({ identifier: "TunnelsCloudflaredConfigurationsUpdateRequestConfig" });
     case 5:
@@ -133593,7 +133922,7 @@ function __c629(j: number): any {
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           tunnelId: S.String.pipe(T.Label("tunnel_id")),
-          config: S.optional(__S(20132, __c629, 4)),
+          config: S.optional(__S(20164, __c630, 4)),
         })
           .pipe(
             T.Http({
@@ -133606,7 +133935,7 @@ function __c629(j: number): any {
       ).annotate({ identifier: "PutTunnelCloudflaredConfigurationRequest" });
   }
 }
-function __c630(j: number): any {
+function __c631(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133634,13 +133963,13 @@ function __c630(j: number): any {
           createdAt: S.String.pipe(T.Body("created_at")),
           haMode: S.String.pipe(T.Body("ha_mode")),
           tunnelId: S.String.pipe(T.Body("tunnel_id")),
-          config: S.optional(S.NullOr(__S(20161, __c630, 1))),
+          config: S.optional(S.NullOr(__S(20193, __c631, 1))),
           updatedAt: S.optional(S.NullOr(S.String).pipe(T.Body("updated_at"))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "PutTunnelWarpConnectorConfigurationResponse" });
   }
 }
-function __c631(j: number): any {
+function __c632(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133660,7 +133989,7 @@ function __c631(j: number): any {
       ).annotate({ identifier: "PutTunnelWarpConnectorFailoverRequest" });
   }
 }
-function __c632(j: number): any {
+function __c633(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133680,7 +134009,7 @@ function __c632(j: number): any {
       ).annotate({ identifier: "CasbPostureFindingsTuneSeverityRequest" });
   }
 }
-function __c633(j: number): any {
+function __c634(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133699,7 +134028,7 @@ function __c633(j: number): any {
       ).annotate({ identifier: "ReadAccessAiControlMcpPortalRequest" });
   }
 }
-function __c634(j: number): any {
+function __c635(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133718,7 +134047,7 @@ function __c634(j: number): any {
       ).annotate({ identifier: "ReadAccessAiControlMcpServerRequest" });
   }
 }
-function __c635(j: number): any {
+function __c636(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133737,7 +134066,7 @@ function __c635(j: number): any {
       ).annotate({ identifier: "RefreshAccessServiceTokenRequest" });
   }
 }
-function __c636(j: number): any {
+function __c637(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133747,10 +134076,10 @@ function __c636(j: number): any {
           userId: S.String.pipe(T.Label("user_id")),
           active: S.optional(S.Boolean),
           displayName: S.optional(S.String),
-          emails: S.optional(__S(25249, __c789, 1)),
+          emails: S.optional(__S(25281, __c790, 1)),
           externalId: S.optional(S.String),
-          meta: S.optional(__S(25250, __c789, 2)),
-          name: S.optional(__S(25251, __c789, 3)),
+          meta: S.optional(__S(25282, __c790, 2)),
+          name: S.optional(__S(25283, __c790, 3)),
           schemas: S.optional(__S(16800, __c525, 0)),
           userName: S.optional(S.String),
         })
@@ -133765,7 +134094,7 @@ function __c636(j: number): any {
       ).annotate({ identifier: "ReplaceAccessUserPopulationsUserRequest" });
   }
 }
-function __c637(j: number): any {
+function __c638(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133787,7 +134116,7 @@ function __c637(j: number): any {
       ).annotate({ identifier: "ReplaceOrganizationsTrustSettingsRequest" });
   }
 }
-function __c638(j: number): any {
+function __c639(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133806,7 +134135,7 @@ function __c638(j: number): any {
       ).annotate({ identifier: "ResetExpirationGatewayRuleRequest" });
   }
 }
-function __c639(j: number): any {
+function __c640(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133825,7 +134154,7 @@ function __c639(j: number): any {
       ).annotate({ identifier: "ResetRiskScoringRequest" });
   }
 }
-function __c640(j: number): any {
+function __c641(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133844,7 +134173,7 @@ function __c640(j: number): any {
       ).annotate({ identifier: "ResumeCasbIntegrationRequest" });
   }
 }
-function __c641(j: number): any {
+function __c642(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133863,7 +134192,7 @@ function __c641(j: number): any {
       ).annotate({ identifier: "RevokeDeviceDevicesRequest" });
   }
 }
-function __c642(j: number): any {
+function __c643(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133882,7 +134211,7 @@ function __c642(j: number): any {
       ).annotate({ identifier: "RevokeDeviceRegistrationRequest" });
   }
 }
-function __c643(j: number): any {
+function __c644(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133901,7 +134230,7 @@ function __c643(j: number): any {
       ).annotate({ identifier: "CasbPostureFindingsUnignoreRequest" });
   }
 }
-function __c644(j: number): any {
+function __c645(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133920,7 +134249,7 @@ function __c644(j: number): any {
       ).annotate({ identifier: "RevokeTokensAccessApplicationForAccountRequest" });
   }
 }
-function __c645(j: number): any {
+function __c646(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133939,7 +134268,7 @@ function __c645(j: number): any {
       ).annotate({ identifier: "RevokeTokensAccessApplicationForZoneRequest" });
   }
 }
-function __c646(j: number): any {
+function __c647(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133961,7 +134290,7 @@ function __c646(j: number): any {
       ).annotate({ identifier: "RevokeUsersOrganizationForAccountRequest" });
   }
 }
-function __c647(j: number): any {
+function __c648(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133983,7 +134312,7 @@ function __c647(j: number): any {
       ).annotate({ identifier: "RevokeUsersOrganizationForZoneRequest" });
   }
 }
-function __c648(j: number): any {
+function __c649(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -133997,7 +134326,7 @@ function __c648(j: number): any {
       ).annotate({ identifier: "RotateAccessKeyRequest" });
   }
 }
-function __c649(j: number): any {
+function __c650(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134016,7 +134345,7 @@ function __c649(j: number): any {
       ).annotate({ identifier: "RotateAccessSamlCertificateRequest" });
   }
 }
-function __c650(j: number): any {
+function __c651(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134038,7 +134367,7 @@ function __c650(j: number): any {
       ).annotate({ identifier: "RotateAccessServiceTokenRequest" });
   }
 }
-function __c651(j: number): any {
+function __c652(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134056,7 +134385,7 @@ function __c651(j: number): any {
       ).annotate({ identifier: "RotateSeedGatewayAuditSshSettingRequest" });
   }
 }
-function __c652(j: number): any {
+function __c653(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134077,13 +134406,13 @@ function __c652(j: number): any {
       return S.suspend(() =>
         S.Struct({
           error: S.optional(S.NullOr(S.String)),
-          errorDetails: S.optional(S.NullOr(__S(21920, __c685, 0)).pipe(T.Body("error_details"))),
+          errorDetails: S.optional(S.NullOr(__S(21952, __c686, 0)).pipe(T.Body("error_details"))),
           status: S.optional(S.NullOr(S.String)),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "SyncAccessAiControlMcpServerResponse" });
   }
 }
-function __c653(j: number): any {
+function __c654(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134116,7 +134445,7 @@ function __c653(j: number): any {
         }),
       ).annotate({ identifier: "DexTracerouteTestsNetworkPathResponseNetworkPathSlotsItem" });
     case 2:
-      return S.Array(__S(20897, __c653, 1));
+      return S.Array(__S(20929, __c654, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -134127,8 +134456,8 @@ function __c653(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          slots: __S(20898, __c653, 2),
-          sampling: S.optional(S.NullOr(__S(20899, __c653, 3))),
+          slots: __S(20930, __c654, 2),
+          sampling: S.optional(S.NullOr(__S(20931, __c654, 3))),
         }),
       ).annotate({ identifier: "DexTracerouteTestsNetworkPathResponseNetworkPath" });
     case 5:
@@ -134139,13 +134468,13 @@ function __c653(j: number): any {
           interval: S.optional(S.NullOr(S.String)),
           kind: S.optional(S.NullOr(S.String)),
           name: S.optional(S.NullOr(S.String)),
-          networkPath: S.optional(S.NullOr(__S(20900, __c653, 4))),
+          networkPath: S.optional(S.NullOr(__S(20932, __c654, 4))),
           url: S.optional(S.NullOr(S.String)),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "TestNetworkPathDexTracerouteResponse" });
   }
 }
-function __c654(j: number): any {
+function __c655(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134153,7 +134482,7 @@ function __c654(j: number): any {
           accountId: S.String.pipe(T.Label("account_id")),
           authenticationType: S.String.pipe(T.Body("authentication_type")),
           destinationUrl: S.String.pipe(T.Body("destination_url")),
-          headers: S.optional(__S(20993, __c656, 1)),
+          headers: S.optional(__S(21025, __c657, 1)),
           signingSecret: S.optional(S.String.pipe(T.Body("signing_secret"), T.SensitiveValue({}))),
         })
           .pipe(
@@ -134167,7 +134496,7 @@ function __c654(j: number): any {
       ).annotate({ identifier: "CasbPostureWebhooksEvaluateRequest" });
   }
 }
-function __c655(j: number): any {
+function __c656(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134179,7 +134508,7 @@ function __c655(j: number): any {
       ).annotate({ identifier: "CasbPostureWebhooksEvaluateResponse" });
   }
 }
-function __c656(j: number): any {
+function __c657(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134189,10 +134518,10 @@ function __c656(j: number): any {
         }),
       ).annotate({ identifier: "CasbPostureWebhooksEvaluateRequestHeadersItem" });
     case 1:
-      return S.Array(__S(20992, __c656, 0));
+      return S.Array(__S(21024, __c657, 0));
   }
 }
-function __c657(j: number): any {
+function __c658(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134223,7 +134552,7 @@ function __c657(j: number): any {
       ).annotate({ identifier: "TestPercentilesDexTracerouteResponse" });
   }
 }
-function __c658(j: number): any {
+function __c659(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134243,7 +134572,7 @@ function __c658(j: number): any {
       ).annotate({ identifier: "UnarchiveCasbPostureFindingsInstanceRequest" });
   }
 }
-function __c659(j: number): any {
+function __c660(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134262,7 +134591,7 @@ function __c659(j: number): any {
       ).annotate({ identifier: "UnrevokeDeviceRegistrationRequest" });
   }
 }
-function __c660(j: number): any {
+function __c661(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134275,7 +134604,7 @@ function __c660(j: number): any {
           hostname: S.optional(S.String),
           name: S.optional(S.String),
           secureWebGateway: S.optional(S.Boolean.pipe(T.Body("secure_web_gateway"))),
-          servers: S.optional(__S(21889, __c684, 1)),
+          servers: S.optional(__S(21921, __c685, 1)),
         })
           .pipe(
             T.Http({
@@ -134288,7 +134617,7 @@ function __c660(j: number): any {
       ).annotate({ identifier: "UpdateAccessAiControlMcpPortalRequest" });
   }
 }
-function __c661(j: number): any {
+function __c662(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -134305,8 +134634,8 @@ function __c661(j: number): any {
           ),
           name: S.optional(S.String),
           secureWebGateway: S.optional(S.Boolean.pipe(T.Body("secure_web_gateway"))),
-          updatedPrompts: S.optional(__S(21985, __c687, 1).pipe(T.Body("updated_prompts"))),
-          updatedTools: S.optional(__S(21985, __c687, 1).pipe(T.Body("updated_tools"))),
+          updatedPrompts: S.optional(__S(22017, __c688, 1).pipe(T.Body("updated_prompts"))),
+          updatedTools: S.optional(__S(22017, __c688, 1).pipe(T.Body("updated_tools"))),
         })
           .pipe(
             T.Http({
@@ -134319,23 +134648,23 @@ function __c661(j: number): any {
       ).annotate({ identifier: "UpdateAccessAiControlMcpServerRequest" });
   }
 }
-function __c662(j: number): any {
+function __c663(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([[], []]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 1:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           appId: S.String.pipe(T.Label("app_id")),
-          oauthConfiguration: S.optional(__S(21216, __c663, 0).pipe(T.Body("oauth_configuration"))),
+          oauthConfiguration: S.optional(__S(21248, __c664, 0).pipe(T.Body("oauth_configuration"))),
           type: S.optional(S.String),
           userPopulations: S.optional(__S(16800, __c525, 0).pipe(T.Body("user_populations"))),
           allowedIdps: S.optional(__S(16800, __c525, 0).pipe(T.Body("allowed_idps"))),
-          destinations: S.optional(__S(21217, __c663, 1)),
+          destinations: S.optional(__S(21249, __c664, 1)),
           domain: S.optional(S.String),
           name: S.optional(S.String),
           selfHostedDomains: S.optional(__S(16800, __c525, 0).pipe(T.Body("self_hosted_domains"))),
@@ -134345,7 +134674,7 @@ function __c662(j: number): any {
           allowIframe: S.optional(S.Boolean.pipe(T.Body("allow_iframe"))),
           appLauncherVisible: S.optional(S.Boolean.pipe(T.Body("app_launcher_visible"))),
           autoRedirectToIdentity: S.optional(S.Boolean.pipe(T.Body("auto_redirect_to_identity"))),
-          corsHeaders: S.optional(__S(23616, __c738, 0).pipe(T.Body("cors_headers"))),
+          corsHeaders: S.optional(__S(23648, __c739, 0).pipe(T.Body("cors_headers"))),
           customDenyMessage: S.optional(S.String.pipe(T.Body("custom_deny_message"))),
           customDenyUrl: S.optional(S.String.pipe(T.Body("custom_deny_url"))),
           customNonIdentityDenyUrl: S.optional(
@@ -134358,15 +134687,15 @@ function __c662(j: number): any {
           enableBindingCookie: S.optional(S.Boolean.pipe(T.Body("enable_binding_cookie"))),
           httpOnlyCookieAttribute: S.optional(S.Boolean.pipe(T.Body("http_only_cookie_attribute"))),
           logoUrl: S.optional(S.String.pipe(T.Body("logo_url"))),
-          mfaConfig: S.optional(__S(21218, __c663, 2).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(__S(21250, __c664, 2).pipe(T.Body("mfa_config"))),
           optionsPreflightBypass: S.optional(S.Boolean.pipe(T.Body("options_preflight_bypass"))),
           pathCookieAttribute: S.optional(S.Boolean.pipe(T.Body("path_cookie_attribute"))),
-          policies: S.optional(__S(21184, __c662, 0)),
+          policies: S.optional(__S(21216, __c663, 0)),
           readServiceTokensFromHeader: S.optional(
             S.String.pipe(T.Body("read_service_tokens_from_header")),
           ),
           sameSiteCookieAttribute: S.optional(S.String.pipe(T.Body("same_site_cookie_attribute"))),
-          scimConfig: S.optional(__S(21220, __c663, 4).pipe(T.Body("scim_config"))),
+          scimConfig: S.optional(__S(21252, __c664, 4).pipe(T.Body("scim_config"))),
           service_auth_401_redirect: S.optional(S.Boolean),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
           skipInterstitial: S.optional(S.Boolean.pipe(T.Body("skip_interstitial"))),
@@ -134374,16 +134703,16 @@ function __c662(j: number): any {
           useClientlessIsolationAppLauncherUrl: S.optional(
             S.Boolean.pipe(T.Body("use_clientless_isolation_app_launcher_url")),
           ),
-          saasApp: S.optional(__S(21221, __c663, 5).pipe(T.Body("saas_app"))),
+          saasApp: S.optional(__S(21253, __c664, 5).pipe(T.Body("saas_app"))),
           appLauncherLogoUrl: S.optional(S.String.pipe(T.Body("app_launcher_logo_url"))),
           bgColor: S.optional(S.String.pipe(T.Body("bg_color"))),
-          footerLinks: S.optional(__S(23621, __c738, 5).pipe(T.Body("footer_links"))),
+          footerLinks: S.optional(__S(23653, __c739, 5).pipe(T.Body("footer_links"))),
           headerBgColor: S.optional(S.String.pipe(T.Body("header_bg_color"))),
-          landingPageDesign: S.optional(__S(23622, __c738, 6).pipe(T.Body("landing_page_design"))),
+          landingPageDesign: S.optional(__S(23654, __c739, 6).pipe(T.Body("landing_page_design"))),
           skipAppLauncherLoginPage: S.optional(
             S.Boolean.pipe(T.Body("skip_app_launcher_login_page")),
           ),
-          targetCriteria: S.optional(__S(21222, __c663, 6).pipe(T.Body("target_criteria"))),
+          targetCriteria: S.optional(__S(21254, __c664, 6).pipe(T.Body("target_criteria"))),
         })
           .pipe(
             T.Http({
@@ -134396,19 +134725,20 @@ function __c662(j: number): any {
       ).annotate({ identifier: "UpdateAccessApplicationForAccountRequest" });
   }
 }
-function __c663(j: number): any {
+function __c664(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
-          ["dynamicClientRegistration", "enabled", "grant"],
-          ["dynamicClientRegistration", "enabled", "grant"],
+          ["deviceAuthorization", "dynamicClientRegistration", "enabled", "grant"],
+          ["deviceAuthorization", "dynamicClientRegistration", "enabled", "grant"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 1:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([[], []]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 2:
       return S.Unknown.pipe(
@@ -134432,10 +134762,10 @@ function __c663(j: number): any {
         S.Struct({
           idpUid: S.String.pipe(T.Body("idp_uid")),
           remoteUri: S.String.pipe(T.Body("remote_uri")),
-          authentication: S.optional(__S(21219, __c663, 3)),
+          authentication: S.optional(__S(21251, __c664, 3)),
           deactivateOnDelete: S.optional(S.Boolean.pipe(T.Body("deactivate_on_delete"))),
           enabled: S.optional(S.Boolean),
-          mappings: S.optional(__S(23619, __c738, 3)),
+          mappings: S.optional(__S(23651, __c739, 3)),
         }),
       ).annotate({ identifier: "AccessApplicationsUpdateRequestScimConfig" });
     case 5:
@@ -134810,31 +135140,31 @@ function __c663(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
       );
     case 8:
       return S.suspend(() =>
-        __S(21223, __c663, 7).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
+        __S(21255, __c664, 7).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
       ).annotate({ identifier: "UpdateAccessApplicationResponse" });
   }
 }
-function __c664(j: number): any {
+function __c665(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([[], []]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 1:
       return S.suspend(() =>
         S.Struct({
           zoneId: S.String.pipe(T.Label("zone_id")),
           appId: S.String.pipe(T.Label("app_id")),
-          oauthConfiguration: S.optional(__S(21216, __c663, 0).pipe(T.Body("oauth_configuration"))),
+          oauthConfiguration: S.optional(__S(21248, __c664, 0).pipe(T.Body("oauth_configuration"))),
           type: S.optional(S.String),
           userPopulations: S.optional(__S(16800, __c525, 0).pipe(T.Body("user_populations"))),
           allowedIdps: S.optional(__S(16800, __c525, 0).pipe(T.Body("allowed_idps"))),
-          destinations: S.optional(__S(21217, __c663, 1)),
+          destinations: S.optional(__S(21249, __c664, 1)),
           domain: S.optional(S.String),
           name: S.optional(S.String),
           selfHostedDomains: S.optional(__S(16800, __c525, 0).pipe(T.Body("self_hosted_domains"))),
@@ -134844,7 +135174,7 @@ function __c664(j: number): any {
           allowIframe: S.optional(S.Boolean.pipe(T.Body("allow_iframe"))),
           appLauncherVisible: S.optional(S.Boolean.pipe(T.Body("app_launcher_visible"))),
           autoRedirectToIdentity: S.optional(S.Boolean.pipe(T.Body("auto_redirect_to_identity"))),
-          corsHeaders: S.optional(__S(23616, __c738, 0).pipe(T.Body("cors_headers"))),
+          corsHeaders: S.optional(__S(23648, __c739, 0).pipe(T.Body("cors_headers"))),
           customDenyMessage: S.optional(S.String.pipe(T.Body("custom_deny_message"))),
           customDenyUrl: S.optional(S.String.pipe(T.Body("custom_deny_url"))),
           customNonIdentityDenyUrl: S.optional(
@@ -134857,15 +135187,15 @@ function __c664(j: number): any {
           enableBindingCookie: S.optional(S.Boolean.pipe(T.Body("enable_binding_cookie"))),
           httpOnlyCookieAttribute: S.optional(S.Boolean.pipe(T.Body("http_only_cookie_attribute"))),
           logoUrl: S.optional(S.String.pipe(T.Body("logo_url"))),
-          mfaConfig: S.optional(__S(21218, __c663, 2).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(__S(21250, __c664, 2).pipe(T.Body("mfa_config"))),
           optionsPreflightBypass: S.optional(S.Boolean.pipe(T.Body("options_preflight_bypass"))),
           pathCookieAttribute: S.optional(S.Boolean.pipe(T.Body("path_cookie_attribute"))),
-          policies: S.optional(__S(21248, __c664, 0)),
+          policies: S.optional(__S(21280, __c665, 0)),
           readServiceTokensFromHeader: S.optional(
             S.String.pipe(T.Body("read_service_tokens_from_header")),
           ),
           sameSiteCookieAttribute: S.optional(S.String.pipe(T.Body("same_site_cookie_attribute"))),
-          scimConfig: S.optional(__S(21220, __c663, 4).pipe(T.Body("scim_config"))),
+          scimConfig: S.optional(__S(21252, __c664, 4).pipe(T.Body("scim_config"))),
           service_auth_401_redirect: S.optional(S.Boolean),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
           skipInterstitial: S.optional(S.Boolean.pipe(T.Body("skip_interstitial"))),
@@ -134873,23 +135203,23 @@ function __c664(j: number): any {
           useClientlessIsolationAppLauncherUrl: S.optional(
             S.Boolean.pipe(T.Body("use_clientless_isolation_app_launcher_url")),
           ),
-          saasApp: S.optional(__S(21221, __c663, 5).pipe(T.Body("saas_app"))),
+          saasApp: S.optional(__S(21253, __c664, 5).pipe(T.Body("saas_app"))),
           appLauncherLogoUrl: S.optional(S.String.pipe(T.Body("app_launcher_logo_url"))),
           bgColor: S.optional(S.String.pipe(T.Body("bg_color"))),
-          footerLinks: S.optional(__S(23621, __c738, 5).pipe(T.Body("footer_links"))),
+          footerLinks: S.optional(__S(23653, __c739, 5).pipe(T.Body("footer_links"))),
           headerBgColor: S.optional(S.String.pipe(T.Body("header_bg_color"))),
-          landingPageDesign: S.optional(__S(23622, __c738, 6).pipe(T.Body("landing_page_design"))),
+          landingPageDesign: S.optional(__S(23654, __c739, 6).pipe(T.Body("landing_page_design"))),
           skipAppLauncherLoginPage: S.optional(
             S.Boolean.pipe(T.Body("skip_app_launcher_login_page")),
           ),
-          targetCriteria: S.optional(__S(21222, __c663, 6).pipe(T.Body("target_criteria"))),
+          targetCriteria: S.optional(__S(21254, __c664, 6).pipe(T.Body("target_criteria"))),
         })
           .pipe(T.Http({ method: "PUT", uri: "/zones/{zone_id}/access/apps/{app_id}", code: 200 }))
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "UpdateAccessApplicationForZoneRequest" });
   }
 }
-function __c665(j: number): any {
+function __c666(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([["rdp"], ["ssh"]]));
@@ -134906,11 +135236,11 @@ function __c665(j: number): any {
           accountId: S.String.pipe(T.Label("account_id")),
           appId: S.String.pipe(T.Label("app_id")),
           policyId: S.String.pipe(T.Label("policy_id")),
-          approvalGroups: S.optional(__S(24129, __c754, 1).pipe(T.Body("approval_groups"))),
+          approvalGroups: S.optional(__S(24161, __c755, 1).pipe(T.Body("approval_groups"))),
           approvalRequired: S.optional(S.Boolean.pipe(T.Body("approval_required"))),
-          connectionRules: S.optional(__S(21280, __c665, 0).pipe(T.Body("connection_rules"))),
+          connectionRules: S.optional(__S(21312, __c666, 0).pipe(T.Body("connection_rules"))),
           isolationRequired: S.optional(S.Boolean.pipe(T.Body("isolation_required"))),
-          mfaConfig: S.optional(__S(21281, __c665, 1).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(__S(21313, __c666, 1).pipe(T.Body("mfa_config"))),
           precedence: S.optional(S.Number),
           purposeJustificationPrompt: S.optional(
             S.String.pipe(T.Body("purpose_justification_prompt")),
@@ -134920,13 +135250,13 @@ function __c665(j: number): any {
           ),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
           decision: S.optional(S.String),
-          include: S.optional(__S(21313, __c666, 1)),
+          include: S.optional(__S(21345, __c667, 1)),
           name: S.optional(S.String),
-          exclude: S.optional(__S(21315, __c666, 3)),
+          exclude: S.optional(__S(21347, __c667, 3)),
           policyResolutionAccountId: S.optional(
             S.String.pipe(T.Body("policy_resolution_account_id")),
           ),
-          require: S.optional(__S(21317, __c666, 5)),
+          require: S.optional(__S(21349, __c667, 5)),
         })
           .pipe(
             T.Http({
@@ -134975,15 +135305,15 @@ function __c665(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 4:
       return S.suspend(() =>
-        __S(21283, __c665, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_3)),
+        __S(21315, __c666, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "UpdateAccessApplicationPolicyForAccountResponse" });
   }
 }
-function __c666(j: number): any {
+function __c667(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -135016,10 +135346,10 @@ function __c666(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
-      return S.Array(__S(21312, __c666, 0));
+      return S.Array(__S(21344, __c667, 0));
     case 2:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -135051,10 +135381,10 @@ function __c666(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 3:
-      return S.Array(__S(21314, __c666, 2));
+      return S.Array(__S(21346, __c667, 2));
     case 4:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -135086,13 +135416,13 @@ function __c666(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 5:
-      return S.Array(__S(21316, __c666, 4));
+      return S.Array(__S(21348, __c667, 4));
   }
 }
-function __c667(j: number): any {
+function __c668(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([["rdp"], ["ssh"]]));
@@ -135109,11 +135439,11 @@ function __c667(j: number): any {
           zoneId: S.String.pipe(T.Label("zone_id")),
           appId: S.String.pipe(T.Label("app_id")),
           policyId: S.String.pipe(T.Label("policy_id")),
-          approvalGroups: S.optional(__S(24129, __c754, 1).pipe(T.Body("approval_groups"))),
+          approvalGroups: S.optional(__S(24161, __c755, 1).pipe(T.Body("approval_groups"))),
           approvalRequired: S.optional(S.Boolean.pipe(T.Body("approval_required"))),
-          connectionRules: S.optional(__S(21344, __c667, 0).pipe(T.Body("connection_rules"))),
+          connectionRules: S.optional(__S(21376, __c668, 0).pipe(T.Body("connection_rules"))),
           isolationRequired: S.optional(S.Boolean.pipe(T.Body("isolation_required"))),
-          mfaConfig: S.optional(__S(21345, __c667, 1).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(__S(21377, __c668, 1).pipe(T.Body("mfa_config"))),
           precedence: S.optional(S.Number),
           purposeJustificationPrompt: S.optional(
             S.String.pipe(T.Body("purpose_justification_prompt")),
@@ -135123,13 +135453,13 @@ function __c667(j: number): any {
           ),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
           decision: S.optional(S.String),
-          include: S.optional(__S(21313, __c666, 1)),
+          include: S.optional(__S(21345, __c667, 1)),
           name: S.optional(S.String),
-          exclude: S.optional(__S(21315, __c666, 3)),
+          exclude: S.optional(__S(21347, __c667, 3)),
           policyResolutionAccountId: S.optional(
             S.String.pipe(T.Body("policy_resolution_account_id")),
           ),
-          require: S.optional(__S(21317, __c666, 5)),
+          require: S.optional(__S(21349, __c667, 5)),
         })
           .pipe(
             T.Http({
@@ -135178,15 +135508,15 @@ function __c667(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 4:
       return S.suspend(() =>
-        __S(21347, __c667, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_3)),
+        __S(21379, __c668, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "UpdateAccessApplicationPolicyForZoneResponse" });
   }
 }
-function __c668(j: number): any {
+function __c669(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135209,7 +135539,7 @@ function __c668(j: number): any {
       ).annotate({ identifier: "UpdateAccessBookmarkRequest" });
   }
 }
-function __c669(j: number): any {
+function __c670(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135228,7 +135558,7 @@ function __c669(j: number): any {
       ).annotate({ identifier: "CasbPostureWebhooksEvaluateExistingRequest" });
   }
 }
-function __c670(j: number): any {
+function __c671(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135249,7 +135579,7 @@ function __c670(j: number): any {
       ).annotate({ identifier: "UpdateAccessCertificateForAccountRequest" });
   }
 }
-function __c671(j: number): any {
+function __c672(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135270,7 +135600,7 @@ function __c671(j: number): any {
       ).annotate({ identifier: "UpdateAccessCertificateForZoneRequest" });
   }
 }
-function __c672(j: number): any {
+function __c673(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135293,18 +135623,18 @@ function __c672(j: number): any {
       ).annotate({ identifier: "UpdateAccessCustomPageRequest" });
   }
 }
-function __c673(j: number): any {
+function __c674(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           groupId: S.String.pipe(T.Label("group_id")),
-          include: __S(21569, __c674, 1),
+          include: __S(21601, __c675, 1),
           name: S.String,
-          exclude: S.optional(__S(21569, __c674, 1)),
+          exclude: S.optional(__S(21601, __c675, 1)),
           isDefault: S.optional(S.Boolean.pipe(T.Body("is_default"))),
-          require: S.optional(__S(21569, __c674, 1)),
+          require: S.optional(__S(21601, __c675, 1)),
         })
           .pipe(
             T.Http({
@@ -135317,7 +135647,7 @@ function __c673(j: number): any {
       ).annotate({ identifier: "UpdateAccessGroupForAccountRequest" });
   }
 }
-function __c674(j: number): any {
+function __c675(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -135350,10 +135680,10 @@ function __c674(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
-      return S.Array(__S(21568, __c674, 0));
+      return S.Array(__S(21600, __c675, 0));
     case 2:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -135385,10 +135715,10 @@ function __c674(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 3:
-      return S.Array(__S(21570, __c674, 2));
+      return S.Array(__S(21602, __c675, 2));
     case 4:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -135420,10 +135750,10 @@ function __c674(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 5:
-      return S.Array(__S(21572, __c674, 4));
+      return S.Array(__S(21604, __c675, 4));
     case 6:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -135455,35 +135785,35 @@ function __c674(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 7:
-      return S.Array(__S(21574, __c674, 6));
+      return S.Array(__S(21606, __c675, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.NullOr(S.String)),
-          exclude: S.optional(S.NullOr(__S(21571, __c674, 3))),
-          include: S.optional(S.NullOr(__S(21573, __c674, 5))),
+          exclude: S.optional(S.NullOr(__S(21603, __c675, 3))),
+          include: S.optional(S.NullOr(__S(21605, __c675, 5))),
           isDefault: S.optional(S.NullOr(S.Boolean).pipe(T.Body("is_default"))),
           name: S.optional(S.NullOr(S.String)),
-          require: S.optional(S.NullOr(__S(21575, __c674, 7))),
+          require: S.optional(S.NullOr(__S(21607, __c675, 7))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "UpdateAccessGroupResponse" });
   }
 }
-function __c675(j: number): any {
+function __c676(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           zoneId: S.String.pipe(T.Label("zone_id")),
           groupId: S.String.pipe(T.Label("group_id")),
-          include: __S(21569, __c674, 1),
+          include: __S(21601, __c675, 1),
           name: S.String,
-          exclude: S.optional(__S(21569, __c674, 1)),
+          exclude: S.optional(__S(21601, __c675, 1)),
           isDefault: S.optional(S.Boolean.pipe(T.Body("is_default"))),
-          require: S.optional(__S(21569, __c674, 1)),
+          require: S.optional(__S(21601, __c675, 1)),
         })
           .pipe(
             T.Http({ method: "PUT", uri: "/zones/{zone_id}/access/groups/{group_id}", code: 200 }),
@@ -135492,7 +135822,7 @@ function __c675(j: number): any {
       ).annotate({ identifier: "UpdateAccessGroupForZoneRequest" });
   }
 }
-function __c676(j: number): any {
+function __c677(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135500,8 +135830,8 @@ function __c676(j: number): any {
           accountId: S.String.pipe(T.Label("account_id")),
           targetId: S.String.pipe(T.Label("target_id")),
           hostname: S.String,
-          ip: __S(18977, __c593, 1),
-          tags: S.optional(__S(19008, __c594, 0)),
+          ip: __S(19009, __c594, 1),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({
@@ -135514,7 +135844,7 @@ function __c676(j: number): any {
       ).annotate({ identifier: "UpdateAccessInfrastructureTargetRequest" });
   }
 }
-function __c677(j: number): any {
+function __c678(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -135547,24 +135877,24 @@ function __c677(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
-      return S.Array(__S(21664, __c677, 0));
+      return S.Array(__S(21696, __c678, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           policyId: S.String.pipe(T.Label("policy_id")),
           decision: S.String,
-          include: __S(21665, __c677, 1),
+          include: __S(21697, __c678, 1),
           name: S.String,
-          approvalGroups: S.optional(__S(24129, __c754, 1).pipe(T.Body("approval_groups"))),
+          approvalGroups: S.optional(__S(24161, __c755, 1).pipe(T.Body("approval_groups"))),
           approvalRequired: S.optional(S.Boolean.pipe(T.Body("approval_required"))),
-          connectionRules: S.optional(__S(24803, __c775, 3).pipe(T.Body("connection_rules"))),
-          exclude: S.optional(__S(21665, __c677, 1)),
+          connectionRules: S.optional(__S(24835, __c776, 3).pipe(T.Body("connection_rules"))),
+          exclude: S.optional(__S(21697, __c678, 1)),
           isolationRequired: S.optional(S.Boolean.pipe(T.Body("isolation_required"))),
-          mfaConfig: S.optional(__S(24800, __c775, 0).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(__S(24832, __c776, 0).pipe(T.Body("mfa_config"))),
           policyResolutionAccountId: S.optional(
             S.String.pipe(T.Body("policy_resolution_account_id")),
           ),
@@ -135574,7 +135904,7 @@ function __c677(j: number): any {
           purposeJustificationRequired: S.optional(
             S.Boolean.pipe(T.Body("purpose_justification_required")),
           ),
-          require: S.optional(__S(21665, __c677, 1)),
+          require: S.optional(__S(21697, __c678, 1)),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
         })
           .pipe(
@@ -135617,10 +135947,10 @@ function __c677(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 4:
-      return S.Array(__S(21667, __c677, 3));
+      return S.Array(__S(21699, __c678, 3));
     case 5:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -135652,10 +135982,10 @@ function __c677(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 6:
-      return S.Array(__S(21669, __c677, 5));
+      return S.Array(__S(21701, __c678, 5));
     case 7:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -135687,10 +136017,10 @@ function __c677(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 8:
-      return S.Array(__S(21671, __c677, 7));
+      return S.Array(__S(21703, __c678, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
@@ -135698,18 +136028,18 @@ function __c677(j: number): any {
           accountId: S.optional(S.NullOr(S.String).pipe(T.Body("account_id"))),
           appCount: S.optional(S.NullOr(S.Number).pipe(T.Body("app_count"))),
           approvalGroups: S.optional(
-            S.NullOr(__S(24770, __c774, 2)).pipe(T.Body("approval_groups")),
+            S.NullOr(__S(24802, __c775, 2)).pipe(T.Body("approval_groups")),
           ),
           approvalRequired: S.optional(S.NullOr(S.Boolean).pipe(T.Body("approval_required"))),
           connectionRules: S.optional(
-            S.NullOr(__S(24773, __c774, 5)).pipe(T.Body("connection_rules")),
+            S.NullOr(__S(24805, __c775, 5)).pipe(T.Body("connection_rules")),
           ),
           createdAt: S.optional(S.NullOr(S.String).pipe(T.Body("created_at"))),
           decision: S.optional(S.NullOr(S.String)),
-          exclude: S.optional(S.NullOr(__S(21668, __c677, 4))),
-          include: S.optional(S.NullOr(__S(21670, __c677, 6))),
+          exclude: S.optional(S.NullOr(__S(21700, __c678, 4))),
+          include: S.optional(S.NullOr(__S(21702, __c678, 6))),
           isolationRequired: S.optional(S.NullOr(S.Boolean).pipe(T.Body("isolation_required"))),
-          mfaConfig: S.optional(S.NullOr(__S(24768, __c774, 0)).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(S.NullOr(__S(24800, __c775, 0)).pipe(T.Body("mfa_config"))),
           name: S.optional(S.NullOr(S.String)),
           policyResolutionAccountId: S.optional(
             S.NullOr(S.String).pipe(T.Body("policy_resolution_account_id")),
@@ -135720,7 +136050,7 @@ function __c677(j: number): any {
           purposeJustificationRequired: S.optional(
             S.NullOr(S.Boolean).pipe(T.Body("purpose_justification_required")),
           ),
-          require: S.optional(S.NullOr(__S(21672, __c677, 8))),
+          require: S.optional(S.NullOr(__S(21704, __c678, 8))),
           reusable: S.optional(S.NullOr(S.Boolean)),
           sessionDuration: S.optional(S.NullOr(S.String).pipe(T.Body("session_duration"))),
           updatedAt: S.optional(S.NullOr(S.String).pipe(T.Body("updated_at"))),
@@ -135728,7 +136058,7 @@ function __c677(j: number): any {
       ).annotate({ identifier: "UpdateAccessPolicyResponse" });
   }
 }
-function __c678(j: number): any {
+function __c679(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135742,7 +136072,7 @@ function __c678(j: number): any {
           previousClientSecretExpiresAt: S.optional(
             S.String.pipe(T.Body("previous_client_secret_expires_at")),
           ),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({
@@ -135755,7 +136085,7 @@ function __c678(j: number): any {
       ).annotate({ identifier: "UpdateAccessServiceTokenForAccountRequest" });
   }
 }
-function __c679(j: number): any {
+function __c680(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135769,7 +136099,7 @@ function __c679(j: number): any {
           previousClientSecretExpiresAt: S.optional(
             S.String.pipe(T.Body("previous_client_secret_expires_at")),
           ),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({
@@ -135782,7 +136112,7 @@ function __c679(j: number): any {
       ).annotate({ identifier: "UpdateAccessServiceTokenForZoneRequest" });
   }
 }
-function __c680(j: number): any {
+function __c681(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135802,7 +136132,7 @@ function __c680(j: number): any {
       ).annotate({ identifier: "UpdateAccessTagRequest" });
   }
 }
-function __c681(j: number): any {
+function __c682(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135815,7 +136145,7 @@ function __c681(j: number): any {
           codeMode: S.optional(S.String.pipe(T.Body("code_mode"))),
           description: S.optional(S.String),
           secureWebGateway: S.optional(S.Boolean.pipe(T.Body("secure_web_gateway"))),
-          servers: S.optional(__S(21889, __c684, 1)),
+          servers: S.optional(__S(21921, __c685, 1)),
         })
           .pipe(
             T.Http({
@@ -135828,7 +136158,7 @@ function __c681(j: number): any {
       ).annotate({ identifier: "CreateAccessAiControlMcpPortalRequest" });
   }
 }
-function __c682(j: number): any {
+function __c683(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135846,7 +136176,7 @@ function __c682(j: number): any {
         identifier: "AccessAiControlsMcpPortalsCreateResponseServersItemUpdatedPromptsItem",
       });
     case 1:
-      return S.Array(__S(21824, __c682, 0));
+      return S.Array(__S(21856, __c683, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -135854,11 +136184,11 @@ function __c682(j: number): any {
           authType: S.String.pipe(T.Body("auth_type")),
           hostname: S.String,
           name: S.String,
-          prompts: __S(19488, __c609, 0),
+          prompts: __S(19520, __c610, 0),
           serverId: S.String.pipe(T.Body("server_id")),
-          tools: __S(19488, __c609, 0),
+          tools: __S(19520, __c610, 0),
           authConfigSummary: S.optional(
-            S.NullOr(__S(21954, __c686, 2)).pipe(T.Body("auth_config_summary")),
+            S.NullOr(__S(21986, __c687, 2)).pipe(T.Body("auth_config_summary")),
           ),
           authenticationStatus: S.optional(
             S.NullOr(S.String).pipe(T.Body("authentication_status")),
@@ -135868,7 +136198,7 @@ function __c682(j: number): any {
           defaultDisabled: S.optional(S.NullOr(S.Boolean).pipe(T.Body("default_disabled"))),
           description: S.optional(S.NullOr(S.String)),
           error: S.optional(S.NullOr(S.String)),
-          errorDetails: S.optional(S.NullOr(__S(21920, __c685, 0)).pipe(T.Body("error_details"))),
+          errorDetails: S.optional(S.NullOr(__S(21952, __c686, 0)).pipe(T.Body("error_details"))),
           isSharedOauthCallbackEnabled: S.optional(
             S.NullOr(S.Boolean).pipe(T.Body("is_shared_oauth_callback_enabled")),
           ),
@@ -135881,16 +136211,16 @@ function __c682(j: number): any {
           secureWebGateway: S.optional(S.NullOr(S.Boolean).pipe(T.Body("secure_web_gateway"))),
           status: S.optional(S.NullOr(S.String)),
           updatedPrompts: S.optional(
-            S.NullOr(__S(21825, __c682, 1)).pipe(T.Body("updated_prompts")),
+            S.NullOr(__S(21857, __c683, 1)).pipe(T.Body("updated_prompts")),
           ),
-          updatedTools: S.optional(S.NullOr(__S(21825, __c682, 1)).pipe(T.Body("updated_tools"))),
+          updatedTools: S.optional(S.NullOr(__S(21857, __c683, 1)).pipe(T.Body("updated_tools"))),
         }),
       ).annotate({ identifier: "AccessAiControlsMcpPortalsCreateResponseServersItem" });
     case 3:
-      return S.Array(__S(21826, __c682, 2));
+      return S.Array(__S(21858, __c683, 2));
   }
 }
-function __c683(j: number): any {
+function __c684(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135898,7 +136228,7 @@ function __c683(j: number): any {
           id: S.String,
           hostname: S.String,
           name: S.String,
-          servers: __S(21827, __c682, 3),
+          servers: __S(21859, __c683, 3),
           allowCodeMode: S.optional(S.NullOr(S.Boolean).pipe(T.Body("allow_code_mode"))),
           codeMode: S.optional(S.NullOr(S.String).pipe(T.Body("code_mode"))),
           createdAt: S.optional(S.NullOr(S.String).pipe(T.Body("created_at"))),
@@ -135911,7 +136241,7 @@ function __c683(j: number): any {
       ).annotate({ identifier: "CreateAccessAiControlMcpPortalResponse" });
   }
 }
-function __c684(j: number): any {
+function __c685(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135919,15 +136249,15 @@ function __c684(j: number): any {
           serverId: S.String.pipe(T.Body("server_id")),
           defaultDisabled: S.optional(S.Boolean.pipe(T.Body("default_disabled"))),
           onBehalf: S.optional(S.Boolean.pipe(T.Body("on_behalf"))),
-          updatedPrompts: S.optional(__S(21985, __c687, 1).pipe(T.Body("updated_prompts"))),
-          updatedTools: S.optional(__S(21985, __c687, 1).pipe(T.Body("updated_tools"))),
+          updatedPrompts: S.optional(__S(22017, __c688, 1).pipe(T.Body("updated_prompts"))),
+          updatedTools: S.optional(__S(22017, __c688, 1).pipe(T.Body("updated_tools"))),
         }),
       ).annotate({ identifier: "AccessAiControlsMcpPortalsCreateRequestServersItem" });
     case 1:
-      return S.Array(__S(21888, __c684, 0));
+      return S.Array(__S(21920, __c685, 0));
   }
 }
-function __c685(j: number): any {
+function __c686(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135941,7 +136271,7 @@ function __c685(j: number): any {
       ).annotate({ identifier: "AccessAiControlsMcpPortalsCreateResponseServersItemErrorDetails" });
   }
 }
-function __c686(j: number): any {
+function __c687(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -135976,10 +136306,10 @@ function __c686(j: number): any {
         S.Struct({
           authMode: S.optional(S.NullOr(S.String).pipe(T.Body("auth_mode"))),
           clientSecretVersion: S.optional(S.NullOr(S.Number).pipe(T.Body("client_secret_version"))),
-          config: S.optional(S.NullOr(__S(21952, __c686, 0))),
+          config: S.optional(S.NullOr(__S(21984, __c687, 0))),
           hasClientSecret: S.optional(S.NullOr(S.Boolean).pipe(T.Body("has_client_secret"))),
           registrationInfo: S.optional(
-            S.NullOr(__S(21953, __c686, 1)).pipe(T.Body("registration_info")),
+            S.NullOr(__S(21985, __c687, 1)).pipe(T.Body("registration_info")),
           ),
         }),
       ).annotate({
@@ -135987,7 +136317,7 @@ function __c686(j: number): any {
       });
   }
 }
-function __c687(j: number): any {
+function __c688(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136001,10 +136331,10 @@ function __c687(j: number): any {
         identifier: "AccessAiControlsMcpPortalsCreateRequestServersItemUpdatedPromptsItem",
       });
     case 1:
-      return S.Array(__S(21984, __c687, 0));
+      return S.Array(__S(22016, __c688, 0));
   }
 }
-function __c688(j: number): any {
+function __c689(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136025,7 +136355,7 @@ function __c688(j: number): any {
       ).annotate({ identifier: "UpdateAccessUserRequest" });
   }
 }
-function __c689(j: number): any {
+function __c690(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136045,7 +136375,7 @@ function __c689(j: number): any {
       ).annotate({ identifier: "UpdateAccessUserPopulationRequest" });
   }
 }
-function __c690(j: number): any {
+function __c691(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], [], [], [], []]));
@@ -136054,18 +136384,18 @@ function __c690(j: number): any {
         S.Struct({
           op: S.String,
           path: S.optional(S.String),
-          value: S.optional(__S(22080, __c690, 0)),
+          value: S.optional(__S(22112, __c691, 0)),
         }),
       ).annotate({ identifier: "UpdateAccessUserPopulationsUserRequestOperationsItem" });
     case 2:
-      return S.Array(__S(22081, __c690, 1));
+      return S.Array(__S(22113, __c691, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           userPopulationId: S.String.pipe(T.Label("user_population_id")),
           userId: S.String.pipe(T.Label("user_id")),
-          operations: __S(22082, __c690, 2).pipe(T.Body("Operations")),
+          operations: __S(22114, __c691, 2).pipe(T.Body("Operations")),
           schemas: S.optional(__S(16800, __c525, 0)),
         })
           .pipe(
@@ -136079,7 +136409,7 @@ function __c690(j: number): any {
       ).annotate({ identifier: "UpdateAccessUserPopulationsUserRequest" });
   }
 }
-function __c691(j: number): any {
+function __c692(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136091,7 +136421,7 @@ function __c691(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          gitlab: S.optional(__S(22112, __c691, 0)),
+          gitlab: S.optional(__S(22144, __c692, 0)),
         }),
       ).annotate({ identifier: "UpdateCasbIntegrationRequestConfig" });
     case 2:
@@ -136099,12 +136429,12 @@ function __c691(j: number): any {
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           id: S.String.pipe(T.Label()),
-          config: S.optional(__S(22113, __c691, 1)),
+          config: S.optional(__S(22145, __c692, 1)),
           credentials: S.optional(__S(16832, __c526, 0)),
           dlpProfiles: S.optional(__S(16800, __c525, 0).pipe(T.Body("dlp_profiles"))),
           name: S.optional(S.String),
           permissions: S.optional(__S(16800, __c525, 0)),
-          useCases: S.optional(__S(23648, __c739, 0).pipe(T.Body("use_cases"))),
+          useCases: S.optional(__S(23680, __c740, 0).pipe(T.Body("use_cases"))),
         })
           .pipe(
             T.Http({
@@ -136117,7 +136447,7 @@ function __c691(j: number): any {
       ).annotate({ identifier: "UpdateCasbIntegrationRequest" });
   }
 }
-function __c692(j: number): any {
+function __c693(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136141,14 +136471,14 @@ function __c692(j: number): any {
       ).annotate({ identifier: "UpdateCasbPostureFindingTypeRequest" });
   }
 }
-function __c693(j: number): any {
+function __c694(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           policyId: S.String.pipe(T.Label("policy_id")),
-          actions: __S(25540, __c798, 4),
+          actions: __S(25572, __c799, 4),
           appliesToAllIntegrations: S.Boolean.pipe(T.Body("applies_to_all_integrations")),
           displayName: S.String.pipe(T.Body("display_name")),
           enabled: S.Boolean,
@@ -136166,7 +136496,7 @@ function __c693(j: number): any {
       ).annotate({ identifier: "UpdateCasbPosturePolicyRequest" });
   }
 }
-function __c694(j: number): any {
+function __c695(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136177,7 +136507,7 @@ function __c694(j: number): any {
           destinationUrl: S.String.pipe(T.Body("destination_url")),
           label: S.String,
           status: S.String,
-          headers: S.optional(__S(20993, __c656, 1)),
+          headers: S.optional(__S(21025, __c657, 1)),
           signingSecret: S.optional(S.String.pipe(T.Body("signing_secret"), T.SensitiveValue({}))),
         })
           .pipe(
@@ -136191,7 +136521,7 @@ function __c694(j: number): any {
       ).annotate({ identifier: "UpdateCasbPostureWebhookRequest" });
   }
 }
-function __c695(j: number): any {
+function __c696(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136206,7 +136536,7 @@ function __c695(j: number): any {
           domainAclId: S.optional(S.String.pipe(T.Body("domain_acl_id"))),
           onErrorAction: S.optional(S.String.pipe(T.Body("on_error_action"))),
           regoRaiseError: S.optional(S.Boolean.pipe(T.Body("rego_raise_error"))),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({
@@ -136219,7 +136549,7 @@ function __c695(j: number): any {
       ).annotate({ identifier: "UpdateCwsDeploymentRequest" });
   }
 }
-function __c696(j: number): any {
+function __c697(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136227,7 +136557,7 @@ function __c696(j: number): any {
           accountId: S.String.pipe(T.Label("account_id")),
           domainAclId: S.String.pipe(T.Label("domain_acl_id")),
           defaultAction: S.String.pipe(T.Body("default_action")),
-          entries: __S(25985, __c812, 1),
+          entries: __S(26017, __c813, 1),
           name: S.String,
         })
           .pipe(
@@ -136241,7 +136571,7 @@ function __c696(j: number): any {
       ).annotate({ identifier: "UpdateCwsDomainAclRequest" });
   }
 }
-function __c697(j: number): any {
+function __c698(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136253,7 +136583,7 @@ function __c697(j: number): any {
           name: S.String,
           regoSource: S.String.pipe(T.Body("rego_source")),
           description: S.optional(S.String),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({
@@ -136266,7 +136596,7 @@ function __c697(j: number): any {
       ).annotate({ identifier: "UpdateCwsPolicyRequest" });
   }
 }
-function __c698(j: number): any {
+function __c699(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136285,8 +136615,8 @@ function __c698(j: number): any {
             S.Boolean.pipe(T.Body("is_shared_oauth_callback_enabled")),
           ),
           secureWebGateway: S.optional(S.Boolean.pipe(T.Body("secure_web_gateway"))),
-          updatedPrompts: S.optional(__S(21985, __c687, 1).pipe(T.Body("updated_prompts"))),
-          updatedTools: S.optional(__S(21985, __c687, 1).pipe(T.Body("updated_tools"))),
+          updatedPrompts: S.optional(__S(22017, __c688, 1).pipe(T.Body("updated_prompts"))),
+          updatedTools: S.optional(__S(22017, __c688, 1).pipe(T.Body("updated_tools"))),
         })
           .pipe(
             T.Http({
@@ -136299,7 +136629,7 @@ function __c698(j: number): any {
       ).annotate({ identifier: "CreateAccessAiControlMcpServerRequest" });
   }
 }
-function __c699(j: number): any {
+function __c700(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136311,10 +136641,10 @@ function __c699(j: number): any {
         }),
       ).annotate({ identifier: "AccessAiControlsMcpServersCreateResponseUpdatedPromptsItem" });
     case 1:
-      return S.Array(__S(22368, __c699, 0));
+      return S.Array(__S(22400, __c700, 0));
   }
 }
-function __c700(j: number): any {
+function __c701(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136323,10 +136653,10 @@ function __c700(j: number): any {
           authType: S.String.pipe(T.Body("auth_type")),
           hostname: S.String,
           name: S.String,
-          prompts: __S(19488, __c609, 0),
-          tools: __S(19488, __c609, 0),
+          prompts: __S(19520, __c610, 0),
+          tools: __S(19520, __c610, 0),
           authConfigSummary: S.optional(
-            S.NullOr(__S(21954, __c686, 2)).pipe(T.Body("auth_config_summary")),
+            S.NullOr(__S(21986, __c687, 2)).pipe(T.Body("auth_config_summary")),
           ),
           authenticationStatus: S.optional(
             S.NullOr(S.String).pipe(T.Body("authentication_status")),
@@ -136335,7 +136665,7 @@ function __c700(j: number): any {
           createdBy: S.optional(S.NullOr(S.String).pipe(T.Body("created_by"))),
           description: S.optional(S.NullOr(S.String)),
           error: S.optional(S.NullOr(S.String)),
-          errorDetails: S.optional(S.NullOr(__S(21920, __c685, 0)).pipe(T.Body("error_details"))),
+          errorDetails: S.optional(S.NullOr(__S(21952, __c686, 0)).pipe(T.Body("error_details"))),
           isSharedOauthCallbackEnabled: S.optional(
             S.NullOr(S.Boolean).pipe(T.Body("is_shared_oauth_callback_enabled")),
           ),
@@ -136347,14 +136677,14 @@ function __c700(j: number): any {
           secureWebGateway: S.optional(S.NullOr(S.Boolean).pipe(T.Body("secure_web_gateway"))),
           status: S.optional(S.NullOr(S.String)),
           updatedPrompts: S.optional(
-            S.NullOr(__S(22369, __c699, 1)).pipe(T.Body("updated_prompts")),
+            S.NullOr(__S(22401, __c700, 1)).pipe(T.Body("updated_prompts")),
           ),
-          updatedTools: S.optional(S.NullOr(__S(22369, __c699, 1)).pipe(T.Body("updated_tools"))),
+          updatedTools: S.optional(S.NullOr(__S(22401, __c700, 1)).pipe(T.Body("updated_tools"))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateAccessAiControlMcpServerResponse" });
   }
 }
-function __c701(j: number): any {
+function __c702(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136362,7 +136692,7 @@ function __c701(j: number): any {
           accountId: S.String.pipe(T.Label("account_id")),
           policySetId: S.String.pipe(T.Label("policy_set_id")),
           name: S.String,
-          policies: __S(26209, __c819, 1),
+          policies: __S(26241, __c820, 1),
           description: S.optional(S.String),
           excludeWorkloadIds: S.optional(
             __S(16800, __c525, 0).pipe(T.Body("exclude_workload_ids")),
@@ -136370,7 +136700,7 @@ function __c701(j: number): any {
           includeWorkloadIds: S.optional(
             __S(16800, __c525, 0).pipe(T.Body("include_workload_ids")),
           ),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({
@@ -136383,7 +136713,7 @@ function __c701(j: number): any {
       ).annotate({ identifier: "UpdateCwsPolicySetRequest" });
   }
 }
-function __c702(j: number): any {
+function __c703(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136405,7 +136735,7 @@ function __c702(j: number): any {
       ).annotate({ identifier: "UpdateCwsRegoMetadataRequest" });
   }
 }
-function __c703(j: number): any {
+function __c704(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136426,7 +136756,7 @@ function __c703(j: number): any {
       ).annotate({ identifier: "UpdateCwsRegoModuleRequest" });
   }
 }
-function __c704(j: number): any {
+function __c705(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136448,7 +136778,7 @@ function __c704(j: number): any {
       ).annotate({ identifier: "UpdateCwsTenantStructureRequest" });
   }
 }
-function __c705(j: number): any {
+function __c706(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136472,7 +136802,7 @@ function __c705(j: number): any {
       ).annotate({ identifier: "UpdateCwsTenantStructuresNodeRequest" });
   }
 }
-function __c706(j: number): any {
+function __c707(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136482,7 +136812,7 @@ function __c706(j: number): any {
           filter: S.String,
           name: S.String,
           description: S.optional(S.String),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({
@@ -136495,7 +136825,7 @@ function __c706(j: number): any {
       ).annotate({ identifier: "UpdateCwsWorkloadRequest" });
   }
 }
-function __c707(j: number): any {
+function __c708(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136521,7 +136851,7 @@ function __c707(j: number): any {
       ).annotate({ identifier: "UpdateDeviceDexTestRequest" });
   }
 }
-function __c708(j: number): any {
+function __c709(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136543,7 +136873,7 @@ function __c708(j: number): any {
       ).annotate({ identifier: "UpdateDeviceNetworkRequest" });
   }
 }
-function __c709(j: number): any {
+function __c710(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -136612,7 +136942,7 @@ function __c709(j: number): any {
           type: S.String,
           description: S.optional(S.String),
           expiration: S.optional(S.String),
-          input: S.optional(__S(22688, __c709, 0)),
+          input: S.optional(__S(22720, __c710, 0)),
           match: S.optional(__S(897, __c28, 1)),
           schedule: S.optional(S.String),
         })
@@ -136690,7 +137020,7 @@ function __c709(j: number): any {
           description: S.optional(S.NullOr(S.String)),
           enabled: S.optional(S.NullOr(S.Boolean)),
           expiration: S.optional(S.NullOr(S.String)),
-          input: S.optional(S.NullOr(__S(22690, __c709, 2))),
+          input: S.optional(S.NullOr(__S(22722, __c710, 2))),
           match: S.optional(S.NullOr(__S(865, __c27, 1))),
           name: S.optional(S.NullOr(S.String)),
           schedule: S.optional(S.NullOr(S.String)),
@@ -136699,14 +137029,14 @@ function __c709(j: number): any {
       ).annotate({ identifier: "UpdateDevicePostureResponse" });
   }
 }
-function __c710(j: number): any {
+function __c711(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           deviceId: S.String.pipe(T.Label("device_id")),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({
@@ -136719,7 +137049,7 @@ function __c710(j: number): any {
       ).annotate({ identifier: "UpdateDevicesDeviceRequest" });
   }
 }
-function __c711(j: number): any {
+function __c712(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136738,7 +137068,7 @@ function __c711(j: number): any {
       ).annotate({ identifier: "CreateAccessApplicationCaForAccountRequest" });
   }
 }
-function __c712(j: number): any {
+function __c713(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136750,7 +137080,7 @@ function __c712(j: number): any {
       ).annotate({ identifier: "CreateAccessApplicationCaResponse" });
   }
 }
-function __c713(j: number): any {
+function __c714(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136773,7 +137103,7 @@ function __c713(j: number): any {
       ).annotate({ identifier: "UpdateDlpCustomPromptTopicRequest" });
   }
 }
-function __c714(j: number): any {
+function __c715(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136797,7 +137127,7 @@ function __c714(j: number): any {
       ).annotate({ identifier: "UpdateDlpDataClassRequest" });
   }
 }
-function __c715(j: number): any {
+function __c716(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136819,7 +137149,7 @@ function __c715(j: number): any {
       ).annotate({ identifier: "UpdateDlpDatasetRequest" });
   }
 }
-function __c716(j: number): any {
+function __c717(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136828,7 +137158,7 @@ function __c716(j: number): any {
           categoryId: S.String.pipe(T.Label("category_id")),
           description: S.optional(S.String),
           name: S.optional(S.String),
-          tags: S.optional(__S(22945, __c717, 1)),
+          tags: S.optional(__S(22977, __c718, 1)),
         })
           .pipe(
             T.Http({
@@ -136841,7 +137171,7 @@ function __c716(j: number): any {
       ).annotate({ identifier: "UpdateDlpDataTagCategoryRequest" });
   }
 }
-function __c717(j: number): any {
+function __c718(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136852,10 +137182,10 @@ function __c717(j: number): any {
         }),
       ).annotate({ identifier: "DlpDataTagCategoriesUpdateRequestTagsItem" });
     case 1:
-      return S.Array(__S(22944, __c717, 0));
+      return S.Array(__S(22976, __c718, 0));
   }
 }
-function __c718(j: number): any {
+function __c719(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -136877,7 +137207,7 @@ function __c718(j: number): any {
       ).annotate({ identifier: "UpdateDlpDataTagCategoryDataTagRequest" });
   }
 }
-function __c719(j: number): any {
+function __c720(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], []]));
@@ -136886,18 +137216,18 @@ function __c719(j: number): any {
         S.Struct({
           operator: S.String,
           selector: S.String,
-          value: __S(23008, __c719, 0),
+          value: __S(23040, __c720, 0),
         }),
       ).annotate({ identifier: "DlpEmailRulesUpdateRequestConditionsItem" });
     case 2:
-      return S.Array(__S(23009, __c719, 1));
+      return S.Array(__S(23041, __c720, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           ruleId: S.String.pipe(T.Label("rule_id")),
           action: __S(2016, __c63, 0),
-          conditions: __S(23010, __c719, 2),
+          conditions: __S(23042, __c720, 2),
           enabled: S.Boolean,
           name: S.String,
           description: S.optional(S.String),
@@ -136918,16 +137248,16 @@ function __c719(j: number): any {
         S.Struct({
           operator: S.String,
           selector: S.String,
-          value: __S(23012, __c719, 4),
+          value: __S(23044, __c720, 4),
         }),
       ).annotate({ identifier: "DlpEmailRulesUpdateResponseConditionsItem" });
     case 6:
-      return S.Array(__S(23013, __c719, 5));
+      return S.Array(__S(23045, __c720, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          action: __S(18464, __c577, 0),
-          conditions: __S(23014, __c719, 6),
+          action: __S(18496, __c578, 0),
+          conditions: __S(23046, __c720, 6),
           createdAt: S.String.pipe(T.Body("created_at")),
           enabled: S.Boolean,
           name: S.String,
@@ -136939,7 +137269,7 @@ function __c719(j: number): any {
       ).annotate({ identifier: "UpdateDlpEmailRuleResponse" });
   }
 }
-function __c720(j: number): any {
+function __c721(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137008,15 +137338,15 @@ function __c720(j: number): any {
             ],
           },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
       );
     case 2:
       return S.suspend(() =>
-        __S(23041, __c720, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
+        __S(23073, __c721, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
       ).annotate({ identifier: "UpdateDlpEntryResponse" });
   }
 }
-function __c721(j: number): any {
+function __c722(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137040,7 +137370,7 @@ function __c721(j: number): any {
       ).annotate({ identifier: "UpdateDlpEntryCustomRequest" });
   }
 }
-function __c722(j: number): any {
+function __c723(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137060,7 +137390,7 @@ function __c722(j: number): any {
       ).annotate({ identifier: "UpdateDlpEntryIntegrationRequest" });
   }
 }
-function __c723(j: number): any {
+function __c724(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137097,12 +137427,12 @@ function __c723(j: number): any {
           name: S.String,
           deprecated: S.optional(S.NullOr(S.Boolean)),
           profileId: S.optional(S.NullOr(S.String).pipe(T.Body("profile_id"))),
-          variant: S.optional(S.NullOr(__S(23137, __c723, 1))),
+          variant: S.optional(S.NullOr(__S(23169, __c724, 1))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "UpdateDlpEntryPredefinedResponse" });
   }
 }
-function __c724(j: number): any {
+function __c725(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137117,7 +137447,7 @@ function __c724(j: number): any {
       ).annotate({ identifier: "CreateAccessApplicationCaForZoneRequest" });
   }
 }
-function __c725(j: number): any {
+function __c726(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -137127,7 +137457,7 @@ function __c725(j: number): any {
         ]),
       );
     case 1:
-      return S.Array(__S(23200, __c725, 0));
+      return S.Array(__S(23232, __c726, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -137141,7 +137471,7 @@ function __c725(j: number): any {
           dataClasses: S.optional(__S(16800, __c525, 0).pipe(T.Body("data_classes"))),
           dataTags: S.optional(__S(16800, __c525, 0).pipe(T.Body("data_tags"))),
           description: S.optional(S.NullOr(S.String)),
-          entries: S.optional(__S(23201, __c725, 1)),
+          entries: S.optional(__S(23233, __c726, 1)),
           ocrEnabled: S.optional(S.Boolean.pipe(T.Body("ocr_enabled"))),
           sensitivityLevels: S.optional(__S(1505, __c47, 1).pipe(T.Body("sensitivity_levels"))),
           sharedEntries: S.optional(__S(2243, __c70, 3).pipe(T.Body("shared_entries"))),
@@ -137203,15 +137533,15 @@ function __c725(j: number): any {
           ],
           { key: "type", values: ["custom", "predefined", "integration"] },
         ),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_6),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
       );
     case 4:
       return S.suspend(() =>
-        __S(23203, __c725, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_6)),
+        __S(23235, __c726, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_7)),
       ).annotate({ identifier: "UpdateDlpProfileCustomResponse" });
   }
 }
-function __c726(j: number): any {
+function __c727(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137219,7 +137549,7 @@ function __c726(j: number): any {
           accountId: S.String.pipe(T.Label("account_id")),
           sensitivityGroupId: S.String.pipe(T.Label("sensitivity_group_id")),
           description: S.optional(S.String),
-          levels: S.optional(__S(22945, __c717, 1)),
+          levels: S.optional(__S(22977, __c718, 1)),
           name: S.optional(S.String),
         })
           .pipe(
@@ -137233,7 +137563,7 @@ function __c726(j: number): any {
       ).annotate({ identifier: "UpdateDlpSensitivityGroupRequest" });
   }
 }
-function __c727(j: number): any {
+function __c728(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137255,7 +137585,7 @@ function __c727(j: number): any {
       ).annotate({ identifier: "UpdateDlpSensitivityGroupLevelRequest" });
   }
 }
-function __c728(j: number): any {
+function __c729(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137276,7 +137606,7 @@ function __c728(j: number): any {
       ).annotate({ identifier: "UpdateDlpValidatorsProximityWordRequest" });
   }
 }
-function __c729(j: number): any {
+function __c730(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137298,7 +137628,7 @@ function __c729(j: number): any {
       ).annotate({ identifier: "UpdateGatewayListRequest" });
   }
 }
-function __c730(j: number): any {
+function __c731(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137325,7 +137655,7 @@ function __c730(j: number): any {
       ).annotate({ identifier: "UpdateGatewayLocationRequest" });
   }
 }
-function __c731(j: number): any {
+function __c732(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137347,7 +137677,7 @@ function __c731(j: number): any {
       ).annotate({ identifier: "UpdateGatewayPacfileRequest" });
   }
 }
-function __c732(j: number): any {
+function __c733(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -137360,7 +137690,7 @@ function __c732(j: number): any {
           devicePosture: S.optional(S.String.pipe(T.Body("device_posture"))),
           enabled: S.optional(S.Boolean),
           expiration: S.optional(__S(3072, __c96, 0)),
-          filters: S.optional(__S(23648, __c739, 0)),
+          filters: S.optional(__S(23680, __c740, 0)),
           identity: S.optional(S.String),
           precedence: S.optional(S.Number),
           ruleSettings: S.optional(__S(3085, __c96, 13).pipe(T.Body("rule_settings"))),
@@ -137378,14 +137708,14 @@ function __c732(j: number): any {
       ).annotate({ identifier: "UpdateGatewayRuleRequest" });
   }
 }
-function __c733(j: number): any {
+function __c734(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           identityProviderId: S.String.pipe(T.Label("identity_provider_id")),
-          config: __S(23488, __c734, 0),
+          config: __S(23520, __c735, 0),
           name: S.String,
           type: S.String,
           id: S.optional(S.String),
@@ -137405,7 +137735,7 @@ function __c733(j: number): any {
       ).annotate({ identifier: "UpdateIdentityProviderForAccountRequest" });
   }
 }
-function __c734(j: number): any {
+function __c735(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -137478,7 +137808,7 @@ function __c734(j: number): any {
           ["redirectUrl", "restrictToAccountMembers"],
           ["loginPageAutoPrompt", "redirectUrl"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_8),
       );
     case 1:
       return S.Unknown.pipe(
@@ -137654,22 +137984,22 @@ function __c734(j: number): any {
             "scimConfig",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_7),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_8),
       );
     case 2:
       return S.suspend(() =>
-        __S(23489, __c734, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_7)),
+        __S(23521, __c735, 1).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_8)),
       ).annotate({ identifier: "UpdateIdentityProviderResponse" });
   }
 }
-function __c735(j: number): any {
+function __c736(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           zoneId: S.String.pipe(T.Label("zone_id")),
           identityProviderId: S.String.pipe(T.Label("identity_provider_id")),
-          config: __S(23488, __c734, 0),
+          config: __S(23520, __c735, 0),
           name: S.String,
           type: S.String,
           id: S.optional(S.String),
@@ -137689,22 +138019,22 @@ function __c735(j: number): any {
       ).annotate({ identifier: "UpdateIdentityProviderForZoneRequest" });
   }
 }
-function __c736(j: number): any {
+function __c737(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([[], []]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 1:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          oauthConfiguration: S.optional(__S(23584, __c737, 0).pipe(T.Body("oauth_configuration"))),
+          oauthConfiguration: S.optional(__S(23616, __c738, 0).pipe(T.Body("oauth_configuration"))),
           type: S.optional(S.String),
           userPopulations: S.optional(__S(16800, __c525, 0).pipe(T.Body("user_populations"))),
           allowedIdps: S.optional(__S(16800, __c525, 0).pipe(T.Body("allowed_idps"))),
-          destinations: S.optional(__S(23585, __c737, 1)),
+          destinations: S.optional(__S(23617, __c738, 1)),
           domain: S.optional(S.String),
           name: S.optional(S.String),
           selfHostedDomains: S.optional(__S(16800, __c525, 0).pipe(T.Body("self_hosted_domains"))),
@@ -137714,7 +138044,7 @@ function __c736(j: number): any {
           allowIframe: S.optional(S.Boolean.pipe(T.Body("allow_iframe"))),
           appLauncherVisible: S.optional(S.Boolean.pipe(T.Body("app_launcher_visible"))),
           autoRedirectToIdentity: S.optional(S.Boolean.pipe(T.Body("auto_redirect_to_identity"))),
-          corsHeaders: S.optional(__S(23616, __c738, 0).pipe(T.Body("cors_headers"))),
+          corsHeaders: S.optional(__S(23648, __c739, 0).pipe(T.Body("cors_headers"))),
           customDenyMessage: S.optional(S.String.pipe(T.Body("custom_deny_message"))),
           customDenyUrl: S.optional(S.String.pipe(T.Body("custom_deny_url"))),
           customNonIdentityDenyUrl: S.optional(
@@ -137727,15 +138057,15 @@ function __c736(j: number): any {
           enableBindingCookie: S.optional(S.Boolean.pipe(T.Body("enable_binding_cookie"))),
           httpOnlyCookieAttribute: S.optional(S.Boolean.pipe(T.Body("http_only_cookie_attribute"))),
           logoUrl: S.optional(S.String.pipe(T.Body("logo_url"))),
-          mfaConfig: S.optional(__S(23586, __c737, 2).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(__S(23618, __c738, 2).pipe(T.Body("mfa_config"))),
           optionsPreflightBypass: S.optional(S.Boolean.pipe(T.Body("options_preflight_bypass"))),
           pathCookieAttribute: S.optional(S.Boolean.pipe(T.Body("path_cookie_attribute"))),
-          policies: S.optional(__S(23552, __c736, 0)),
+          policies: S.optional(__S(23584, __c737, 0)),
           readServiceTokensFromHeader: S.optional(
             S.String.pipe(T.Body("read_service_tokens_from_header")),
           ),
           sameSiteCookieAttribute: S.optional(S.String.pipe(T.Body("same_site_cookie_attribute"))),
-          scimConfig: S.optional(__S(23588, __c737, 4).pipe(T.Body("scim_config"))),
+          scimConfig: S.optional(__S(23620, __c738, 4).pipe(T.Body("scim_config"))),
           service_auth_401_redirect: S.optional(S.Boolean),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
           skipInterstitial: S.optional(S.Boolean.pipe(T.Body("skip_interstitial"))),
@@ -137743,35 +138073,36 @@ function __c736(j: number): any {
           useClientlessIsolationAppLauncherUrl: S.optional(
             S.Boolean.pipe(T.Body("use_clientless_isolation_app_launcher_url")),
           ),
-          saasApp: S.optional(__S(23589, __c737, 5).pipe(T.Body("saas_app"))),
+          saasApp: S.optional(__S(23621, __c738, 5).pipe(T.Body("saas_app"))),
           appLauncherLogoUrl: S.optional(S.String.pipe(T.Body("app_launcher_logo_url"))),
           bgColor: S.optional(S.String.pipe(T.Body("bg_color"))),
-          footerLinks: S.optional(__S(23621, __c738, 5).pipe(T.Body("footer_links"))),
+          footerLinks: S.optional(__S(23653, __c739, 5).pipe(T.Body("footer_links"))),
           headerBgColor: S.optional(S.String.pipe(T.Body("header_bg_color"))),
-          landingPageDesign: S.optional(__S(23622, __c738, 6).pipe(T.Body("landing_page_design"))),
+          landingPageDesign: S.optional(__S(23654, __c739, 6).pipe(T.Body("landing_page_design"))),
           skipAppLauncherLoginPage: S.optional(
             S.Boolean.pipe(T.Body("skip_app_launcher_login_page")),
           ),
-          targetCriteria: S.optional(__S(23590, __c737, 6).pipe(T.Body("target_criteria"))),
+          targetCriteria: S.optional(__S(23622, __c738, 6).pipe(T.Body("target_criteria"))),
         })
           .pipe(T.Http({ method: "POST", uri: "/accounts/{account_id}/access/apps", code: 200 }))
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateAccessApplicationForAccountRequest" });
   }
 }
-function __c737(j: number): any {
+function __c738(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
-          ["dynamicClientRegistration", "enabled", "grant"],
-          ["dynamicClientRegistration", "enabled", "grant"],
+          ["deviceAuthorization", "dynamicClientRegistration", "enabled", "grant"],
+          ["deviceAuthorization", "dynamicClientRegistration", "enabled", "grant"],
         ]),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
       );
     case 1:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([[], []]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_1),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
       );
     case 2:
       return S.Unknown.pipe(
@@ -137795,10 +138126,10 @@ function __c737(j: number): any {
         S.Struct({
           idpUid: S.String.pipe(T.Body("idp_uid")),
           remoteUri: S.String.pipe(T.Body("remote_uri")),
-          authentication: S.optional(__S(23587, __c737, 3)),
+          authentication: S.optional(__S(23619, __c738, 3)),
           deactivateOnDelete: S.optional(S.Boolean.pipe(T.Body("deactivate_on_delete"))),
           enabled: S.optional(S.Boolean),
-          mappings: S.optional(__S(23619, __c738, 3)),
+          mappings: S.optional(__S(23651, __c739, 3)),
         }),
       ).annotate({ identifier: "AccessApplicationsCreateRequestScimConfig" });
     case 5:
@@ -138173,15 +138504,15 @@ function __c737(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_5),
       );
     case 8:
       return S.suspend(() =>
-        __S(23591, __c737, 7).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
+        __S(23623, __c738, 7).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_5)),
       ).annotate({ identifier: "CreateAccessApplicationResponse" });
   }
 }
-function __c738(j: number): any {
+function __c739(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138191,7 +138522,7 @@ function __c738(j: number): any {
           allowAllOrigins: S.optional(S.Boolean.pipe(T.Body("allow_all_origins"))),
           allowCredentials: S.optional(S.Boolean.pipe(T.Body("allow_credentials"))),
           allowedHeaders: S.optional(__S(16800, __c525, 0).pipe(T.Body("allowed_headers"))),
-          allowedMethods: S.optional(__S(23648, __c739, 0).pipe(T.Body("allowed_methods"))),
+          allowedMethods: S.optional(__S(23680, __c740, 0).pipe(T.Body("allowed_methods"))),
           allowedOrigins: S.optional(__S(16800, __c525, 0).pipe(T.Body("allowed_origins"))),
           maxAge: S.optional(S.Number.pipe(T.Body("max_age"))),
         }),
@@ -138210,13 +138541,13 @@ function __c738(j: number): any {
           schema: S.String,
           enabled: S.optional(S.Boolean),
           filter: S.optional(S.String),
-          operations: S.optional(__S(23617, __c738, 1)),
+          operations: S.optional(__S(23649, __c739, 1)),
           strictness: S.optional(S.String),
           transformJsonata: S.optional(S.String.pipe(T.Body("transform_jsonata"))),
         }),
       ).annotate({ identifier: "AccessApplicationsCreateRequestScimConfigMappingsItem" });
     case 3:
-      return S.Array(__S(23618, __c738, 2));
+      return S.Array(__S(23650, __c739, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -138225,7 +138556,7 @@ function __c738(j: number): any {
         }),
       ).annotate({ identifier: "AccessApplicationsCreateRequestFooterLinksItem" });
     case 5:
-      return S.Array(__S(23620, __c738, 4));
+      return S.Array(__S(23652, __c739, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -138238,13 +138569,13 @@ function __c738(j: number): any {
       ).annotate({ identifier: "AccessApplicationsCreateRequestLandingPageDesign" });
   }
 }
-function __c739(j: number): any {
+function __c740(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c740(j: number): any {
+function __c741(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138266,7 +138597,7 @@ function __c740(j: number): any {
       ).annotate({ identifier: "UpdateNetworksSubnetsInitialResolvedIpRequest" });
   }
 }
-function __c741(j: number): any {
+function __c742(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138277,7 +138608,7 @@ function __c741(j: number): any {
           ),
           authDomain: S.optional(S.String.pipe(T.Body("auth_domain"))),
           autoRedirectToIdentity: S.optional(S.Boolean.pipe(T.Body("auto_redirect_to_identity"))),
-          customPages: S.optional(__S(23744, __c742, 0).pipe(T.Body("custom_pages"))),
+          customPages: S.optional(__S(23776, __c743, 0).pipe(T.Body("custom_pages"))),
           denyUnmatchedRequests: S.optional(S.Boolean.pipe(T.Body("deny_unmatched_requests"))),
           denyUnmatchedRequestsExemptedZoneNames: S.optional(
             __S(16800, __c525, 0).pipe(T.Body("deny_unmatched_requests_exempted_zone_names")),
@@ -138316,7 +138647,7 @@ function __c741(j: number): any {
       ).annotate({ identifier: "UpdateOrganizationForAccountRequest" });
   }
 }
-function __c742(j: number): any {
+function __c743(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138327,7 +138658,7 @@ function __c742(j: number): any {
       ).annotate({ identifier: "OrganizationsUpdateRequestCustomPages" });
   }
 }
-function __c743(j: number): any {
+function __c744(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138338,7 +138669,7 @@ function __c743(j: number): any {
           ),
           authDomain: S.optional(S.String.pipe(T.Body("auth_domain"))),
           autoRedirectToIdentity: S.optional(S.Boolean.pipe(T.Body("auto_redirect_to_identity"))),
-          customPages: S.optional(__S(23744, __c742, 0).pipe(T.Body("custom_pages"))),
+          customPages: S.optional(__S(23776, __c743, 0).pipe(T.Body("custom_pages"))),
           denyUnmatchedRequests: S.optional(S.Boolean.pipe(T.Body("deny_unmatched_requests"))),
           denyUnmatchedRequestsExemptedZoneNames: S.optional(
             __S(16800, __c525, 0).pipe(T.Body("deny_unmatched_requests_exempted_zone_names")),
@@ -138371,7 +138702,7 @@ function __c743(j: number): any {
       ).annotate({ identifier: "UpdateOrganizationForZoneRequest" });
   }
 }
-function __c744(j: number): any {
+function __c745(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138393,7 +138724,7 @@ function __c744(j: number): any {
       ).annotate({ identifier: "UpdateOrganizationsTrustSettingsRequest" });
   }
 }
-function __c745(j: number): any {
+function __c746(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138408,7 +138739,7 @@ function __c745(j: number): any {
       ).annotate({ identifier: "UpdateRegionRequest" });
   }
 }
-function __c746(j: number): any {
+function __c747(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138431,7 +138762,7 @@ function __c746(j: number): any {
       ).annotate({ identifier: "UpdateResourceLibraryApplicationRequest" });
   }
 }
-function __c747(j: number): any {
+function __c748(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138453,7 +138784,7 @@ function __c747(j: number): any {
       ).annotate({ identifier: "UpdateRiskScoringIntegrationRequest" });
   }
 }
-function __c748(j: number): any {
+function __c749(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138475,15 +138806,15 @@ function __c748(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          errors: __S(24417, __c763, 1),
+          errors: __S(24449, __c764, 1),
           pageType: S.String.pipe(T.Body("page_type")),
           version: S.Number,
-          warnings: __S(24417, __c763, 1),
+          warnings: __S(24449, __c764, 1),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ValidateAccessCustomPageResponse" });
   }
 }
-function __c749(j: number): any {
+function __c750(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138519,17 +138850,17 @@ function __c749(j: number): any {
         }),
       ).annotate({ identifier: "ValidateCasbPostureFindingTypeResponseErrorsItem" });
     case 2:
-      return S.Array(__S(23969, __c749, 1));
+      return S.Array(__S(24001, __c750, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          errors: __S(23970, __c749, 2),
+          errors: __S(24002, __c750, 2),
           valid: S.Boolean,
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ValidateCasbPostureFindingTypeResponse" });
   }
 }
-function __c750(j: number): any {
+function __c751(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138555,22 +138886,22 @@ function __c750(j: number): any {
       ).annotate({ identifier: "ValidateDlpPatternResponse" });
   }
 }
-function __c751(j: number): any {
+function __c752(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([[], []]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 1:
       return S.suspend(() =>
         S.Struct({
           zoneId: S.String.pipe(T.Label("zone_id")),
-          oauthConfiguration: S.optional(__S(23584, __c737, 0).pipe(T.Body("oauth_configuration"))),
+          oauthConfiguration: S.optional(__S(23616, __c738, 0).pipe(T.Body("oauth_configuration"))),
           type: S.optional(S.String),
           userPopulations: S.optional(__S(16800, __c525, 0).pipe(T.Body("user_populations"))),
           allowedIdps: S.optional(__S(16800, __c525, 0).pipe(T.Body("allowed_idps"))),
-          destinations: S.optional(__S(23585, __c737, 1)),
+          destinations: S.optional(__S(23617, __c738, 1)),
           domain: S.optional(S.String),
           name: S.optional(S.String),
           selfHostedDomains: S.optional(__S(16800, __c525, 0).pipe(T.Body("self_hosted_domains"))),
@@ -138580,7 +138911,7 @@ function __c751(j: number): any {
           allowIframe: S.optional(S.Boolean.pipe(T.Body("allow_iframe"))),
           appLauncherVisible: S.optional(S.Boolean.pipe(T.Body("app_launcher_visible"))),
           autoRedirectToIdentity: S.optional(S.Boolean.pipe(T.Body("auto_redirect_to_identity"))),
-          corsHeaders: S.optional(__S(23616, __c738, 0).pipe(T.Body("cors_headers"))),
+          corsHeaders: S.optional(__S(23648, __c739, 0).pipe(T.Body("cors_headers"))),
           customDenyMessage: S.optional(S.String.pipe(T.Body("custom_deny_message"))),
           customDenyUrl: S.optional(S.String.pipe(T.Body("custom_deny_url"))),
           customNonIdentityDenyUrl: S.optional(
@@ -138593,15 +138924,15 @@ function __c751(j: number): any {
           enableBindingCookie: S.optional(S.Boolean.pipe(T.Body("enable_binding_cookie"))),
           httpOnlyCookieAttribute: S.optional(S.Boolean.pipe(T.Body("http_only_cookie_attribute"))),
           logoUrl: S.optional(S.String.pipe(T.Body("logo_url"))),
-          mfaConfig: S.optional(__S(23586, __c737, 2).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(__S(23618, __c738, 2).pipe(T.Body("mfa_config"))),
           optionsPreflightBypass: S.optional(S.Boolean.pipe(T.Body("options_preflight_bypass"))),
           pathCookieAttribute: S.optional(S.Boolean.pipe(T.Body("path_cookie_attribute"))),
-          policies: S.optional(__S(24032, __c751, 0)),
+          policies: S.optional(__S(24064, __c752, 0)),
           readServiceTokensFromHeader: S.optional(
             S.String.pipe(T.Body("read_service_tokens_from_header")),
           ),
           sameSiteCookieAttribute: S.optional(S.String.pipe(T.Body("same_site_cookie_attribute"))),
-          scimConfig: S.optional(__S(23588, __c737, 4).pipe(T.Body("scim_config"))),
+          scimConfig: S.optional(__S(23620, __c738, 4).pipe(T.Body("scim_config"))),
           service_auth_401_redirect: S.optional(S.Boolean),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
           skipInterstitial: S.optional(S.Boolean.pipe(T.Body("skip_interstitial"))),
@@ -138609,23 +138940,23 @@ function __c751(j: number): any {
           useClientlessIsolationAppLauncherUrl: S.optional(
             S.Boolean.pipe(T.Body("use_clientless_isolation_app_launcher_url")),
           ),
-          saasApp: S.optional(__S(23589, __c737, 5).pipe(T.Body("saas_app"))),
+          saasApp: S.optional(__S(23621, __c738, 5).pipe(T.Body("saas_app"))),
           appLauncherLogoUrl: S.optional(S.String.pipe(T.Body("app_launcher_logo_url"))),
           bgColor: S.optional(S.String.pipe(T.Body("bg_color"))),
-          footerLinks: S.optional(__S(23621, __c738, 5).pipe(T.Body("footer_links"))),
+          footerLinks: S.optional(__S(23653, __c739, 5).pipe(T.Body("footer_links"))),
           headerBgColor: S.optional(S.String.pipe(T.Body("header_bg_color"))),
-          landingPageDesign: S.optional(__S(23622, __c738, 6).pipe(T.Body("landing_page_design"))),
+          landingPageDesign: S.optional(__S(23654, __c739, 6).pipe(T.Body("landing_page_design"))),
           skipAppLauncherLoginPage: S.optional(
             S.Boolean.pipe(T.Body("skip_app_launcher_login_page")),
           ),
-          targetCriteria: S.optional(__S(23590, __c737, 6).pipe(T.Body("target_criteria"))),
+          targetCriteria: S.optional(__S(23622, __c738, 6).pipe(T.Body("target_criteria"))),
         })
           .pipe(T.Http({ method: "POST", uri: "/zones/{zone_id}/access/apps", code: 200 }))
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateAccessApplicationForZoneRequest" });
   }
 }
-function __c752(j: number): any {
+function __c753(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([["rdp"], ["ssh"]]));
@@ -138641,11 +138972,11 @@ function __c752(j: number): any {
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           appId: S.String.pipe(T.Label("app_id")),
-          approvalGroups: S.optional(__S(24129, __c754, 1).pipe(T.Body("approval_groups"))),
+          approvalGroups: S.optional(__S(24161, __c755, 1).pipe(T.Body("approval_groups"))),
           approvalRequired: S.optional(S.Boolean.pipe(T.Body("approval_required"))),
-          connectionRules: S.optional(__S(24064, __c752, 0).pipe(T.Body("connection_rules"))),
+          connectionRules: S.optional(__S(24096, __c753, 0).pipe(T.Body("connection_rules"))),
           isolationRequired: S.optional(S.Boolean.pipe(T.Body("isolation_required"))),
-          mfaConfig: S.optional(__S(24065, __c752, 1).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(__S(24097, __c753, 1).pipe(T.Body("mfa_config"))),
           precedence: S.optional(S.Number),
           purposeJustificationPrompt: S.optional(
             S.String.pipe(T.Body("purpose_justification_prompt")),
@@ -138655,13 +138986,13 @@ function __c752(j: number): any {
           ),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
           decision: S.optional(S.String),
-          include: S.optional(__S(24097, __c753, 1)),
+          include: S.optional(__S(24129, __c754, 1)),
           name: S.optional(S.String),
-          exclude: S.optional(__S(24099, __c753, 3)),
+          exclude: S.optional(__S(24131, __c754, 3)),
           policyResolutionAccountId: S.optional(
             S.String.pipe(T.Body("policy_resolution_account_id")),
           ),
-          require: S.optional(__S(24101, __c753, 5)),
+          require: S.optional(__S(24133, __c754, 5)),
         })
           .pipe(
             T.Http({
@@ -138710,15 +139041,15 @@ function __c752(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 4:
       return S.suspend(() =>
-        __S(24067, __c752, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_3)),
+        __S(24099, __c753, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "CreateAccessApplicationPolicyForAccountResponse" });
   }
 }
-function __c753(j: number): any {
+function __c754(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -138751,10 +139082,10 @@ function __c753(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
-      return S.Array(__S(24096, __c753, 0));
+      return S.Array(__S(24128, __c754, 0));
     case 2:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -138786,10 +139117,10 @@ function __c753(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 3:
-      return S.Array(__S(24098, __c753, 2));
+      return S.Array(__S(24130, __c754, 2));
     case 4:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -138821,13 +139152,13 @@ function __c753(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 5:
-      return S.Array(__S(24100, __c753, 4));
+      return S.Array(__S(24132, __c754, 4));
   }
 }
-function __c754(j: number): any {
+function __c755(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -138841,10 +139172,10 @@ function __c754(j: number): any {
           "AccessApplicationsCreateRequestPoliciesSelfHostedApplicationItemCase2ApprovalGroupsItem",
       });
     case 1:
-      return S.Array(__S(24128, __c754, 0));
+      return S.Array(__S(24160, __c755, 0));
   }
 }
-function __c755(j: number): any {
+function __c756(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([["rdp"], ["ssh"]]));
@@ -138860,11 +139191,11 @@ function __c755(j: number): any {
         S.Struct({
           zoneId: S.String.pipe(T.Label("zone_id")),
           appId: S.String.pipe(T.Label("app_id")),
-          approvalGroups: S.optional(__S(24129, __c754, 1).pipe(T.Body("approval_groups"))),
+          approvalGroups: S.optional(__S(24161, __c755, 1).pipe(T.Body("approval_groups"))),
           approvalRequired: S.optional(S.Boolean.pipe(T.Body("approval_required"))),
-          connectionRules: S.optional(__S(24160, __c755, 0).pipe(T.Body("connection_rules"))),
+          connectionRules: S.optional(__S(24192, __c756, 0).pipe(T.Body("connection_rules"))),
           isolationRequired: S.optional(S.Boolean.pipe(T.Body("isolation_required"))),
-          mfaConfig: S.optional(__S(24161, __c755, 1).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(__S(24193, __c756, 1).pipe(T.Body("mfa_config"))),
           precedence: S.optional(S.Number),
           purposeJustificationPrompt: S.optional(
             S.String.pipe(T.Body("purpose_justification_prompt")),
@@ -138874,13 +139205,13 @@ function __c755(j: number): any {
           ),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
           decision: S.optional(S.String),
-          include: S.optional(__S(24097, __c753, 1)),
+          include: S.optional(__S(24129, __c754, 1)),
           name: S.optional(S.String),
-          exclude: S.optional(__S(24099, __c753, 3)),
+          exclude: S.optional(__S(24131, __c754, 3)),
           policyResolutionAccountId: S.optional(
             S.String.pipe(T.Body("policy_resolution_account_id")),
           ),
-          require: S.optional(__S(24101, __c753, 5)),
+          require: S.optional(__S(24133, __c754, 5)),
         })
           .pipe(
             T.Http({
@@ -138929,15 +139260,15 @@ function __c755(j: number): any {
             "updatedAt",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 4:
       return S.suspend(() =>
-        __S(24163, __c755, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_3)),
+        __S(24195, __c756, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY_4)),
       ).annotate({ identifier: "CreateAccessApplicationPolicyForZoneResponse" });
   }
 }
-function __c756(j: number): any {
+function __c757(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -138960,15 +139291,15 @@ function __c756(j: number): any {
             "sessionDuration",
           ],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_4),
       );
     case 1:
-      return S.Array(__S(24192, __c756, 0));
+      return S.Array(__S(24224, __c757, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          policies: S.optional(__S(24193, __c756, 1)),
+          policies: S.optional(__S(24225, __c757, 1)),
         })
           .pipe(
             T.Http({
@@ -138988,7 +139319,7 @@ function __c756(j: number): any {
       ).annotate({ identifier: "CreateAccessApplicationPolicyTestResponse" });
   }
 }
-function __c757(j: number): any {
+function __c758(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139011,7 +139342,7 @@ function __c757(j: number): any {
       ).annotate({ identifier: "CreateAccessBookmarkRequest" });
   }
 }
-function __c758(j: number): any {
+function __c759(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139025,7 +139356,7 @@ function __c758(j: number): any {
       ).annotate({ identifier: "CreateAccessBookmarkResponse" });
   }
 }
-function __c759(j: number): any {
+function __c760(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139048,7 +139379,7 @@ function __c759(j: number): any {
       ).annotate({ identifier: "CreateAccessCertificateForAccountRequest" });
   }
 }
-function __c760(j: number): any {
+function __c761(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139064,7 +139395,7 @@ function __c760(j: number): any {
       ).annotate({ identifier: "CreateAccessCertificateResponse" });
   }
 }
-function __c761(j: number): any {
+function __c762(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139081,7 +139412,7 @@ function __c761(j: number): any {
       ).annotate({ identifier: "CreateAccessCertificateForZoneRequest" });
   }
 }
-function __c762(j: number): any {
+function __c763(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139103,7 +139434,7 @@ function __c762(j: number): any {
       ).annotate({ identifier: "CreateAccessCustomPageRequest" });
   }
 }
-function __c763(j: number): any {
+function __c764(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139114,10 +139445,10 @@ function __c763(j: number): any {
         }),
       ).annotate({ identifier: "AccessCustomPagesCreateResponseWarningsItem" });
     case 1:
-      return S.Array(__S(24416, __c763, 0));
+      return S.Array(__S(24448, __c764, 0));
   }
 }
-function __c764(j: number): any {
+function __c765(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139126,12 +139457,12 @@ function __c764(j: number): any {
           type: S.String,
           contractVersion: S.optional(S.NullOr(S.Number).pipe(T.Body("contract_version"))),
           uid: S.optional(S.NullOr(S.String)),
-          warnings: S.optional(S.NullOr(__S(24417, __c763, 1))),
+          warnings: S.optional(S.NullOr(__S(24449, __c764, 1))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateAccessCustomPageResponse" });
   }
 }
-function __c765(j: number): any {
+function __c766(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139152,24 +139483,24 @@ function __c765(j: number): any {
       ).annotate({ identifier: "CreateAccessGatewayCaResponse" });
   }
 }
-function __c766(j: number): any {
+function __c767(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          include: __S(24545, __c767, 1),
+          include: __S(24577, __c768, 1),
           name: S.String,
-          exclude: S.optional(__S(24545, __c767, 1)),
+          exclude: S.optional(__S(24577, __c768, 1)),
           isDefault: S.optional(S.Boolean.pipe(T.Body("is_default"))),
-          require: S.optional(__S(24545, __c767, 1)),
+          require: S.optional(__S(24577, __c768, 1)),
         })
           .pipe(T.Http({ method: "POST", uri: "/accounts/{account_id}/access/groups", code: 200 }))
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateAccessGroupForAccountRequest" });
   }
 }
-function __c767(j: number): any {
+function __c768(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -139202,10 +139533,10 @@ function __c767(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
-      return S.Array(__S(24544, __c767, 0));
+      return S.Array(__S(24576, __c768, 0));
     case 2:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -139237,10 +139568,10 @@ function __c767(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 3:
-      return S.Array(__S(24546, __c767, 2));
+      return S.Array(__S(24578, __c768, 2));
     case 4:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -139272,10 +139603,10 @@ function __c767(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 5:
-      return S.Array(__S(24548, __c767, 4));
+      return S.Array(__S(24580, __c768, 4));
     case 6:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -139307,41 +139638,41 @@ function __c767(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 7:
-      return S.Array(__S(24550, __c767, 6));
+      return S.Array(__S(24582, __c768, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.NullOr(S.String)),
-          exclude: S.optional(S.NullOr(__S(24547, __c767, 3))),
-          include: S.optional(S.NullOr(__S(24549, __c767, 5))),
+          exclude: S.optional(S.NullOr(__S(24579, __c768, 3))),
+          include: S.optional(S.NullOr(__S(24581, __c768, 5))),
           isDefault: S.optional(S.NullOr(S.Boolean).pipe(T.Body("is_default"))),
           name: S.optional(S.NullOr(S.String)),
-          require: S.optional(S.NullOr(__S(24551, __c767, 7))),
+          require: S.optional(S.NullOr(__S(24583, __c768, 7))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateAccessGroupResponse" });
   }
 }
-function __c768(j: number): any {
+function __c769(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           zoneId: S.String.pipe(T.Label("zone_id")),
-          include: __S(24545, __c767, 1),
+          include: __S(24577, __c768, 1),
           name: S.String,
-          exclude: S.optional(__S(24545, __c767, 1)),
+          exclude: S.optional(__S(24577, __c768, 1)),
           isDefault: S.optional(S.Boolean.pipe(T.Body("is_default"))),
-          require: S.optional(__S(24545, __c767, 1)),
+          require: S.optional(__S(24577, __c768, 1)),
         })
           .pipe(T.Http({ method: "POST", uri: "/zones/{zone_id}/access/groups", code: 200 }))
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateAccessGroupForZoneRequest" });
   }
 }
-function __c769(j: number): any {
+function __c770(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139360,7 +139691,7 @@ function __c769(j: number): any {
       ).annotate({ identifier: "CreateAccessIdpFederationGrantRequest" });
   }
 }
-function __c770(j: number): any {
+function __c771(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139371,15 +139702,15 @@ function __c770(j: number): any {
       ).annotate({ identifier: "CreateAccessIdpFederationGrantResponse" });
   }
 }
-function __c771(j: number): any {
+function __c772(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           hostname: S.String,
-          ip: __S(18977, __c593, 1),
-          tags: S.optional(__S(19008, __c594, 0)),
+          ip: __S(19009, __c594, 1),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({
@@ -139392,7 +139723,7 @@ function __c771(j: number): any {
       ).annotate({ identifier: "CreateAccessInfrastructureTargetRequest" });
   }
 }
-function __c772(j: number): any {
+function __c773(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139400,14 +139731,14 @@ function __c772(j: number): any {
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
           hostname: S.String,
-          ip: __S(18945, __c592, 1),
+          ip: __S(18977, __c593, 1),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
-          tags: S.optional(S.NullOr(__S(19008, __c594, 0))),
+          tags: S.optional(S.NullOr(__S(19040, __c595, 0))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateAccessInfrastructureTargetResponse" });
   }
 }
-function __c773(j: number): any {
+function __c774(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -139440,23 +139771,23 @@ function __c773(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 1:
-      return S.Array(__S(24736, __c773, 0));
+      return S.Array(__S(24768, __c774, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           decision: S.String,
-          include: __S(24737, __c773, 1),
+          include: __S(24769, __c774, 1),
           name: S.String,
-          approvalGroups: S.optional(__S(24129, __c754, 1).pipe(T.Body("approval_groups"))),
+          approvalGroups: S.optional(__S(24161, __c755, 1).pipe(T.Body("approval_groups"))),
           approvalRequired: S.optional(S.Boolean.pipe(T.Body("approval_required"))),
-          connectionRules: S.optional(__S(24803, __c775, 3).pipe(T.Body("connection_rules"))),
-          exclude: S.optional(__S(24737, __c773, 1)),
+          connectionRules: S.optional(__S(24835, __c776, 3).pipe(T.Body("connection_rules"))),
+          exclude: S.optional(__S(24769, __c774, 1)),
           isolationRequired: S.optional(S.Boolean.pipe(T.Body("isolation_required"))),
-          mfaConfig: S.optional(__S(24800, __c775, 0).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(__S(24832, __c776, 0).pipe(T.Body("mfa_config"))),
           policyResolutionAccountId: S.optional(
             S.String.pipe(T.Body("policy_resolution_account_id")),
           ),
@@ -139466,7 +139797,7 @@ function __c773(j: number): any {
           purposeJustificationRequired: S.optional(
             S.Boolean.pipe(T.Body("purpose_justification_required")),
           ),
-          require: S.optional(__S(24737, __c773, 1)),
+          require: S.optional(__S(24769, __c774, 1)),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
         })
           .pipe(
@@ -139505,10 +139836,10 @@ function __c773(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 4:
-      return S.Array(__S(24739, __c773, 3));
+      return S.Array(__S(24771, __c774, 3));
     case 5:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -139540,10 +139871,10 @@ function __c773(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 6:
-      return S.Array(__S(24741, __c773, 5));
+      return S.Array(__S(24773, __c774, 5));
     case 7:
       return S.Unknown.pipe(
         /*@__PURE__*/ T.UnionCases([
@@ -139575,10 +139906,10 @@ function __c773(j: number): any {
           ["userRiskScore"],
           ["cloudflareAccountMember"],
         ]),
-        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_2),
+        /*@__PURE__*/ T.KeyDictionary(KEY_DICTIONARY_3),
       );
     case 8:
-      return S.Array(__S(24743, __c773, 7));
+      return S.Array(__S(24775, __c774, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
@@ -139586,18 +139917,18 @@ function __c773(j: number): any {
           accountId: S.optional(S.NullOr(S.String).pipe(T.Body("account_id"))),
           appCount: S.optional(S.NullOr(S.Number).pipe(T.Body("app_count"))),
           approvalGroups: S.optional(
-            S.NullOr(__S(24770, __c774, 2)).pipe(T.Body("approval_groups")),
+            S.NullOr(__S(24802, __c775, 2)).pipe(T.Body("approval_groups")),
           ),
           approvalRequired: S.optional(S.NullOr(S.Boolean).pipe(T.Body("approval_required"))),
           connectionRules: S.optional(
-            S.NullOr(__S(24773, __c774, 5)).pipe(T.Body("connection_rules")),
+            S.NullOr(__S(24805, __c775, 5)).pipe(T.Body("connection_rules")),
           ),
           createdAt: S.optional(S.NullOr(S.String).pipe(T.Body("created_at"))),
           decision: S.optional(S.NullOr(S.String)),
-          exclude: S.optional(S.NullOr(__S(24740, __c773, 4))),
-          include: S.optional(S.NullOr(__S(24742, __c773, 6))),
+          exclude: S.optional(S.NullOr(__S(24772, __c774, 4))),
+          include: S.optional(S.NullOr(__S(24774, __c774, 6))),
           isolationRequired: S.optional(S.NullOr(S.Boolean).pipe(T.Body("isolation_required"))),
-          mfaConfig: S.optional(S.NullOr(__S(24768, __c774, 0)).pipe(T.Body("mfa_config"))),
+          mfaConfig: S.optional(S.NullOr(__S(24800, __c775, 0)).pipe(T.Body("mfa_config"))),
           name: S.optional(S.NullOr(S.String)),
           policyResolutionAccountId: S.optional(
             S.NullOr(S.String).pipe(T.Body("policy_resolution_account_id")),
@@ -139608,7 +139939,7 @@ function __c773(j: number): any {
           purposeJustificationRequired: S.optional(
             S.NullOr(S.Boolean).pipe(T.Body("purpose_justification_required")),
           ),
-          require: S.optional(S.NullOr(__S(24744, __c773, 8))),
+          require: S.optional(S.NullOr(__S(24776, __c774, 8))),
           reusable: S.optional(S.NullOr(S.Boolean)),
           sessionDuration: S.optional(S.NullOr(S.String).pipe(T.Body("session_duration"))),
           updatedAt: S.optional(S.NullOr(S.String).pipe(T.Body("updated_at"))),
@@ -139616,13 +139947,13 @@ function __c773(j: number): any {
       ).annotate({ identifier: "CreateAccessPolicyResponse" });
   }
 }
-function __c774(j: number): any {
+function __c775(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           allowedAuthenticators: S.optional(
-            S.NullOr(__S(23648, __c739, 0)).pipe(T.Body("allowed_authenticators")),
+            S.NullOr(__S(23680, __c740, 0)).pipe(T.Body("allowed_authenticators")),
           ),
           mfaDisabled: S.optional(S.NullOr(S.Boolean).pipe(T.Body("mfa_disabled"))),
           sessionDuration: S.optional(S.NullOr(S.String).pipe(T.Body("session_duration"))),
@@ -139642,17 +139973,17 @@ function __c774(j: number): any {
           "AccessApplicationsCreateResultSelfHostedApplicationPoliciesItemApprovalGroupsItem",
       });
     case 2:
-      return S.Array(__S(24769, __c774, 1));
+      return S.Array(__S(24801, __c775, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           allowedClipboardLocalToRemoteFormats: S.optional(
-            S.NullOr(__S(23648, __c739, 0)).pipe(
+            S.NullOr(__S(23680, __c740, 0)).pipe(
               T.Body("allowed_clipboard_local_to_remote_formats"),
             ),
           ),
           allowedClipboardRemoteToLocalFormats: S.optional(
-            S.NullOr(__S(23648, __c739, 0)).pipe(
+            S.NullOr(__S(23680, __c740, 0)).pipe(
               T.Body("allowed_clipboard_remote_to_local_formats"),
             ),
           ),
@@ -139671,19 +140002,19 @@ function __c774(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          rdp: S.optional(S.NullOr(__S(24771, __c774, 3))),
-          ssh: S.optional(S.NullOr(__S(24772, __c774, 4))),
+          rdp: S.optional(S.NullOr(__S(24803, __c775, 3))),
+          ssh: S.optional(S.NullOr(__S(24804, __c775, 4))),
         }),
       ).annotate({ identifier: "AccessPoliciesCreateResponseConnectionRules" });
   }
 }
-function __c775(j: number): any {
+function __c776(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           allowedAuthenticators: S.optional(
-            __S(23648, __c739, 0).pipe(T.Body("allowed_authenticators")),
+            __S(23680, __c740, 0).pipe(T.Body("allowed_authenticators")),
           ),
           mfaDisabled: S.optional(S.Boolean.pipe(T.Body("mfa_disabled"))),
           sessionDuration: S.optional(S.String.pipe(T.Body("session_duration"))),
@@ -139693,10 +140024,10 @@ function __c775(j: number): any {
       return S.suspend(() =>
         S.Struct({
           allowedClipboardLocalToRemoteFormats: S.optional(
-            __S(23648, __c739, 0).pipe(T.Body("allowed_clipboard_local_to_remote_formats")),
+            __S(23680, __c740, 0).pipe(T.Body("allowed_clipboard_local_to_remote_formats")),
           ),
           allowedClipboardRemoteToLocalFormats: S.optional(
-            __S(23648, __c739, 0).pipe(T.Body("allowed_clipboard_remote_to_local_formats")),
+            __S(23680, __c740, 0).pipe(T.Body("allowed_clipboard_remote_to_local_formats")),
           ),
         }),
       ).annotate({
@@ -139716,13 +140047,13 @@ function __c775(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          rdp: S.optional(__S(24801, __c775, 1)),
-          ssh: S.optional(__S(24802, __c775, 2)),
+          rdp: S.optional(__S(24833, __c776, 1)),
+          ssh: S.optional(__S(24834, __c776, 2)),
         }),
       ).annotate({ identifier: "AccessPoliciesCreateRequestConnectionRules" });
   }
 }
-function __c776(j: number): any {
+function __c777(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139735,7 +140066,7 @@ function __c776(j: number): any {
           previousClientSecretExpiresAt: S.optional(
             S.String.pipe(T.Body("previous_client_secret_expires_at")),
           ),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({
@@ -139748,7 +140079,7 @@ function __c776(j: number): any {
       ).annotate({ identifier: "CreateAccessServiceTokenForAccountRequest" });
   }
 }
-function __c777(j: number): any {
+function __c778(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139761,12 +140092,12 @@ function __c777(j: number): any {
           duration: S.optional(S.NullOr(S.String)),
           enabled: S.optional(S.NullOr(S.Boolean)),
           name: S.optional(S.NullOr(S.String)),
-          tags: S.optional(S.NullOr(__S(19008, __c594, 0))),
+          tags: S.optional(S.NullOr(__S(19040, __c595, 0))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateAccessServiceTokenResponse" });
   }
 }
-function __c778(j: number): any {
+function __c779(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139779,7 +140110,7 @@ function __c778(j: number): any {
           previousClientSecretExpiresAt: S.optional(
             S.String.pipe(T.Body("previous_client_secret_expires_at")),
           ),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({ method: "POST", uri: "/zones/{zone_id}/access/service_tokens", code: 200 }),
@@ -139788,7 +140119,7 @@ function __c778(j: number): any {
       ).annotate({ identifier: "CreateAccessServiceTokenForZoneRequest" });
   }
 }
-function __c779(j: number): any {
+function __c780(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139801,7 +140132,7 @@ function __c779(j: number): any {
       ).annotate({ identifier: "CreateAccessTagRequest" });
   }
 }
-function __c780(j: number): any {
+function __c781(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139811,7 +140142,7 @@ function __c780(j: number): any {
       ).annotate({ identifier: "CreateAccessTagResponse" });
   }
 }
-function __c781(j: number): any {
+function __c782(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139825,7 +140156,7 @@ function __c781(j: number): any {
       ).annotate({ identifier: "CreateAccessUserRequest" });
   }
 }
-function __c782(j: number): any {
+function __c783(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139845,7 +140176,7 @@ function __c782(j: number): any {
       ).annotate({ identifier: "CreateAccessUserResponse" });
   }
 }
-function __c783(j: number): any {
+function __c784(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139864,7 +140195,7 @@ function __c783(j: number): any {
       ).annotate({ identifier: "CreateAccessUserPopulationRequest" });
   }
 }
-function __c784(j: number): any {
+function __c785(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139875,7 +140206,7 @@ function __c784(j: number): any {
       ).annotate({ identifier: "CreateAccessUserPopulationResponse" });
   }
 }
-function __c785(j: number): any {
+function __c786(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139884,10 +140215,10 @@ function __c785(j: number): any {
           userPopulationId: S.String.pipe(T.Label("user_population_id")),
           active: S.optional(S.Boolean),
           displayName: S.optional(S.String),
-          emails: S.optional(__S(25249, __c789, 1)),
+          emails: S.optional(__S(25281, __c790, 1)),
           externalId: S.optional(S.String),
-          meta: S.optional(__S(25250, __c789, 2)),
-          name: S.optional(__S(25251, __c789, 3)),
+          meta: S.optional(__S(25282, __c790, 2)),
+          name: S.optional(__S(25283, __c790, 3)),
           schemas: S.optional(__S(16800, __c525, 0)),
           userName: S.optional(S.String),
         })
@@ -139902,7 +140233,7 @@ function __c785(j: number): any {
       ).annotate({ identifier: "CreateAccessUserPopulationsUserRequest" });
   }
 }
-function __c786(j: number): any {
+function __c787(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139913,10 +140244,10 @@ function __c786(j: number): any {
         }),
       ).annotate({ identifier: "CreateAccessUserPopulationsUserResponseEmailsItem" });
     case 1:
-      return S.Array(__S(25152, __c786, 0));
+      return S.Array(__S(25184, __c787, 0));
   }
 }
-function __c787(j: number): any {
+function __c788(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139941,7 +140272,7 @@ function __c787(j: number): any {
       ).annotate({ identifier: "CreateAccessUserPopulationsUserResponseName" });
   }
 }
-function __c788(j: number): any {
+function __c789(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139949,17 +140280,17 @@ function __c788(j: number): any {
           id: S.optional(S.NullOr(S.String)),
           active: S.optional(S.NullOr(S.Boolean)),
           displayName: S.optional(S.NullOr(S.String)),
-          emails: S.optional(S.NullOr(__S(25153, __c786, 1))),
+          emails: S.optional(S.NullOr(__S(25185, __c787, 1))),
           externalId: S.optional(S.NullOr(S.String)),
-          meta: S.optional(S.NullOr(__S(25184, __c787, 0))),
-          name: S.optional(S.NullOr(__S(25185, __c787, 1))),
+          meta: S.optional(S.NullOr(__S(25216, __c788, 0))),
+          name: S.optional(S.NullOr(__S(25217, __c788, 1))),
           schemas: S.optional(S.NullOr(__S(16800, __c525, 0))),
           userName: S.optional(S.NullOr(S.String)),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateAccessUserPopulationsUserResponse" });
   }
 }
-function __c789(j: number): any {
+function __c790(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -139970,7 +140301,7 @@ function __c789(j: number): any {
         }),
       ).annotate({ identifier: "CreateAccessUserPopulationsUserRequestEmailsItem" });
     case 1:
-      return S.Array(__S(25248, __c789, 0));
+      return S.Array(__S(25280, __c790, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -139994,7 +140325,7 @@ function __c789(j: number): any {
       ).annotate({ identifier: "CreateAccessUserPopulationsUserRequestName" });
   }
 }
-function __c790(j: number): any {
+function __c791(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140003,7 +140334,7 @@ function __c790(j: number): any {
           application: S.String,
           credentials: __S(16832, __c526, 0),
           name: S.String,
-          useCases: __S(23648, __c739, 0).pipe(T.Body("use_cases")),
+          useCases: __S(23680, __c740, 0).pipe(T.Body("use_cases")),
           authMethod: S.optional(S.String.pipe(T.Body("auth_method"))),
           dlpProfiles: S.optional(__S(16800, __c525, 0).pipe(T.Body("dlp_profiles"))),
           permissions: S.optional(__S(16800, __c525, 0)),
@@ -140015,7 +140346,7 @@ function __c790(j: number): any {
       ).annotate({ identifier: "CreateCasbIntegrationRequest" });
   }
 }
-function __c791(j: number): any {
+function __c792(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140023,26 +140354,27 @@ function __c791(j: number): any {
           id: S.String,
           displayName: S.String.pipe(T.Body("display_name")),
           path: S.String,
+          uri: S.String,
         }),
       ).annotate({ identifier: "CreateCasbIntegrationResponseConfigGitlabGroupsItem" });
     case 1:
-      return S.Array(__S(25312, __c791, 0));
+      return S.Array(__S(25344, __c792, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          groups: __S(25313, __c791, 1),
-          projects: __S(25313, __c791, 1),
+          groups: __S(25345, __c792, 1),
+          projects: __S(25345, __c792, 1),
         }),
       ).annotate({ identifier: "CreateCasbIntegrationResponseConfigGitlab" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          gitlab: S.optional(S.NullOr(__S(25314, __c791, 2))),
+          gitlab: S.optional(S.NullOr(__S(25346, __c792, 2))),
         }),
       ).annotate({ identifier: "CreateCasbIntegrationResponseConfig" });
   }
 }
-function __c792(j: number): any {
+function __c793(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140055,25 +140387,25 @@ function __c792(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          application: __S(19008, __c594, 0),
-          authMethod: __S(19008, __c594, 0).pipe(T.Body("auth_method")),
-          authorizationLink: __S(25344, __c792, 0).pipe(T.Body("authorization_link")),
-          config: __S(25315, __c791, 3),
+          application: __S(19040, __c595, 0),
+          authMethod: __S(19040, __c595, 0).pipe(T.Body("auth_method")),
+          authorizationLink: __S(25376, __c793, 0).pipe(T.Body("authorization_link")),
+          config: __S(25347, __c792, 3),
           created: S.String,
           credentialsExpiry: S.String.pipe(T.Body("credentials_expiry")),
           dlpProfiles: __S(16800, __c525, 0).pipe(T.Body("dlp_profiles")),
-          healthDetails: __S(19488, __c609, 0).pipe(T.Body("health_details")),
+          healthDetails: __S(19520, __c610, 0).pipe(T.Body("health_details")),
           isPaused: S.Boolean.pipe(T.Body("is_paused")),
           lastHydrated: S.String.pipe(T.Body("last_hydrated")),
           name: S.String,
           status: S.String,
           updated: S.String,
-          useCases: __S(19488, __c609, 0).pipe(T.Body("use_cases")),
+          useCases: __S(19520, __c610, 0).pipe(T.Body("use_cases")),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateCasbIntegrationResponse" });
   }
 }
-function __c793(j: number): any {
+function __c794(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140099,7 +140431,7 @@ function __c793(j: number): any {
       ).annotate({ identifier: "CreateCasbPostureFindingTypeRequest" });
   }
 }
-function __c794(j: number): any {
+function __c795(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140108,7 +140440,7 @@ function __c794(j: number): any {
           appliesToAllIntegrations: S.Boolean.pipe(T.Body("applies_to_all_integrations")),
           assetClass: S.String.pipe(T.Body("asset_class")),
           assetVendor: S.String.pipe(T.Body("asset_vendor")),
-          category: __S(19520, __c610, 0),
+          category: __S(19552, __c611, 0),
           createdAt: S.String.pipe(T.Body("created_at")),
           description: S.String,
           expression: S.String,
@@ -140127,13 +140459,13 @@ function __c794(j: number): any {
       ).annotate({ identifier: "CreateCasbPostureFindingTypeResponse" });
   }
 }
-function __c795(j: number): any {
+function __c796(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
-          actions: __S(25540, __c798, 4),
+          actions: __S(25572, __c799, 4),
           appliesToAllIntegrations: S.Boolean.pipe(T.Body("applies_to_all_integrations")),
           displayName: S.String.pipe(T.Body("display_name")),
           enabled: S.Boolean,
@@ -140152,7 +140484,7 @@ function __c795(j: number): any {
       ).annotate({ identifier: "CreateCasbPosturePolicyRequest" });
   }
 }
-function __c796(j: number): any {
+function __c797(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140163,7 +140495,7 @@ function __c796(j: number): any {
         }),
       ).annotate({ identifier: "CreateCasbPosturePolicyResponseActionsRemediationTypesItem" });
     case 1:
-      return S.Array(__S(25472, __c796, 0));
+      return S.Array(__S(25504, __c797, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -140172,23 +140504,23 @@ function __c796(j: number): any {
         }),
       ).annotate({ identifier: "CreateCasbPosturePolicyResponseActionsWebhookConfigsItem" });
     case 3:
-      return S.Array(__S(25474, __c796, 2));
+      return S.Array(__S(25506, __c797, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          remediationTypes: __S(25473, __c796, 1).pipe(T.Body("remediation_types")),
-          webhookConfigs: __S(25475, __c796, 3).pipe(T.Body("webhook_configs")),
+          remediationTypes: __S(25505, __c797, 1).pipe(T.Body("remediation_types")),
+          webhookConfigs: __S(25507, __c797, 3).pipe(T.Body("webhook_configs")),
         }),
       ).annotate({ identifier: "CreateCasbPosturePolicyResponseActions" });
   }
 }
-function __c797(j: number): any {
+function __c798(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          actions: __S(25476, __c796, 4),
+          actions: __S(25508, __c797, 4),
           appliesToAllIntegrations: S.Boolean.pipe(T.Body("applies_to_all_integrations")),
           createdAt: S.String.pipe(T.Body("created_at")),
           description: S.String,
@@ -140203,7 +140535,7 @@ function __c797(j: number): any {
       ).annotate({ identifier: "CreateCasbPosturePolicyResponse" });
   }
 }
-function __c798(j: number): any {
+function __c799(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140212,7 +140544,7 @@ function __c798(j: number): any {
         }),
       ).annotate({ identifier: "CreateCasbPosturePolicyRequestActionsRemediationTypesItem" });
     case 1:
-      return S.Array(__S(25536, __c798, 0));
+      return S.Array(__S(25568, __c799, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -140220,17 +140552,17 @@ function __c798(j: number): any {
         }),
       ).annotate({ identifier: "CreateCasbPosturePolicyRequestActionsWebhookConfigsItem" });
     case 3:
-      return S.Array(__S(25538, __c798, 2));
+      return S.Array(__S(25570, __c799, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          remediationTypes: S.optional(__S(25537, __c798, 1).pipe(T.Body("remediation_types"))),
-          webhookConfigs: S.optional(__S(25539, __c798, 3).pipe(T.Body("webhook_configs"))),
+          remediationTypes: S.optional(__S(25569, __c799, 1).pipe(T.Body("remediation_types"))),
+          webhookConfigs: S.optional(__S(25571, __c799, 3).pipe(T.Body("webhook_configs"))),
         }),
       ).annotate({ identifier: "CreateCasbPosturePolicyRequestActions" });
   }
 }
-function __c799(j: number): any {
+function __c800(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140254,21 +140586,21 @@ function __c799(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          value: __S(25569, __c799, 1),
+          value: __S(25601, __c800, 1),
           link: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({
         identifier: "CreateCasbPostureRemediationsJobResponseCreatedItemAssetFieldsItem",
       });
     case 3:
-      return S.Array(__S(25570, __c799, 2));
+      return S.Array(__S(25602, __c800, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          category: __S(25600, __c800, 0),
+          category: __S(25632, __c801, 0),
           externalId: S.String.pipe(T.Body("external_id")),
-          fields: __S(25571, __c799, 3),
+          fields: __S(25603, __c800, 3),
           name: S.String,
           link: S.optional(S.NullOr(S.String)),
         }),
@@ -140277,7 +140609,7 @@ function __c799(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          asset: __S(25572, __c799, 4),
+          asset: __S(25604, __c800, 4),
           createdAt: S.String.pipe(T.Body("created_at")),
           findingId: S.String.pipe(T.Body("finding_id")),
           findingInstanceId: S.String.pipe(T.Body("finding_instance_id")),
@@ -140293,7 +140625,7 @@ function __c799(j: number): any {
         }),
       ).annotate({ identifier: "CreateCasbPostureRemediationsJobResponseCreatedItem" });
     case 6:
-      return S.Array(__S(25573, __c799, 5));
+      return S.Array(__S(25605, __c800, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -140302,17 +140634,17 @@ function __c799(j: number): any {
         }),
       ).annotate({ identifier: "CreateCasbPostureRemediationsJobResponseFailedItem" });
     case 8:
-      return S.Array(__S(25575, __c799, 7));
+      return S.Array(__S(25607, __c800, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          created: __S(25574, __c799, 6),
-          failed: __S(25576, __c799, 8),
+          created: __S(25606, __c800, 6),
+          failed: __S(25608, __c800, 8),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateCasbPostureRemediationsJobResponse" });
   }
 }
-function __c800(j: number): any {
+function __c801(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140326,7 +140658,7 @@ function __c800(j: number): any {
       });
   }
 }
-function __c801(j: number): any {
+function __c802(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140335,7 +140667,7 @@ function __c801(j: number): any {
           authenticationType: S.String.pipe(T.Body("authentication_type")),
           destinationUrl: S.String.pipe(T.Body("destination_url")),
           label: S.String,
-          headers: S.optional(__S(20993, __c656, 1)),
+          headers: S.optional(__S(21025, __c657, 1)),
           signingSecret: S.optional(S.String.pipe(T.Body("signing_secret"), T.SensitiveValue({}))),
           status: S.optional(S.String),
         })
@@ -140350,7 +140682,7 @@ function __c801(j: number): any {
       ).annotate({ identifier: "CreateCasbPostureWebhookRequest" });
   }
 }
-function __c802(j: number): any {
+function __c803(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140360,10 +140692,10 @@ function __c802(j: number): any {
         }),
       ).annotate({ identifier: "CreateCasbPostureWebhookResponseHeadersItem" });
     case 1:
-      return S.Array(__S(25664, __c802, 0));
+      return S.Array(__S(25696, __c803, 0));
   }
 }
-function __c803(j: number): any {
+function __c804(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140376,12 +140708,12 @@ function __c803(j: number): any {
           status: S.String,
           updatedAt: S.String.pipe(T.Body("updated_at")),
           version: S.Number,
-          headers: S.optional(S.NullOr(__S(25665, __c802, 1))),
+          headers: S.optional(S.NullOr(__S(25697, __c803, 1))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateCasbPostureWebhookResponse" });
   }
 }
-function __c804(j: number): any {
+function __c805(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140413,7 +140745,7 @@ function __c804(j: number): any {
           createdAt: S.String.pipe(T.Body("created_at")),
           integrationId: S.String.pipe(T.Body("integration_id")),
           lastUpdatedAt: S.String.pipe(T.Body("last_updated_at")),
-          parameters: __S(25729, __c804, 1),
+          parameters: __S(25761, __c805, 1),
           status: S.String,
           triggeredByActor: S.String.pipe(T.Body("triggered_by_actor")),
           triggeredById: S.String.pipe(T.Body("triggered_by_id")),
@@ -140425,7 +140757,7 @@ function __c804(j: number): any {
         }),
       ).annotate({ identifier: "CreateCasbPostureWebhooksJobResponseCreatedItem" });
     case 3:
-      return S.Array(__S(25730, __c804, 2));
+      return S.Array(__S(25762, __c805, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -140435,17 +140767,17 @@ function __c804(j: number): any {
         }),
       ).annotate({ identifier: "CreateCasbPostureWebhooksJobResponseFailedItem" });
     case 5:
-      return S.Array(__S(25732, __c804, 4));
+      return S.Array(__S(25764, __c805, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
-          created: __S(25731, __c804, 3),
-          failed: __S(25733, __c804, 5),
+          created: __S(25763, __c805, 3),
+          failed: __S(25765, __c805, 5),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateCasbPostureWebhooksJobResponse" });
   }
 }
-function __c805(j: number): any {
+function __c806(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140464,7 +140796,7 @@ function __c805(j: number): any {
       ).annotate({ identifier: "CreateCwsBasicAuthCredentialsRequest" });
   }
 }
-function __c806(j: number): any {
+function __c807(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140477,7 +140809,7 @@ function __c806(j: number): any {
       ).annotate({ identifier: "CreateCwsBasicAuthCredentialsResponse" });
   }
 }
-function __c807(j: number): any {
+function __c808(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140498,7 +140830,7 @@ function __c807(j: number): any {
       ).annotate({ identifier: "CreateCwsBasicAuthCredentialsSecretRequest" });
   }
 }
-function __c808(j: number): any {
+function __c809(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140510,7 +140842,7 @@ function __c808(j: number): any {
       ).annotate({ identifier: "CreateCwsBasicAuthCredentialsSecretResponse" });
   }
 }
-function __c809(j: number): any {
+function __c810(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140524,7 +140856,7 @@ function __c809(j: number): any {
           domainAclId: S.optional(S.String.pipe(T.Body("domain_acl_id"))),
           onErrorAction: S.optional(S.String.pipe(T.Body("on_error_action"))),
           regoRaiseError: S.optional(S.Boolean.pipe(T.Body("rego_raise_error"))),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({ method: "POST", uri: "/accounts/{account_id}/cws/deployments", code: 200 }),
@@ -140533,7 +140865,7 @@ function __c809(j: number): any {
       ).annotate({ identifier: "CreateCwsDeploymentRequest" });
   }
 }
-function __c810(j: number): any {
+function __c811(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140546,7 +140878,7 @@ function __c810(j: number): any {
           onErrorAction: S.String.pipe(T.Body("on_error_action")),
           policySetIds: __S(16800, __c525, 0).pipe(T.Body("policy_set_ids")),
           regoRaiseError: S.Boolean.pipe(T.Body("rego_raise_error")),
-          tags: __S(19008, __c594, 0),
+          tags: __S(19040, __c595, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           description: S.optional(S.NullOr(S.String)),
           domainAclId: S.optional(S.NullOr(S.String).pipe(T.Body("domain_acl_id"))),
@@ -140554,14 +140886,14 @@ function __c810(j: number): any {
       ).annotate({ identifier: "CreateCwsDeploymentResponse" });
   }
 }
-function __c811(j: number): any {
+function __c812(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           defaultAction: S.String.pipe(T.Body("default_action")),
-          entries: __S(25985, __c812, 1),
+          entries: __S(26017, __c813, 1),
           name: S.String,
         })
           .pipe(
@@ -140571,7 +140903,7 @@ function __c811(j: number): any {
       ).annotate({ identifier: "CreateCwsDomainAclRequest" });
   }
 }
-function __c812(j: number): any {
+function __c813(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140581,10 +140913,10 @@ function __c812(j: number): any {
         }),
       ).annotate({ identifier: "CreateCwsDomainAclRequestEntriesItem" });
     case 1:
-      return S.Array(__S(25984, __c812, 0));
+      return S.Array(__S(26016, __c813, 0));
   }
 }
-function __c813(j: number): any {
+function __c814(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140592,14 +140924,14 @@ function __c813(j: number): any {
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
           defaultAction: S.String.pipe(T.Body("default_action")),
-          entries: __S(25985, __c812, 1),
+          entries: __S(26017, __c813, 1),
           name: S.String,
           updatedAt: S.String.pipe(T.Body("updated_at")),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateCwsDomainAclResponse" });
   }
 }
-function __c814(j: number): any {
+function __c815(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140610,14 +140942,14 @@ function __c814(j: number): any {
           name: S.String,
           regoSource: S.String.pipe(T.Body("rego_source")),
           description: S.optional(S.String),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(T.Http({ method: "POST", uri: "/accounts/{account_id}/cws/policies", code: 200 }))
           .pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateCwsPolicyRequest" });
   }
 }
-function __c815(j: number): any {
+function __c816(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140629,21 +140961,21 @@ function __c815(j: number): any {
           name: S.String,
           packagePath: S.String.pipe(T.Body("package_path")),
           regoSource: S.String.pipe(T.Body("rego_source")),
-          tags: __S(19008, __c594, 0),
+          tags: __S(19040, __c595, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           description: S.optional(S.NullOr(S.String)),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateCwsPolicyResponse" });
   }
 }
-function __c816(j: number): any {
+function __c817(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           name: S.String,
-          policies: __S(26209, __c819, 1),
+          policies: __S(26241, __c820, 1),
           description: S.optional(S.String),
           excludeWorkloadIds: S.optional(
             __S(16800, __c525, 0).pipe(T.Body("exclude_workload_ids")),
@@ -140651,7 +140983,7 @@ function __c816(j: number): any {
           includeWorkloadIds: S.optional(
             __S(16800, __c525, 0).pipe(T.Body("include_workload_ids")),
           ),
-          tags: S.optional(__S(19008, __c594, 0)),
+          tags: S.optional(__S(19040, __c595, 0)),
         })
           .pipe(
             T.Http({ method: "POST", uri: "/accounts/{account_id}/cws/policy-sets", code: 200 }),
@@ -140660,7 +140992,7 @@ function __c816(j: number): any {
       ).annotate({ identifier: "CreateCwsPolicySetRequest" });
   }
 }
-function __c817(j: number): any {
+function __c818(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140670,10 +141002,10 @@ function __c817(j: number): any {
         }),
       ).annotate({ identifier: "CreateCwsPolicySetResponsePoliciesItem" });
     case 1:
-      return S.Array(__S(26144, __c817, 0));
+      return S.Array(__S(26176, __c818, 0));
   }
 }
-function __c818(j: number): any {
+function __c819(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140683,15 +141015,15 @@ function __c818(j: number): any {
           excludeWorkloadIds: __S(16800, __c525, 0).pipe(T.Body("exclude_workload_ids")),
           includeWorkloadIds: __S(16800, __c525, 0).pipe(T.Body("include_workload_ids")),
           name: S.String,
-          policies: __S(26145, __c817, 1),
-          tags: __S(19008, __c594, 0),
+          policies: __S(26177, __c818, 1),
+          tags: __S(19040, __c595, 0),
           updatedAt: S.String.pipe(T.Body("updated_at")),
           description: S.optional(S.NullOr(S.String)),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreateCwsPolicySetResponse" });
   }
 }
-function __c819(j: number): any {
+function __c820(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140701,10 +141033,10 @@ function __c819(j: number): any {
         }),
       ).annotate({ identifier: "CreateCwsPolicySetRequestPoliciesItem" });
     case 1:
-      return S.Array(__S(26208, __c819, 0));
+      return S.Array(__S(26240, __c820, 0));
   }
 }
-function __c820(j: number): any {
+function __c821(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140721,7 +141053,7 @@ function __c820(j: number): any {
       ).annotate({ identifier: "CreateCwsRegoMetadataRequest" });
   }
 }
-function __c821(j: number): any {
+function __c822(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140736,7 +141068,7 @@ function __c821(j: number): any {
       ).annotate({ identifier: "CreateCwsRegoMetadataResponse" });
   }
 }
-function __c822(j: number): any {
+function __c823(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -140752,7 +141084,7 @@ function __c822(j: number): any {
       ).annotate({ identifier: "CreateCwsRegoModuleRequest" });
   }
 }
-function __c823(j: number): any {
+function __c824(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

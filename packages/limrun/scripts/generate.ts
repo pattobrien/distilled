@@ -3,7 +3,7 @@
  * generate — compile the Limrun Smithy model (converted in-process by
  * scripts/convert.ts) into the Limrun Effect SDK.
  *
- * Output: src/services/{limrun,macos,tunnels,secrets,sts}.ts  +  src/services/index.ts
+ * Output: src/services/{limrun,macos,sts}.ts  +  src/services/index.ts
  *
  * `limrun` is the control plane (LimrunProtocol, the API key). `macos` is the
  * guest API inside one macOS instance (GuestProtocol, the instance's
@@ -125,8 +125,6 @@ const guestSpec: SdkSpec = {
 };
 
 const STS_NAMESPACE = "com.limrun.sts";
-const TUNNELS_NAMESPACE = "com.limrun.tunnels";
-const SECRETS_NAMESPACE = "com.limrun.secrets";
 
 const stsSpec: SdkSpec = {
   ...spec,
@@ -140,21 +138,9 @@ const stsSpec: SdkSpec = {
   },
 };
 
-const tunnelsSpec: SdkSpec = {
-  ...spec,
-  sourceNote: ".generated-specs (manual-specs/tunnels.openapi.json)",
-};
-
-const secretsSpec: SdkSpec = {
-  ...spec,
-  sourceNote: ".generated-specs (manual-specs/secrets.openapi.json)",
-};
-
 const specFor: Record<string, SdkSpec> = {
   [GUEST_NAMESPACE]: guestSpec,
   [STS_NAMESPACE]: stsSpec,
-  [TUNNELS_NAMESPACE]: tunnelsSpec,
-  [SECRETS_NAMESPACE]: secretsSpec,
 };
 
 runGeneratorCli({
