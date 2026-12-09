@@ -21,8 +21,8 @@
     "bench:bundlers": "node benches/bundlers/run.ts",
     "bench:typecheck": "node benches/typecheck/run.ts",
     "bench:typecheck:record": "node benches/typecheck/run.ts --record",
-    "format": "oxfmt",
-    "lint": "oxlint -c oxlint.config.ts",
+    "format": "vp fmt",
+    "lint": "vp lint",
     "prepare": "husky",
     "typecheck:ci": "tsrs -b --noCheck false",
     "ready": "vp run check && vp run test && vp run build"
