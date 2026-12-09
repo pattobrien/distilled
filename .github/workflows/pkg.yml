@@ -63,9 +63,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build packages
-        run: |
-          pnpm exec vp run --filter "{packages/*}" build
-          pnpm exec vp run bundle
+        run: vp run build
 
       # On pull requests, pkg selects the changed packages, their dependents
       # and the dependencies that set needs; pushes pack everything. Private

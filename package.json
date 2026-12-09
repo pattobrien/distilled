@@ -22,14 +22,10 @@
     "bench:typecheck": "node benches/typecheck/run.ts",
     "bench:typecheck:record": "node benches/typecheck/run.ts --record",
     "format": "oxfmt",
-    "format:check": "oxfmt --check",
     "lint": "oxlint -c oxlint.config.ts",
     "prepare": "husky",
-    "test": "node scripts/test.ts",
     "typecheck:ci": "tsrs -b --noCheck false",
-    "validate:publish-packages": "node scripts/validate-publish-packages.ts",
-    "services:check": "node scripts/check-services.ts",
-    "config-errors:check": "node scripts/check-config-errors.ts"
+    "ready": "vp run check && vp run test && vp run build"
   },
   "devDependencies": {
     "@alchemy.run/pkg": "2.0.0-beta.85",

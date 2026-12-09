@@ -29,9 +29,6 @@
       "default": "./lib/client.js"
     }
   },
-  "scripts": {
-    "typecheck": "tsrs"
-  },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*"
   },

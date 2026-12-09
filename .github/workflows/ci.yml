@@ -1,17 +1,5 @@
 name: CI
 
-# Typecheck gate for PRs and pushes to main.
-#
-# `tsconfig.base.json` sets `noCheck: true` so day-to-day `tsrs -b` (and
-# every editor/intellisense engine) only EMITS the generated SDKs instead
-# of checking them — checking 20 generated SDKs costs minutes and GBs.
-# CI is where that cost is worth paying: `typecheck:ci` re-enables
-# checking (`tsrs -b --noCheck false`) across every package, so a
-# generator or patch bug can't reach npm.
-#
-# `stacks/*` are workspace members but are NOT in the root tsconfig's project
-# references, so `tsrs -b` never sees them. They get their own job.
-
 on:
   push:
     branches: [main]
@@ -39,8 +27,8 @@ env:
   VP_REMOTE_CACHE_HEADER_CF_ACCESS_CLIENT_SECRET: ${{ secrets.VP_CACHE_ACCESS_CLIENT_SECRET }}
 
 jobs:
-  typecheck:
-    name: Typecheck (all packages, generated code included)
+  check:
+    name: Check
     runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     steps:
       - name: Checkout repository
@@ -49,8 +37,20 @@ jobs:
       - name: Setup vp, Node.js and install dependencies
         uses: ./.github/actions/setup
 
-      - name: Run Typecheck
-        run: pnpm typecheck:ci
+      - name: Check
+        run: vp run check
+
+      # In the merge queue only: regenerates every SDK the queued change
+      # touches, from its pinned spec mirror, and fails if the committed code
+      # differs. A hand edit under src/services or a patch without its
+      # regeneration regenerates that one SDK; a change to the shared
+      # generator (packages/dev/src/codegen) regenerates all of them
+      # (scripts/check-generated.ts). On a PR the step is skipped.
+      - name: Check generated code matches the generator
+        if: github.event_name == 'merge_group'
+        run: node scripts/check-generated.ts "$BASE_SHA"
+        env:
+          BASE_SHA: ${{ github.event.merge_group.base_sha }}
 
   test:
     name: Test
@@ -83,13 +83,8 @@ jobs:
             packages/core/conformance/.build/protobuf/_deps/jsoncpp-build/src/lib_json
           key: protobuf-conformance-runner-v2-${{ runner.os }}-${{ steps.pin.outputs.sha }}
 
-      # Every suite at once (scripts/test.ts): every vitest test in the repo
-      # (vitest.config.ts), among them core's protocol, codegen and cross-SDK
-      # checks and the Smithy AWS protocol tests, plus the protobuf and gRPC
-      # conformance suites. No network but the conformance downloads, no
-      # credentials.
       - name: Run tests
-        run: pnpm test
+        run: vp run test
 
       # Also when a test failed: the runner built fine.
       - name: Save the protobuf conformance runner
@@ -117,37 +112,7 @@ jobs:
       # SDKs with esbuild, rolldown, Vite, webpack and wrangler's settings, and
       # runs each bundle (benches/bundlers). No network.
       - name: Bundle the published SDKs
-        run: pnpm --filter @distilled.cloud/bench-bundlers test
-
-  lint:
-    name: Lint
-    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup vp, Node.js and install dependencies
-        uses: ./.github/actions/setup
-
-      # oxlint (oxlint.config.ts). Errors fail the job; warnings don't. Shipped
-      # SDK code (packages/*/src) must not die: no Effect.die / orDie, no
-      # Effect.promise, no `throw` inside Effect code, no empty `catch`, no
-      # code built from strings (scripts/oxlint-plugin.ts).
-      - name: Run oxlint
-        run: pnpm lint
-
-      # In the merge queue only: regenerates every SDK the queued change
-      # touches, from its pinned spec mirror, and fails if the committed code
-      # differs. A hand edit under src/services or a patch without its
-      # regeneration regenerates that one SDK; a change to the shared
-      # generator (packages/dev/src/codegen) regenerates all of them
-      # (scripts/check-generated.ts). On a PR the step is skipped and the job
-      # still reports, as the queue requires.
-      - name: Check generated code matches the generator
-        if: github.event_name == 'merge_group'
-        run: node scripts/check-generated.ts "$BASE_SHA"
-        env:
-          BASE_SHA: ${{ github.event.merge_group.base_sha }}
+        run: vp run @distilled.cloud/bench-bundlers#test
 
   # The effect peer range's floor, Node 22.19.0 / 22 / 26, Bun and workerd.
   # The newest effect runs nightly (compat.yml) and before a release.
@@ -160,45 +125,8 @@ jobs:
       effect-latest: false
       skip: ${{ github.event_name != 'merge_group' }}
 
-  typecheck-stacks:
-    name: Typecheck (deployment stacks)
-    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup vp, Node.js and install dependencies
-        uses: ./.github/actions/setup
-
-      # A recursive filter rather than a matrix, so a new stack is covered the
-      # day it is added. Each stack's own `typecheck` script decides what that
-      # means — distilled-submodules also checks the mirror fetch scripts.
-      - name: Run Typecheck
-        run: pnpm --filter "./stacks/*" run typecheck
-
-      # The mirror manifest, the fetch scripts, `.gitmodules` and packages/
-      # have to agree, and the same rule runs at deploy time inside the stack
-      # — but a deploy only happens after merge. Checking it here means a PR
-      # that adds a provider fails on the PR. It also fails a package that
-      # reads its specs from the gitignored `.local` working copy, which is
-      # for local iteration only.
-      - name: Check spec mirrors
-        run: pnpm specs:check
-
-      # A full generate rewrites each services barrel from exactly the models
-      # it generated; a module the spec dropped falls out of the barrel. This
-      # fails on such a file, so a dead service can't ship frozen.
-      - name: Check generated service modules
-        run: pnpm services:check
-
-      # AGENTS.md rule 18: ConfigError is a setup error. This asks the
-      # compiler whether an SDK's operations can fail with it, and fails for
-      # an SDK that is not on the script's lists.
-      - name: Check that no operation fails with ConfigError for its setup
-        run: pnpm config-errors:check
-
   website:
-    name: Website (typecheck & static build)
+    name: Website (static build)
     runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     steps:
       - name: Checkout repository
@@ -211,11 +139,6 @@ jobs:
         with:
           install-args: --frozen-lockfile --filter "./website..."
 
-      # website/ is a workspace member but is not under stacks/* and is not
-      # in the root tsconfig project references (so `tsrs -b` never sees it).
-      - name: Typecheck
-        run: pnpm --filter "./website" run typecheck
-
       # The site reads the package catalogue, patch counts and benchmark
       # results from the repo while it builds, so a change to any of them can
       # break prerendering — which would otherwise only surface after merge,
@@ -227,20 +150,4 @@ jobs:
           github.event_name != 'pull_request' ||
           github.event.pull_request.head.repo.full_name != github.repository ||
           !contains(github.event.pull_request.labels.*.name, 'deploy-website')
-        run: pnpm --filter "./website" run build
-
-  format:
-    name: Check formatting
-    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-
-      - name: Setup vp, Node.js and install dependencies
-        uses: ./.github/actions/setup
-
-      - name: Check formatting
-        run: pnpm format:check
-
-      - name: Check package versions
-        run: pnpm validate:publish-packages
+        run: vp run website#build

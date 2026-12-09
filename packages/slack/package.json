@@ -68,8 +68,7 @@
   "scripts": {
     "specs:fetch": "git submodule update --force --init --depth=1 specs/spec-mirror-slack",
     "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-slack",
-    "convert": "node --conditions=bun scripts/convert.ts",
-    "typecheck": "tsrs -p tsconfig.json"
+    "convert": "node --conditions=bun scripts/convert.ts"
   },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*"

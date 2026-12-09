@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "deploy": "pnpm exec alchemy deploy",
-    "typecheck": "tsrs -p tsconfig.json"
+    "check": "tsrs -p tsconfig.json"
   },
   "dependencies": {
     "@alchemy.run/aws": "catalog:",

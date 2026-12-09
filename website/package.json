@@ -16,7 +16,7 @@
     "deploy": "pnpm exec alchemy deploy",
     "dev": "pnpm exec alchemy dev",
     "destroy": "pnpm exec alchemy destroy",
-    "typecheck": "tsrs -p tsconfig.json"
+    "check": "tsrs -p tsconfig.json"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "catalog:",

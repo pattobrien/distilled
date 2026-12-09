@@ -156,7 +156,7 @@ const command = Command.make(
     );
     const output = yield* run(
       path.join(root, "node_modules", ".bin", "tsrs"),
-      ["-p", "tsconfig.json"],
+      ["-p", "tsconfig.json", "--pretty", "false"],
       dir,
     );
 

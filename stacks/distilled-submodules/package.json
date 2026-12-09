@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "deploy": "pnpm exec alchemy deploy",
-    "typecheck": "tsrs -p tsconfig.json && tsrs -p tsconfig.spec-repos.json"
+    "check": "tsrs -p tsconfig.json && tsrs -p tsconfig.spec-repos.json"
   },
   "dependencies": {
     "@alchemy.run/cloudflare": "catalog:",

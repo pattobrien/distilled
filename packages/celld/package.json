@@ -58,8 +58,7 @@
   "scripts": {
     "convert": "node --conditions=bun scripts/convert.ts",
     "specs:fetch": "git submodule update --force --init --depth=1 specs/spec-mirror-celld",
-    "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-celld",
-    "typecheck": "tsrs -p tsconfig.json --noCheck false"
+    "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-celld"
   },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*"
