@@ -10,21 +10,8 @@ export default defineConfig({
   run: {
     cache: { scripts: false, tasks: true },
     tasks: {
-      build: {
-        command: [
-          `vp run ${packages} build`,
-          "node scripts/bundle-lib.ts",
-          "node scripts/strip-lib-docs.ts",
-        ],
-        cache: {
-          env: ["BUNDLE_LIB_MINIFY", "DISTILLED_LAZY_MIN_BYTES"],
-          untrackedEnv: [
-            "BUNDLE_LIB_BATCH_BYTES",
-            "MIMALLOC_PURGE_DELAY",
-            "MIMALLOC_PURGE_DECOMMITS",
-          ],
-        },
-      },
+      build: `vp run ${packages} build`,
+      pack: `vp run ${packages} pack`,
       check: {
         command: [
           "vp fmt --check",

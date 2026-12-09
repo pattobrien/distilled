@@ -1,4 +1,4 @@
-import { existsSync, globSync } from "node:fs";
+import { existsSync, globSync, readFileSync } from "node:fs";
 import path from "node:path";
 import type { UserConfig } from "vite-plus";
 import type { PackUserConfig } from "vite-plus/pack";
@@ -22,12 +22,23 @@ export const sdkPack = (): PackUserConfig => ({
   dts: false,
 });
 
-export const buildTask = (): TaskDefinition => ({
-  command: ["vp pack", "tsrs -b --emitDeclarationOnly"],
+const declarations = "tsrs -b --emitDeclarationOnly";
+
+export const buildTask = (bundled: boolean): TaskDefinition => ({
+  command: bundled ? declarations : ["vp pack", declarations],
   dependsOn: [dependencyBuilds],
   cache: {
     input: [{ auto: true }, "!lib/**"],
     output: [{ auto: true }, "lib/**/*.d.ts", "lib/**/*.d.ts.map", "lib/*.tsbuildinfo"],
+  },
+});
+
+export const packTask = (dir: string): TaskDefinition => ({
+  command: `node ../../scripts/bundle-lib.ts --only packages/${path.basename(dir)}`,
+  dependsOn: ["build", { task: "pack", from: ["dependencies"] }],
+  cache: {
+    env: ["BUNDLE_LIB_MINIFY", "DISTILLED_LAZY_MIN_BYTES"],
+    untrackedEnv: ["BUNDLE_LIB_BATCH_BYTES", "MIMALLOC_PURGE_DELAY", "MIMALLOC_PURGE_DECOMMITS"],
   },
 });
 
@@ -74,13 +85,15 @@ export const sdkConfig = (
   dir: string,
   options: { readonly generate?: string } = {},
 ): UserConfig => {
+  const bundled = JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8")).private !== true;
   const test = testTask(dir);
   return {
-    pack: sdkPack(),
+    ...(bundled ? {} : { pack: sdkPack() }),
     run: {
       tasks: {
-        build: buildTask(),
+        build: buildTask(bundled),
         check: checkTask(dir),
+        ...(bundled ? { pack: packTask(dir) } : {}),
         ...(test === undefined ? {} : { test }),
         ...(options.generate === undefined ? {} : { generate: generateTask(options.generate) }),
       },

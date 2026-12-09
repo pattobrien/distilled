@@ -63,7 +63,7 @@ jobs:
         uses: ./.github/actions/setup
 
       - name: Build packages
-        run: vp run build
+        run: vp run pack
 
       # On pull requests, pkg selects the changed packages, their dependents
       # and the dependencies that set needs; pushes pack everything. Private
