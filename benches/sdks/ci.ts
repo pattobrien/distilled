@@ -312,25 +312,16 @@ await phase("bundle", async () => {
 //#region build (only what the runtime probes and whole-SDK imports need)
 
 await phase("build", async () => {
-  const dirs = [
-    "packages/core",
-    ...[...new Set([...runtimeToMeasure, ...providersToMeasure])].map((p) => `packages/${p}`),
-  ];
-  // The same steps as `pnpm build`, limited to these packages.
-  const steps: Array<[string, string, string[]]> = [
-    ["tsrs", join(REPO, "node_modules", ".bin", "tsrs"), ["-b", ...dirs]],
-    ["bundle-lib", "node", [join(REPO, "scripts", "bundle-lib.ts"), ...dirs.slice(1)]],
-    ["strip-lib-docs", "node", [join(REPO, "scripts", "strip-lib-docs.ts"), ...dirs]],
-  ];
-  for (const [name, cmd, args] of steps) {
-    const t = performance.now();
-    const r = await run(cmd, args, { cwd: REPO });
-    timings[`build: ${name}`] = performance.now() - t;
-    if (r.code !== 0) {
-      console.error(r.stdout.slice(-4000), r.stderr.slice(-4000));
-      throw new Error(`build step failed: ${cmd} ${args.join(" ")}`);
-    }
+  const published = (pkg: string) =>
+    readJson<{ private?: boolean }>(join(PACKAGES, pkg, "package.json")).private !== true;
+  const pkgs = ["core", ...new Set([...runtimeToMeasure, ...providersToMeasure])].filter(published);
+  const args = ["run", ...pkgs.flatMap((pkg) => ["--filter", `./packages/${pkg}`]), "pack"];
+  const r = await run("vp", args, { cwd: REPO });
+  if (r.code !== 0) {
+    console.error(r.stdout.slice(-4000), r.stderr.slice(-4000));
+    throw new Error(`build failed: vp ${args.join(" ")}`);
   }
+  log(`  ${r.stdout.trim().split("\n").at(-1)}`);
 });
 
 //#endregion

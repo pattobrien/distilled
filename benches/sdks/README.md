@@ -106,7 +106,7 @@ same measurement, cut down to finish within the other CI jobs:
 
 - **Programs:** the panel in `ci.json` plus every SDK the PR changes.
   `bundle` SDKs are only bundled from `src/`; `runtime` SDKs are also built
-  (`tsrs -b`, `bundle-lib.ts`, `strip-lib-docs.ts` for just those packages)
+  (`vp run pack` for just those packages)
   and probed. A changed SDK whose `src/` is over `runtimeMaxSrcMB` is only
   bundled: its `bundle-lib.ts` build alone exceeds the budget. The panel's
   large SDKs (`aws`, `cloudflare`, `gcp`) are probed like whole-SDK memory
