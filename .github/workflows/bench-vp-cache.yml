@@ -51,15 +51,8 @@ jobs:
       fail-fast: false
       matrix:
         scenario:
-          - cold
-          - warm-no-change
           - one-sdk
           - five-sdks
-          - shared-half
-          - dev
-          - core
-          - docs-only
-          - test-only
         repeat: [1, 2, 3]
     env:
       VP_REMOTE_CACHE: ${{ matrix.scenario == 'cold' && 'off' || 'read' }}
