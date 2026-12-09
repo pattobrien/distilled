@@ -22,11 +22,7 @@ const program = Effect.gen(function* () {
   return yield* Executor.listApps({ organization: context.slug });
 });
 
-const Live = Layer.mergeAll(
-  Executor.ExecutorProtocol,
-  Executor.CredentialsFromEnv,
-  FetchHttpClient.layer,
-);
+const Live = Layer.mergeAll(FetchHttpClient.layer, Executor.CredentialsFromEnv);
 
 program.pipe(Effect.provide(Live), Effect.runPromise);
 ```

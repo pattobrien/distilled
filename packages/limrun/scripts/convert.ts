@@ -21,11 +21,10 @@
  * own model and module (`macos`); its typed errors and binary upload body are
  * patches in `patches/macos/`.
  *
- * Private tunnels (`manual-specs/tunnels.openapi.json`), secrets
- * (`manual-specs/secrets.openapi.json`) and the token
- * service's workload-identity exchange (`manual-specs/sts.openapi.json`) are
- * also undescribed upstream; the exchange shares `POST /v1/access_tokens`
- * with the JSON access-token request, so it cannot live in the mirrored model.
+ * The token service's workload-identity exchange
+ * (`manual-specs/sts.openapi.json`) is also undescribed upstream; it shares
+ * `POST /v1/access_tokens` with the JSON access-token request, so it cannot
+ * live in the mirrored model.
  */
 import * as path from "node:path";
 import { runOpenApiConvert } from "@distilled.cloud/dev/codegen/openapi-cli";
@@ -50,28 +49,6 @@ await runOpenApiConvert({
         binaryTypes: true,
         // Guest errors share one status across causes (404 for a missing
         // execution, file, or instance); `patches/macos/` types each.
-        statusToErrorClass: {},
-        operationNames: {},
-      },
-    },
-    {
-      name: "tunnels",
-      specPath: path.join(root, "manual-specs/tunnels.openapi.json"),
-      options: {
-        namespace: "com.limrun.tunnels",
-        serviceName: "LimrunTunnels",
-        headerParams: false,
-        statusToErrorClass: {},
-        operationNames: {},
-      },
-    },
-    {
-      name: "secrets",
-      specPath: path.join(root, "manual-specs/secrets.openapi.json"),
-      options: {
-        namespace: "com.limrun.secrets",
-        serviceName: "LimrunSecrets",
-        headerParams: false,
         statusToErrorClass: {},
         operationNames: {},
       },

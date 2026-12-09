@@ -130,7 +130,7 @@ export interface CreateVulnerabilityDiscoveryScanRequest {
   idempotencyKey?: string | undefined;
   /** Repository names must be unique within a request. */
   repos: CreateVulnerabilityDiscoveryScanRequestReposList;
-  /** UTC ISO-8601 interval. Start is inclusive, end is exclusive, and the interval must be positive and at most seven days. */
+  /** Telemetry interval to analyze. Defaults to the 24 hours before the request is accepted, fixed at acceptance. */
   telemetryWindow?: CreateVulnerabilityDiscoveryScanRequestTelemetryWindow | undefined;
 }
 export type CreateVulnerabilityDiscoveryScanResponsePhase =
@@ -187,7 +187,7 @@ export interface CreateVulnerabilityDiscoveryScanResponse {
   startedAt: string;
   status: CreateVulnerabilityDiscoveryScanResponseStatus;
   submittedAt: string;
-  /** UTC ISO-8601 interval. Start is inclusive, end is exclusive, and the interval must be positive and at most seven days. */
+  /** Telemetry interval persisted when the request was accepted. Absent only for requests accepted before defaults were persisted. */
   telemetryWindow?: CreateVulnerabilityDiscoveryScanRequestTelemetryWindow | null | undefined;
 }
 export interface GetVulnerabilityDiscoveryReportRequest {
@@ -417,6 +417,8 @@ export interface GetVulnerabilityDiscoveryReportResponseReportTrafficContextWafR
   paths: GetVulnerabilityDiscoveryReportResponseReportTrafficContextWafRulesItemPathsList;
   ruleId: string;
   ruleVersion: number;
+  /** Name of the rule from its definition fetched during the scan. For a custom rule this is the account's own rule name. Plain text, not Markdown or HTML: escape it before display. Null when the rule's definition was unavailable; absent from reports generated before this field was added. Rule expressions are never included. */
+  name?: string | null | undefined;
 }
 export type GetVulnerabilityDiscoveryReportResponseReportTrafficContextWafRulesList =
   Array<GetVulnerabilityDiscoveryReportResponseReportTrafficContextWafRulesItem>;
@@ -580,7 +582,7 @@ export interface GetVulnerabilityDiscoveryRepositoryResponseScansItem {
   startedAt: string;
   status: GetVulnerabilityDiscoveryRepositoryResponseScansItemStatus;
   submittedAt: string;
-  /** UTC ISO-8601 interval. Start is inclusive, end is exclusive, and the interval must be positive and at most seven days. */
+  /** Telemetry interval persisted when the request was accepted. Absent only for requests accepted before defaults were persisted. */
   telemetryWindow?: CreateVulnerabilityDiscoveryScanRequestTelemetryWindow | null | undefined;
 }
 export type GetVulnerabilityDiscoveryRepositoryResponseScansList =
@@ -648,7 +650,7 @@ export interface GetVulnerabilityDiscoveryScanResponse {
   startedAt: string;
   status: GetVulnerabilityDiscoveryScanResponseStatus;
   submittedAt: string;
-  /** UTC ISO-8601 interval. Start is inclusive, end is exclusive, and the interval must be positive and at most seven days. */
+  /** Telemetry interval persisted when the request was accepted. Absent only for requests accepted before defaults were persisted. */
   telemetryWindow?: CreateVulnerabilityDiscoveryScanRequestTelemetryWindow | null | undefined;
 }
 export interface ListVulnerabilityDiscoveryRepositoriesRequest {
@@ -767,7 +769,7 @@ export interface ListVulnerabilityDiscoveryScansResultItem {
   startedAt: string;
   status: ListVulnerabilityDiscoveryScansResultItemStatus;
   submittedAt: string;
-  /** UTC ISO-8601 interval. Start is inclusive, end is exclusive, and the interval must be positive and at most seven days. */
+  /** Telemetry interval persisted when the request was accepted. Absent only for requests accepted before defaults were persisted. */
   telemetryWindow?: CreateVulnerabilityDiscoveryScanRequestTelemetryWindow | null | undefined;
 }
 export type ListVulnerabilityDiscoveryScansResultList =
@@ -973,6 +975,8 @@ export interface VulnerabilityDiscoveryScansGetReportResponseReportRepositoriesI
   paths: VulnerabilityDiscoveryScansGetReportResponseReportRepositoriesItemTrafficContextWafRulesItemPathsList;
   ruleId: string;
   ruleVersion: number;
+  /** Name of the rule from its definition fetched during the scan. For a custom rule this is the account's own rule name. Plain text, not Markdown or HTML: escape it before display. Null when the rule's definition was unavailable; absent from reports generated before this field was added. Rule expressions are never included. */
+  name?: string | null | undefined;
 }
 export type VulnerabilityDiscoveryScansGetReportResponseReportRepositoriesItemTrafficContextWafRulesList =
   Array<VulnerabilityDiscoveryScansGetReportResponseReportRepositoriesItemTrafficContextWafRulesItem>;
@@ -1099,7 +1103,7 @@ export const createVulnerabilityDiscoveryRepository: API.OperationMethod<
 }));
 
 export type CreateVulnerabilityDiscoveryScanError = CloudflareOpError;
-/** Submits repository intent for operator review. This endpoint does not immediately start execution. Worker-imported repositories must be ready; explicit repository host scopes must be authorized and explicit branch selections must exist before the request is persisted. */
+/** Submits repository intent for operator review. This endpoint does not immediately start execution. Worker-imported repositories must be ready; explicit repository host scopes must be authorized and explicit branch selections must exist before the request is persisted. A request without `telemetry_window` is fixed to the 24 hours before it is accepted; the response, idempotent replays, and later reads return that window, and review timing never moves it. */
 export const createVulnerabilityDiscoveryScan: API.OperationMethod<
   CreateVulnerabilityDiscoveryScanRequest,
   CreateVulnerabilityDiscoveryScanResponse,
@@ -1556,6 +1560,7 @@ function __c6(j: number): any {
           paths: __S(213, __c6, 21),
           ruleId: S.String.pipe(T.Body("rule_id")),
           ruleVersion: S.Number.pipe(T.Body("rule_version")),
+          name: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({
         identifier: "GetVulnerabilityDiscoveryReportResponseReportTrafficContextWafRulesItem",

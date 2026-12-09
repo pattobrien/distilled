@@ -1478,6 +1478,177 @@ export interface CreateEvaluationResponse {
   results: EvaluationsCreateResponseResultsList;
   totalLogs: number;
 }
+export type CreateModelAliasRequestModelsItemProvidersList = Array<string>;
+export interface CreateModelAliasRequestModelsItem {
+  model: string;
+  providers?: CreateModelAliasRequestModelsItemProvidersList | undefined;
+}
+export type CreateModelAliasRequestModelsList = Array<CreateModelAliasRequestModelsItem>;
+export type CreateModelAliasRequestRoutingAlgorithm = "preferred" | "smart";
+export type CreateModelAliasRequestRoutingMode = "cost" | "best";
+export interface CreateModelAliasRequestRouting {
+  algorithm?: CreateModelAliasRequestRoutingAlgorithm | (string & {}) | undefined;
+  mode?: CreateModelAliasRequestRoutingMode | (string & {}) | undefined;
+}
+export interface CreateModelAliasRequest {
+  accountId: string;
+  gatewayId: string;
+  models: CreateModelAliasRequestModelsList;
+  name: string;
+  routing?: CreateModelAliasRequestRouting | undefined;
+}
+export type CreateModelAliasResponseModelsItemProvidersList = Array<string>;
+export interface CreateModelAliasResponseModelsItem {
+  model: string;
+  providers?: CreateModelAliasResponseModelsItemProvidersList | null | undefined;
+}
+export type CreateModelAliasResponseModelsList = Array<CreateModelAliasResponseModelsItem>;
+export type CreateModelAliasResponseRoutingAlgorithm = "preferred" | "smart";
+export type CreateModelAliasResponseRoutingMode = "cost" | "best";
+export interface CreateModelAliasResponseRouting {
+  algorithm?: CreateModelAliasResponseRoutingAlgorithm | null | undefined;
+  mode?: CreateModelAliasResponseRoutingMode | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface CreateModelAliasResponse {
+  id: string;
+  createdAt: number;
+  gatewayId: string;
+  models: CreateModelAliasResponseModelsList;
+  name: string;
+  updatedAt: number;
+  routing?: CreateModelAliasResponseRouting | null | undefined;
+}
+export type CreatePolicyRequestActionTypeType = "no-limit";
+export interface CreatePolicyRequestActionType {
+  /** Allow matching requests with no limit. */
+  type: CreatePolicyRequestActionTypeType;
+}
+export type CreatePolicyRequestActionCase1Type = "block";
+export interface CreatePolicyRequestActionCase1 {
+  /** Block matching requests. */
+  type: CreatePolicyRequestActionCase1Type;
+  /** When true, block requests that do not match `resource` instead. */
+  except?: boolean | undefined;
+}
+export type CreatePolicyRequestActionCase2Technique = "fixed" | "sliding" | "named-interval";
+export type CreatePolicyRequestActionCase2Type = "limit";
+export interface CreatePolicyRequestActionCase2AlertsItem {
+  /** The share of the limit, in whole percent, at which to alert. */
+  percentage: number;
+}
+export type CreatePolicyRequestActionCase2AlertsList =
+  Array<CreatePolicyRequestActionCase2AlertsItem>;
+export type CreatePolicyRequestActionCase2Period = "monthly" | "weekly" | "daily" | "hourly";
+export interface CreatePolicyRequestActionCase2 {
+  /** The spend limit in USD. */
+  amount: number;
+  /** How the limit resets: `sliding` covers the last `window` seconds, `fixed` resets every `window` seconds, and `named-interval` resets at the start of each `period`. */
+  technique: CreatePolicyRequestActionCase2Technique | (string & {});
+  /** Limit spend over a time window or a calendar period. */
+  type: CreatePolicyRequestActionCase2Type;
+  /** Up to 5 alerts. Only for `named-interval`. */
+  alerts?: CreatePolicyRequestActionCase2AlertsList | undefined;
+  /** A UTC calendar period. Required for `named-interval`, and only for it. */
+  period?: CreatePolicyRequestActionCase2Period | (string & {}) | undefined;
+  /** The window length in seconds. Required for `fixed` and `sliding`, and only for them. */
+  window?: number | undefined;
+}
+export type CreatePolicyRequestAction =
+  | CreatePolicyRequestActionType
+  | CreatePolicyRequestActionCase1
+  | CreatePolicyRequestActionCase2;
+export type CreatePolicyRequestResourceModelsList = Array<string>;
+export type CreatePolicyRequestResourceProvidersList = Array<string>;
+export interface CreatePolicyRequestResource {
+  /** The models to match. Omit to match every model. */
+  models?: CreatePolicyRequestResourceModelsList | undefined;
+  /** The providers to match. Omit to match every provider. With `models`, list exactly one. */
+  providers?: CreatePolicyRequestResourceProvidersList | undefined;
+}
+export interface CreatePolicyRequest {
+  /** The account ID. */
+  accountId: string;
+  /** The gateway ID. */
+  gatewayId: string;
+  /** What the policy does to matching requests. */
+  action: CreatePolicyRequestAction;
+  /** Who the policy applies to: a template whose `{...}` parts are CEL, such as `{cf.user.email}`. Each value gets its own spend limit. */
+  actor: string;
+  /** A CEL expression over `cf` and `metadata`; the policy applies when it is true. */
+  condition: string;
+  /** A label for the policy. */
+  name: string;
+  /** The requests the policy applies to. Omit both fields to match every request. */
+  resource: CreatePolicyRequestResource;
+  /** Whether the policy applies to requests. Defaults to true. */
+  enabled?: boolean | undefined;
+}
+export type CreatePolicyResponseActionTypeType = "no-limit";
+export interface CreatePolicyResponseActionType {
+  /** Allow matching requests with no limit. */
+  type: CreatePolicyResponseActionTypeType;
+}
+export type CreatePolicyResponseActionCase1Type = "block";
+export interface CreatePolicyResponseActionCase1 {
+  /** Block matching requests. */
+  type: CreatePolicyResponseActionCase1Type;
+  /** When true, block requests that do not match `resource` instead. */
+  except?: boolean | null | undefined;
+}
+export type CreatePolicyResponseActionCase2Technique = "fixed" | "sliding" | "named-interval";
+export type CreatePolicyResponseActionCase2Type = "limit";
+export type CreatePolicyResponseActionCase2AlertsItem = CreatePolicyRequestActionCase2AlertsItem;
+export type CreatePolicyResponseActionCase2AlertsList =
+  Array<CreatePolicyRequestActionCase2AlertsItem>;
+export type CreatePolicyResponseActionCase2Period = "monthly" | "weekly" | "daily" | "hourly";
+export interface CreatePolicyResponseActionCase2 {
+  /** The spend limit in USD. */
+  amount: number;
+  /** How the limit resets: `sliding` covers the last `window` seconds, `fixed` resets every `window` seconds, and `named-interval` resets at the start of each `period`. */
+  technique: CreatePolicyResponseActionCase2Technique;
+  /** Limit spend over a time window or a calendar period. */
+  type: CreatePolicyResponseActionCase2Type;
+  /** Up to 5 alerts. Only for `named-interval`. */
+  alerts?: CreatePolicyResponseActionCase2AlertsList | null | undefined;
+  /** A UTC calendar period. Required for `named-interval`, and only for it. */
+  period?: CreatePolicyResponseActionCase2Period | null | undefined;
+  /** The window length in seconds. Required for `fixed` and `sliding`, and only for them. */
+  window?: number | null | undefined;
+}
+export type CreatePolicyResponseAction =
+  | CreatePolicyResponseActionType
+  | CreatePolicyResponseActionCase1
+  | CreatePolicyResponseActionCase2;
+export type CreatePolicyResponseResourceModelsList = Array<string>;
+export type CreatePolicyResponseResourceProvidersList = Array<string>;
+export interface CreatePolicyResponseResource {
+  /** The models to match. Omit to match every model. */
+  models?: CreatePolicyResponseResourceModelsList | null | undefined;
+  /** The providers to match. Omit to match every provider. With `models`, list exactly one. */
+  providers?: CreatePolicyResponseResourceProvidersList | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface CreatePolicyResponse {
+  /** The policy ID. */
+  id: string;
+  /** What the policy does to matching requests. */
+  action: CreatePolicyResponseAction;
+  /** Who the policy applies to: a template whose `{...}` parts are CEL, such as `{cf.user.email}`. Each value gets its own spend limit. */
+  actor: string;
+  /** A CEL expression over `cf` and `metadata`; the policy applies when it is true. */
+  condition: string;
+  /** When the policy was created. */
+  createdAt: string;
+  /** Whether the policy applies to requests. */
+  enabled: boolean;
+  /** When the policy was last changed. */
+  modifiedAt: string;
+  /** A label for the policy. */
+  name: string;
+  /** The requests the policy applies to. Omit both fields to match every request. */
+  resource: CreatePolicyResponseResource;
+}
 export interface CreateProviderConfigRequest {
   accountId: string;
   /** Unique identifier of the AI Gateway within the account. */
@@ -2195,6 +2366,46 @@ export interface DeleteLogRequest {
   orderByDirection?: LogsDeleteRequestOrderByDirection | (string & {}) | undefined;
 }
 export interface DeleteLogResponse {}
+export interface DeleteModelAliasRequest {
+  accountId: string;
+  gatewayId: string;
+  id: string;
+}
+export type DeleteModelAliasResponseModelsItemProvidersList = Array<string>;
+export interface DeleteModelAliasResponseModelsItem {
+  model: string;
+  providers?: DeleteModelAliasResponseModelsItemProvidersList | null | undefined;
+}
+export type DeleteModelAliasResponseModelsList = Array<DeleteModelAliasResponseModelsItem>;
+export type DeleteModelAliasResponseRoutingAlgorithm = "preferred" | "smart";
+export type DeleteModelAliasResponseRoutingMode = "cost" | "best";
+export interface DeleteModelAliasResponseRouting {
+  algorithm?: DeleteModelAliasResponseRoutingAlgorithm | null | undefined;
+  mode?: DeleteModelAliasResponseRoutingMode | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface DeleteModelAliasResponse {
+  id: string;
+  createdAt: number;
+  gatewayId: string;
+  models: DeleteModelAliasResponseModelsList;
+  name: string;
+  updatedAt: number;
+  routing?: DeleteModelAliasResponseRouting | null | undefined;
+}
+export interface DeletePolicyRequest {
+  /** The account ID. */
+  accountId: string;
+  /** The gateway ID. */
+  gatewayId: string;
+  /** The policy ID. */
+  id: string;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface DeletePolicyResponse {
+  /** The ID of the deleted policy. */
+  id: string;
+}
 export interface DeleteProviderConfigRequest {
   /** Identifier. */
   accountId: string;
@@ -2202,6 +2413,135 @@ export interface DeleteProviderConfigRequest {
   id: string;
 }
 export type DeleteProviderConfigResponse = unknown;
+export type EditPolicyRequestActionTypeType = "no-limit";
+export interface EditPolicyRequestActionType {
+  /** Allow matching requests with no limit. */
+  type: EditPolicyRequestActionTypeType;
+}
+export type EditPolicyRequestActionCase1Type = "block";
+export interface EditPolicyRequestActionCase1 {
+  /** Block matching requests. */
+  type: EditPolicyRequestActionCase1Type;
+  /** When true, block requests that do not match `resource` instead. */
+  except?: boolean | undefined;
+}
+export type EditPolicyRequestActionCase2Technique = "fixed" | "sliding" | "named-interval";
+export type EditPolicyRequestActionCase2Type = "limit";
+export type EditPolicyRequestActionCase2AlertsItem = CreatePolicyRequestActionCase2AlertsItem;
+export type EditPolicyRequestActionCase2AlertsList =
+  Array<CreatePolicyRequestActionCase2AlertsItem>;
+export type EditPolicyRequestActionCase2Period = "monthly" | "weekly" | "daily" | "hourly";
+export interface EditPolicyRequestActionCase2 {
+  /** The spend limit in USD. */
+  amount: number;
+  /** How the limit resets: `sliding` covers the last `window` seconds, `fixed` resets every `window` seconds, and `named-interval` resets at the start of each `period`. */
+  technique: EditPolicyRequestActionCase2Technique | (string & {});
+  /** Limit spend over a time window or a calendar period. */
+  type: EditPolicyRequestActionCase2Type;
+  /** Up to 5 alerts. Only for `named-interval`. */
+  alerts?: EditPolicyRequestActionCase2AlertsList | undefined;
+  /** A UTC calendar period. Required for `named-interval`, and only for it. */
+  period?: EditPolicyRequestActionCase2Period | (string & {}) | undefined;
+  /** The window length in seconds. Required for `fixed` and `sliding`, and only for them. */
+  window?: number | undefined;
+}
+export type EditPolicyRequestAction =
+  | EditPolicyRequestActionType
+  | EditPolicyRequestActionCase1
+  | EditPolicyRequestActionCase2;
+export type EditPolicyRequestResourceModelsList = Array<string>;
+export type EditPolicyRequestResourceProvidersList = Array<string>;
+export interface EditPolicyRequestResource {
+  /** The models to match. Omit to match every model. */
+  models?: EditPolicyRequestResourceModelsList | undefined;
+  /** The providers to match. Omit to match every provider. With `models`, list exactly one. */
+  providers?: EditPolicyRequestResourceProvidersList | undefined;
+}
+export interface EditPolicyRequest {
+  /** The account ID. */
+  accountId: string;
+  /** The gateway ID. */
+  gatewayId: string;
+  /** The policy ID. */
+  id: string;
+  /** What the policy does to matching requests. */
+  action?: EditPolicyRequestAction | undefined;
+  /** Who the policy applies to: a template whose `{...}` parts are CEL, such as `{cf.user.email}`. Each value gets its own spend limit. */
+  actor?: string | undefined;
+  /** A CEL expression over `cf` and `metadata`; the policy applies when it is true. */
+  condition?: string | undefined;
+  /** Whether the policy applies to requests. */
+  enabled?: boolean | undefined;
+  /** A label for the policy. */
+  name?: string | undefined;
+  /** The requests the policy applies to. Omit both fields to match every request. */
+  resource?: EditPolicyRequestResource | undefined;
+}
+export type EditPolicyResponseActionTypeType = "no-limit";
+export interface EditPolicyResponseActionType {
+  /** Allow matching requests with no limit. */
+  type: EditPolicyResponseActionTypeType;
+}
+export type EditPolicyResponseActionCase1Type = "block";
+export interface EditPolicyResponseActionCase1 {
+  /** Block matching requests. */
+  type: EditPolicyResponseActionCase1Type;
+  /** When true, block requests that do not match `resource` instead. */
+  except?: boolean | null | undefined;
+}
+export type EditPolicyResponseActionCase2Technique = "fixed" | "sliding" | "named-interval";
+export type EditPolicyResponseActionCase2Type = "limit";
+export type EditPolicyResponseActionCase2AlertsItem = CreatePolicyRequestActionCase2AlertsItem;
+export type EditPolicyResponseActionCase2AlertsList =
+  Array<CreatePolicyRequestActionCase2AlertsItem>;
+export type EditPolicyResponseActionCase2Period = "monthly" | "weekly" | "daily" | "hourly";
+export interface EditPolicyResponseActionCase2 {
+  /** The spend limit in USD. */
+  amount: number;
+  /** How the limit resets: `sliding` covers the last `window` seconds, `fixed` resets every `window` seconds, and `named-interval` resets at the start of each `period`. */
+  technique: EditPolicyResponseActionCase2Technique;
+  /** Limit spend over a time window or a calendar period. */
+  type: EditPolicyResponseActionCase2Type;
+  /** Up to 5 alerts. Only for `named-interval`. */
+  alerts?: EditPolicyResponseActionCase2AlertsList | null | undefined;
+  /** A UTC calendar period. Required for `named-interval`, and only for it. */
+  period?: EditPolicyResponseActionCase2Period | null | undefined;
+  /** The window length in seconds. Required for `fixed` and `sliding`, and only for them. */
+  window?: number | null | undefined;
+}
+export type EditPolicyResponseAction =
+  | EditPolicyResponseActionType
+  | EditPolicyResponseActionCase1
+  | EditPolicyResponseActionCase2;
+export type EditPolicyResponseResourceModelsList = Array<string>;
+export type EditPolicyResponseResourceProvidersList = Array<string>;
+export interface EditPolicyResponseResource {
+  /** The models to match. Omit to match every model. */
+  models?: EditPolicyResponseResourceModelsList | null | undefined;
+  /** The providers to match. Omit to match every provider. With `models`, list exactly one. */
+  providers?: EditPolicyResponseResourceProvidersList | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface EditPolicyResponse {
+  /** The policy ID. */
+  id: string;
+  /** What the policy does to matching requests. */
+  action: EditPolicyResponseAction;
+  /** Who the policy applies to: a template whose `{...}` parts are CEL, such as `{cf.user.email}`. Each value gets its own spend limit. */
+  actor: string;
+  /** A CEL expression over `cf` and `metadata`; the policy applies when it is true. */
+  condition: string;
+  /** When the policy was created. */
+  createdAt: string;
+  /** Whether the policy applies to requests. */
+  enabled: boolean;
+  /** When the policy was last changed. */
+  modifiedAt: string;
+  /** A label for the policy. */
+  name: string;
+  /** The requests the policy applies to. Omit both fields to match every request. */
+  resource: EditPolicyResponseResource;
+}
 export interface GetAiGatewayRequest {
   accountId: string;
   /** Unique identifier of the AI Gateway within the account. */
@@ -2703,6 +3043,144 @@ export interface GetLogResponse {
   responseSize?: number | null | undefined;
   statusCode?: number | null | undefined;
   step?: number | null | undefined;
+}
+export interface GetModelAliasRequest {
+  accountId: string;
+  gatewayId: string;
+  id: string;
+}
+export type GetModelAliasResponseModelsItemProvidersList = Array<string>;
+export interface GetModelAliasResponseModelsItem {
+  model: string;
+  providers?: GetModelAliasResponseModelsItemProvidersList | null | undefined;
+}
+export type GetModelAliasResponseModelsList = Array<GetModelAliasResponseModelsItem>;
+export type GetModelAliasResponseRoutingAlgorithm = "preferred" | "smart";
+export type GetModelAliasResponseRoutingMode = "cost" | "best";
+export interface GetModelAliasResponseRouting {
+  algorithm?: GetModelAliasResponseRoutingAlgorithm | null | undefined;
+  mode?: GetModelAliasResponseRoutingMode | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface GetModelAliasResponse {
+  id: string;
+  createdAt: number;
+  gatewayId: string;
+  models: GetModelAliasResponseModelsList;
+  name: string;
+  updatedAt: number;
+  routing?: GetModelAliasResponseRouting | null | undefined;
+}
+export interface GetPoliciesUsageRequest {
+  /** The account ID. */
+  accountId: string;
+  /** The gateway ID. */
+  gatewayId: string;
+  /** The policy ID. */
+  id: string;
+  /** The end of the range. Defaults to now. */
+  end?: string | undefined;
+  /** The start of the range. The operation describes the default. */
+  start?: string | undefined;
+}
+export interface GetPoliciesUsageResponseUsageByDimensionValueItem {
+  /** The spend in USD for this value. */
+  cost: number;
+  /** The requests matched for this value. */
+  requests: number;
+  /** A value of the actor's dimension. */
+  value: string;
+}
+export type GetPoliciesUsageResponseUsageByDimensionValueList =
+  Array<GetPoliciesUsageResponseUsageByDimensionValueItem>;
+export type GetPoliciesUsageResponseUsageByDimensionMap = {
+  [key: string]: GetPoliciesUsageResponseUsageByDimensionValueList | undefined;
+};
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface GetPoliciesUsageResponse {
+  /** The end of the range used. */
+  end: string;
+  /** The start of the range used. */
+  start: string;
+  /** The total spend in USD. */
+  totalCost: number;
+  /** The total requests matched. */
+  totalRequests: number;
+  /** Usage per value, keyed by each dimension in the policy's actor. */
+  usageByDimension: GetPoliciesUsageResponseUsageByDimensionMap;
+}
+export interface GetPolicyRequest {
+  /** The account ID. */
+  accountId: string;
+  /** The gateway ID. */
+  gatewayId: string;
+  /** The policy ID. */
+  id: string;
+}
+export type GetPolicyResponseActionTypeType = "no-limit";
+export interface GetPolicyResponseActionType {
+  /** Allow matching requests with no limit. */
+  type: GetPolicyResponseActionTypeType;
+}
+export type GetPolicyResponseActionCase1Type = "block";
+export interface GetPolicyResponseActionCase1 {
+  /** Block matching requests. */
+  type: GetPolicyResponseActionCase1Type;
+  /** When true, block requests that do not match `resource` instead. */
+  except?: boolean | null | undefined;
+}
+export type GetPolicyResponseActionCase2Technique = "fixed" | "sliding" | "named-interval";
+export type GetPolicyResponseActionCase2Type = "limit";
+export type GetPolicyResponseActionCase2AlertsItem = CreatePolicyRequestActionCase2AlertsItem;
+export type GetPolicyResponseActionCase2AlertsList =
+  Array<CreatePolicyRequestActionCase2AlertsItem>;
+export type GetPolicyResponseActionCase2Period = "monthly" | "weekly" | "daily" | "hourly";
+export interface GetPolicyResponseActionCase2 {
+  /** The spend limit in USD. */
+  amount: number;
+  /** How the limit resets: `sliding` covers the last `window` seconds, `fixed` resets every `window` seconds, and `named-interval` resets at the start of each `period`. */
+  technique: GetPolicyResponseActionCase2Technique;
+  /** Limit spend over a time window or a calendar period. */
+  type: GetPolicyResponseActionCase2Type;
+  /** Up to 5 alerts. Only for `named-interval`. */
+  alerts?: GetPolicyResponseActionCase2AlertsList | null | undefined;
+  /** A UTC calendar period. Required for `named-interval`, and only for it. */
+  period?: GetPolicyResponseActionCase2Period | null | undefined;
+  /** The window length in seconds. Required for `fixed` and `sliding`, and only for them. */
+  window?: number | null | undefined;
+}
+export type GetPolicyResponseAction =
+  | GetPolicyResponseActionType
+  | GetPolicyResponseActionCase1
+  | GetPolicyResponseActionCase2;
+export type GetPolicyResponseResourceModelsList = Array<string>;
+export type GetPolicyResponseResourceProvidersList = Array<string>;
+export interface GetPolicyResponseResource {
+  /** The models to match. Omit to match every model. */
+  models?: GetPolicyResponseResourceModelsList | null | undefined;
+  /** The providers to match. Omit to match every provider. With `models`, list exactly one. */
+  providers?: GetPolicyResponseResourceProvidersList | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface GetPolicyResponse {
+  /** The policy ID. */
+  id: string;
+  /** What the policy does to matching requests. */
+  action: GetPolicyResponseAction;
+  /** Who the policy applies to: a template whose `{...}` parts are CEL, such as `{cf.user.email}`. Each value gets its own spend limit. */
+  actor: string;
+  /** A CEL expression over `cf` and `metadata`; the policy applies when it is true. */
+  condition: string;
+  /** When the policy was created. */
+  createdAt: string;
+  /** Whether the policy applies to requests. */
+  enabled: boolean;
+  /** When the policy was last changed. */
+  modifiedAt: string;
+  /** A label for the policy. */
+  name: string;
+  /** The requests the policy applies to. Omit both fields to match every request. */
+  resource: GetPolicyResponseResource;
 }
 export interface GetUrlRequest {
   accountId: string;
@@ -3568,6 +4046,111 @@ export interface ListLogsResponse {
   /** Pagination info from the envelope's `result_info`. */
   resultInfo?: ResultInfo | null | undefined;
 }
+export interface ListModelAliasesRequest {
+  accountId: string;
+  gatewayId: string;
+  page?: number | undefined;
+  perPage?: number | undefined;
+}
+export type ListModelAliasesResultItemModelsItemProvidersList = Array<string>;
+export interface ListModelAliasesResultItemModelsItem {
+  model: string;
+  providers?: ListModelAliasesResultItemModelsItemProvidersList | null | undefined;
+}
+export type ListModelAliasesResultItemModelsList = Array<ListModelAliasesResultItemModelsItem>;
+export type ListModelAliasesResultItemRoutingAlgorithm = "preferred" | "smart";
+export type ListModelAliasesResultItemRoutingMode = "cost" | "best";
+export interface ListModelAliasesResultItemRouting {
+  algorithm?: ListModelAliasesResultItemRoutingAlgorithm | null | undefined;
+  mode?: ListModelAliasesResultItemRoutingMode | null | undefined;
+}
+export interface ListModelAliasesResultItem {
+  id: string;
+  createdAt: number;
+  gatewayId: string;
+  models: ListModelAliasesResultItemModelsList;
+  name: string;
+  updatedAt: number;
+  routing?: ListModelAliasesResultItemRouting | null | undefined;
+}
+export type ListModelAliasesResultList = Array<ListModelAliasesResultItem>;
+export type ListModelAliasesResponse = ListModelAliasesResultList;
+export interface ListPoliciesRequest {
+  /** The account ID. */
+  accountId: string;
+  /** The gateway ID. */
+  gatewayId: string;
+  /** The page to return, from 1. */
+  page?: number | undefined;
+  /** How many policies to return per page. */
+  perPage?: number | undefined;
+}
+export type ListPoliciesResultItemActionTypeType = "no-limit";
+export interface ListPoliciesResultItemActionType {
+  /** Allow matching requests with no limit. */
+  type: ListPoliciesResultItemActionTypeType;
+}
+export type ListPoliciesResultItemActionCase1Type = "block";
+export interface ListPoliciesResultItemActionCase1 {
+  /** Block matching requests. */
+  type: ListPoliciesResultItemActionCase1Type;
+  /** When true, block requests that do not match `resource` instead. */
+  except?: boolean | null | undefined;
+}
+export type ListPoliciesResultItemActionCase2Technique = "fixed" | "sliding" | "named-interval";
+export type ListPoliciesResultItemActionCase2Type = "limit";
+export type ListPoliciesResultItemActionCase2AlertsItem = CreatePolicyRequestActionCase2AlertsItem;
+export type ListPoliciesResultItemActionCase2AlertsList =
+  Array<CreatePolicyRequestActionCase2AlertsItem>;
+export type ListPoliciesResultItemActionCase2Period = "monthly" | "weekly" | "daily" | "hourly";
+export interface ListPoliciesResultItemActionCase2 {
+  /** The spend limit in USD. */
+  amount: number;
+  /** How the limit resets: `sliding` covers the last `window` seconds, `fixed` resets every `window` seconds, and `named-interval` resets at the start of each `period`. */
+  technique: ListPoliciesResultItemActionCase2Technique;
+  /** Limit spend over a time window or a calendar period. */
+  type: ListPoliciesResultItemActionCase2Type;
+  /** Up to 5 alerts. Only for `named-interval`. */
+  alerts?: ListPoliciesResultItemActionCase2AlertsList | null | undefined;
+  /** A UTC calendar period. Required for `named-interval`, and only for it. */
+  period?: ListPoliciesResultItemActionCase2Period | null | undefined;
+  /** The window length in seconds. Required for `fixed` and `sliding`, and only for them. */
+  window?: number | null | undefined;
+}
+export type ListPoliciesResultItemAction =
+  | ListPoliciesResultItemActionType
+  | ListPoliciesResultItemActionCase1
+  | ListPoliciesResultItemActionCase2;
+export type ListPoliciesResultItemResourceModelsList = Array<string>;
+export type ListPoliciesResultItemResourceProvidersList = Array<string>;
+export interface ListPoliciesResultItemResource {
+  /** The models to match. Omit to match every model. */
+  models?: ListPoliciesResultItemResourceModelsList | null | undefined;
+  /** The providers to match. Omit to match every provider. With `models`, list exactly one. */
+  providers?: ListPoliciesResultItemResourceProvidersList | null | undefined;
+}
+export interface ListPoliciesResultItem {
+  /** The policy ID. */
+  id: string;
+  /** What the policy does to matching requests. */
+  action: ListPoliciesResultItemAction;
+  /** Who the policy applies to: a template whose `{...}` parts are CEL, such as `{cf.user.email}`. Each value gets its own spend limit. */
+  actor: string;
+  /** A CEL expression over `cf` and `metadata`; the policy applies when it is true. */
+  condition: string;
+  /** When the policy was created. */
+  createdAt: string;
+  /** Whether the policy applies to requests. */
+  enabled: boolean;
+  /** When the policy was last changed. */
+  modifiedAt: string;
+  /** A label for the policy. */
+  name: string;
+  /** The requests the policy applies to. Omit both fields to match every request. */
+  resource: ListPoliciesResultItemResource;
+}
+export type ListPoliciesResultList = Array<ListPoliciesResultItem>;
+export type ListPoliciesResponse = ListPoliciesResultList;
 export interface ListProviderConfigsRequest {
   accountId: string;
   /** Unique identifier of the AI Gateway within the account. */
@@ -4231,6 +4814,48 @@ export interface UpdateDatasetResponse {
   modifiedAt: string;
   name: string;
 }
+export type UpdateModelAliasRequestModelsItemProvidersList = Array<string>;
+export interface UpdateModelAliasRequestModelsItem {
+  model: string;
+  providers?: UpdateModelAliasRequestModelsItemProvidersList | undefined;
+}
+export type UpdateModelAliasRequestModelsList = Array<UpdateModelAliasRequestModelsItem>;
+export type UpdateModelAliasRequestRoutingAlgorithm = "preferred" | "smart";
+export type UpdateModelAliasRequestRoutingMode = "cost" | "best";
+export interface UpdateModelAliasRequestRouting {
+  algorithm?: UpdateModelAliasRequestRoutingAlgorithm | (string & {}) | undefined;
+  mode?: UpdateModelAliasRequestRoutingMode | (string & {}) | undefined;
+}
+export interface UpdateModelAliasRequest {
+  accountId: string;
+  gatewayId: string;
+  id: string;
+  models: UpdateModelAliasRequestModelsList;
+  name: string;
+  routing?: UpdateModelAliasRequestRouting | undefined;
+}
+export type UpdateModelAliasResponseModelsItemProvidersList = Array<string>;
+export interface UpdateModelAliasResponseModelsItem {
+  model: string;
+  providers?: UpdateModelAliasResponseModelsItemProvidersList | null | undefined;
+}
+export type UpdateModelAliasResponseModelsList = Array<UpdateModelAliasResponseModelsItem>;
+export type UpdateModelAliasResponseRoutingAlgorithm = "preferred" | "smart";
+export type UpdateModelAliasResponseRoutingMode = "cost" | "best";
+export interface UpdateModelAliasResponseRouting {
+  algorithm?: UpdateModelAliasResponseRoutingAlgorithm | null | undefined;
+  mode?: UpdateModelAliasResponseRoutingMode | null | undefined;
+}
+/** Unwrapped `result` payload of the Cloudflare v4 response envelope. */
+export interface UpdateModelAliasResponse {
+  id: string;
+  createdAt: number;
+  gatewayId: string;
+  models: UpdateModelAliasResponseModelsList;
+  name: string;
+  updatedAt: number;
+  routing?: UpdateModelAliasResponseRouting | null | undefined;
+}
 export type BillingUsageHistoryRequestValueGroupingWindow = "day" | "hour";
 export interface UsageHistoryBillingRequest {
   accountId: string;
@@ -4258,7 +4883,7 @@ export interface UsageHistoryBillingResponse {
   history: BillingUsageHistoryResponseHistoryList;
 }
 export type BillingTopupEligibilityError = CloudflareOpError;
-/** Deprecated: use GET /topup/eligibility, which reads the account's payment methods itself. This endpoint keeps working while that one answers 409 for the account. Reports whether the account can make a manual top-up, given the payment methods in the request body. Advisory only: every top-up checks again. */
+/** Deprecated: use GET /topup/eligibility, which reads the account's payment methods itself. Reports whether the account can make a manual top-up, given the payment methods in the request body. Advisory only: every top-up checks again. */
 export const billingTopupEligibility: API.OperationMethod<
   BillingTopupEligibilityRequest,
   BillingTopupEligibilityResponse,
@@ -4276,7 +4901,7 @@ export const billingTopupEligibility: API.OperationMethod<
 }));
 
 export type BillingTopupGetEligibilityError = CloudflareOpError;
-/** Reports whether the account can top up: its payment methods and whether each can pay for a top-up, whether a manual top-up is available and its limits, and the auto top-up state. Advisory only: every top-up checks again. Answers 409 while this endpoint isn't available for the account yet. */
+/** Reports whether the account can top up: its payment methods and whether each can pay for a top-up, whether a manual top-up is available and its limits, and the auto top-up state. Advisory only: every top-up checks again. */
 export const billingTopupGetEligibility: API.OperationMethod<
   BillingTopupGetEligibilityRequest,
   BillingTopupGetEligibilityResponse,
@@ -4482,6 +5107,42 @@ export const createEvaluation: API.OperationMethod<
   span: "CreateEvaluation",
 }));
 
+export type CreateModelAliasError = CloudflareOpError;
+/** Creates a model alias on a gateway: a named, ordered list of catalog models, each optionally restricted to providers. Requests address it as `custom/<name>`. */
+export const createModelAlias: API.OperationMethod<
+  CreateModelAliasRequest,
+  CreateModelAliasResponse,
+  CreateModelAliasError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(336, __c21, 0) as any as S.Schema<CreateModelAliasRequest>,
+  output: __S(368, __c23, 0) as any as S.Schema<CreateModelAliasResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateModelAlias",
+}));
+
+export type CreatePolicyError = CloudflareOpError;
+/** Creates a policy on a gateway. It applies to requests as soon as it's created. A gateway can have up to 100 policies. */
+export const createPolicy: API.OperationMethod<
+  CreatePolicyRequest,
+  CreatePolicyResponse,
+  CreatePolicyError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(401, __c25, 1) as any as S.Schema<CreatePolicyRequest>,
+  output: __S(403, __c25, 3) as any as S.Schema<CreatePolicyResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreatePolicy",
+}));
+
 export type CreateProviderConfigError =
   | ProviderConfigSecretNotFound
   | ProviderConfigAlreadyExists
@@ -4494,8 +5155,8 @@ export const createProviderConfig: API.OperationMethod<
   CreateProviderConfigError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c21, 0) as any as S.Schema<CreateProviderConfigRequest>,
-  output: __S(337, __c21, 1) as any as S.Schema<CreateProviderConfigResponse>,
+  input: __S(448, __c28, 0) as any as S.Schema<CreateProviderConfigRequest>,
+  output: __S(449, __c28, 1) as any as S.Schema<CreateProviderConfigResponse>,
   errors: [ProviderConfigSecretNotFound, ProviderConfigAlreadyExists, GatewayNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4512,8 +5173,8 @@ export const createVersionDynamicRouting: API.OperationMethod<
   CreateVersionDynamicRoutingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(354, __c22, 2) as any as S.Schema<CreateVersionDynamicRoutingRequest>,
-  output: __S(357, __c22, 5) as any as S.Schema<CreateVersionDynamicRoutingResponse>,
+  input: __S(466, __c29, 2) as any as S.Schema<CreateVersionDynamicRoutingRequest>,
+  output: __S(469, __c29, 5) as any as S.Schema<CreateVersionDynamicRoutingResponse>,
   errors: [RouteNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4530,8 +5191,8 @@ export const creditBalanceBilling: API.OperationMethod<
   CreditBalanceBillingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<CreditBalanceBillingRequest>,
-  output: __S(371, __c23, 3) as any as S.Schema<CreditBalanceBillingResponse>,
+  input: __S(480, __c30, 0) as any as S.Schema<CreditBalanceBillingRequest>,
+  output: __S(483, __c30, 3) as any as S.Schema<CreditBalanceBillingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4548,8 +5209,8 @@ export const deleteAiGateway: API.OperationMethod<
   DeleteAiGatewayError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c24, 0) as any as S.Schema<DeleteAiGatewayRequest>,
-  output: __S(386, __c24, 2) as any as S.Schema<DeleteAiGatewayResponse>,
+  input: __S(496, __c31, 0) as any as S.Schema<DeleteAiGatewayRequest>,
+  output: __S(498, __c31, 2) as any as S.Schema<DeleteAiGatewayResponse>,
   errors: [GatewayNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4566,7 +5227,7 @@ export const deleteBillingSpendingLimit: API.OperationMethod<
   DeleteBillingSpendingLimitError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c25, 0) as any as S.Schema<DeleteBillingSpendingLimitRequest>,
+  input: __S(512, __c32, 0) as any as S.Schema<DeleteBillingSpendingLimitRequest>,
   output: __S(128, __c8, 0) as any as S.Schema<DeleteBillingSpendingLimitResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -4584,7 +5245,7 @@ export const deleteBillingTopupConfig: API.OperationMethod<
   DeleteBillingTopupConfigError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c26, 0) as any as S.Schema<DeleteBillingTopupConfigRequest>,
+  input: __S(528, __c33, 0) as any as S.Schema<DeleteBillingTopupConfigRequest>,
   output: __S(128, __c8, 0) as any as S.Schema<DeleteBillingTopupConfigResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -4602,7 +5263,7 @@ export const deleteCustomProvider: API.OperationMethod<
   DeleteCustomProviderError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<DeleteCustomProviderRequest>,
+  input: __S(544, __c34, 0) as any as S.Schema<DeleteCustomProviderRequest>,
   output: __S(192, __c12, 0) as any as S.Schema<DeleteCustomProviderResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -4620,8 +5281,8 @@ export const deleteDataset: API.OperationMethod<
   DeleteDatasetError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c28, 0) as any as S.Schema<DeleteDatasetRequest>,
-  output: __S(453, __c28, 5) as any as S.Schema<DeleteDatasetResponse>,
+  input: __S(560, __c35, 0) as any as S.Schema<DeleteDatasetRequest>,
+  output: __S(565, __c35, 5) as any as S.Schema<DeleteDatasetResponse>,
   errors: [DatasetNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4638,8 +5299,8 @@ export const deleteDynamicRouting: API.OperationMethod<
   DeleteDynamicRoutingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<DeleteDynamicRoutingRequest>,
-  output: __S(467, __c29, 3) as any as S.Schema<DeleteDynamicRoutingResponse>,
+  input: __S(576, __c36, 0) as any as S.Schema<DeleteDynamicRoutingRequest>,
+  output: __S(579, __c36, 3) as any as S.Schema<DeleteDynamicRoutingResponse>,
   errors: [RouteNotFound, GatewayNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4656,8 +5317,8 @@ export const deleteEvaluation: API.OperationMethod<
   DeleteEvaluationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<DeleteEvaluationRequest>,
-  output: __S(487, __c30, 7) as any as S.Schema<DeleteEvaluationResponse>,
+  input: __S(592, __c37, 0) as any as S.Schema<DeleteEvaluationRequest>,
+  output: __S(599, __c37, 7) as any as S.Schema<DeleteEvaluationResponse>,
   errors: [EvaluationNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4674,14 +5335,50 @@ export const deleteLog: API.OperationMethod<
   DeleteLogError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(496, __c31, 0) as any as S.Schema<DeleteLogRequest>,
-  output: __S(512, __c32, 0) as any as S.Schema<DeleteLogResponse>,
+  input: __S(608, __c38, 0) as any as S.Schema<DeleteLogRequest>,
+  output: __S(624, __c39, 0) as any as S.Schema<DeleteLogResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "DeleteLog",
+}));
+
+export type DeleteModelAliasError = CloudflareOpError;
+/** Deletes a model alias from a gateway. */
+export const deleteModelAlias: API.OperationMethod<
+  DeleteModelAliasRequest,
+  DeleteModelAliasResponse,
+  DeleteModelAliasError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(640, __c40, 0) as any as S.Schema<DeleteModelAliasRequest>,
+  output: __S(368, __c23, 0) as any as S.Schema<DeleteModelAliasResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeleteModelAlias",
+}));
+
+export type DeletePolicyError = CloudflareOpError;
+/** Deletes a policy from a gateway. */
+export const deletePolicy: API.OperationMethod<
+  DeletePolicyRequest,
+  DeletePolicyResponse,
+  DeletePolicyError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(656, __c41, 0) as any as S.Schema<DeletePolicyRequest>,
+  output: __S(657, __c41, 1) as any as S.Schema<DeletePolicyResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeletePolicy",
 }));
 
 export type DeleteProviderConfigError = ProviderConfigNotFound | CloudflareOpError;
@@ -4691,7 +5388,7 @@ export const deleteProviderConfig: API.OperationMethod<
   DeleteProviderConfigError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(528, __c33, 0) as any as S.Schema<DeleteProviderConfigRequest>,
+  input: __S(672, __c42, 0) as any as S.Schema<DeleteProviderConfigRequest>,
   output: __S(128, __c8, 0) as any as S.Schema<DeleteProviderConfigResponse>,
   errors: [ProviderConfigNotFound],
   serviceErrors: CloudflareServiceErrors,
@@ -4699,6 +5396,24 @@ export const deleteProviderConfig: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "DeleteProviderConfig",
+}));
+
+export type EditPolicyError = CloudflareOpError;
+/** Changes the fields you send. Each one replaces the stored field whole, and fields you leave out keep their values. */
+export const editPolicy: API.OperationMethod<
+  EditPolicyRequest,
+  EditPolicyResponse,
+  EditPolicyError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(689, __c43, 1) as any as S.Schema<EditPolicyRequest>,
+  output: __S(691, __c43, 3) as any as S.Schema<EditPolicyResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "EditPolicy",
 }));
 
 export type GetAiGatewayError = GatewayNotFound | CloudflareOpError;
@@ -4709,8 +5424,8 @@ export const getAiGateway: API.OperationMethod<
   GetAiGatewayError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c34, 0) as any as S.Schema<GetAiGatewayRequest>,
-  output: __S(546, __c34, 2) as any as S.Schema<GetAiGatewayResponse>,
+  input: __S(704, __c44, 0) as any as S.Schema<GetAiGatewayRequest>,
+  output: __S(706, __c44, 2) as any as S.Schema<GetAiGatewayResponse>,
   errors: [GatewayNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4727,8 +5442,8 @@ export const getBillingSpendingLimit: API.OperationMethod<
   GetBillingSpendingLimitError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c35, 0) as any as S.Schema<GetBillingSpendingLimitRequest>,
-  output: __S(562, __c35, 2) as any as S.Schema<GetBillingSpendingLimitResponse>,
+  input: __S(720, __c45, 0) as any as S.Schema<GetBillingSpendingLimitRequest>,
+  output: __S(722, __c45, 2) as any as S.Schema<GetBillingSpendingLimitResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4745,8 +5460,8 @@ export const getBillingTopupConfig: API.OperationMethod<
   GetBillingTopupConfigError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c36, 0) as any as S.Schema<GetBillingTopupConfigRequest>,
-  output: __S(577, __c36, 1) as any as S.Schema<GetBillingTopupConfigResponse>,
+  input: __S(736, __c46, 0) as any as S.Schema<GetBillingTopupConfigRequest>,
+  output: __S(737, __c46, 1) as any as S.Schema<GetBillingTopupConfigResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4763,7 +5478,7 @@ export const getCustomProvider: API.OperationMethod<
   GetCustomProviderError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c37, 0) as any as S.Schema<GetCustomProviderRequest>,
+  input: __S(752, __c47, 0) as any as S.Schema<GetCustomProviderRequest>,
   output: __S(192, __c12, 0) as any as S.Schema<GetCustomProviderResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -4781,8 +5496,8 @@ export const getDataset: API.OperationMethod<
   GetDatasetError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c38, 0) as any as S.Schema<GetDatasetRequest>,
-  output: __S(613, __c38, 5) as any as S.Schema<GetDatasetResponse>,
+  input: __S(768, __c48, 0) as any as S.Schema<GetDatasetRequest>,
+  output: __S(773, __c48, 5) as any as S.Schema<GetDatasetResponse>,
   errors: [DatasetNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4799,8 +5514,8 @@ export const getDynamicRouting: API.OperationMethod<
   GetDynamicRoutingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(624, __c39, 0) as any as S.Schema<GetDynamicRoutingRequest>,
-  output: __S(627, __c39, 3) as any as S.Schema<GetDynamicRoutingResponse>,
+  input: __S(784, __c49, 0) as any as S.Schema<GetDynamicRoutingRequest>,
+  output: __S(787, __c49, 3) as any as S.Schema<GetDynamicRoutingResponse>,
   errors: [RouteNotFound, GatewayNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4817,8 +5532,8 @@ export const getEvaluation: API.OperationMethod<
   GetEvaluationError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c40, 0) as any as S.Schema<GetEvaluationRequest>,
-  output: __S(647, __c40, 7) as any as S.Schema<GetEvaluationResponse>,
+  input: __S(800, __c50, 0) as any as S.Schema<GetEvaluationRequest>,
+  output: __S(807, __c50, 7) as any as S.Schema<GetEvaluationResponse>,
   errors: [EvaluationNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4835,14 +5550,68 @@ export const getLog: API.OperationMethod<
   GetLogError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(656, __c41, 0) as any as S.Schema<GetLogRequest>,
-  output: __S(657, __c41, 1) as any as S.Schema<GetLogResponse>,
+  input: __S(816, __c51, 0) as any as S.Schema<GetLogRequest>,
+  output: __S(817, __c51, 1) as any as S.Schema<GetLogResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetLog",
+}));
+
+export type GetModelAliasError = CloudflareOpError;
+/** Retrieves a model alias configured on a gateway. */
+export const getModelAlias: API.OperationMethod<
+  GetModelAliasRequest,
+  GetModelAliasResponse,
+  GetModelAliasError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(832, __c52, 0) as any as S.Schema<GetModelAliasRequest>,
+  output: __S(368, __c23, 0) as any as S.Schema<GetModelAliasResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetModelAlias",
+}));
+
+export type GetPoliciesUsageError = CloudflareOpError;
+/** Returns the spend and request count a policy matched in a time range, broken down by each value of the policy's actor dimensions. Costs are in USD. Without `end`, the range ends now. Without `start`, it starts at the beginning of the last `period` that starts before `end` for a `named-interval` limit, `window` seconds before `end` for a `fixed` or `sliding` limit, or 7 days before `end` for any other policy, and never more than 90 days before `end`. The range can't exceed 90 days. */
+export const getPoliciesUsage: API.OperationMethod<
+  GetPoliciesUsageRequest,
+  GetPoliciesUsageResponse,
+  GetPoliciesUsageError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(848, __c53, 0) as any as S.Schema<GetPoliciesUsageRequest>,
+  output: __S(852, __c53, 4) as any as S.Schema<GetPoliciesUsageResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetPoliciesUsage",
+}));
+
+export type GetPolicyError = CloudflareOpError;
+/** Retrieves a policy on a gateway. */
+export const getPolicy: API.OperationMethod<
+  GetPolicyRequest,
+  GetPolicyResponse,
+  GetPolicyError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(864, __c54, 0) as any as S.Schema<GetPolicyRequest>,
+  output: __S(866, __c54, 2) as any as S.Schema<GetPolicyResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetPolicy",
 }));
 
 export type GetUrlError = CloudflareOpError;
@@ -4853,8 +5622,8 @@ export const getUrl: API.OperationMethod<
   GetUrlError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c42, 0) as any as S.Schema<GetUrlRequest>,
-  output: __S(673, __c42, 1) as any as S.Schema<GetUrlResponse>,
+  input: __S(880, __c55, 0) as any as S.Schema<GetUrlRequest>,
+  output: __S(881, __c55, 1) as any as S.Schema<GetUrlResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4871,8 +5640,8 @@ export const getVersionDynamicRouting: API.OperationMethod<
   GetVersionDynamicRoutingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c43, 0) as any as S.Schema<GetVersionDynamicRoutingRequest>,
-  output: __S(691, __c43, 3) as any as S.Schema<GetVersionDynamicRoutingResponse>,
+  input: __S(896, __c56, 0) as any as S.Schema<GetVersionDynamicRoutingRequest>,
+  output: __S(899, __c56, 3) as any as S.Schema<GetVersionDynamicRoutingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4889,8 +5658,8 @@ export const invoiceHistoryBilling: API.OperationMethod<
   InvoiceHistoryBillingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c44, 0) as any as S.Schema<InvoiceHistoryBillingRequest>,
-  output: __S(708, __c44, 4) as any as S.Schema<InvoiceHistoryBillingResponse>,
+  input: __S(912, __c57, 0) as any as S.Schema<InvoiceHistoryBillingRequest>,
+  output: __S(916, __c57, 4) as any as S.Schema<InvoiceHistoryBillingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4907,8 +5676,8 @@ export const invoicePreviewBilling: API.OperationMethod<
   InvoicePreviewBillingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(720, __c45, 0) as any as S.Schema<InvoicePreviewBillingRequest>,
-  output: __S(727, __c45, 7) as any as S.Schema<InvoicePreviewBillingResponse>,
+  input: __S(928, __c58, 0) as any as S.Schema<InvoicePreviewBillingRequest>,
+  output: __S(935, __c58, 7) as any as S.Schema<InvoicePreviewBillingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -4927,8 +5696,8 @@ export const listAiGateways: API.PaginatedOperationMethod<
   ListResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(736, __c46, 0) as any as S.Schema<ListAiGatewaysRequest>,
-    output: __S(740, __c46, 4) as any as S.Schema<ListAiGatewaysResponse>,
+    input: __S(944, __c59, 0) as any as S.Schema<ListAiGatewaysRequest>,
+    output: __S(948, __c59, 4) as any as S.Schema<ListAiGatewaysResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -4956,8 +5725,8 @@ export const listCustomProviders: API.PaginatedOperationMethod<
   CustomProvidersListResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(752, __c47, 0) as any as S.Schema<ListCustomProvidersRequest>,
-    output: __S(755, __c47, 3) as any as S.Schema<ListCustomProvidersResponse>,
+    input: __S(960, __c60, 0) as any as S.Schema<ListCustomProvidersRequest>,
+    output: __S(963, __c60, 3) as any as S.Schema<ListCustomProvidersResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -4985,8 +5754,8 @@ export const listDatasets: API.PaginatedOperationMethod<
   DatasetsListResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(768, __c48, 0) as any as S.Schema<ListDatasetsRequest>,
-    output: __S(775, __c48, 7) as any as S.Schema<ListDatasetsResponse>,
+    input: __S(976, __c61, 0) as any as S.Schema<ListDatasetsRequest>,
+    output: __S(983, __c61, 7) as any as S.Schema<ListDatasetsResponse>,
     errors: [GatewayNotFound],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -5012,8 +5781,8 @@ export const listDeploymentsDynamicRouting: API.OperationMethod<
   ListDeploymentsDynamicRoutingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(784, __c49, 0) as any as S.Schema<ListDeploymentsDynamicRoutingRequest>,
-  output: __S(787, __c49, 3) as any as S.Schema<ListDeploymentsDynamicRoutingResponse>,
+  input: __S(992, __c62, 0) as any as S.Schema<ListDeploymentsDynamicRoutingRequest>,
+  output: __S(995, __c62, 3) as any as S.Schema<ListDeploymentsDynamicRoutingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -5030,8 +5799,8 @@ export const listDynamicRoutings: API.OperationMethod<
   ListDynamicRoutingsError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c50, 0) as any as S.Schema<ListDynamicRoutingsRequest>,
-  output: __S(806, __c50, 6) as any as S.Schema<ListDynamicRoutingsResponse>,
+  input: __S(1008, __c63, 0) as any as S.Schema<ListDynamicRoutingsRequest>,
+  output: __S(1014, __c63, 6) as any as S.Schema<ListDynamicRoutingsResponse>,
   errors: [GatewayNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -5050,8 +5819,8 @@ export const listEvaluations: API.PaginatedOperationMethod<
   EvaluationsListResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(816, __c51, 0) as any as S.Schema<ListEvaluationsRequest>,
-    output: __S(825, __c51, 9) as any as S.Schema<ListEvaluationsResponse>,
+    input: __S(1024, __c64, 0) as any as S.Schema<ListEvaluationsRequest>,
+    output: __S(1033, __c64, 9) as any as S.Schema<ListEvaluationsResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -5079,8 +5848,8 @@ export const listEvaluationTypes: API.PaginatedOperationMethod<
   EvaluationTypesListResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(832, __c52, 0) as any as S.Schema<ListEvaluationTypesRequest>,
-    output: __S(835, __c52, 3) as any as S.Schema<ListEvaluationTypesResponse>,
+    input: __S(1040, __c65, 0) as any as S.Schema<ListEvaluationTypesRequest>,
+    output: __S(1043, __c65, 3) as any as S.Schema<ListEvaluationTypesResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -5108,8 +5877,8 @@ export const listLogs: API.PaginatedOperationMethod<
   LogsListResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(848, __c53, 0) as any as S.Schema<ListLogsRequest>,
-    output: __S(851, __c53, 3) as any as S.Schema<ListLogsResponse>,
+    input: __S(1056, __c66, 0) as any as S.Schema<ListLogsRequest>,
+    output: __S(1059, __c66, 3) as any as S.Schema<ListLogsResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -5127,6 +5896,42 @@ export const listLogs: API.PaginatedOperationMethod<
   cloudflarePaginate,
 ) as any;
 
+export type ListModelAliasesError = CloudflareOpError;
+/** Lists the model aliases configured on a gateway, sorted by name. */
+export const listModelAliases: API.OperationMethod<
+  ListModelAliasesRequest,
+  ListModelAliasesResponse,
+  ListModelAliasesError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1072, __c67, 0) as any as S.Schema<ListModelAliasesRequest>,
+  output: __S(1075, __c67, 3) as any as S.Schema<ListModelAliasesResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ListModelAliases",
+}));
+
+export type ListPoliciesError = CloudflareOpError;
+/** Lists the policies on a gateway, oldest first. */
+export const listPolicies: API.OperationMethod<
+  ListPoliciesRequest,
+  ListPoliciesResponse,
+  ListPoliciesError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1088, __c68, 0) as any as S.Schema<ListPoliciesRequest>,
+  output: __S(1092, __c68, 4) as any as S.Schema<ListPoliciesResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ListPolicies",
+}));
+
 export type ListProviderConfigsError = CloudflareOpError;
 /** Lists the provider keys stored for an AI Gateway. Responses show a masked preview of each key, never the key itself. */
 export const listProviderConfigs: API.PaginatedOperationMethod<
@@ -5137,8 +5942,8 @@ export const listProviderConfigs: API.PaginatedOperationMethod<
   ProviderConfigsListResultItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(864, __c54, 0) as any as S.Schema<ListProviderConfigsRequest>,
-    output: __S(867, __c54, 3) as any as S.Schema<ListProviderConfigsResponse>,
+    input: __S(1104, __c69, 0) as any as S.Schema<ListProviderConfigsRequest>,
+    output: __S(1107, __c69, 3) as any as S.Schema<ListProviderConfigsResponse>,
     errors: [],
     serviceErrors: CloudflareServiceErrors,
     protocol: CloudflarePaginatedProtocol,
@@ -5164,8 +5969,8 @@ export const listVersionsDynamicRouting: API.OperationMethod<
   ListVersionsDynamicRoutingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(880, __c55, 0) as any as S.Schema<ListVersionsDynamicRoutingRequest>,
-  output: __S(883, __c55, 3) as any as S.Schema<ListVersionsDynamicRoutingResponse>,
+  input: __S(1120, __c70, 0) as any as S.Schema<ListVersionsDynamicRoutingRequest>,
+  output: __S(1123, __c70, 3) as any as S.Schema<ListVersionsDynamicRoutingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -5182,8 +5987,8 @@ export const patchDynamicRouting: API.OperationMethod<
   PatchDynamicRoutingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(896, __c56, 0) as any as S.Schema<PatchDynamicRoutingRequest>,
-  output: __S(900, __c56, 4) as any as S.Schema<PatchDynamicRoutingResponse>,
+  input: __S(1136, __c71, 0) as any as S.Schema<PatchDynamicRoutingRequest>,
+  output: __S(1140, __c71, 4) as any as S.Schema<PatchDynamicRoutingResponse>,
   errors: [RouteNotFound, RouteAlreadyExists],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -5200,7 +6005,7 @@ export const patchLog: API.OperationMethod<
   PatchLogError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(914, __c57, 2) as any as S.Schema<PatchLogRequest>,
+  input: __S(1154, __c72, 2) as any as S.Schema<PatchLogRequest>,
   output: __S(128, __c8, 0) as any as S.Schema<PatchLogResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
@@ -5218,8 +6023,8 @@ export const requestLog: API.OperationMethod<
   RequestLogError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c58, 0) as any as S.Schema<RequestLogRequest>,
-  output: __S(512, __c32, 0) as any as S.Schema<RequestLogResponse>,
+  input: __S(1168, __c73, 0) as any as S.Schema<RequestLogRequest>,
+  output: __S(624, __c39, 0) as any as S.Schema<RequestLogResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -5236,8 +6041,8 @@ export const responseLog: API.OperationMethod<
   ResponseLogError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(944, __c59, 0) as any as S.Schema<ResponseLogRequest>,
-  output: __S(512, __c32, 0) as any as S.Schema<ResponseLogResponse>,
+  input: __S(1184, __c74, 0) as any as S.Schema<ResponseLogRequest>,
+  output: __S(624, __c39, 0) as any as S.Schema<ResponseLogResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -5254,8 +6059,8 @@ export const statusBillingTopup: API.OperationMethod<
   StatusBillingTopupError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(960, __c60, 0) as any as S.Schema<StatusBillingTopupRequest>,
-  output: __S(961, __c60, 1) as any as S.Schema<StatusBillingTopupResponse>,
+  input: __S(1200, __c75, 0) as any as S.Schema<StatusBillingTopupRequest>,
+  output: __S(1201, __c75, 1) as any as S.Schema<StatusBillingTopupResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -5272,8 +6077,8 @@ export const updateAiGateway: API.OperationMethod<
   UpdateAiGatewayError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(982, __c61, 6) as any as S.Schema<UpdateAiGatewayRequest>,
-  output: __S(984, __c61, 8) as any as S.Schema<UpdateAiGatewayResponse>,
+  input: __S(1222, __c76, 6) as any as S.Schema<UpdateAiGatewayRequest>,
+  output: __S(1224, __c76, 8) as any as S.Schema<UpdateAiGatewayResponse>,
   errors: [GatewayNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -5290,14 +6095,32 @@ export const updateDataset: API.OperationMethod<
   UpdateDatasetError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(996, __c62, 4) as any as S.Schema<UpdateDatasetRequest>,
-  output: __S(1001, __c62, 9) as any as S.Schema<UpdateDatasetResponse>,
+  input: __S(1236, __c77, 4) as any as S.Schema<UpdateDatasetRequest>,
+  output: __S(1241, __c77, 9) as any as S.Schema<UpdateDatasetResponse>,
   errors: [DatasetNotFound],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UpdateDataset",
+}));
+
+export type UpdateModelAliasError = CloudflareOpError;
+/** Replaces a model alias. Omitting `routing` clears any previously stored routing options. */
+export const updateModelAlias: API.OperationMethod<
+  UpdateModelAliasRequest,
+  UpdateModelAliasResponse,
+  UpdateModelAliasError,
+  CloudflareOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1248, __c78, 0) as any as S.Schema<UpdateModelAliasRequest>,
+  output: __S(368, __c23, 0) as any as S.Schema<UpdateModelAliasResponse>,
+  errors: [],
+  serviceErrors: CloudflareServiceErrors,
+  protocol: CloudflareProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "UpdateModelAlias",
 }));
 
 export type UsageHistoryBillingError = CloudflareOpError;
@@ -5308,8 +6131,8 @@ export const usageHistoryBilling: API.OperationMethod<
   UsageHistoryBillingError,
   CloudflareOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1008, __c63, 0) as any as S.Schema<UsageHistoryBillingRequest>,
-  output: __S(1011, __c63, 3) as any as S.Schema<UsageHistoryBillingResponse>,
+  input: __S(1264, __c79, 0) as any as S.Schema<UsageHistoryBillingRequest>,
+  output: __S(1267, __c79, 3) as any as S.Schema<UsageHistoryBillingResponse>,
   errors: [],
   serviceErrors: CloudflareServiceErrors,
   protocol: CloudflareProtocol,
@@ -6206,6 +7029,167 @@ function __c21(j: number): any {
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           gatewayId: S.String.pipe(T.Label("gateway_id")),
+          models: __S(385, __c24, 1),
+          name: S.String,
+          routing: S.optional(__S(386, __c24, 2)),
+        })
+          .pipe(
+            T.Http({
+              method: "POST",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "CreateModelAliasRequest" });
+  }
+}
+function __c22(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          model: S.String,
+          providers: S.optional(S.NullOr(__S(64, __c4, 0))),
+        }),
+      ).annotate({ identifier: "CreateModelAliasResponseModelsItem" });
+    case 1:
+      return S.Array(__S(352, __c22, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          algorithm: S.optional(S.NullOr(S.String)),
+          mode: S.optional(S.NullOr(S.String)),
+        }),
+      ).annotate({ identifier: "CreateModelAliasResponseRouting" });
+  }
+}
+function __c23(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          createdAt: S.Number.pipe(T.Body("created_at")),
+          gatewayId: S.String.pipe(T.Body("gateway_id")),
+          models: __S(353, __c22, 1),
+          name: S.String,
+          updatedAt: S.Number.pipe(T.Body("updated_at")),
+          routing: S.optional(S.NullOr(__S(354, __c22, 2))),
+        }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "CreateModelAliasResponse" });
+  }
+}
+function __c24(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          model: S.String,
+          providers: S.optional(__S(64, __c4, 0)),
+        }),
+      ).annotate({ identifier: "CreateModelAliasRequestModelsItem" });
+    case 1:
+      return S.Array(__S(384, __c24, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          algorithm: S.optional(S.String),
+          mode: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CreateModelAliasRequestRouting" });
+  }
+}
+function __c25(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases(
+          [
+            ["type"],
+            ["type", "except"],
+            ["amount", "technique", "type", "alerts", "period", "window"],
+          ],
+          { key: "type", values: ["no-limit", "block", "limit"] },
+        ),
+      );
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
+          action: __S(400, __c25, 0),
+          actor: S.String,
+          condition: S.String,
+          name: S.String,
+          resource: __S(416, __c26, 0),
+          enabled: S.optional(S.Boolean),
+        })
+          .pipe(
+            T.Http({
+              method: "POST",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "CreatePolicyRequest" });
+    case 2:
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases(
+          [
+            ["type"],
+            ["type", "except"],
+            ["amount", "technique", "type", "alerts", "period", "window"],
+          ],
+          { key: "type", values: ["no-limit", "block", "limit"] },
+        ),
+      );
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          action: __S(402, __c25, 2),
+          actor: S.String,
+          condition: S.String,
+          createdAt: S.String.pipe(T.Body("created_at")),
+          enabled: S.Boolean,
+          modifiedAt: S.String.pipe(T.Body("modified_at")),
+          name: S.String,
+          resource: __S(432, __c27, 0),
+        }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "CreatePolicyResponse" });
+  }
+}
+function __c26(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          models: S.optional(__S(64, __c4, 0)),
+          providers: S.optional(__S(64, __c4, 0)),
+        }),
+      ).annotate({ identifier: "CreatePolicyRequestResource" });
+  }
+}
+function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          models: S.optional(S.NullOr(__S(64, __c4, 0))),
+          providers: S.optional(S.NullOr(__S(64, __c4, 0))),
+        }),
+      ).annotate({ identifier: "CreatePolicyResponseResource" });
+  }
+}
+function __c28(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
           alias: S.String,
           defaultConfig: S.Boolean.pipe(T.Body("default_config")),
           providerSlug: S.String.pipe(T.Body("provider_slug")),
@@ -6241,7 +7225,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "CreateProviderConfigResponse" });
   }
 }
-function __c22(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -6258,14 +7242,14 @@ function __c22(j: number): any {
         ),
       );
     case 1:
-      return S.Array(__S(352, __c22, 0));
+      return S.Array(__S(464, __c29, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String.pipe(T.Label("account_id")),
           gatewayId: S.String.pipe(T.Label("gateway_id")),
           id: S.String.pipe(T.Label()),
-          elements: __S(353, __c22, 1),
+          elements: __S(465, __c29, 1),
         })
           .pipe(
             T.Http({
@@ -6291,13 +7275,13 @@ function __c22(j: number): any {
         ),
       );
     case 4:
-      return S.Array(__S(355, __c22, 3));
+      return S.Array(__S(467, __c29, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
-          elements: __S(356, __c22, 4),
+          elements: __S(468, __c29, 4),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -6306,7 +7290,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "CreateVersionDynamicRoutingResponse" });
   }
 }
-function __c23(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6344,14 +7328,14 @@ function __c23(j: number): any {
         S.Struct({
           balance: S.Number,
           hasDefaultPaymentMethod: S.Boolean.pipe(T.Body("has_default_payment_method")),
-          paymentMethod: __S(369, __c23, 1).pipe(T.Body("payment_method")),
-          topupConfig: __S(370, __c23, 2).pipe(T.Body("topup_config")),
+          paymentMethod: __S(481, __c30, 1).pipe(T.Body("payment_method")),
+          topupConfig: __S(482, __c30, 2).pipe(T.Body("topup_config")),
           firstTopupSuccess: S.optional(S.NullOr(S.Boolean).pipe(T.Body("first_topup_success"))),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "CreditBalanceBillingResponse" });
   }
 }
-function __c24(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6389,7 +7373,7 @@ function __c24(j: number): any {
           rateLimitingLimit: S.Number.pipe(T.Body("rate_limiting_limit")),
           authentication: S.optional(S.NullOr(S.Boolean)),
           byokOnly: S.optional(S.NullOr(S.Boolean).pipe(T.Body("byok_only"))),
-          dlp: S.optional(S.NullOr(__S(385, __c24, 1))),
+          dlp: S.optional(S.NullOr(__S(497, __c31, 1))),
           fedrampLevel: S.optional(S.NullOr(S.String).pipe(T.Body("fedramp_level"))),
           fedrampMode: S.optional(S.NullOr(S.String).pipe(T.Body("fedramp_mode"))),
           guardrails: S.optional(S.NullOr(__S(85, __c5, 5))),
@@ -6422,7 +7406,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "DeleteAiGatewayResponse" });
   }
 }
-function __c25(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6440,7 +7424,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "DeleteBillingSpendingLimitRequest" });
   }
 }
-function __c26(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6458,7 +7442,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "DeleteBillingTopupConfigRequest" });
   }
 }
-function __c27(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6477,7 +7461,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "DeleteCustomProviderRequest" });
   }
 }
-function __c28(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6498,24 +7482,24 @@ function __c28(j: number): any {
     case 1:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], [], []]));
     case 2:
-      return S.Array(__S(449, __c28, 1));
+      return S.Array(__S(561, __c35, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
           operator: S.String,
-          value: __S(450, __c28, 2),
+          value: __S(562, __c35, 2),
         }),
       ).annotate({ identifier: "DatasetsDeleteResponseFiltersItem" });
     case 4:
-      return S.Array(__S(451, __c28, 3));
+      return S.Array(__S(563, __c35, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
           enable: S.Boolean,
-          filters: __S(452, __c28, 4),
+          filters: __S(564, __c35, 4),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -6523,7 +7507,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "DeleteDatasetResponse" });
   }
 }
-function __c29(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6556,13 +7540,13 @@ function __c29(j: number): any {
         ),
       );
     case 2:
-      return S.Array(__S(465, __c29, 1));
+      return S.Array(__S(577, __c36, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
-          elements: __S(466, __c29, 2),
+          elements: __S(578, __c36, 2),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -6570,7 +7554,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "DeleteDynamicRoutingResponse" });
   }
 }
-function __c30(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6591,17 +7575,17 @@ function __c30(j: number): any {
     case 1:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], [], []]));
     case 2:
-      return S.Array(__S(481, __c30, 1));
+      return S.Array(__S(593, __c37, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
           operator: S.String,
-          value: __S(482, __c30, 2),
+          value: __S(594, __c37, 2),
         }),
       ).annotate({ identifier: "EvaluationsDeleteResponseDatasetsItemFiltersItem" });
     case 4:
-      return S.Array(__S(483, __c30, 3));
+      return S.Array(__S(595, __c37, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -6610,20 +7594,20 @@ function __c30(j: number): any {
           accountTag: S.String.pipe(T.Body("account_tag")),
           createdAt: S.String.pipe(T.Body("created_at")),
           enable: S.Boolean,
-          filters: __S(484, __c30, 4),
+          filters: __S(596, __c37, 4),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
         }),
       ).annotate({ identifier: "EvaluationsDeleteResponseDatasetsItem" });
     case 6:
-      return S.Array(__S(485, __c30, 5));
+      return S.Array(__S(597, __c37, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
-          datasets: __S(486, __c30, 6),
+          datasets: __S(598, __c37, 6),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -6634,7 +7618,7 @@ function __c30(j: number): any {
       ).annotate({ identifier: "DeleteEvaluationResponse" });
   }
 }
-function __c31(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6657,7 +7641,7 @@ function __c31(j: number): any {
       ).annotate({ identifier: "DeleteLogRequest" });
   }
 }
-function __c32(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({}).pipe(T.KeyDictionary(KEY_DICTIONARY))).annotate({
@@ -6665,7 +7649,53 @@ function __c32(j: number): any {
       });
   }
 }
-function __c33(j: number): any {
+function __c40(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
+          id: S.String.pipe(T.Label()),
+        })
+          .pipe(
+            T.Http({
+              method: "DELETE",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases/{id}",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "DeleteModelAliasRequest" });
+  }
+}
+function __c41(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
+          id: S.String.pipe(T.Label()),
+        })
+          .pipe(
+            T.Http({
+              method: "DELETE",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "DeletePolicyRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+        }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "DeletePolicyResponse" });
+  }
+}
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6685,7 +7715,69 @@ function __c33(j: number): any {
       ).annotate({ identifier: "DeleteProviderConfigRequest" });
   }
 }
-function __c34(j: number): any {
+function __c43(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases(
+          [
+            ["type"],
+            ["type", "except"],
+            ["amount", "technique", "type", "alerts", "period", "window"],
+          ],
+          { key: "type", values: ["no-limit", "block", "limit"] },
+        ),
+      );
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
+          id: S.String.pipe(T.Label()),
+          action: S.optional(__S(688, __c43, 0)),
+          actor: S.optional(S.String),
+          condition: S.optional(S.String),
+          enabled: S.optional(S.Boolean),
+          name: S.optional(S.String),
+          resource: S.optional(__S(416, __c26, 0)),
+        })
+          .pipe(
+            T.Http({
+              method: "PATCH",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "EditPolicyRequest" });
+    case 2:
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases(
+          [
+            ["type"],
+            ["type", "except"],
+            ["amount", "technique", "type", "alerts", "period", "window"],
+          ],
+          { key: "type", values: ["no-limit", "block", "limit"] },
+        ),
+      );
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          action: __S(690, __c43, 2),
+          actor: S.String,
+          condition: S.String,
+          createdAt: S.String.pipe(T.Body("created_at")),
+          enabled: S.Boolean,
+          modifiedAt: S.String.pipe(T.Body("modified_at")),
+          name: S.String,
+          resource: __S(432, __c27, 0),
+        }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "EditPolicyResponse" });
+  }
+}
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6723,7 +7815,7 @@ function __c34(j: number): any {
           rateLimitingLimit: S.Number.pipe(T.Body("rate_limiting_limit")),
           authentication: S.optional(S.NullOr(S.Boolean)),
           byokOnly: S.optional(S.NullOr(S.Boolean).pipe(T.Body("byok_only"))),
-          dlp: S.optional(S.NullOr(__S(545, __c34, 1))),
+          dlp: S.optional(S.NullOr(__S(705, __c44, 1))),
           fedrampLevel: S.optional(S.NullOr(S.String).pipe(T.Body("fedramp_level"))),
           fedrampMode: S.optional(S.NullOr(S.String).pipe(T.Body("fedramp_mode"))),
           guardrails: S.optional(S.NullOr(__S(85, __c5, 5))),
@@ -6756,7 +7848,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "GetAiGatewayResponse" });
   }
 }
-function __c35(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6783,13 +7875,13 @@ function __c35(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          config: __S(561, __c35, 1),
+          config: __S(721, __c45, 1),
           enabled: S.Boolean,
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "GetBillingSpendingLimitResponse" });
   }
 }
-function __c36(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6817,7 +7909,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "GetBillingTopupConfigResponse" });
   }
 }
-function __c37(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6836,7 +7928,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "GetCustomProviderRequest" });
   }
 }
-function __c38(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6857,24 +7949,24 @@ function __c38(j: number): any {
     case 1:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], [], []]));
     case 2:
-      return S.Array(__S(609, __c38, 1));
+      return S.Array(__S(769, __c48, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
           operator: S.String,
-          value: __S(610, __c38, 2),
+          value: __S(770, __c48, 2),
         }),
       ).annotate({ identifier: "DatasetsGetResponseFiltersItem" });
     case 4:
-      return S.Array(__S(611, __c38, 3));
+      return S.Array(__S(771, __c48, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
           enable: S.Boolean,
-          filters: __S(612, __c38, 4),
+          filters: __S(772, __c48, 4),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -6882,7 +7974,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "GetDatasetResponse" });
   }
 }
-function __c39(j: number): any {
+function __c49(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6915,14 +8007,14 @@ function __c39(j: number): any {
         ),
       );
     case 2:
-      return S.Array(__S(625, __c39, 1));
+      return S.Array(__S(785, __c49, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
           deployment: __S(272, __c17, 0),
-          elements: __S(626, __c39, 2),
+          elements: __S(786, __c49, 2),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -6931,7 +8023,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "GetDynamicRoutingResponse" });
   }
 }
-function __c40(j: number): any {
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6952,17 +8044,17 @@ function __c40(j: number): any {
     case 1:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], [], []]));
     case 2:
-      return S.Array(__S(641, __c40, 1));
+      return S.Array(__S(801, __c50, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
           operator: S.String,
-          value: __S(642, __c40, 2),
+          value: __S(802, __c50, 2),
         }),
       ).annotate({ identifier: "EvaluationsGetResponseDatasetsItemFiltersItem" });
     case 4:
-      return S.Array(__S(643, __c40, 3));
+      return S.Array(__S(803, __c50, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -6971,20 +8063,20 @@ function __c40(j: number): any {
           accountTag: S.String.pipe(T.Body("account_tag")),
           createdAt: S.String.pipe(T.Body("created_at")),
           enable: S.Boolean,
-          filters: __S(644, __c40, 4),
+          filters: __S(804, __c50, 4),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
         }),
       ).annotate({ identifier: "EvaluationsGetResponseDatasetsItem" });
     case 6:
-      return S.Array(__S(645, __c40, 5));
+      return S.Array(__S(805, __c50, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
-          datasets: __S(646, __c40, 6),
+          datasets: __S(806, __c50, 6),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -6995,7 +8087,7 @@ function __c40(j: number): any {
       ).annotate({ identifier: "GetEvaluationResponse" });
   }
 }
-function __c41(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7050,7 +8142,116 @@ function __c41(j: number): any {
       ).annotate({ identifier: "GetLogResponse" });
   }
 }
-function __c42(j: number): any {
+function __c52(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
+          id: S.String.pipe(T.Label()),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases/{id}",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "GetModelAliasRequest" });
+  }
+}
+function __c53(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
+          id: S.String.pipe(T.Label()),
+          end: S.optional(S.String.pipe(T.Query())),
+          start: S.optional(S.String.pipe(T.Query())),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}/usage",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "GetPoliciesUsageRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          cost: S.Number,
+          requests: S.Number,
+          value: S.String,
+        }),
+      ).annotate({ identifier: "GetPoliciesUsageResponseUsageByDimensionValueItem" });
+    case 2:
+      return S.Array(__S(849, __c53, 1));
+    case 3:
+      return S.Record(S.String, __S(850, __c53, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          end: S.String,
+          start: S.String,
+          totalCost: S.Number.pipe(T.Body("total_cost")),
+          totalRequests: S.Number.pipe(T.Body("total_requests")),
+          usageByDimension: __S(851, __c53, 3).pipe(T.Body("usage_by_dimension")),
+        }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "GetPoliciesUsageResponse" });
+  }
+}
+function __c54(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
+          id: S.String.pipe(T.Label()),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies/{id}",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "GetPolicyRequest" });
+    case 1:
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases(
+          [
+            ["type"],
+            ["type", "except"],
+            ["amount", "technique", "type", "alerts", "period", "window"],
+          ],
+          { key: "type", values: ["no-limit", "block", "limit"] },
+        ),
+      );
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          action: __S(865, __c54, 1),
+          actor: S.String,
+          condition: S.String,
+          createdAt: S.String.pipe(T.Body("created_at")),
+          enabled: S.Boolean,
+          modifiedAt: S.String.pipe(T.Body("modified_at")),
+          name: S.String,
+          resource: __S(432, __c27, 0),
+        }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "GetPolicyResponse" });
+  }
+}
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7074,7 +8275,7 @@ function __c42(j: number): any {
       ).annotate({ identifier: "GetUrlResponse" });
   }
 }
-function __c43(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7108,7 +8309,7 @@ function __c43(j: number): any {
         ),
       );
     case 2:
-      return S.Array(__S(689, __c43, 1));
+      return S.Array(__S(897, __c56, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -7116,7 +8317,7 @@ function __c43(j: number): any {
           active: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
           data: __S(257, __c16, 1),
-          elements: __S(690, __c43, 2),
+          elements: __S(898, __c56, 2),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -7126,7 +8327,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "GetVersionDynamicRoutingResponse" });
   }
 }
-function __c44(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7163,7 +8364,7 @@ function __c44(j: number): any {
         }),
       ).annotate({ identifier: "BillingInvoiceHistoryResponseInvoicesItem" });
     case 2:
-      return S.Array(__S(705, __c44, 1));
+      return S.Array(__S(913, __c57, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -7176,13 +8377,13 @@ function __c44(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          invoices: __S(706, __c44, 2),
-          pagination: __S(707, __c44, 3),
+          invoices: __S(914, __c57, 2),
+          pagination: __S(915, __c57, 3),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "InvoiceHistoryBillingResponse" });
   }
 }
-function __c45(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7225,23 +8426,23 @@ function __c45(j: number): any {
         identifier: "BillingInvoicePreviewResponseInvoiceLinesItemPretaxCreditAmountsItem",
       });
     case 4:
-      return S.Array(__S(723, __c45, 3));
+      return S.Array(__S(931, __c58, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           amount: S.Number,
           currency: S.String,
           description: S.String,
-          period: __S(721, __c45, 1),
-          pricing: __S(722, __c45, 2),
+          period: __S(929, __c58, 1),
+          pricing: __S(930, __c58, 2),
           quantity: S.Number,
           pretaxCreditAmounts: S.optional(
-            S.NullOr(__S(724, __c45, 4)).pipe(T.Body("pretax_credit_amounts")),
+            S.NullOr(__S(932, __c58, 4)).pipe(T.Body("pretax_credit_amounts")),
           ),
         }),
       ).annotate({ identifier: "BillingInvoicePreviewResponseInvoiceLinesItem" });
     case 6:
-      return S.Array(__S(725, __c45, 5));
+      return S.Array(__S(933, __c58, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -7250,7 +8451,7 @@ function __c45(j: number): any {
           amountPaid: S.Number.pipe(T.Body("amount_paid")),
           amountRemaining: S.Number.pipe(T.Body("amount_remaining")),
           currency: S.String,
-          invoiceLines: __S(726, __c45, 6).pipe(T.Body("invoice_lines")),
+          invoiceLines: __S(934, __c58, 6).pipe(T.Body("invoice_lines")),
           periodEnd: S.Number.pipe(T.Body("period_end")),
           periodStart: S.Number.pipe(T.Body("period_start")),
           status: S.String,
@@ -7258,7 +8459,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "InvoicePreviewBillingResponse" });
   }
 }
-function __c46(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7294,7 +8495,7 @@ function __c46(j: number): any {
           rateLimitingLimit: S.Number.pipe(T.Body("rate_limiting_limit")),
           authentication: S.optional(S.NullOr(S.Boolean)),
           byokOnly: S.optional(S.NullOr(S.Boolean).pipe(T.Body("byok_only"))),
-          dlp: S.optional(S.NullOr(__S(737, __c46, 1))),
+          dlp: S.optional(S.NullOr(__S(945, __c59, 1))),
           fedrampLevel: S.optional(S.NullOr(S.String).pipe(T.Body("fedramp_level"))),
           fedrampMode: S.optional(S.NullOr(S.String).pipe(T.Body("fedramp_mode"))),
           guardrails: S.optional(S.NullOr(__S(85, __c5, 5))),
@@ -7326,17 +8527,17 @@ function __c46(j: number): any {
         }),
       ).annotate({ identifier: "ListResultItem" });
     case 3:
-      return S.Array(__S(738, __c46, 2));
+      return S.Array(__S(946, __c59, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          result: __S(739, __c46, 3).pipe(T.EnvelopePayload()),
+          result: __S(947, __c59, 3).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListAiGatewaysResponse" });
   }
 }
-function __c47(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7378,17 +8579,17 @@ function __c47(j: number): any {
         }),
       ).annotate({ identifier: "CustomProvidersListResultItem" });
     case 2:
-      return S.Array(__S(753, __c47, 1));
+      return S.Array(__S(961, __c60, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          result: __S(754, __c47, 2).pipe(T.EnvelopePayload()),
+          result: __S(962, __c60, 2).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListCustomProvidersResponse" });
   }
 }
-function __c48(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7413,41 +8614,41 @@ function __c48(j: number): any {
     case 1:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], [], []]));
     case 2:
-      return S.Array(__S(769, __c48, 1));
+      return S.Array(__S(977, __c61, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
           operator: S.String,
-          value: __S(770, __c48, 2),
+          value: __S(978, __c61, 2),
         }),
       ).annotate({ identifier: "DatasetsListResultItemFiltersItem" });
     case 4:
-      return S.Array(__S(771, __c48, 3));
+      return S.Array(__S(979, __c61, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
           enable: S.Boolean,
-          filters: __S(772, __c48, 4),
+          filters: __S(980, __c61, 4),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
         }),
       ).annotate({ identifier: "DatasetsListResultItem" });
     case 6:
-      return S.Array(__S(773, __c48, 5));
+      return S.Array(__S(981, __c61, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          result: __S(774, __c48, 6).pipe(T.EnvelopePayload()),
+          result: __S(982, __c61, 6).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListDatasetsResponse" });
   }
 }
-function __c49(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7472,7 +8673,7 @@ function __c49(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          deployments: __S(785, __c49, 1),
+          deployments: __S(993, __c62, 1),
           orderBy: S.String.pipe(T.Body("order_by")),
           orderByDirection: S.String.pipe(T.Body("order_by_direction")),
           page: S.Number,
@@ -7482,12 +8683,12 @@ function __c49(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(786, __c49, 2),
+          data: __S(994, __c62, 2),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListDeploymentsDynamicRoutingResponse" });
   }
 }
-function __c50(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7521,7 +8722,7 @@ function __c50(j: number): any {
         ),
       );
     case 2:
-      return S.Array(__S(801, __c50, 1));
+      return S.Array(__S(1009, __c63, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -7529,7 +8730,7 @@ function __c50(j: number): any {
           accountTag: S.String.pipe(T.Body("account_tag")),
           createdAt: S.String.pipe(T.Body("created_at")),
           deployment: __S(272, __c17, 0),
-          elements: __S(802, __c50, 2),
+          elements: __S(1010, __c63, 2),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -7537,7 +8738,7 @@ function __c50(j: number): any {
         }),
       ).annotate({ identifier: "DynamicRoutingListResponseDataRoutesItem" });
     case 4:
-      return S.Array(__S(803, __c50, 3));
+      return S.Array(__S(1011, __c63, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -7545,18 +8746,18 @@ function __c50(j: number): any {
           orderByDirection: S.String.pipe(T.Body("order_by_direction")),
           page: S.Number,
           perPage: S.Number.pipe(T.Body("per_page")),
-          routes: __S(804, __c50, 4),
+          routes: __S(1012, __c63, 4),
         }),
       ).annotate({ identifier: "DynamicRoutingListResponseData" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          data: __S(805, __c50, 5),
+          data: __S(1013, __c63, 5),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListDynamicRoutingsResponse" });
   }
 }
-function __c51(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7581,17 +8782,17 @@ function __c51(j: number): any {
     case 1:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], [], []]));
     case 2:
-      return S.Array(__S(817, __c51, 1));
+      return S.Array(__S(1025, __c64, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
           operator: S.String,
-          value: __S(818, __c51, 2),
+          value: __S(1026, __c64, 2),
         }),
       ).annotate({ identifier: "EvaluationsListResultItemDatasetsItemFiltersItem" });
     case 4:
-      return S.Array(__S(819, __c51, 3));
+      return S.Array(__S(1027, __c64, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -7600,20 +8801,20 @@ function __c51(j: number): any {
           accountTag: S.String.pipe(T.Body("account_tag")),
           createdAt: S.String.pipe(T.Body("created_at")),
           enable: S.Boolean,
-          filters: __S(820, __c51, 4),
+          filters: __S(1028, __c64, 4),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
         }),
       ).annotate({ identifier: "EvaluationsListResultItemDatasetsItem" });
     case 6:
-      return S.Array(__S(821, __c51, 5));
+      return S.Array(__S(1029, __c64, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
-          datasets: __S(822, __c51, 6),
+          datasets: __S(1030, __c64, 6),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -7623,17 +8824,17 @@ function __c51(j: number): any {
         }),
       ).annotate({ identifier: "EvaluationsListResultItem" });
     case 8:
-      return S.Array(__S(823, __c51, 7));
+      return S.Array(__S(1031, __c64, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          result: __S(824, __c51, 8).pipe(T.EnvelopePayload()),
+          result: __S(1032, __c64, 8).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListEvaluationsResponse" });
   }
 }
-function __c52(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7667,17 +8868,17 @@ function __c52(j: number): any {
         }),
       ).annotate({ identifier: "EvaluationTypesListResultItem" });
     case 2:
-      return S.Array(__S(833, __c52, 1));
+      return S.Array(__S(1041, __c65, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          result: __S(834, __c52, 2).pipe(T.EnvelopePayload()),
+          result: __S(1042, __c65, 2).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListEvaluationTypesResponse" });
   }
 }
-function __c53(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7748,17 +8949,108 @@ function __c53(j: number): any {
         }),
       ).annotate({ identifier: "LogsListResultItem" });
     case 2:
-      return S.Array(__S(849, __c53, 1));
+      return S.Array(__S(1057, __c66, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          result: __S(850, __c53, 2).pipe(T.EnvelopePayload()),
+          result: __S(1058, __c66, 2).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListLogsResponse" });
   }
 }
-function __c54(j: number): any {
+function __c67(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
+          page: S.optional(S.Number.pipe(T.Query())),
+          perPage: S.optional(S.Number.pipe(T.Query("per_page"))),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "ListModelAliasesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          createdAt: S.Number.pipe(T.Body("created_at")),
+          gatewayId: S.String.pipe(T.Body("gateway_id")),
+          models: __S(353, __c22, 1),
+          name: S.String,
+          updatedAt: S.Number.pipe(T.Body("updated_at")),
+          routing: S.optional(S.NullOr(__S(354, __c22, 2))),
+        }),
+      ).annotate({ identifier: "ListModelAliasesResultItem" });
+    case 2:
+      return S.Array(__S(1073, __c67, 1));
+    case 3:
+      return S.suspend(() =>
+        __S(1074, __c67, 2).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "ListModelAliasesResponse" });
+  }
+}
+function __c68(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
+          page: S.optional(S.Number.pipe(T.Query())),
+          perPage: S.optional(S.Number.pipe(T.Query("per_page"))),
+        })
+          .pipe(
+            T.Http({
+              method: "GET",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/policies",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "ListPoliciesRequest" });
+    case 1:
+      return S.Unknown.pipe(
+        /*@__PURE__*/ T.UnionCases(
+          [
+            ["type"],
+            ["type", "except"],
+            ["amount", "technique", "type", "alerts", "period", "window"],
+          ],
+          { key: "type", values: ["no-limit", "block", "limit"] },
+        ),
+      );
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          action: __S(1089, __c68, 1),
+          actor: S.String,
+          condition: S.String,
+          createdAt: S.String.pipe(T.Body("created_at")),
+          enabled: S.Boolean,
+          modifiedAt: S.String.pipe(T.Body("modified_at")),
+          name: S.String,
+          resource: __S(432, __c27, 0),
+        }),
+      ).annotate({ identifier: "ListPoliciesResultItem" });
+    case 3:
+      return S.Array(__S(1090, __c68, 2));
+    case 4:
+      return S.suspend(() =>
+        __S(1091, __c68, 3).pipe(T.EnvelopePayloadRoot(), T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "ListPoliciesResponse" });
+  }
+}
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7794,17 +9086,17 @@ function __c54(j: number): any {
         }),
       ).annotate({ identifier: "ProviderConfigsListResultItem" });
     case 2:
-      return S.Array(__S(865, __c54, 1));
+      return S.Array(__S(1105, __c69, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          result: __S(866, __c54, 2).pipe(T.EnvelopePayload()),
+          result: __S(1106, __c69, 2).pipe(T.EnvelopePayload()),
           resultInfo: S.optional(S.NullOr(ResultInfo).pipe(T.ResultInfo())),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListProviderConfigsResponse" });
   }
 }
-function __c55(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7833,18 +9125,18 @@ function __c55(j: number): any {
           orderByDirection: S.String.pipe(T.Body("order_by_direction")),
           page: S.Number,
           perPage: S.Number.pipe(T.Body("per_page")),
-          versions: __S(881, __c55, 1),
+          versions: __S(1121, __c70, 1),
         }),
       ).annotate({ identifier: "DynamicRoutingListVersionsResponseData" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(882, __c55, 2),
+          data: __S(1122, __c70, 2),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "ListVersionsDynamicRoutingResponse" });
   }
 }
-function __c56(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7878,7 +9170,7 @@ function __c56(j: number): any {
         ),
       );
     case 2:
-      return S.Array(__S(897, __c56, 1));
+      return S.Array(__S(1137, __c71, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -7886,7 +9178,7 @@ function __c56(j: number): any {
           accountTag: S.String.pipe(T.Body("account_tag")),
           createdAt: S.String.pipe(T.Body("created_at")),
           deployment: __S(272, __c17, 0),
-          elements: __S(898, __c56, 2),
+          elements: __S(1138, __c71, 2),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -7896,17 +9188,17 @@ function __c56(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          route: __S(899, __c56, 3),
+          route: __S(1139, __c71, 3),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "PatchDynamicRoutingResponse" });
   }
 }
-function __c57(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], [], []]));
     case 1:
-      return S.Record(S.String, __S(912, __c57, 0));
+      return S.Record(S.String, __S(1152, __c72, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -7914,7 +9206,7 @@ function __c57(j: number): any {
           gatewayId: S.String.pipe(T.Label("gateway_id")),
           id: S.String.pipe(T.Label()),
           feedback: S.optional(S.Number),
-          metadata: S.optional(__S(913, __c57, 1)),
+          metadata: S.optional(__S(1153, __c72, 1)),
           score: S.optional(S.Number),
         })
           .pipe(
@@ -7928,7 +9220,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "PatchLogRequest" });
   }
 }
-function __c58(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7948,7 +9240,7 @@ function __c58(j: number): any {
       ).annotate({ identifier: "RequestLogRequest" });
   }
 }
-function __c59(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7968,7 +9260,7 @@ function __c59(j: number): any {
       ).annotate({ identifier: "ResponseLogRequest" });
   }
 }
-function __c60(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7994,7 +9286,7 @@ function __c60(j: number): any {
       ).annotate({ identifier: "StatusBillingTopupResponse" });
   }
 }
-function __c61(j: number): any {
+function __c76(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(
@@ -8013,7 +9305,7 @@ function __c61(j: number): any {
         }),
       ).annotate({ identifier: "UpdateRequestOtelItem" });
     case 2:
-      return S.Array(__S(977, __c61, 1));
+      return S.Array(__S(1217, __c76, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -8029,12 +9321,12 @@ function __c61(j: number): any {
         }),
       ).annotate({ identifier: "UpdateRequestSpendLimitsRulesItem" });
     case 4:
-      return S.Array(__S(979, __c61, 3));
+      return S.Array(__S(1219, __c76, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           enabled: S.optional(S.Boolean),
-          rules: S.optional(__S(980, __c61, 4)),
+          rules: S.optional(__S(1220, __c76, 4)),
         }),
       ).annotate({ identifier: "UpdateRequestSpendLimits" });
     case 6:
@@ -8049,7 +9341,7 @@ function __c61(j: number): any {
           rateLimitingLimit: S.NullOr(S.Number).pipe(T.Body("rate_limiting_limit")),
           authentication: S.optional(S.Boolean),
           byokOnly: S.optional(S.Boolean.pipe(T.Body("byok_only"))),
-          dlp: S.optional(__S(976, __c61, 0)),
+          dlp: S.optional(__S(1216, __c76, 0)),
           guardrails: S.optional(__S(97, __c6, 1)),
           logClassification: S.optional(S.Boolean.pipe(T.Body("log_classification"))),
           logManagement: S.optional(S.Number.pipe(T.Body("log_management"))),
@@ -8057,12 +9349,12 @@ function __c61(j: number): any {
           logpush: S.optional(S.Boolean),
           logpushPublicKey: S.optional(S.String.pipe(T.Body("logpush_public_key"))),
           multiproviderEnabled: S.optional(S.Boolean.pipe(T.Body("multiprovider_enabled"))),
-          otel: S.optional(__S(978, __c61, 2)),
+          otel: S.optional(__S(1218, __c76, 2)),
           rateLimitingTechnique: S.optional(S.String.pipe(T.Body("rate_limiting_technique"))),
           retryBackoff: S.optional(S.String.pipe(T.Body("retry_backoff"))),
           retryDelay: S.optional(S.Number.pipe(T.Body("retry_delay"))),
           retryMaxAttempts: S.optional(S.Number.pipe(T.Body("retry_max_attempts"))),
-          spendLimits: S.optional(__S(981, __c61, 5).pipe(T.Body("spend_limits"))),
+          spendLimits: S.optional(__S(1221, __c76, 5).pipe(T.Body("spend_limits"))),
           storeId: S.optional(S.String.pipe(T.Body("store_id"))),
           stripe: S.optional(__S(83, __c5, 3)),
           workersAiBillingMode: S.optional(S.String.pipe(T.Body("workers_ai_billing_mode"))),
@@ -8098,7 +9390,7 @@ function __c61(j: number): any {
           rateLimitingLimit: S.Number.pipe(T.Body("rate_limiting_limit")),
           authentication: S.optional(S.NullOr(S.Boolean)),
           byokOnly: S.optional(S.NullOr(S.Boolean).pipe(T.Body("byok_only"))),
-          dlp: S.optional(S.NullOr(__S(983, __c61, 7))),
+          dlp: S.optional(S.NullOr(__S(1223, __c76, 7))),
           fedrampLevel: S.optional(S.NullOr(S.String).pipe(T.Body("fedramp_level"))),
           fedrampMode: S.optional(S.NullOr(S.String).pipe(T.Body("fedramp_mode"))),
           guardrails: S.optional(S.NullOr(__S(85, __c5, 5))),
@@ -8131,22 +9423,22 @@ function __c61(j: number): any {
       ).annotate({ identifier: "UpdateAiGatewayResponse" });
   }
 }
-function __c62(j: number): any {
+function __c77(j: number): any {
   switch (j) {
     case 0:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], [], []]));
     case 1:
-      return S.Array(__S(992, __c62, 0));
+      return S.Array(__S(1232, __c77, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
           operator: S.String,
-          value: __S(993, __c62, 1),
+          value: __S(1233, __c77, 1),
         }),
       ).annotate({ identifier: "DatasetsUpdateRequestFiltersItem" });
     case 3:
-      return S.Array(__S(994, __c62, 2));
+      return S.Array(__S(1234, __c77, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -8154,7 +9446,7 @@ function __c62(j: number): any {
           gatewayId: S.String.pipe(T.Label("gateway_id")),
           id: S.String.pipe(T.Label()),
           enable: S.Boolean,
-          filters: __S(995, __c62, 3),
+          filters: __S(1235, __c77, 3),
           name: S.String,
         })
           .pipe(
@@ -8169,24 +9461,24 @@ function __c62(j: number): any {
     case 5:
       return S.Unknown.pipe(/*@__PURE__*/ T.UnionCases([[], [], []]));
     case 6:
-      return S.Array(__S(997, __c62, 5));
+      return S.Array(__S(1237, __c77, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
           operator: S.String,
-          value: __S(998, __c62, 6),
+          value: __S(1238, __c77, 6),
         }),
       ).annotate({ identifier: "DatasetsUpdateResponseFiltersItem" });
     case 8:
-      return S.Array(__S(999, __c62, 7));
+      return S.Array(__S(1239, __c77, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           createdAt: S.String.pipe(T.Body("created_at")),
           enable: S.Boolean,
-          filters: __S(1000, __c62, 8),
+          filters: __S(1240, __c77, 8),
           gatewayId: S.String.pipe(T.Body("gateway_id")),
           modifiedAt: S.String.pipe(T.Body("modified_at")),
           name: S.String,
@@ -8194,7 +9486,30 @@ function __c62(j: number): any {
       ).annotate({ identifier: "UpdateDatasetResponse" });
   }
 }
-function __c63(j: number): any {
+function __c78(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          accountId: S.String.pipe(T.Label("account_id")),
+          gatewayId: S.String.pipe(T.Label("gateway_id")),
+          id: S.String.pipe(T.Label()),
+          models: __S(385, __c24, 1),
+          name: S.String,
+          routing: S.optional(__S(386, __c24, 2)),
+        })
+          .pipe(
+            T.Http({
+              method: "PUT",
+              uri: "/accounts/{account_id}/ai-gateway/gateways/{gateway_id}/model_aliases/{id}",
+              code: 200,
+            }),
+          )
+          .pipe(T.KeyDictionary(KEY_DICTIONARY)),
+      ).annotate({ identifier: "UpdateModelAliasRequest" });
+  }
+}
+function __c79(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8223,11 +9538,11 @@ function __c63(j: number): any {
         }),
       ).annotate({ identifier: "BillingUsageHistoryResponseHistoryItem" });
     case 2:
-      return S.Array(__S(1009, __c63, 1));
+      return S.Array(__S(1265, __c79, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          history: __S(1010, __c63, 2),
+          history: __S(1266, __c79, 2),
         }).pipe(T.KeyDictionary(KEY_DICTIONARY)),
       ).annotate({ identifier: "UsageHistoryBillingResponse" });
   }

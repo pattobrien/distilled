@@ -53,12 +53,13 @@ const OTHER_TYPES: Record<string, { file: string; name: string; kind: "union" | 
   aws: { file: "errors.ts", name: "CommonErrors", kind: "union" },
   s3: { file: "errors.ts", name: "CommonErrors", kind: "union" },
   "expo-eas": { file: "credentials.ts", name: "Credentials", kind: "service" },
+  hashnode: { file: "credentials.ts", name: "Credentials", kind: "service" },
   linear: { file: "credentials.ts", name: "Credentials", kind: "service" },
   railway: { file: "credentials.ts", name: "Credentials", kind: "service" },
 };
 
 /** Packages that are not SDKs. */
-const NOT_SDKS = new Set(["aws4signer", "core", "dev", "vite-configs"]);
+const NOT_SDKS = new Set(["aws4signer", "core", "dev", "upload", "vite-configs"]);
 
 interface Probe {
   readonly pkg: string;

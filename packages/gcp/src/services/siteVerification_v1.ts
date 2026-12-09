@@ -107,16 +107,16 @@ export interface DeleteWebResourceRequest {
 }
 export interface DeleteWebResourceResponse {}
 export interface SiteVerificationWebResourceGettokenRequestSite {
-  /** The site identifier. If the type is set to SITE, the identifier is a URL. If the type is set to INET_DOMAIN, the site identifier is a domain name. */
-  identifier?: string | undefined;
   /** The type of resource to be verified. Can be SITE or INET_DOMAIN (domain name). */
   type?: string | undefined;
+  /** The site identifier. If the type is set to SITE, the identifier is a URL. If the type is set to INET_DOMAIN, the site identifier is a domain name. */
+  identifier?: string | undefined;
 }
 export interface SiteVerificationWebResourceGettokenRequest {
-  /** The verification method that will be used to verify this site. For sites, 'FILE' or 'META' methods may be used. For domains, only 'DNS' may be used. */
-  verificationMethod?: string | undefined;
   /** The site for which a verification token will be generated. */
   site?: SiteVerificationWebResourceGettokenRequestSite | undefined;
+  /** The verification method that will be used to verify this site. For sites, 'FILE' or 'META' methods may be used. For domains, only 'DNS' may be used. */
+  verificationMethod?: string | undefined;
 }
 export interface GetTokenWebResourceRequest extends SiteVerificationWebResourceGettokenRequest {}
 export interface SiteVerificationWebResourceGettokenResponse {
@@ -130,17 +130,17 @@ export interface GetWebResourceRequest {
   id: string;
 }
 export interface SiteVerificationWebResourceResourceSite {
-  /** The site identifier. If the type is set to SITE, the identifier is a URL. If the type is set to INET_DOMAIN, the site identifier is a domain name. */
-  identifier?: string | undefined;
   /** The site type. Can be SITE or INET_DOMAIN (domain name). */
   type?: string | undefined;
+  /** The site identifier. If the type is set to SITE, the identifier is a URL. If the type is set to INET_DOMAIN, the site identifier is a domain name. */
+  identifier?: string | undefined;
 }
 export type StringList = Array<string>;
 export interface SiteVerificationWebResourceResource {
-  /** The address and type of a site that is verified or will be verified. */
-  site?: SiteVerificationWebResourceResourceSite | undefined;
   /** The string used to identify this site. This value should be used in the "id" portion of the REST URL for the Get, Update, and Delete operations. */
   id?: string | undefined;
+  /** The address and type of a site that is verified or will be verified. */
+  site?: SiteVerificationWebResourceResourceSite | undefined;
   /** The email addresses of all verified owners. */
   owners?: StringList | undefined;
 }
@@ -388,8 +388,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          verificationMethod: S.optional(S.String),
           site: S.optional(__S(16, __c4, 0)),
+          verificationMethod: S.optional(S.String),
         }),
       ).annotate({ identifier: "SiteVerificationWebResourceGettokenRequest" });
     case 1:
@@ -416,8 +416,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          identifier: S.optional(S.String),
           type: S.optional(S.String),
+          identifier: S.optional(S.String),
         }),
       ).annotate({ identifier: "SiteVerificationWebResourceGettokenRequestSite" });
   }
@@ -445,8 +445,8 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          site: S.optional(__S(16, __c4, 0)),
           id: S.optional(S.String),
+          site: S.optional(__S(16, __c4, 0)),
           owners: S.optional(__S(24, __c6, 0)),
         }),
       ).annotate({ identifier: "SiteVerificationWebResourceResource" });

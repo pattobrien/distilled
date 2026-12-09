@@ -15,7 +15,7 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as AST from "effect/SchemaAST";
 import type * as Stream from "effect/Stream";
 import { getAnn, getProps, resolveNode } from "./annotations.ts";
-import { base64ToBytes, bytesToBase64, isBase64 } from "./base64.ts";
+import { fromBase64Url, toBase64 } from "./base64.ts";
 import * as Category from "./category.ts";
 import { ConfigError } from "./config.ts";
 import { isEffectStream, isOpaqueValue } from "./plain-values.ts";
@@ -127,10 +127,10 @@ const isBase64Bytes = (ast: AST.AST): boolean => getAnn(ast, base64Symbol) !== u
 /** Bytes as base64 on encode, base64 as bytes on decode; any other value as is. */
 const bytesOnWire = (value: unknown, direction: "encode" | "decode"): unknown => {
   if (direction === "decode") {
-    return typeof value === "string" && isBase64(value) ? base64ToBytes(value) : value;
+    return typeof value === "string" ? (fromBase64Url(value) ?? value) : value;
   }
-  if (value instanceof Uint8Array) return bytesToBase64(value);
-  return value instanceof ArrayBuffer ? bytesToBase64(new Uint8Array(value)) : value;
+  if (value instanceof Uint8Array) return toBase64(value);
+  return value instanceof ArrayBuffer ? toBase64(new Uint8Array(value)) : value;
 };
 
 const base64Holders = /*@__PURE__*/ new WeakMap<AST.AST, boolean>();

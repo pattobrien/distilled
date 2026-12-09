@@ -25,6 +25,54 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
+/** An SX sandbox with this name already exists (gRPC ALREADY_EXISTS). */
+export class SxSandboxAlreadyExists
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<SxSandboxAlreadyExists>()("SxSandboxAlreadyExists", {
+      code: S.Number,
+      message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }),
+    [{ code: 6 }],
+  ) {}
+
+/** The previous session is still pausing, or another resume is in progress (gRPC UNAVAILABLE). Retry shortly. */
+export class SxSandboxBusy
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<SxSandboxBusy>()("SxSandboxBusy", {
+      code: S.Number,
+      message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }),
+    [{ code: 14 }],
+  ) {}
+
+/** The workspace isn't in Modal's SX (persistent) sandboxes beta (gRPC PERMISSION_DENIED). */
+export class SxSandboxesNotAvailable
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<SxSandboxesNotAvailable>()("SxSandboxesNotAvailable", {
+      code: S.Number,
+      message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }),
+    [{ code: 7, message: { includes: "are not available for this workspace" } }],
+  ) {}
+
+/** The SX sandbox doesn't exist (gRPC NOT_FOUND). */
+export class SxSandboxNotFound
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    /*@__PURE__*/ S.TaggedError<SxSandboxNotFound>()("SxSandboxNotFound", {
+      code: S.Number,
+      message: S.String,
+      body: /*@__PURE__*/ S.optional(S.Unknown),
+      headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
+    }),
+    [{ code: 5 }],
+  ) {}
+
 export type StringList = Array<string>;
 export type GPUType =
   | "GPU_TYPE_UNSPECIFIED"
@@ -220,8 +268,10 @@ export interface OutboundPolicyTLSRoute {
   redirect?: OutboundPolicyRedirect | undefined;
 }
 export interface OutboundPolicyHeaderReplacement {
-  /** Secret whose keys the header value templates may reference. Empty for static values. */
+  /** Secret whose keys the header value templates may reference. Unset for static values. */
   secretId?: string | undefined;
+  /** Names an entry in the request's `outbound_policy_ephemeral_secrets`. */
+  ephemeralSecretRef?: string | undefined;
   /** Header name -> value template. A $-prefixed key name in the secret is replaced with the secret value; `$$` is a literal `$`. */
   headers?: StringMap | undefined;
 }
@@ -331,24 +381,14 @@ export interface Sandbox {
   drainTimeoutSecs?: number | undefined;
   /** GPUs the Sandbox may run on, in order of preference. When set, `resources.gpu_config` must be one of the entries and every entry must request a GPU. */
   rankedGpus?: GPUConfigList | undefined;
+  /** If set, a paused Sandbox resumes when a client connects to one of its encrypted tunnels. Only persistent Sandboxes accept it, and only with an encrypted port, network access that isn't blocked, and no custom domain. */
+  resumeOnConnect?: boolean | undefined;
+  /** Lifetime in seconds of the Sandbox's identity token, counted from when the token is minted, as the Sandbox's container starts. This is the token exposed as MODAL_IDENTITY_TOKEN when `include_oidc_identity_token` is set, and the one the Sandbox's cloud bucket mounts authenticate with. Must be at least the Sandbox's timeout and at most 2 days (the default). */
+  oidcIdentityTokenTtlSecs?: number | undefined;
 }
 export interface CreateSxSandboxRequest {
   appId?: string | undefined;
   definition?: Sandbox | undefined;
-}
-export interface CreateSxSandboxResponse {
-  sxId: string;
-  /** The Sandbox running the first session. */
-  sandboxId: string;
-}
-export interface SxSandboxNameLookup {
-  appName?: string | undefined;
-  environmentName?: string | undefined;
-  name?: string | undefined;
-}
-export interface GetSxSandboxRequest {
-  sxId?: string | undefined;
-  name?: SxSandboxNameLookup | undefined;
 }
 export interface ResourceInfoResourceValue {
   value: number;
@@ -381,6 +421,22 @@ export interface SxSandboxInfo {
   regions: StringList;
   timeoutSecs: number;
 }
+export interface CreateSxSandboxResponse {
+  sxId: string;
+  /** The Sandbox running the first session. */
+  sandboxId: string;
+  /** The SX Sandbox as SxSandboxGet reports it once this call is done. */
+  sandbox?: SxSandboxInfo | undefined;
+}
+export interface SxSandboxNameLookup {
+  appName?: string | undefined;
+  environmentName?: string | undefined;
+  name?: string | undefined;
+}
+export interface GetSxSandboxRequest {
+  sxId?: string | undefined;
+  name?: SxSandboxNameLookup | undefined;
+}
 export interface GetSxSandboxResponse {
   /** Fields 1-3 repeat the same fields of sandbox, for clients that read them here. */
   sxId: string;
@@ -410,6 +466,8 @@ export interface PauseSxSandboxRequest {
 export interface PauseSxSandboxResponse {
   /** The Sandbox of the session being paused, which is stopped unless it has already finished. Unset if the SX Sandbox was already paused. */
   sandboxId?: string | undefined;
+  /** The SX Sandbox as SxSandboxGet reports it once this call is done. */
+  sandbox?: SxSandboxInfo | undefined;
 }
 export interface ResumeSxSandboxRequest {
   sxId?: string | undefined;
@@ -417,6 +475,8 @@ export interface ResumeSxSandboxRequest {
 export interface ResumeSxSandboxResponse {
   /** The Sandbox running the new session. */
   sandboxId: string;
+  /** The SX Sandbox as SxSandboxGet reports it once this call is done. */
+  sandbox?: SxSandboxInfo | undefined;
 }
 export interface SxSandboxCreateConnectTokenRequest {
   sxId?: string | undefined;
@@ -435,8 +495,10 @@ export interface TerminateSxSandboxRequest {
 export interface TerminateSxSandboxResponse {
   /** The Sandbox of the last session that started. Unset if no session started. */
   lastSessionSandboxId?: string | undefined;
+  /** The SX Sandbox as SxSandboxGet reports it once this call is done. Unset if the last session could not be looked up; SxSandboxGet then returns it. */
+  sandbox?: SxSandboxInfo | undefined;
 }
-export type CreateSxSandboxError = ModalOpError;
+export type CreateSxSandboxError = SxSandboxAlreadyExists | SxSandboxesNotAvailable | ModalOpError;
 /** SX Sandboxes */
 export const createSxSandbox: API.OperationMethod<
   CreateSxSandboxRequest & MaxMessageBytesInput,
@@ -444,9 +506,9 @@ export const createSxSandbox: API.OperationMethod<
   CreateSxSandboxError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(42, __c1, 10) as any as S.Schema<CreateSxSandboxRequest>,
-  output: __S(43, __c1, 11) as any as S.Schema<CreateSxSandboxResponse>,
-  errors: [],
+  input: __S(74, __c2, 10) as any as S.Schema<CreateSxSandboxRequest>,
+  output: __S(75, __c2, 11) as any as S.Schema<CreateSxSandboxResponse>,
+  errors: [SxSandboxAlreadyExists, SxSandboxesNotAvailable],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
   retry: Retry.Retry,
@@ -454,16 +516,16 @@ export const createSxSandbox: API.OperationMethod<
   span: "CreateSxSandbox",
 }));
 
-export type GetSxSandboxError = ModalOpError;
+export type GetSxSandboxError = SxSandboxNotFound | ModalOpError;
 export const getSxSandbox: API.OperationMethod<
   GetSxSandboxRequest & MaxMessageBytesInput,
   GetSxSandboxResponse,
   GetSxSandboxError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(97, __c3, 1) as any as S.Schema<GetSxSandboxRequest>,
-  output: __S(101, __c3, 5) as any as S.Schema<GetSxSandboxResponse>,
-  errors: [],
+  input: __S(129, __c4, 1) as any as S.Schema<GetSxSandboxRequest>,
+  output: __S(130, __c4, 2) as any as S.Schema<GetSxSandboxResponse>,
+  errors: [SxSandboxNotFound],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
   retry: Retry.Retry,
@@ -478,8 +540,8 @@ export const listSxSandboxTunnels: API.OperationMethod<
   ListSxSandboxTunnelsError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c4, 0) as any as S.Schema<ListSxSandboxTunnelsRequest>,
-  output: __S(131, __c4, 3) as any as S.Schema<ListSxSandboxTunnelsResponse>,
+  input: __S(160, __c5, 0) as any as S.Schema<ListSxSandboxTunnelsRequest>,
+  output: __S(163, __c5, 3) as any as S.Schema<ListSxSandboxTunnelsResponse>,
   errors: [],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
@@ -495,8 +557,8 @@ export const pauseSxSandbox: API.OperationMethod<
   PauseSxSandboxError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c5, 0) as any as S.Schema<PauseSxSandboxRequest>,
-  output: __S(161, __c5, 1) as any as S.Schema<PauseSxSandboxResponse>,
+  input: __S(192, __c6, 0) as any as S.Schema<PauseSxSandboxRequest>,
+  output: __S(193, __c6, 1) as any as S.Schema<PauseSxSandboxResponse>,
   errors: [],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
@@ -505,16 +567,16 @@ export const pauseSxSandbox: API.OperationMethod<
   span: "PauseSxSandbox",
 }));
 
-export type ResumeSxSandboxError = ModalOpError;
+export type ResumeSxSandboxError = SxSandboxNotFound | SxSandboxBusy | ModalOpError;
 export const resumeSxSandbox: API.OperationMethod<
   ResumeSxSandboxRequest & MaxMessageBytesInput,
   ResumeSxSandboxResponse,
   ResumeSxSandboxError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c6, 0) as any as S.Schema<ResumeSxSandboxRequest>,
-  output: __S(193, __c6, 1) as any as S.Schema<ResumeSxSandboxResponse>,
-  errors: [],
+  input: __S(224, __c7, 0) as any as S.Schema<ResumeSxSandboxRequest>,
+  output: __S(225, __c7, 1) as any as S.Schema<ResumeSxSandboxResponse>,
+  errors: [SxSandboxNotFound, SxSandboxBusy],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
   retry: Retry.Retry,
@@ -529,8 +591,8 @@ export const sxSandboxCreateConnectToken: API.OperationMethod<
   SxSandboxCreateConnectTokenError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c7, 0) as any as S.Schema<SxSandboxCreateConnectTokenRequest>,
-  output: __S(225, __c7, 1) as any as S.Schema<SxSandboxCreateConnectTokenResponse>,
+  input: __S(256, __c8, 0) as any as S.Schema<SxSandboxCreateConnectTokenRequest>,
+  output: __S(257, __c8, 1) as any as S.Schema<SxSandboxCreateConnectTokenResponse>,
   errors: [],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
@@ -539,16 +601,16 @@ export const sxSandboxCreateConnectToken: API.OperationMethod<
   span: "SxSandboxCreateConnectToken",
 }));
 
-export type TerminateSxSandboxError = ModalOpError;
+export type TerminateSxSandboxError = SxSandboxNotFound | ModalOpError;
 export const terminateSxSandbox: API.OperationMethod<
   TerminateSxSandboxRequest & MaxMessageBytesInput,
   TerminateSxSandboxResponse,
   TerminateSxSandboxError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c8, 0) as any as S.Schema<TerminateSxSandboxRequest>,
-  output: __S(257, __c8, 1) as any as S.Schema<TerminateSxSandboxResponse>,
-  errors: [],
+  input: __S(0, __c0, 0) as any as S.Schema<TerminateSxSandboxRequest>,
+  output: __S(1, __c0, 1) as any as S.Schema<TerminateSxSandboxResponse>,
+  errors: [SxSandboxNotFound],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
   retry: Retry.Retry,
@@ -558,6 +620,29 @@ export const terminateSxSandbox: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          sxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/modal.client.ModalClient/SxSandboxTerminate",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "TerminateSxSandboxRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          lastSessionSandboxId: S.optional(S.String),
+          sandbox: S.optional(__S(99, __c3, 3)),
+        }),
+      ).annotate({ identifier: "TerminateSxSandboxResponse" });
+  }
+}
+function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -572,7 +657,7 @@ function __c0(j: number): any {
         S.Struct({
           memoryMb: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           milliCpu: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          gpuConfig: S.optional(__S(0, __c0, 0)),
+          gpuConfig: S.optional(__S(32, __c1, 0)),
           memoryMbMax: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           ephemeralDiskMb: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           milliCpuMax: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
@@ -591,7 +676,7 @@ function __c0(j: number): any {
         }),
       ).annotate({ identifier: "SharedVolumeMount" });
     case 3:
-      return S.Array(__S(2, __c0, 2));
+      return S.Array(__S(34, __c1, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -602,7 +687,7 @@ function __c0(j: number): any {
         }),
       ).annotate({ identifier: "S3Mount" });
     case 5:
-      return S.Array(__S(4, __c0, 4));
+      return S.Array(__S(36, __c1, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -621,7 +706,7 @@ function __c0(j: number): any {
         }),
       ).annotate({ identifier: "CloudBucketMount" });
     case 7:
-      return S.Array(__S(6, __c0, 6));
+      return S.Array(__S(38, __c1, 6));
     case 8:
       return S.suspend(() =>
         S.Struct({
@@ -633,7 +718,7 @@ function __c0(j: number): any {
         }),
       ).annotate({ identifier: "VolumeMount" });
     case 9:
-      return S.Array(__S(8, __c0, 8));
+      return S.Array(__S(40, __c1, 8));
     case 10:
       return S.suspend(() =>
         S.Struct({
@@ -650,10 +735,10 @@ function __c0(j: number): any {
     case 11:
       return S.suspend(() =>
         S.Struct({
-          regions: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          regions: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
           Zone: S.optional(S.String),
           Lifecycle: S.optional(S.String),
-          InstanceTypes: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          InstanceTypes: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
           nonpreemptible: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "SchedulerPlacement" });
@@ -666,19 +751,19 @@ function __c0(j: number): any {
         }),
       ).annotate({ identifier: "PortSpec" });
     case 13:
-      return S.Array(__S(12, __c0, 12));
+      return S.Array(__S(44, __c1, 12));
     case 14:
       return S.suspend(() =>
         S.Struct({
-          ports: S.optional(__S(13, __c0, 13)).pipe(S.withDecodingDefaultKey([])),
+          ports: S.optional(__S(45, __c1, 13)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "PortSpecs" });
     case 15:
       return S.suspend(() =>
         S.Struct({
           networkAccessType: S.optional(S.String).pipe(S.withDecodingDefaultKey("UNSPECIFIED")),
-          allowedCidrs: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          allowedDomains: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          allowedCidrs: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          allowedDomains: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "NetworkAccess" });
     case 16:
@@ -688,21 +773,21 @@ function __c0(j: number): any {
     case 18:
       return S.suspend(() =>
         S.Struct({
-          argv: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          argv: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ProbeExecCommand" });
     case 19:
       return S.suspend(() =>
         S.Struct({
           tcpPort: S.optional(S.Number),
-          execCommand: S.optional(__S(18, __c0, 18)),
+          execCommand: S.optional(__S(50, __c1, 18)),
           intervalMs: S.optional(S.Number),
         }),
       ).annotate({ identifier: "Probe" });
     case 20:
       return S.suspend(() =>
         S.Struct({
-          contents: S.optional(__S(17, __c0, 17)).pipe(S.withDecodingDefaultKey({})),
+          contents: S.optional(__S(49, __c1, 17)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "StringMap2" });
     case 21:
@@ -710,15 +795,15 @@ function __c0(j: number): any {
         S.Struct({
           domain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           secretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          headers: S.optional(__S(17, __c0, 17)).pipe(S.withDecodingDefaultKey({})),
+          headers: S.optional(__S(49, __c1, 17)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "ExperimentalOutboundPolicyHeaderReplacement" });
     case 22:
-      return S.Array(__S(21, __c0, 21));
+      return S.Array(__S(53, __c1, 21));
     case 23:
       return S.suspend(() =>
         S.Struct({
-          headerReplacements: S.optional(__S(22, __c0, 22)).pipe(S.withDecodingDefaultKey([])),
+          headerReplacements: S.optional(__S(54, __c1, 22)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ExperimentalOutboundPolicy" });
     case 24:
@@ -735,7 +820,7 @@ function __c0(j: number): any {
         }),
       ).annotate({ identifier: "OutboundPolicyPortRange" });
     case 26:
-      return S.Array(__S(25, __c0, 25));
+      return S.Array(__S(57, __c1, 25));
     case 27:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "OutboundPolicyRedirectBlock" });
     case 28:
@@ -753,103 +838,104 @@ function __c0(j: number): any {
     case 30:
       return S.suspend(() =>
         S.Struct({
-          block: S.optional(__S(27, __c0, 27)),
-          viaProxy: S.optional(__S(28, __c0, 28)),
-          viaSidecar: S.optional(__S(29, __c0, 29)),
+          block: S.optional(__S(59, __c1, 27)),
+          viaProxy: S.optional(__S(60, __c1, 28)),
+          viaSidecar: S.optional(__S(61, __c1, 29)),
         }),
       ).annotate({ identifier: "OutboundPolicyRedirect" });
     case 31:
       return S.suspend(() =>
         S.Struct({
           transport: S.optional(S.String).pipe(S.withDecodingDefaultKey("TRANSPORT_UNSPECIFIED")),
-          ports: S.optional(__S(26, __c0, 26)).pipe(S.withDecodingDefaultKey([])),
-          cidrs: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          redirect: S.optional(__S(30, __c0, 30)),
+          ports: S.optional(__S(58, __c1, 26)).pipe(S.withDecodingDefaultKey([])),
+          cidrs: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          redirect: S.optional(__S(62, __c1, 30)),
         }),
       ).annotate({ identifier: "OutboundPolicyIPRoute" });
   }
 }
-function __c1(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           transport: S.optional(S.String).pipe(S.withDecodingDefaultKey("TRANSPORT_UNSPECIFIED")),
-          ports: S.optional(__S(26, __c0, 26)).pipe(S.withDecodingDefaultKey([])),
-          domains: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          redirect: S.optional(__S(30, __c0, 30)),
+          ports: S.optional(__S(58, __c1, 26)).pipe(S.withDecodingDefaultKey([])),
+          domains: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          redirect: S.optional(__S(62, __c1, 30)),
         }),
       ).annotate({ identifier: "OutboundPolicyTLSRoute" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          secretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          headers: S.optional(__S(17, __c0, 17)).pipe(S.withDecodingDefaultKey({})),
+          secretId: S.optional(S.String),
+          ephemeralSecretRef: S.optional(S.String),
+          headers: S.optional(__S(49, __c1, 17)).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "OutboundPolicyHeaderReplacement" });
     case 2:
-      return S.Array(__S(33, __c1, 1));
+      return S.Array(__S(65, __c2, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           transport: S.optional(S.String).pipe(S.withDecodingDefaultKey("TRANSPORT_UNSPECIFIED")),
-          ports: S.optional(__S(26, __c0, 26)).pipe(S.withDecodingDefaultKey([])),
-          domains: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          headerReplacements: S.optional(__S(34, __c1, 2)).pipe(S.withDecodingDefaultKey([])),
-          redirect: S.optional(__S(30, __c0, 30)),
+          ports: S.optional(__S(58, __c1, 26)).pipe(S.withDecodingDefaultKey([])),
+          domains: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          headerReplacements: S.optional(__S(66, __c2, 2)).pipe(S.withDecodingDefaultKey([])),
+          redirect: S.optional(__S(62, __c1, 30)),
         }),
       ).annotate({ identifier: "OutboundPolicyHTTPSRoute" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          redirect: S.optional(__S(30, __c0, 30)),
+          redirect: S.optional(__S(62, __c1, 30)),
         }),
       ).annotate({ identifier: "OutboundPolicyAnyRoute" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          ip: S.optional(__S(31, __c0, 31)),
-          tls: S.optional(__S(32, __c1, 0)),
-          https: S.optional(__S(35, __c1, 3)),
-          any: S.optional(__S(36, __c1, 4)),
+          ip: S.optional(__S(63, __c1, 31)),
+          tls: S.optional(__S(64, __c2, 0)),
+          https: S.optional(__S(67, __c2, 3)),
+          any: S.optional(__S(68, __c2, 4)),
         }),
       ).annotate({ identifier: "OutboundPolicyRoute" });
     case 6:
-      return S.Array(__S(37, __c1, 5));
+      return S.Array(__S(69, __c2, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          tlsDecryption: S.optional(__S(24, __c0, 24)),
-          routes: S.optional(__S(38, __c1, 6)).pipe(S.withDecodingDefaultKey([])),
+          tlsDecryption: S.optional(__S(56, __c1, 24)),
+          routes: S.optional(__S(70, __c2, 6)).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "OutboundPolicy" });
     case 8:
-      return S.Array(__S(0, __c0, 0));
+      return S.Array(__S(32, __c1, 0));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          entrypointArgs: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          mountIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          entrypointArgs: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          mountIds: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
           imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          secretIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          resources: S.optional(__S(1, __c0, 1)),
+          secretIds: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          resources: S.optional(__S(33, __c1, 1)),
           cloudProvider: S.optional(S.String).pipe(
             S.withDecodingDefaultKey("CLOUD_PROVIDER_UNSPECIFIED"),
           ),
           timeoutSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
           workdir: S.optional(S.String),
-          nfsMounts: S.optional(__S(3, __c0, 3)).pipe(S.withDecodingDefaultKey([])),
+          nfsMounts: S.optional(__S(35, __c1, 3)).pipe(S.withDecodingDefaultKey([])),
           runtimeDebug: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           blockNetwork: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          s3Mounts: S.optional(__S(5, __c0, 5)).pipe(S.withDecodingDefaultKey([])),
-          cloudBucketMounts: S.optional(__S(7, __c0, 7)).pipe(S.withDecodingDefaultKey([])),
-          volumeMounts: S.optional(__S(9, __c0, 9)).pipe(S.withDecodingDefaultKey([])),
-          ptyInfo: S.optional(__S(10, __c0, 10)),
-          schedulerPlacement: S.optional(__S(11, __c0, 11)),
+          s3Mounts: S.optional(__S(37, __c1, 5)).pipe(S.withDecodingDefaultKey([])),
+          cloudBucketMounts: S.optional(__S(39, __c1, 7)).pipe(S.withDecodingDefaultKey([])),
+          volumeMounts: S.optional(__S(41, __c1, 9)).pipe(S.withDecodingDefaultKey([])),
+          ptyInfo: S.optional(__S(42, __c1, 10)),
+          schedulerPlacement: S.optional(__S(43, __c1, 11)),
           workerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          openPorts: S.optional(__S(14, __c0, 14)),
+          openPorts: S.optional(__S(46, __c1, 14)),
           i6pnEnabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          networkAccess: S.optional(__S(15, __c0, 15)),
+          networkAccess: S.optional(__S(47, __c1, 15)),
           proxyId: S.optional(S.String),
           enableSnapshot: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           snapshotVersion: S.optional(S.Number),
@@ -858,32 +944,34 @@ function __c1(j: number): any {
           runtime: S.optional(S.String),
           verbose: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           name: S.optional(S.String),
-          experimentalOptions: S.optional(__S(16, __c0, 16)).pipe(S.withDecodingDefaultKey({})),
-          experimentalOptionsV2: S.optional(__S(17, __c0, 17)).pipe(S.withDecodingDefaultKey({})),
-          preloadPathPrefixes: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          experimentalOptions: S.optional(__S(48, __c1, 16)).pipe(S.withDecodingDefaultKey({})),
+          experimentalOptionsV2: S.optional(__S(49, __c1, 17)).pipe(S.withDecodingDefaultKey({})),
+          preloadPathPrefixes: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
           idleTimeoutSecs: S.optional(S.Number),
           directSandboxCommandsEnabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           RestoreInstanceType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           customDomain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           includeOidcIdentityToken: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          readinessProbe: S.optional(__S(19, __c0, 19)),
-          inboundCidrAllowlist: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          environmentVariables: S.optional(__S(20, __c0, 20)),
-          experimentalOutboundPolicy: S.optional(__S(23, __c0, 23)),
+          readinessProbe: S.optional(__S(51, __c1, 19)),
+          inboundCidrAllowlist: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          environmentVariables: S.optional(__S(52, __c1, 20)),
+          experimentalOutboundPolicy: S.optional(__S(55, __c1, 23)),
           includeX509Svid: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          outboundPolicy: S.optional(__S(39, __c1, 7)),
+          outboundPolicy: S.optional(__S(71, __c2, 7)),
           oidcSubjectVersion: S.optional(S.String).pipe(
             S.withDecodingDefaultKey("OIDC_SUBJECT_VERSION_LEGACY"),
           ),
           drainTimeoutSecs: S.optional(S.Number),
-          rankedGpus: S.optional(__S(40, __c1, 8)).pipe(S.withDecodingDefaultKey([])),
+          rankedGpus: S.optional(__S(72, __c2, 8)).pipe(S.withDecodingDefaultKey([])),
+          resumeOnConnect: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          oidcIdentityTokenTtlSecs: S.optional(S.Number),
         }),
       ).annotate({ identifier: "Sandbox" });
     case 10:
       return S.suspend(() =>
         S.Struct({
           appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          definition: S.optional(__S(41, __c1, 9)),
+          definition: S.optional(__S(73, __c2, 9)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SxSandboxCreate", code: 200 }),
         ),
@@ -893,17 +981,49 @@ function __c1(j: number): any {
         S.Struct({
           sxId: S.String.pipe(S.withDecodingDefaultKey("")),
           sandboxId: S.String.pipe(S.withDecodingDefaultKey("")),
+          sandbox: S.optional(__S(99, __c3, 3)),
         }),
       ).annotate({ identifier: "CreateSxSandboxResponse" });
   }
 }
-function __c2(j: number): any {
+function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          value: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          isDefault: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+        }),
+      ).annotate({ identifier: "ResourceInfoResourceValue" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          memoryMb: S.optional(__S(97, __c3, 1)),
+          milliCpu: S.optional(__S(97, __c3, 1)),
+          gpuType: S.String.pipe(S.withDecodingDefaultKey("")),
+          memoryMbMax: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          ephemeralDiskMb: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          milliCpuMax: S.Number.pipe(S.withDecodingDefaultKey(0)),
+        }),
+      ).annotate({ identifier: "ResourceInfo" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          sxId: S.String.pipe(S.withDecodingDefaultKey("")),
+          currentSandboxId: S.optional(S.String),
+          terminatedAt: S.optional(S.String),
+          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
+          resourceInfo: S.optional(__S(98, __c3, 2)),
+          regions: __S(96, __c3, 0).pipe(S.withDecodingDefaultKey([])),
+          timeoutSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
+        }),
+      ).annotate({ identifier: "SxSandboxInfo" });
   }
 }
-function __c3(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -917,7 +1037,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           sxId: S.optional(S.String),
-          name: S.optional(__S(96, __c3, 0)),
+          name: S.optional(__S(128, __c4, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SxSandboxGet", code: 200 }),
         ),
@@ -925,46 +1045,15 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          value: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          isDefault: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
-        }),
-      ).annotate({ identifier: "ResourceInfoResourceValue" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          memoryMb: S.optional(__S(98, __c3, 2)),
-          milliCpu: S.optional(__S(98, __c3, 2)),
-          gpuType: S.String.pipe(S.withDecodingDefaultKey("")),
-          memoryMbMax: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          ephemeralDiskMb: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          milliCpuMax: S.Number.pipe(S.withDecodingDefaultKey(0)),
-        }),
-      ).annotate({ identifier: "ResourceInfo" });
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
           sxId: S.String.pipe(S.withDecodingDefaultKey("")),
           currentSandboxId: S.optional(S.String),
           terminatedAt: S.optional(S.String),
-          appId: S.String.pipe(S.withDecodingDefaultKey("")),
-          imageId: S.String.pipe(S.withDecodingDefaultKey("")),
-          resourceInfo: S.optional(__S(99, __c3, 3)),
-          regions: __S(64, __c2, 0).pipe(S.withDecodingDefaultKey([])),
-          timeoutSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
-        }),
-      ).annotate({ identifier: "SxSandboxInfo" });
-    case 5:
-      return S.suspend(() =>
-        S.Struct({
-          sxId: S.String.pipe(S.withDecodingDefaultKey("")),
-          currentSandboxId: S.optional(S.String),
-          terminatedAt: S.optional(S.String),
-          sandbox: S.optional(__S(100, __c3, 4)),
+          sandbox: S.optional(__S(99, __c3, 3)),
         }),
       ).annotate({ identifier: "GetSxSandboxResponse" });
   }
 }
-function __c4(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -989,16 +1078,16 @@ function __c4(j: number): any {
         }),
       ).annotate({ identifier: "TunnelData" });
     case 2:
-      return S.Array(__S(129, __c4, 1));
+      return S.Array(__S(161, __c5, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          tunnels: __S(130, __c4, 2).pipe(S.withDecodingDefaultKey([])),
+          tunnels: __S(162, __c5, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListSxSandboxTunnelsResponse" });
   }
 }
-function __c5(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1013,11 +1102,12 @@ function __c5(j: number): any {
       return S.suspend(() =>
         S.Struct({
           sandboxId: S.optional(S.String),
+          sandbox: S.optional(__S(99, __c3, 3)),
         }),
       ).annotate({ identifier: "PauseSxSandboxResponse" });
   }
 }
-function __c6(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1031,11 +1121,12 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           sandboxId: S.String.pipe(S.withDecodingDefaultKey("")),
+          sandbox: S.optional(__S(99, __c3, 3)),
         }),
       ).annotate({ identifier: "ResumeSxSandboxResponse" });
   }
 }
-function __c7(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1058,28 +1149,6 @@ function __c7(j: number): any {
           token: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SxSandboxCreateConnectTokenResponse" });
-  }
-}
-function __c8(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          sxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/modal.client.ModalClient/SxSandboxTerminate",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "TerminateSxSandboxRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          lastSessionSandboxId: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "TerminateSxSandboxResponse" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

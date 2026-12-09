@@ -7,8 +7,6 @@ not merged yet.
 
 ## What this fork carries
 
-- The Executor SDK in `packages/executor`, with the generator's `errorDiscriminator` option it
-  needs for errors that share a status and differ by a `_tag` field. Not yet proposed upstream.
 - The fork release workflow `.github/workflows/release-fork.yml` and its scripts
   `scripts/release/fork-publish.ts` and `scripts/release/fork-next-version.ts`.
 
