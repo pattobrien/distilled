@@ -25,7 +25,7 @@ blockExoticSubdeps: false
 
 catalog:
   "@effect/platform-node": "~4.2.0"
-  "@oxc-project/types": "^0.153.0"
+  "@oxc-project/types": "^0.161.0"
   "@types/node": "26.6.5"
   "@alchemy.run/aws": "https://pkg.alchemy.run/@alchemy.run/aws/branch:main"
   "@alchemy.run/cloudflare": "https://pkg.alchemy.run/@alchemy.run/cloudflare/branch:main"
@@ -40,13 +40,13 @@ catalog:
   mitata: "^1.0.34"
   oxfmt: "^0.79.0"
   oxlint: "^1.94.0"
-  rolldown: "1.2.13"
+  rolldown: "1.4.0"
   tsrs: "7.1.0-beta.tsrs9"
   # Only benches/sdks: it measures the consumer typecheck with the compiler SDK users run.
   typescript: "^7.0.2"
-  vite: "8.3.4"
+  vite: "8.4.1"
   vite-plus: "1.9.0"
-  vitest: "^5.0.4"
+  vitest: "^5.1.2"
   webpack: "^5.112.2"
   # Only benches/bundlers: the runtime the workerd bundle runs in (nightly).
   workerd: "1.20261026.1"
