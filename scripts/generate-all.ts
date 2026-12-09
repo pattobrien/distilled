@@ -42,7 +42,7 @@ console.log(`generating ${jobs.length} package(s): ${jobs.map((j) => j.name).joi
 /** Runs `vp run <task>` in `cwd`; resolves to the exit code and captured output. */
 const vpRun = (task: string, cwd: string) =>
   new Promise<{ code: number; output: string }>((resolve, reject) => {
-    const proc = spawn("pnpm", ["exec", "vp", "run", task], {
+    const proc = spawn("vp", ["run", task], {
       cwd,
       stdio: ["ignore", "pipe", "pipe"],
     });

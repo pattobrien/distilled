@@ -33,9 +33,7 @@ export const runTool = (argv: readonly string[]): Effect.Effect<void, never, nev
 
 /** Format a generated directory in place. */
 export const formatGenerated = (dir: string) =>
-  Effect.flatMap(Console.log(`\n🧹 Formatting ${dir}`), () =>
-    runTool(["pnpm", "exec", "vp", "fmt", dir]),
-  );
+  Effect.flatMap(Console.log(`\n🧹 Formatting ${dir}`), () => runTool(["vp", "fmt", dir]));
 
 /**
  * Lint-fix then format. `vp lint --fix` can leave its rewrites unformatted,
@@ -43,7 +41,5 @@ export const formatGenerated = (dir: string) =>
  */
 export const lintAndFormatGenerated = (dir: string) =>
   Effect.flatMap(Console.log(`\n🧹 Linting and formatting ${dir}`), () =>
-    Effect.flatMap(runTool(["pnpm", "exec", "vp", "lint", "--fix", dir]), () =>
-      runTool(["pnpm", "exec", "vp", "fmt", dir]),
-    ),
+    Effect.flatMap(runTool(["vp", "lint", "--fix", dir]), () => runTool(["vp", "fmt", dir])),
   );
