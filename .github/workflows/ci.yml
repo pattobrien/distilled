@@ -97,6 +97,19 @@ jobs:
             packages/core/conformance/.build/protobuf/_deps/jsoncpp-build/src/lib_json
           key: ${{ steps.runner.outputs.cache-primary-key }}
 
+  pack:
+    name: Pack
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
+
+      - name: Pack
+        run: vp run pack
+
   bundlers:
     name: Bundlers
     runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
