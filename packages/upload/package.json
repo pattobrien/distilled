@@ -23,9 +23,6 @@
       "default": "./lib/index.js"
     }
   },
-  "scripts": {
-    "typecheck": "tsrs"
-  },
   "devDependencies": {
     "@distilled.cloud/vite-configs": "workspace:*",
     "@types/node": "catalog:",

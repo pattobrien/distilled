@@ -68,7 +68,6 @@
   },
   "scripts": {
     "convert": "node --conditions=bun scripts/convert.ts",
-    "typecheck": "tsrs -p tsconfig.json",
     "specs:fetch": "git submodule update --force --init --depth=1 specs/spec-mirror-starburst-galaxy",
     "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-starburst-galaxy"
   },

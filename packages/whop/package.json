@@ -73,8 +73,7 @@
     }
   },
   "scripts": {
-    "convert": "node --conditions=bun scripts/convert.ts",
-    "typecheck": "tsrs -p tsconfig.json"
+    "convert": "node --conditions=bun scripts/convert.ts"
   },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*"

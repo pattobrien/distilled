@@ -179,12 +179,6 @@
     },
     "./_bundle/*": "./lib/_bundle/*.js"
   },
-  "scripts": {
-    "typecheck": "tsrs",
-    "fmt": "oxfmt --write src",
-    "lint": "oxlint --fix src",
-    "check": "tsrs && oxlint src && oxfmt --check src"
-  },
   "dependencies": {
     "@distilled.cloud/aws4signer": "workspace:*",
     "@distilled.cloud/core": "workspace:*",

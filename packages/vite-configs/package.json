@@ -6,9 +6,6 @@
   "exports": {
     "./pack": "./src/pack.ts"
   },
-  "scripts": {
-    "check": "tsrs && oxlint src && oxfmt --check src"
-  },
   "devDependencies": {
     "@types/node": "catalog:",
     "vite-plus": "catalog:"

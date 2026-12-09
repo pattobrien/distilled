@@ -136,13 +136,10 @@ const DISTILLED_CLOUD_ZONE_ID = "2e80fe5bd72a3ccafab000cd8e066233";
  * check that never reports.
  */
 const REQUIRED_CHECKS = [
-  "Typecheck (all packages, generated code included)",
+  "Check",
   "Test",
   "Bundlers",
-  "Lint",
-  "Typecheck (deployment stacks)",
-  "Website (typecheck & static build)",
-  "Check formatting",
+  "Website (static build)",
   "Compatibility / Effect (lowest in the peer range)",
   "Compatibility / Node 22.19.0",
   "Compatibility / Node 22",

@@ -60,9 +60,7 @@ jobs:
           echo "Publishing $VERSION"
 
       - name: Build all packages
-        run: |
-          pnpm exec vp run --filter "{packages/*}" build
-          pnpm exec vp run bundle
+        run: vp run pack
 
       - name: Authenticate to GitHub Packages
         env:

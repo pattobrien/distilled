@@ -115,15 +115,11 @@ jobs:
         if: ${{ !inputs.skip }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup vp, Node.js and install dependencies
+      # Bun is pinned, so the run tests distilled, not a new Bun. Move it with
+      # scripts/compat/bun-failures.txt.
+      - name: Setup vp, Node.js, Bun and install dependencies
         if: ${{ !inputs.skip }}
         uses: ./.github/actions/setup
-
-      # Pinned, so the run tests distilled, not a new Bun. Move it with
-      # scripts/compat/bun-failures.txt.
-      - name: Setup Bun
-        if: ${{ !inputs.skip }}
-        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
         with:
           bun-version: 1.4.4
 

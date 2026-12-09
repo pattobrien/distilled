@@ -177,7 +177,7 @@ plain strings.
   for its basin; every layer calls it. Keep a `ConfigError` on the call only
   for a value that one operation needs and the configuration lacks
   (`AGENTS.md` rule 18). `packages/neon/src/credentials.ts` is the shape to
-  copy, and `pnpm config-errors:check` fails in CI when an operation of a
+  copy, and `node scripts/check-config-errors.ts` fails in CI when an operation of a
   new SDK can fail with `ConfigError`.
 - **Cache tokens with core `refreshing`.** A token or credentials cache is
   `refreshing(mint, refreshAt)` from `@distilled.cloud/core/token-cache`,

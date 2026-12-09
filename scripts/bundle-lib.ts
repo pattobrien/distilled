@@ -39,6 +39,7 @@
  * service plus its package's groups instead of all of them.
  *
  *   node scripts/bundle-lib.ts [packages/<pkg> ...]   (core is always rebuilt)
+ *   node scripts/bundle-lib.ts --only packages/<pkg> ...
  */
 // Before rolldown loads: its allocator reads its settings at load.
 import "./bundle-lib-memory.ts";
@@ -46,14 +47,12 @@ import { spawnSync } from "node:child_process";
 import {
   existsSync,
   mkdirSync,
-  mkdtempSync,
   readdirSync,
   readFileSync,
   rmSync,
   statSync,
   writeFileSync,
 } from "node:fs";
-import { tmpdir } from "node:os";
 import { dirname, isAbsolute, join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
@@ -1243,7 +1242,11 @@ const buildPackage = async (
 
 //#endregion
 
-const args = process.argv.slice(2);
+const argv = process.argv.slice(2);
+const only = argv[0] === "--only";
+const args = only ? argv.slice(1) : argv;
+const CORE_DIR = join(ROOT, "packages", "core");
+const CORE_BUILD = join(CORE_DIR, "node_modules", ".cache", "bundle-lib", "core.json");
 const dirs = (
   args.length
     ? args.map((p) => join(ROOT, p))
@@ -1261,20 +1264,46 @@ const dirs = (
 const staleExports: string[] = [];
 /** A child's exit code for "built, but its `exports` need rewriting". */
 const STALE_EXIT = 3;
-/** Set in a child process: the file the parent wrote core's build to. */
-const childOf = process.env.BUNDLE_LIB_CORE;
-if (childOf) {
-  const c = JSON.parse(readFileSync(childOf, "utf8"));
-  const core: Plan = { ...corePlan(), direct: c.direct };
-  const built: Built = { groupOf: new Map(c.groupOf), exportsOf: new Map(c.exportsOf) };
+const staleMessage = (packages: string[]) =>
+  `bundle-lib: package.json exports do not match the lazy service layout; run: node scripts/lazy-services.ts --exports ${packages.join(" ")}`;
+
+const buildCore = async () => {
+  const core = corePlan();
+  const built = await buildPackage(core, core, undefined);
+  mkdirSync(dirname(CORE_BUILD), { recursive: true });
+  writeFileSync(
+    CORE_BUILD,
+    JSON.stringify({
+      direct: core.direct,
+      groupOf: [...built.groupOf],
+      exportsOf: [...built.exportsOf],
+    }) + "\n",
+  );
+  return { core, built };
+};
+
+const lastCoreBuild = (): { core: Plan; built: Built } => {
+  const c = JSON.parse(readFileSync(CORE_BUILD, "utf8"));
+  return {
+    core: { ...corePlan(), direct: c.direct },
+    built: { groupOf: new Map(c.groupOf), exportsOf: new Map(c.exportsOf) },
+  };
+};
+
+if (only) {
+  const { core, built } = args.some((p) => join(ROOT, p) === CORE_DIR)
+    ? await buildCore()
+    : lastCoreBuild();
   for (const dir of dirs) {
     const plan = sdkPlan(dir);
     if (plan) await buildPackage(plan, core, built);
   }
-  if (staleExports.length) process.exitCode = STALE_EXIT;
+  if (staleExports.length) {
+    console.error(staleMessage(staleExports));
+    process.exitCode = STALE_EXIT;
+  }
 } else {
-  const core = corePlan();
-  const coreBuilt = await buildPackage(core, core, undefined);
+  const { core, built: coreBuilt } = await buildCore();
   // A package's workspace dependencies build first, named on the command
   // line or not: alias modules read the facades of the package they
   // re-export (see facadeOf), so `bundle-lib packages/aws` also bundles
@@ -1295,37 +1324,19 @@ if (childOf) {
   };
   for (const d of dirs) visit(d);
   if (sdks.length <= 1) for (const dir of sdks) await buildPackage(sdkPlan(dir)!, core, coreBuilt);
-  else {
+  else
     // A process keeps the memory it peaked at: build each package in a
     // process of its own, so building every SDK peaks at the largest one
     // instead of what they add up to.
-    const tmp = mkdtempSync(join(tmpdir(), "bundle-lib-"));
-    const file = join(tmp, "core.json");
-    writeFileSync(
-      file,
-      JSON.stringify({
-        direct: core.direct,
-        groupOf: [...coreBuilt.groupOf],
-        exportsOf: [...coreBuilt.exportsOf],
-      }),
-    );
-    try {
-      for (const dir of sdks) {
-        const r = spawnSync(
-          process.execPath,
-          [...process.execArgv, fileURLToPath(import.meta.url), rel(ROOT, dir)],
-          { stdio: "inherit", env: { ...process.env, BUNDLE_LIB_CORE: file } },
-        );
-        if (r.status === STALE_EXIT) staleExports.push(rel(ROOT, dir));
-        else if (r.status !== 0)
-          throw new Error(`bundle-lib: ${rel(ROOT, dir)} failed (${r.status ?? r.signal})`);
-      }
-    } finally {
-      rmSync(tmp, { recursive: true, force: true });
+    for (const dir of sdks) {
+      const r = spawnSync(
+        process.execPath,
+        [...process.execArgv, fileURLToPath(import.meta.url), "--only", rel(ROOT, dir)],
+        { stdio: "inherit" },
+      );
+      if (r.status === STALE_EXIT) staleExports.push(rel(ROOT, dir));
+      else if (r.status !== 0)
+        throw new Error(`bundle-lib: ${rel(ROOT, dir)} failed (${r.status ?? r.signal})`);
     }
-  }
+  if (staleExports.length) throw new Error(staleMessage(staleExports));
 }
-if (staleExports.length && !childOf)
-  throw new Error(
-    `bundle-lib: package.json exports do not match the lazy service layout; run: node scripts/lazy-services.ts --exports ${staleExports.join(" ")}`,
-  );

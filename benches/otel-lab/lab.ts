@@ -1002,5 +1002,5 @@ const dir = new URL("../dashboard/telemetry/", import.meta.url).pathname;
 mkdirSync(dir, { recursive: true });
 writeFileSync(`${dir}lab.json`, JSON.stringify(out, null, 2));
 // Committed formatted, like every JSON file in the repo.
-execFileSync("pnpm", ["exec", "oxfmt", `${dir}lab.json`], { stdio: "ignore" });
+execFileSync("vp", ["fmt", `${dir}lab.json`], { stdio: "ignore" });
 console.log(`wrote ${relative(process.cwd(), dir)}/lab.json`);
