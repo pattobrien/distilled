@@ -5,6 +5,10 @@ inputs:
     description: Node.js version to use. Empty uses the project's (`.node-version`)
     required: false
     default: ""
+  bun-version:
+    description: Bun version to install. Empty installs no Bun
+    required: false
+    default: ""
   install:
     description: Whether to install the dependencies, `true` or `false`
     required: false
@@ -29,6 +33,12 @@ runs:
       with:
         node-version: ${{ inputs.node-version }}
         run-install: false
+
+    - name: Setup Bun
+      if: ${{ inputs.bun-version != '' }}
+      uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2.2.0
+      with:
+        bun-version: ${{ inputs.bun-version }}
 
     - name: Mount the pnpm store from the cache volume
       if: ${{ inputs.pnpm-store == 'cache-volume' }}
