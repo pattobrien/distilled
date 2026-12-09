@@ -44,7 +44,7 @@ permissions:
 jobs:
   bench:
     name: Benchmarks (PR vs main)
-    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest' || 'namespace-profile-linux-default' }}
+    runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest' || 'namespace-profile-linux-default;overrides.cache-tag=distilled' }}
     permissions:
       contents: read
     steps:
@@ -60,13 +60,9 @@ jobs:
         with:
           fetch-depth: 2
 
-      - name: Setup pnpm, Node.js and install dependencies
+      - name: Setup vp, Node.js and install dependencies
         if: github.event_name != 'merge_group'
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+        uses: ./.github/actions/setup
 
       # On main, the previous entry holds the history this run appends to.
       - name: Restore main's benchmark

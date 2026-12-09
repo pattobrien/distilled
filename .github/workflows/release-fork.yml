@@ -24,21 +24,25 @@ concurrency:
 permissions:
   contents: write
   packages: write
+  id-token: write
 
 jobs:
   publish:
     name: Build and publish to GitHub Packages
-    runs-on: ubuntu-latest
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled-release
+    env:
+      VP_REMOTE_CACHE_URL: https://vp-cache.finedesigns.io/projects/distilled
+      VP_REMOTE_CACHE: ${{ github.ref_type == 'tag' && 'read' || 'read-write' }}
+      VP_REMOTE_CACHE_HEADER_CF_ACCESS_CLIENT_ID: ${{ secrets.VP_CACHE_ACCESS_CLIENT_ID }}
+      VP_REMOTE_CACHE_HEADER_CF_ACCESS_CLIENT_SECRET: ${{ secrets.VP_CACHE_ACCESS_CLIENT_SECRET }}
     steps:
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm, Node.js and install dependencies
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
         with:
-          cache: true
-          install: true
-          require-lockfile: true
+          task-cache: true
 
       - name: Resolve the fork version
         id: version

@@ -9,8 +9,8 @@ name: Compatibility tests
 # (nightly, with it; keeps one issue while it fails) and by release.yml (with
 # it; a failure stops the release). ci.yml runs them only in main's merge
 # queue: on a PR or a push it sets `skip`, and every job passes at once. No AI
-# and no network beyond the npm registry and the Node and Bun downloads: each
-# job passes or fails on its own checks.
+# and no network beyond the npm registry and the vp, Node and Bun downloads:
+# each job passes or fails on its own checks.
 
 on:
   workflow_call:
@@ -34,7 +34,7 @@ permissions:
 jobs:
   effect:
     name: Effect (${{ matrix.effect }} in the peer range)
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default' }}
+    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default;overrides.cache-tag=distilled' }}
     strategy:
       fail-fast: false
       matrix:
@@ -48,11 +48,10 @@ jobs:
         if: ${{ !inputs.skip }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm and Node.js
+      - name: Setup vp and Node.js
         if: ${{ !inputs.skip }}
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+        uses: ./.github/actions/setup
         with:
-          cache: true
           install: false
 
       # Adds `overrides` for effect and @effect/platform-node to
@@ -78,7 +77,7 @@ jobs:
   # the newest LTS. CI already runs Node 24 (.node-version).
   node:
     name: Node ${{ matrix.node }}
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default' }}
+    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default;overrides.cache-tag=distilled' }}
     strategy:
       fail-fast: false
       matrix:
@@ -92,14 +91,11 @@ jobs:
         if: ${{ !inputs.skip }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm, Node.js ${{ matrix.node }} and install dependencies
+      - name: Setup vp, Node.js ${{ matrix.node }} and install dependencies
         if: ${{ !inputs.skip }}
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
+        uses: ./.github/actions/setup
         with:
-          runtime: node@${{ matrix.node }}
-          cache: true
-          install: true
-          require-lockfile: true
+          node-version: ${{ matrix.node }}
 
       - name: Run tests
         if: ${{ !inputs.skip }}
@@ -109,7 +105,7 @@ jobs:
 
   bun:
     name: Bun (core tests)
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default' }}
+    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default;overrides.cache-tag=distilled' }}
     steps:
       - name: Skipped (runs in the merge queue)
         if: ${{ inputs.skip }}
@@ -119,13 +115,9 @@ jobs:
         if: ${{ !inputs.skip }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm, Node.js and install dependencies
+      - name: Setup vp, Node.js and install dependencies
         if: ${{ !inputs.skip }}
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+        uses: ./.github/actions/setup
 
       # Pinned, so the run tests distilled, not a new Bun. Move it with
       # scripts/compat/bun-failures.txt.
@@ -143,7 +135,7 @@ jobs:
 
   workerd:
     name: workerd (the published SDKs in a Worker)
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default' }}
+    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default;overrides.cache-tag=distilled' }}
     steps:
       - name: Skipped (runs in the merge queue)
         if: ${{ inputs.skip }}
@@ -153,13 +145,9 @@ jobs:
         if: ${{ !inputs.skip }}
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: Setup pnpm, Node.js and install dependencies
+      - name: Setup vp, Node.js and install dependencies
         if: ${{ !inputs.skip }}
-        uses: pnpm/setup@703c52620218391530e48b9e8870d5c0082e1b9b # v2.1.0
-        with:
-          cache: true
-          install: true
-          require-lockfile: true
+        uses: ./.github/actions/setup
 
       # Builds and packs the SDKs as the Bundlers job does, bundles the shared
       # calls with wrangler's settings, and runs the bundle with `workerd

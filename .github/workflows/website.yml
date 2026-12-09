@@ -87,7 +87,7 @@ jobs:
         github.event.action != 'unlabeled' &&
         (github.event.action != 'labeled' ||
          github.event.label.name == 'deploy-website')))
-    runs-on: namespace-profile-linux-default
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     # A deploy takes about 4 min. Without a limit a stuck step holds the
     # runner and the deploy queue for GitHub's 6 h default.
     timeout-minutes: 20
@@ -110,17 +110,10 @@ jobs:
           app-id: ${{ secrets.ALCHEMY_VERSION_BOT_ID }}
           private-key: ${{ secrets.ALCHEMY_VERSION_BOT_PRIVATE_KEY }}
 
-      - name: Setup pnpm
-        uses: pnpm/setup@84cb39b217b10273981911c288cd62326dc7c6d2 # v2.0.2
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
         with:
-          cache: true
-          install: false
-
-      - name: Install Node 24
-        run: pnpm runtime set node 24 -g
-
-      - name: Install dependencies
-        run: pnpm install --frozen-lockfile --filter "./website..."
+          install-args: --frozen-lockfile --filter "./website..."
 
       # The Cloudflare state store is shared with alchemy's own CI, which
       # deploys alchemy main and upgrades the store as soon as main moves to a
@@ -180,7 +173,7 @@ jobs:
 
   cleanup:
     name: Cleanup
-    runs-on: namespace-profile-linux-default
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
     if: >-
       github.repository == 'alchemy-run/distilled' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
@@ -202,19 +195,12 @@ jobs:
           app-id: ${{ secrets.ALCHEMY_VERSION_BOT_ID }}
           private-key: ${{ secrets.ALCHEMY_VERSION_BOT_PRIVATE_KEY }}
 
-      - name: Setup pnpm
-        uses: pnpm/setup@84cb39b217b10273981911c288cd62326dc7c6d2 # v2.0.2
+      # Destroy evaluates the stack and calls providers; it does not build or
+      # bundle anything. Skip native postinstalls and the root prepare build.
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
         with:
-          cache: true
-          install: false
-
-      - name: Install Node 24
-        run: pnpm runtime set node 24 -g
-
-      - name: Install dependencies
-        # Destroy evaluates the stack and calls providers; it does not build or
-        # bundle anything. Skip native postinstalls and the root prepare build.
-        run: pnpm install --frozen-lockfile --ignore-scripts --filter "./website..."
+          install-args: --frozen-lockfile --ignore-scripts --filter "./website..."
 
       # Same reason as in the deploy job: the shared state store follows
       # alchemy main.
