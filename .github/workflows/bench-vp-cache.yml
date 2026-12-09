@@ -1,0 +1,88 @@
+name: Bench vp remote cache
+
+on:
+  push:
+    branches:
+      - "bench/**"
+
+permissions:
+  contents: read
+
+env:
+  VP_REMOTE_CACHE_URL: https://vp-cache.finedesigns.io/projects/distilled
+  VP_REMOTE_CACHE_HEADER_CF_ACCESS_CLIENT_ID: ${{ secrets.VP_CACHE_ACCESS_CLIENT_ID }}
+  VP_REMOTE_CACHE_HEADER_CF_ACCESS_CLIENT_SECRET: ${{ secrets.VP_CACHE_ACCESS_CLIENT_SECRET }}
+
+jobs:
+  seed:
+    name: seed
+    runs-on: namespace-profile-linux-default
+    permissions:
+      contents: read
+      id-token: write
+    env:
+      VP_REMOTE_CACHE: read-write
+      BENCH_SCENARIO: seed
+      BENCH_REPEAT: "1"
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
+        with:
+          pnpm-store: none
+
+      - name: Build and bundle
+        run: node .github/bench/measure.ts
+
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: bench-seed-1
+          path: bench-results
+
+  scenario:
+    name: ${{ matrix.scenario }} ${{ matrix.repeat }}
+    needs: seed
+    runs-on: namespace-profile-linux-default
+    strategy:
+      fail-fast: false
+      matrix:
+        scenario:
+          - cold
+          - warm-no-change
+          - one-sdk
+          - five-sdks
+          - shared-half
+          - dev
+          - core
+          - docs-only
+          - test-only
+        repeat: [1, 2, 3]
+    env:
+      VP_REMOTE_CACHE: ${{ matrix.scenario == 'cold' && 'off' || 'read' }}
+      BENCH_SCENARIO: ${{ matrix.scenario }}
+      BENCH_REPEAT: ${{ matrix.repeat }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Setup vp, Node.js and install dependencies
+        uses: ./.github/actions/setup
+        with:
+          pnpm-store: none
+
+      - name: Apply the scenario's edit
+        run: node .github/bench/edit.ts "$BENCH_SCENARIO"
+
+      - name: Build and bundle
+        run: node .github/bench/measure.ts
+
+      - name: Upload results
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: bench-${{ matrix.scenario }}-${{ matrix.repeat }}
+          path: bench-results
