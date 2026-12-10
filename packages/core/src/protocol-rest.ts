@@ -26,7 +26,6 @@ import {
   matchTypedError,
   responseErrorFields,
   responseHeaderMembers,
-  unsendable,
   withResponseHeaders,
   type ResponseHeaderMember,
 } from "./protocol-http.ts";
@@ -622,15 +621,10 @@ export const restProtocolMethods = <
     // A baseUrl that refuses the route (missing scope in the credentials)
     // returns the failure.
     if (typeof baseUrl !== "string") return baseUrl;
-    let plain: unknown;
-    try {
-      plain = unwrapRedactedDeep(input);
-    } catch (cause) {
-      // An input that contains itself: the walk overflows the stack.
-      return Effect.fail(unsendable(cause));
-    }
     return buildRequest({
-      input: plain,
+      input,
+      // Run by the builder, which refuses an input that contains itself.
+      unwrap: unwrapRedactedDeep,
       inputAst,
       baseUrl,
       headers: options.headers(creds),
@@ -901,6 +895,7 @@ export const restProtocolMethods = <
                 context,
                 status,
                 response.headers as Record<string, string | undefined>,
+                // oxlint-disable-next-line distilled/no-unguarded-throwing-builtin -- `body` is the `error` member of an end-of-stream frame that `JSON.parse` returned (core/connect `messages`): JSON values, with no bigint and no cycle
                 JSON.stringify(body) ?? "",
                 op.outputAst,
                 op.errors,
