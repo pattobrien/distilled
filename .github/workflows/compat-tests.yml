@@ -34,7 +34,7 @@ permissions:
 jobs:
   effect:
     name: Effect (${{ matrix.effect }} in the peer range)
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default;overrides.cache-tag=distilled' }}
+    runs-on: ${{ fromJSON(inputs.skip && '["ubuntu-latest"]' || '["nscloud-ubuntu-24.04-amd64-4x8-with-cache","nscloud-cache-tag-distilled","nscloud-git-mirror-5gb","nscloud-cache-exp-do-not-commit"]') }}
     strategy:
       fail-fast: false
       matrix:
@@ -77,7 +77,7 @@ jobs:
   # the newest LTS. CI already runs Node 24 (.node-version).
   node:
     name: Node ${{ matrix.node }}
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default;overrides.cache-tag=distilled' }}
+    runs-on: ${{ fromJSON(inputs.skip && '["ubuntu-latest"]' || '["nscloud-ubuntu-24.04-amd64-4x8-with-cache","nscloud-cache-tag-distilled","nscloud-git-mirror-5gb","nscloud-cache-exp-do-not-commit"]') }}
     strategy:
       fail-fast: false
       matrix:
@@ -105,7 +105,7 @@ jobs:
 
   bun:
     name: Bun (core tests)
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default;overrides.cache-tag=distilled' }}
+    runs-on: ${{ fromJSON(inputs.skip && '["ubuntu-latest"]' || '["nscloud-ubuntu-24.04-amd64-4x8-with-cache","nscloud-cache-tag-distilled","nscloud-git-mirror-5gb","nscloud-cache-exp-do-not-commit"]') }}
     steps:
       - name: Skipped (runs in the merge queue)
         if: ${{ inputs.skip }}
@@ -131,7 +131,7 @@ jobs:
 
   workerd:
     name: workerd (the published SDKs in a Worker)
-    runs-on: ${{ inputs.skip && 'ubuntu-latest' || 'namespace-profile-linux-default;overrides.cache-tag=distilled' }}
+    runs-on: ${{ fromJSON(inputs.skip && '["ubuntu-latest"]' || '["nscloud-ubuntu-24.04-amd64-4x8-with-cache","nscloud-cache-tag-distilled","nscloud-git-mirror-5gb","nscloud-cache-exp-do-not-commit"]') }}
     steps:
       - name: Skipped (runs in the merge queue)
         if: ${{ inputs.skip }}
