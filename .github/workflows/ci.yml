@@ -59,6 +59,7 @@ jobs:
         nscloud-ubuntu-24.04-amd64-4x16-with-cache,
         nscloud-cache-tag-distilled,
         nscloud-git-mirror-5gb,
+        nscloud-cache-allow-commit-from-main,
       ]
     steps:
       - name: Checkout repository
