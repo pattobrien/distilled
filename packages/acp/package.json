@@ -1,0 +1,58 @@
+{
+  "name": "@distilled.cloud/acp",
+  "version": "1.0.0-rc.23",
+  "description": "Effect-native Agent Client Protocol SDK generated from the protocol's published JSON Schema.",
+  "license": "Apache-2.0",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/alchemy-run/distilled",
+    "directory": "packages/acp"
+  },
+  "files": [
+    "lib",
+    "src",
+    "!lib/*.tsbuildinfo"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "exports": {
+    ".": {
+      "types": "./lib/index.d.ts",
+      "bun": "./src/index.ts",
+      "worker": "./src/index.ts",
+      "default": "./lib/index.js"
+    },
+    "./*": {
+      "types": "./lib/services/*.d.ts",
+      "bun": "./src/services/*.ts",
+      "worker": "./src/services/*.ts",
+      "default": "./lib/services/*.js"
+    },
+    "./unstable/*": {
+      "types": "./lib/unstable-services/*.d.ts",
+      "bun": "./src/unstable-services/*.ts",
+      "worker": "./src/unstable-services/*.ts",
+      "default": "./lib/unstable-services/*.js"
+    }
+  },
+  "scripts": {
+    "convert": "node --conditions=bun scripts/convert.ts",
+    "specs:fetch": "git submodule update --force --init --depth=1 specs/spec-mirror-acp",
+    "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-acp"
+  },
+  "dependencies": {
+    "@distilled.cloud/core": "workspace:*"
+  },
+  "devDependencies": {
+    "@distilled.cloud/dev": "workspace:*",
+    "@distilled.cloud/vite-configs": "workspace:*",
+    "@types/node": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "effect": "catalog:"
+  },
+  "distilled": {
+    "generatedAt": "2026-12-17"
+  }
+}

@@ -105,7 +105,7 @@ export interface Disk {
 }
 export type DiskList = Array<Disk>;
 /** Backup type. For detailed information, please see [Backup types](/docs/backup/concepts/backup#types). */
-export type BackupType = "TYPE_UNSPECIFIED" | "FULL" | "INCREMENTAL";
+export type BackupType = "TYPE_UNSPECIFIED" | "FULL" | "INCREMENTAL" | (string & {});
 export interface GetBackupResponse {
   /** ID of the backup. */
   id: string;
@@ -149,16 +149,17 @@ export interface ArchiveArchiveAttributes {
   uri: string;
 }
 /** Format of the backup in policy. For backup locations that can be browsed with a file manager, the backup format determines the number of files and their extension. */
-export type Format = "FORMAT_UNSPECIFIED" | "VERSION_11" | "VERSION_12" | "AUTO";
+export type Format = "FORMAT_UNSPECIFIED" | "VERSION_11" | "VERSION_12" | "AUTO" | (string & {});
 /** Encryption Algorithm for underlying backups: `ENCRYPTION_ALGORITHM_UNSPECIFIED`, `NONE`, `AES128`, `AES192`, `AES256`. */
 export type ArchiveEncryptionAlgorithm =
   | "ENCRYPTION_ALGORITHM_UNSPECIFIED"
   | "NONE"
   | "AES128"
   | "AES192"
-  | "AES256";
+  | "AES256"
+  | (string & {});
 /** Action with archive backup: `ACTION_UNSPECIFIED`, `REFRESH`, `DELETE_BY_AGENT`. */
-export type ArchiveAction = "ACTION_UNSPECIFIED" | "REFRESH" | "DELETE_BY_AGENT";
+export type ArchiveAction = "ACTION_UNSPECIFIED" | "REFRESH" | "DELETE_BY_AGENT" | (string & {});
 export type ArchiveActionList = Array<ArchiveAction>;
 /** Archive is a container that holds backups of Compute Cloud instance. */
 export interface Archive {
@@ -231,7 +232,8 @@ export type ResourceType =
   | "COMPUTE"
   | "BMS"
   | "EXTERNAL_VM"
-  | "EXTERNAL_SERVER";
+  | "EXTERNAL_SERVER"
+  | (string & {});
 export interface ListBackupsRequest {
   /** List backups that belongs to specific Compute Cloud instance. */
   computeInstanceId?: string | undefined;
@@ -252,7 +254,7 @@ export interface ListBackupsRequest {
   /** Filter list by various parameters. Supported parameters are: * created_at Supported logic operators: * AND */
   filter?: string | undefined;
   /** Type of resource. Could be compute VM or baremetal server. */
-  type?: ResourceType | (string & {}) | undefined;
+  type?: ResourceType | undefined;
   /** Number of results per page. */
   pageSize?: string | undefined;
   /** Token for the results page. Not allowed to use if listing is performed by specific policy ID. */
@@ -302,7 +304,7 @@ export interface ListFilesRequest {
   sourceId?: string | undefined;
 }
 /** Type of the file. */
-export type BackupFileType = "TYPE_UNSPECIFIED" | "TYPE_DIR" | "TYPE_FILE";
+export type BackupFileType = "TYPE_UNSPECIFIED" | "TYPE_DIR" | "TYPE_FILE" | (string & {});
 export interface BackupFileActions {
   /** Allows to send request to restore item to disk */
   restoreToDisk: boolean;

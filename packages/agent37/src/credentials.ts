@@ -59,7 +59,7 @@ export const check = (config: Config): Effect.Effect<Checked<Config>, ConfigErro
   if (!config.agentBaseUrl.includes(INSTANCE_PLACEHOLDER)) {
     return Effect.fail(
       new ConfigError({
-        message: `Agent37 agentBaseUrl ${JSON.stringify(config.agentBaseUrl)} must hold ${INSTANCE_PLACEHOLDER} in its host`,
+        message: `Agent37 agentBaseUrl ${JSON.stringify(String(config.agentBaseUrl))} must hold ${INSTANCE_PLACEHOLDER} in its host`,
       }),
     );
   }

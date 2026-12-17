@@ -26,7 +26,8 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
-export type AnthropicBetaCase1 =
+/** Beta names you can send in the `anthropic-beta` header. See [Beta headers](https://platform.claude.com/docs/en/api/beta-headers) for how to send them and where to find the name a feature needs. */
+export type AnthropicBeta =
   | "computer-use-2024-10-22"
   | "computer-use-2025-01-24"
   | "output-128k-2025-02-19"
@@ -86,9 +87,8 @@ export type AnthropicBetaCase1 =
   | "ce-claude-code-managed-settings-2026-10-06"
   | "efs-2026-10-01"
   | "google-managed-data-controls-2026-09-01"
-  | "user-profiles-billing-2026-10-01";
-/** Beta names you can send in the `anthropic-beta` header. See [Beta headers](https://platform.claude.com/docs/en/api/beta-headers) for how to send them and where to find the name a feature needs. */
-export type AnthropicBeta = string | AnthropicBetaCase1;
+  | "user-profiles-billing-2026-10-01"
+  | (string & {});
 /** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type ArchiveCredentialRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ArchiveCredentialRequest {
@@ -105,6 +105,18 @@ export interface ArchiveCredentialRequest {
 }
 /** Arbitrary key-value metadata attached to the credential. */
 export type BetaManagedAgentsCredentialMetadataMap = { [key: string]: string | undefined };
+/** Workload authorization grant credential details for an MCP server. */
+export interface BetaManagedAgentsWagAuthResponse {
+  type: string;
+  /** URL of the MCP server this credential authenticates against. */
+  mcp_server_url: string;
+  /** The issuer URL that identifies your organization in every grant (`https://identity.anthropic.com/issuers/iss_...`). All of an organization's `wag` credentials share it. Register it with the MCP server's authorization server. */
+  issuer: string;
+  /** The OAuth scopes requested, separated by spaces. */
+  scope?: string | null | undefined;
+  /** The identifier of your account on the authorization server. */
+  aud_tenant?: string | null | undefined;
+}
 /** Token endpoint requires no client authentication. */
 export interface BetaManagedAgentsTokenEndpointAuthNoneResponse {
   type: string;
@@ -180,6 +192,7 @@ export interface BetaManagedAgentsEnvironmentVariableAuthResponse {
 }
 /** Authentication details for a credential. */
 export type BetaManagedAgentsCredentialAuth =
+  | BetaManagedAgentsWagAuthResponse
   | BetaManagedAgentsMcpOauthAuthResponse
   | BetaManagedAgentsStaticBearerAuthResponse
   | BetaManagedAgentsEnvironmentVariableAuthResponse;
@@ -317,11 +330,22 @@ export interface BetaManagedAgentsEnvironmentVariableCreateParams {
   /** Where in the outbound request the secret value may be substituted. */
   injection_location?: BetaManagedAgentsInjectionLocationParams | undefined;
 }
+/** Parameters for creating a workload authorization grant credential. Every field is immutable. */
+export interface BetaManagedAgentsWagCreateParams {
+  type: string;
+  /** The MCP server's `https` URL, as declared on the agent. Up to 2,047 characters. */
+  mcp_server_url: string;
+  /** The OAuth scopes to request, separated by spaces. Up to 512 characters and 16 values. The authorization server decides which to grant. */
+  scope?: string | null | undefined;
+  /** The identifier of your account on the authorization server, such as `acme-prod`. Up to 256 printable ASCII characters with no spaces. */
+  aud_tenant?: string | null | undefined;
+}
 /** Authentication details for creating a credential. */
 export type BetaManagedAgentsCredentialCreateAuth =
   | BetaManagedAgentsMcpOauthCreateParams
   | BetaManagedAgentsStaticBearerCreateParams
-  | BetaManagedAgentsEnvironmentVariableCreateParams;
+  | BetaManagedAgentsEnvironmentVariableCreateParams
+  | BetaManagedAgentsWagCreateParams;
 /** Arbitrary key-value metadata to attach to the credential. Maximum 16 pairs, keys up to 64 chars, values up to 512 chars. */
 export type CreateCredentialRequestMetadataMap = { [key: string]: string | undefined };
 export interface CreateCredentialRequest {
@@ -909,7 +933,7 @@ function __c0(j: number): any {
 function __c1(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.Unknown);
+      return S.Array(S.String);
   }
 }
 function __c2(j: number): any {

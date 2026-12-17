@@ -159,7 +159,7 @@ export interface RunCommandRequest {
   /** The command to execute. */
   command?: Command | undefined;
 }
-export type RunCommandResponseStream = "STREAM_UNKNOWN" | "STDOUT" | "STDERR";
+export type RunCommandResponseStream = "STREAM_UNKNOWN" | "STDOUT" | "STDERR" | (string & {});
 export interface RunCommandResponseExitStatus {
   exitCode: number;
 }

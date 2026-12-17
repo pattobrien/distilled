@@ -94,18 +94,21 @@ export type EndpointApiSurface =
   | "ENDPOINT_API_SURFACE_UNSPECIFIED"
   | "ENDPOINT_API_SURFACE_OPENAI_CHAT_COMPLETIONS"
   | "ENDPOINT_API_SURFACE_OPENAI_RESPONSES"
-  | "ENDPOINT_API_SURFACE_ANTHROPIC_MESSAGES";
-export type EndpointApiSurfaceList = Array<EndpointApiSurface | (string & {})>;
+  | "ENDPOINT_API_SURFACE_ANTHROPIC_MESSAGES"
+  | (string & {});
+export type EndpointApiSurfaceList = Array<EndpointApiSurface>;
 export type EndpointInputModality =
   | "ENDPOINT_INPUT_MODALITY_UNSPECIFIED"
   | "ENDPOINT_INPUT_MODALITY_TEXT"
   | "ENDPOINT_INPUT_MODALITY_IMAGE"
-  | "ENDPOINT_INPUT_MODALITY_AUDIO";
-export type EndpointInputModalityList = Array<EndpointInputModality | (string & {})>;
+  | "ENDPOINT_INPUT_MODALITY_AUDIO"
+  | (string & {});
+export type EndpointInputModalityList = Array<EndpointInputModality>;
 export type EndpointServingMode =
   | "ENDPOINT_SERVING_MODE_UNSPECIFIED"
   | "ENDPOINT_SERVING_MODE_DEDICATED"
-  | "ENDPOINT_SERVING_MODE_SHARED";
+  | "ENDPOINT_SERVING_MODE_SHARED"
+  | (string & {});
 export interface AutoscalerSettings {
   /** A collection of user-configurable settings for Function autoscaling These are used for static configuration and for dynamic autoscaler updates Minimum containers when scale-to-zero is not desired; pka "keep_warm" or "warm_pool_size" */
   minContainers?: number | undefined;
@@ -134,7 +137,7 @@ export interface CreateEndpointRequest {
   inputModalities?: EndpointInputModalityList | undefined;
   environmentName?: string | undefined;
   unauthenticated?: boolean | undefined;
-  servingMode?: EndpointServingMode | (string & {}) | undefined;
+  servingMode?: EndpointServingMode | undefined;
   sharedEndpointNoticeAcknowledged?: boolean | undefined;
   /** Requires Modal admin access. Dedicated endpoints only; must match model. */
   recipeId?: string | undefined;
@@ -168,11 +171,13 @@ export type EndpointGetInfoResponseEndpointStatus =
   | "ENDPOINT_STATUS_FAILED"
   | "ENDPOINT_STATUS_CANCELLING"
   | "ENDPOINT_STATUS_CANCELLED"
-  | "ENDPOINT_STATUS_STOPPED";
+  | "ENDPOINT_STATUS_STOPPED"
+  | (string & {});
 export type EndpointLifecycleStatus =
   | "ENDPOINT_LIFECYCLE_STATUS_UNSPECIFIED"
   | "ENDPOINT_LIFECYCLE_STATUS_ACTIVE"
-  | "ENDPOINT_LIFECYCLE_STATUS_STOPPED";
+  | "ENDPOINT_LIFECYCLE_STATUS_STOPPED"
+  | (string & {});
 export interface EndpointLifecycle {
   status: EndpointLifecycleStatus;
   createdAt: number;
@@ -230,11 +235,15 @@ export interface ListPagination {
   maxObjects?: number | undefined;
   createdBefore?: number | undefined;
 }
-export type EndpointListFilterStatus = "STATUS_UNSPECIFIED" | "STATUS_LIVE" | "STATUS_STOPPED";
+export type EndpointListFilterStatus =
+  | "STATUS_UNSPECIFIED"
+  | "STATUS_LIVE"
+  | "STATUS_STOPPED"
+  | (string & {});
 export interface EndpointListFilter {
   /** Only Endpoints whose name contains this text, ignoring case; empty matches every name. */
   nameContains?: string | undefined;
-  status?: EndpointListFilterStatus | (string & {}) | undefined;
+  status?: EndpointListFilterStatus | undefined;
 }
 export interface ListEndpointRequest {
   environmentName?: string | undefined;
@@ -262,7 +271,8 @@ export type AppState =
   | "APP_STATE_INITIALIZING"
   | "APP_STATE_DISABLED"
   | "APP_STATE_DETACHED_DISCONNECTED"
-  | "APP_STATE_DERIVED";
+  | "APP_STATE_DERIVED"
+  | (string & {});
 export type EndpointProvisioningStatus =
   | "ENDPOINT_PROVISIONING_STATUS_UNSPECIFIED"
   | "ENDPOINT_PROVISIONING_STATUS_PENDING"
@@ -270,7 +280,8 @@ export type EndpointProvisioningStatus =
   | "ENDPOINT_PROVISIONING_STATUS_SUCCEEDED"
   | "ENDPOINT_PROVISIONING_STATUS_FAILED"
   | "ENDPOINT_PROVISIONING_STATUS_CANCELLING"
-  | "ENDPOINT_PROVISIONING_STATUS_CANCELLED";
+  | "ENDPOINT_PROVISIONING_STATUS_CANCELLED"
+  | (string & {});
 export interface EndpointListItem {
   endpointId: string;
   name: string;
@@ -294,10 +305,11 @@ export interface ListEndpointResponse {
 export type EndpointStopSource =
   | "ENDPOINT_STOP_SOURCE_UNSPECIFIED"
   | "ENDPOINT_STOP_SOURCE_CLI"
-  | "ENDPOINT_STOP_SOURCE_WEB";
+  | "ENDPOINT_STOP_SOURCE_WEB"
+  | (string & {});
 export interface StopEndpointRequest {
   endpointId?: string | undefined;
-  source?: EndpointStopSource | (string & {}) | undefined;
+  source?: EndpointStopSource | undefined;
 }
 export interface StopEndpointResponse {}
 export type CreateEndpointError = EndpointAlreadyExists | EndpointProxyTokenRequired | ModalOpError;

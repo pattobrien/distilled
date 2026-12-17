@@ -104,7 +104,8 @@ export type TestRunStatus =
   | "TEST_RUN_STATUS_IN_PROGRESS"
   | "TEST_RUN_STATUS_COMPLETED"
   | "TEST_RUN_STATUS_FAILED"
-  | "TEST_RUN_STATUS_CANCELLED";
+  | "TEST_RUN_STATUS_CANCELLED"
+  | (string & {});
 export interface TestRunSummary {
   totalTargets?: number | undefined;
   passedTargets?: number | undefined;
@@ -121,7 +122,7 @@ export interface CompleteTestRunRequest {
   /** The run ID to mark as complete. */
   runId?: string | undefined;
   /** Overall status of the test run. */
-  status?: TestRunStatus | (string & {}) | undefined;
+  status?: TestRunStatus | undefined;
   /** Optional summary information. */
   summary?: TestRunSummary | undefined;
   /** Optional completed timestamp. If not provided, defaults to now. */
@@ -174,14 +175,15 @@ export type TestStatus =
   | "TEST_STATUS_PASSED"
   | "TEST_STATUS_FAILED"
   | "TEST_STATUS_SKIPPED"
-  | "TEST_STATUS_ERROR";
+  | "TEST_STATUS_ERROR"
+  | (string & {});
 export interface ListTestResultsRequest {
   /** The run ID to list results for. */
   runId?: string | undefined;
   /** Optional: filter by target pattern (supports wildcards). */
   targetPattern?: string | undefined;
   /** Optional: filter by status. */
-  status?: TestStatus | (string & {}) | undefined;
+  status?: TestStatus | undefined;
 }
 export interface TestCase {
   /** Name of the test case (e.g., "TestFooBar", "test_user_creation"). */
@@ -223,7 +225,7 @@ export interface ListTestRunsRequest {
   /** Optional: filter by run identifier (e.g., commit SHA). */
   runIdentifier?: string | undefined;
   /** Optional: filter by status. */
-  status?: TestRunStatus | (string & {}) | undefined;
+  status?: TestRunStatus | undefined;
   /** Optional: maximum number of entries to return. */
   maxEntries?: number | undefined;
   /** Optional: only return runs created after this time. */

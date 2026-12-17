@@ -777,9 +777,8 @@ export interface GenerateFile {
   name?: string | undefined;
 }
 export type ExperimentalGenerateImageRequestImagesList = Array<GenerateFile>;
-export type GenerateImageResolutionCase0 = "1K" | "2K" | "4K";
 /** Size tier such as 1K, 2K or 4K; 1K is about as many pixels as 1024x1024 at the requested aspect */
-export type GenerateImageResolution = GenerateImageResolutionCase0 | string;
+export type GenerateImageResolution = "1K" | "2K" | "4K" | (string & {});
 export interface ExperimentalGenerateImageRequest {
   model: ModelRef;
   prompt: string;
@@ -817,11 +816,9 @@ export interface GenerateTextResponse {
 }
 export type GenerateImageFile = GenerateFile;
 export type ExperimentalGenerateVideoCreateRequestReferencesList = Array<GenerateFile>;
-export type GenerateVideoAspectCase1 = "auto";
 /** Aspect ratio as width:height, or auto to follow the start image */
-export type GenerateVideoAspect = string | GenerateVideoAspectCase1;
-export type GenerateVideoResolutionCase0 = "480p" | "720p" | "1080p" | "4k";
-export type GenerateVideoResolution = GenerateVideoResolutionCase0 | string;
+export type GenerateVideoAspect = "auto" | (string & {});
+export type GenerateVideoResolution = "480p" | "720p" | "1080p" | "4k" | (string & {});
 export interface ExperimentalGenerateVideoCreateRequest {
   model: ModelRef;
   prompt: string;
@@ -4511,7 +4508,7 @@ function __c32(j: number): any {
           images: S.optional(__S(529, __c33, 1)),
           n: S.optional(S.Number),
           aspect: S.optional(S.String),
-          resolution: S.optional(S.Unknown),
+          resolution: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/api/experimental/generate/image", code: 200 })),
       ).annotate({ identifier: "ExperimentalGenerateImageRequest" });
     case 2:
@@ -4581,8 +4578,8 @@ function __c35(j: number): any {
           end: S.optional(__S(528, __c33, 0)),
           references: S.optional(__S(529, __c33, 1)),
           duration: S.optional(S.Number),
-          aspect: S.optional(S.Unknown),
-          resolution: S.optional(S.Unknown),
+          aspect: S.optional(S.String),
+          resolution: S.optional(S.String),
           sound: S.optional(S.Boolean),
         }).pipe(T.Http({ method: "POST", uri: "/api/experimental/generate/video", code: 200 })),
       ).annotate({ identifier: "ExperimentalGenerateVideoCreateRequest" });

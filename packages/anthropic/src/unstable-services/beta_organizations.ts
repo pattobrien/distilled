@@ -27,7 +27,8 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
-export type AnthropicBetaCase1 =
+/** Beta names you can send in the `anthropic-beta` header. See [Beta headers](https://platform.claude.com/docs/en/api/beta-headers) for how to send them and where to find the name a feature needs. */
+export type AnthropicBeta =
   | "computer-use-2024-10-22"
   | "computer-use-2025-01-24"
   | "output-128k-2025-02-19"
@@ -87,9 +88,8 @@ export type AnthropicBetaCase1 =
   | "ce-claude-code-managed-settings-2026-10-06"
   | "efs-2026-10-01"
   | "google-managed-data-controls-2026-09-01"
-  | "user-profiles-billing-2026-10-01";
-/** Beta names you can send in the `anthropic-beta` header. See [Beta headers](https://platform.claude.com/docs/en/api/beta-headers) for how to send them and where to find the name a feature needs. */
-export type AnthropicBeta = string | AnthropicBetaCase1;
+  | "user-profiles-billing-2026-10-01"
+  | (string & {});
 /** This endpoint is in beta: requests must send `efs-2026-10-01` in this header. */
 export type ActivateExternalStorageRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ActivateExternalStorageRequest {
@@ -6634,8 +6634,8 @@ export const addRbacGroupMember: API.OperationMethod<
   AddRbacGroupMemberError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2816, __c88, 0) as any as S.Schema<AddRbacGroupMemberRequest>,
-  output: __S(2848, __c89, 0) as any as S.Schema<BetaRbacGroupMember>,
+  input: __S(2784, __c87, 0) as any as S.Schema<AddRbacGroupMemberRequest>,
+  output: __S(2816, __c88, 0) as any as S.Schema<BetaRbacGroupMember>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6652,8 +6652,8 @@ export const addTelemetryDestinationWorkspace: API.OperationMethod<
   AddTelemetryDestinationWorkspaceError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3488, __c109, 0) as any as S.Schema<AddTelemetryDestinationWorkspaceRequest>,
-  output: __S(3520, __c110, 0) as any as S.Schema<BetaTelemetryDestinationWorkspace>,
+  input: __S(3456, __c108, 0) as any as S.Schema<AddTelemetryDestinationWorkspaceRequest>,
+  output: __S(3488, __c109, 0) as any as S.Schema<BetaTelemetryDestinationWorkspace>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6670,8 +6670,8 @@ export const addWorkspaceToServiceAccount: API.OperationMethod<
   AddWorkspaceToServiceAccountError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3936, __c123, 0) as any as S.Schema<AddWorkspaceToServiceAccountRequest>,
-  output: __S(3968, __c124, 0) as any as S.Schema<BetaServiceAccountWorkspaceMember>,
+  input: __S(3904, __c122, 0) as any as S.Schema<AddWorkspaceToServiceAccountRequest>,
+  output: __S(3936, __c123, 0) as any as S.Schema<BetaServiceAccountWorkspaceMember>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6688,8 +6688,8 @@ export const approveSpendLimitIncreaseRequest: API.OperationMethod<
   ApproveSpendLimitIncreaseRequestError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4384, __c137, 0) as any as S.Schema<ApproveSpendLimitIncreaseRequestRequest>,
-  output: __S(4385, __c137, 1) as any as S.Schema<BetaApproveSpendLimitIncreaseRequestResponse>,
+  input: __S(4352, __c136, 0) as any as S.Schema<ApproveSpendLimitIncreaseRequestRequest>,
+  output: __S(4353, __c136, 1) as any as S.Schema<BetaApproveSpendLimitIncreaseRequestResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6706,8 +6706,8 @@ export const archiveFederationIssuer: API.OperationMethod<
   ArchiveFederationIssuerError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5024, __c157, 0) as any as S.Schema<ArchiveFederationIssuerRequest>,
-  output: __S(5057, __c158, 1) as any as S.Schema<BetaFederationIssuer>,
+  input: __S(4992, __c156, 0) as any as S.Schema<ArchiveFederationIssuerRequest>,
+  output: __S(5025, __c157, 1) as any as S.Schema<BetaFederationIssuer>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6724,8 +6724,8 @@ export const archiveFederationRule: API.OperationMethod<
   ArchiveFederationRuleError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5472, __c171, 0) as any as S.Schema<ArchiveFederationRuleRequest>,
-  output: __S(5538, __c173, 2) as any as S.Schema<BetaFederationRule>,
+  input: __S(5440, __c170, 0) as any as S.Schema<ArchiveFederationRuleRequest>,
+  output: __S(5506, __c172, 2) as any as S.Schema<BetaFederationRule>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6742,8 +6742,8 @@ export const archiveServiceAccount: API.OperationMethod<
   ArchiveServiceAccountError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6016, __c188, 0) as any as S.Schema<ArchiveServiceAccountRequest>,
-  output: __S(6048, __c189, 0) as any as S.Schema<BetaServiceAccount>,
+  input: __S(5984, __c187, 0) as any as S.Schema<ArchiveServiceAccountRequest>,
+  output: __S(6016, __c188, 0) as any as S.Schema<BetaServiceAccount>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6760,8 +6760,8 @@ export const archiveWorkspace: API.OperationMethod<
   ArchiveWorkspaceError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6496, __c203, 0) as any as S.Schema<ArchiveWorkspaceRequest>,
-  output: __S(6562, __c205, 2) as any as S.Schema<BetaWorkspace>,
+  input: __S(6464, __c202, 0) as any as S.Schema<ArchiveWorkspaceRequest>,
+  output: __S(6530, __c204, 2) as any as S.Schema<BetaWorkspace>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6833,7 +6833,7 @@ export const createFederationIssuer: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1344, __c42, 0) as any as S.Schema<CreateFederationIssuerRequest>,
-  output: __S(5057, __c158, 1) as any as S.Schema<BetaFederationIssuer>,
+  output: __S(5025, __c157, 1) as any as S.Schema<BetaFederationIssuer>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6851,7 +6851,7 @@ export const createFederationRule: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1696, __c53, 0) as any as S.Schema<CreateFederationRuleRequest>,
-  output: __S(5538, __c173, 2) as any as S.Schema<BetaFederationRule>,
+  output: __S(5506, __c172, 2) as any as S.Schema<BetaFederationRule>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6904,8 +6904,8 @@ export const createPlugin: API.OperationMethod<
   CreatePluginError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2560, __c80, 0) as any as S.Schema<CreatePluginRequest>,
-  output: __S(2656, __c83, 0) as any as S.Schema<BetaPlugin>,
+  input: __S(2528, __c79, 0) as any as S.Schema<CreatePluginRequest>,
+  output: __S(2624, __c82, 0) as any as S.Schema<BetaPlugin>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6922,8 +6922,8 @@ export const createPluginVersion: API.OperationMethod<
   CreatePluginVersionError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2688, __c84, 0) as any as S.Schema<CreatePluginVersionRequest>,
-  output: __S(2720, __c85, 0) as any as S.Schema<BetaPluginVersion>,
+  input: __S(2656, __c83, 0) as any as S.Schema<CreatePluginVersionRequest>,
+  output: __S(2688, __c84, 0) as any as S.Schema<BetaPluginVersion>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6940,8 +6940,8 @@ export const createRbacGroup: API.OperationMethod<
   CreateRbacGroupError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2752, __c86, 0) as any as S.Schema<CreateRbacGroupRequest>,
-  output: __S(2784, __c87, 0) as any as S.Schema<BetaRbacGroup>,
+  input: __S(2720, __c85, 0) as any as S.Schema<CreateRbacGroupRequest>,
+  output: __S(2752, __c86, 0) as any as S.Schema<BetaRbacGroup>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6958,8 +6958,8 @@ export const createServiceAccount: API.OperationMethod<
   CreateServiceAccountError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2880, __c90, 0) as any as S.Schema<CreateServiceAccountRequest>,
-  output: __S(6048, __c189, 0) as any as S.Schema<BetaServiceAccount>,
+  input: __S(2848, __c89, 0) as any as S.Schema<CreateServiceAccountRequest>,
+  output: __S(6016, __c188, 0) as any as S.Schema<BetaServiceAccount>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6976,8 +6976,8 @@ export const createServiceAccountWorkspaceMember: API.OperationMethod<
   CreateServiceAccountWorkspaceMemberError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2912, __c91, 0) as any as S.Schema<CreateServiceAccountWorkspaceMemberRequest>,
-  output: __S(3968, __c124, 0) as any as S.Schema<BetaServiceAccountWorkspaceMember>,
+  input: __S(2880, __c90, 0) as any as S.Schema<CreateServiceAccountWorkspaceMemberRequest>,
+  output: __S(3936, __c123, 0) as any as S.Schema<BetaServiceAccountWorkspaceMember>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -6994,8 +6994,8 @@ export const createSlackChannel: API.OperationMethod<
   CreateSlackChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2944, __c92, 0) as any as S.Schema<CreateSlackChannelRequest>,
-  output: __S(3009, __c94, 1) as any as S.Schema<BetaClaudeTagSlackChannel>,
+  input: __S(2912, __c91, 0) as any as S.Schema<CreateSlackChannelRequest>,
+  output: __S(2977, __c93, 1) as any as S.Schema<BetaClaudeTagSlackChannel>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7012,8 +7012,8 @@ export const createTelemetryDestination: API.OperationMethod<
   CreateTelemetryDestinationError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3072, __c96, 0) as any as S.Schema<CreateTelemetryDestinationRequest>,
-  output: __S(3138, __c98, 2) as any as S.Schema<BetaTelemetryDestination>,
+  input: __S(3040, __c95, 0) as any as S.Schema<CreateTelemetryDestinationRequest>,
+  output: __S(3106, __c97, 2) as any as S.Schema<BetaTelemetryDestination>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7030,8 +7030,8 @@ export const createWorkspace: API.OperationMethod<
   CreateWorkspaceError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3169, __c99, 1) as any as S.Schema<CreateWorkspaceRequest>,
-  output: __S(6562, __c205, 2) as any as S.Schema<BetaWorkspace>,
+  input: __S(3137, __c98, 1) as any as S.Schema<CreateWorkspaceRequest>,
+  output: __S(6530, __c204, 2) as any as S.Schema<BetaWorkspace>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7048,8 +7048,8 @@ export const createWorkspaceMember: API.OperationMethod<
   CreateWorkspaceMemberError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3232, __c101, 0) as any as S.Schema<CreateWorkspaceMemberRequest>,
-  output: __S(3264, __c102, 0) as any as S.Schema<BetaWorkspaceMemberSchema>,
+  input: __S(3200, __c100, 0) as any as S.Schema<CreateWorkspaceMemberRequest>,
+  output: __S(3232, __c101, 0) as any as S.Schema<BetaWorkspaceMemberSchema>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7066,8 +7066,8 @@ export const deleteBundleTarget: API.OperationMethod<
   DeleteBundleTargetError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3296, __c103, 0) as any as S.Schema<DeleteBundleTargetRequest>,
-  output: __S(3328, __c104, 0) as any as S.Schema<BetaClaudeTagDeletedBundleTarget>,
+  input: __S(3264, __c102, 0) as any as S.Schema<DeleteBundleTargetRequest>,
+  output: __S(3296, __c103, 0) as any as S.Schema<BetaClaudeTagDeletedBundleTarget>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7084,8 +7084,8 @@ export const deleteClaudeCodeRbacGroupManagedSettings: API.OperationMethod<
   DeleteClaudeCodeRbacGroupManagedSettingsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3361, __c105, 1) as any as S.Schema<DeleteClaudeCodeRbacGroupManagedSettingsRequest>,
-  output: __S(3360, __c105, 0) as any as S.Schema<BetaClaudeCodeRbacGroupManagedSettingsDeleted>,
+  input: __S(3329, __c104, 1) as any as S.Schema<DeleteClaudeCodeRbacGroupManagedSettingsRequest>,
+  output: __S(3328, __c104, 0) as any as S.Schema<BetaClaudeCodeRbacGroupManagedSettingsDeleted>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7102,8 +7102,8 @@ export const deleteExternalKey: API.OperationMethod<
   DeleteExternalKeyError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3392, __c106, 0) as any as S.Schema<DeleteExternalKeyRequest>,
-  output: __S(3424, __c107, 0) as any as S.Schema<BetaDeleteExternalKeyResponse>,
+  input: __S(3360, __c105, 0) as any as S.Schema<DeleteExternalKeyRequest>,
+  output: __S(3392, __c106, 0) as any as S.Schema<BetaDeleteExternalKeyResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7120,8 +7120,8 @@ export const deleteExternalStorage: API.OperationMethod<
   DeleteExternalStorageError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3456, __c108, 0) as any as S.Schema<DeleteExternalStorageRequest>,
-  output: __S(3424, __c107, 0) as any as S.Schema<BetaExternalStorageDeletedResponse>,
+  input: __S(3424, __c107, 0) as any as S.Schema<DeleteExternalStorageRequest>,
+  output: __S(3392, __c106, 0) as any as S.Schema<BetaExternalStorageDeletedResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7138,8 +7138,8 @@ export const deleteInvite: API.OperationMethod<
   DeleteInviteError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3552, __c111, 0) as any as S.Schema<DeleteInviteRequest>,
-  output: __S(3424, __c107, 0) as any as S.Schema<BetaDeleteInviteResponse>,
+  input: __S(3520, __c110, 0) as any as S.Schema<DeleteInviteRequest>,
+  output: __S(3392, __c106, 0) as any as S.Schema<BetaDeleteInviteResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7156,8 +7156,8 @@ export const deleteOrganizationWebhookEndpoint: API.OperationMethod<
   DeleteOrganizationWebhookEndpointError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3584, __c112, 0) as any as S.Schema<DeleteOrganizationWebhookEndpointRequest>,
-  output: __S(3424, __c107, 0) as any as S.Schema<BetaDeletedOrganizationWebhookEndpoint>,
+  input: __S(3552, __c111, 0) as any as S.Schema<DeleteOrganizationWebhookEndpointRequest>,
+  output: __S(3392, __c106, 0) as any as S.Schema<BetaDeletedOrganizationWebhookEndpoint>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7174,8 +7174,8 @@ export const deletePlugin: API.OperationMethod<
   DeletePluginError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3616, __c113, 0) as any as S.Schema<DeletePluginRequest>,
-  output: __S(3424, __c107, 0) as any as S.Schema<BetaPluginDeleted>,
+  input: __S(3584, __c112, 0) as any as S.Schema<DeletePluginRequest>,
+  output: __S(3392, __c106, 0) as any as S.Schema<BetaPluginDeleted>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7192,8 +7192,8 @@ export const deleteRbacGroup: API.OperationMethod<
   DeleteRbacGroupError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3648, __c114, 0) as any as S.Schema<DeleteRbacGroupRequest>,
-  output: __S(3424, __c107, 0) as any as S.Schema<BetaDeleteRbacGroupResponse>,
+  input: __S(3616, __c113, 0) as any as S.Schema<DeleteRbacGroupRequest>,
+  output: __S(3392, __c106, 0) as any as S.Schema<BetaDeleteRbacGroupResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7210,8 +7210,8 @@ export const deleteServiceAccountWorkspaceMember: API.OperationMethod<
   DeleteServiceAccountWorkspaceMemberError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3680, __c115, 0) as any as S.Schema<DeleteServiceAccountWorkspaceMemberRequest>,
-  output: __S(3712, __c116, 0) as any as S.Schema<BetaServiceAccountWorkspaceMemberDeleteResponse>,
+  input: __S(3648, __c114, 0) as any as S.Schema<DeleteServiceAccountWorkspaceMemberRequest>,
+  output: __S(3680, __c115, 0) as any as S.Schema<BetaServiceAccountWorkspaceMemberDeleteResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7228,8 +7228,8 @@ export const deleteSlackChannel: API.OperationMethod<
   DeleteSlackChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3744, __c117, 0) as any as S.Schema<DeleteSlackChannelRequest>,
-  output: __S(3328, __c104, 0) as any as S.Schema<BetaClaudeTagDeletedSlackChannel>,
+  input: __S(3712, __c116, 0) as any as S.Schema<DeleteSlackChannelRequest>,
+  output: __S(3296, __c103, 0) as any as S.Schema<BetaClaudeTagDeletedSlackChannel>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7246,8 +7246,8 @@ export const deleteSpendLimit: API.OperationMethod<
   DeleteSpendLimitError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3776, __c118, 0) as any as S.Schema<DeleteSpendLimitRequest>,
-  output: __S(3424, __c107, 0) as any as S.Schema<BetaDeleteSpendLimitResponse>,
+  input: __S(3744, __c117, 0) as any as S.Schema<DeleteSpendLimitRequest>,
+  output: __S(3392, __c106, 0) as any as S.Schema<BetaDeleteSpendLimitResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7264,8 +7264,8 @@ export const deleteTelemetryDestination: API.OperationMethod<
   DeleteTelemetryDestinationError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3808, __c119, 0) as any as S.Schema<DeleteTelemetryDestinationRequest>,
-  output: __S(3328, __c104, 0) as any as S.Schema<BetaDeletedTelemetryDestination>,
+  input: __S(3776, __c118, 0) as any as S.Schema<DeleteTelemetryDestinationRequest>,
+  output: __S(3296, __c103, 0) as any as S.Schema<BetaDeletedTelemetryDestination>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7282,8 +7282,8 @@ export const deleteWorkspaceMember: API.OperationMethod<
   DeleteWorkspaceMemberError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3840, __c120, 0) as any as S.Schema<DeleteWorkspaceMemberRequest>,
-  output: __S(3841, __c120, 1) as any as S.Schema<BetaDeleteWorkspaceMemberResponse>,
+  input: __S(3808, __c119, 0) as any as S.Schema<DeleteWorkspaceMemberRequest>,
+  output: __S(3809, __c119, 1) as any as S.Schema<BetaDeleteWorkspaceMemberResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7300,8 +7300,8 @@ export const denySpendLimitIncreaseRequest: API.OperationMethod<
   DenySpendLimitIncreaseRequestError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3872, __c121, 0) as any as S.Schema<DenySpendLimitIncreaseRequestRequest>,
-  output: __S(3904, __c122, 0) as any as S.Schema<BetaSpendLimitIncreaseRequestSchema>,
+  input: __S(3840, __c120, 0) as any as S.Schema<DenySpendLimitIncreaseRequestRequest>,
+  output: __S(3872, __c121, 0) as any as S.Schema<BetaSpendLimitIncreaseRequestSchema>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7320,8 +7320,8 @@ export const getAnalyticsArtifacts: API.PaginatedOperationMethod<
   BetaAnalyticsArtifactActivity
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4000, __c125, 0) as any as S.Schema<GetAnalyticsArtifactsRequest>,
-    output: __S(4003, __c125, 3) as any as S.Schema<BetaAnalyticsArtifactsResponse>,
+    input: __S(3968, __c124, 0) as any as S.Schema<GetAnalyticsArtifactsRequest>,
+    output: __S(3971, __c124, 3) as any as S.Schema<BetaAnalyticsArtifactsResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7349,8 +7349,8 @@ export const getAnalyticsChatProjects: API.PaginatedOperationMethod<
   BetaAnalyticsProjectActivity
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4032, __c126, 0) as any as S.Schema<GetAnalyticsChatProjectsRequest>,
-    output: __S(4035, __c126, 3) as any as S.Schema<BetaAnalyticsProjectsResponse>,
+    input: __S(4000, __c125, 0) as any as S.Schema<GetAnalyticsChatProjectsRequest>,
+    output: __S(4003, __c125, 3) as any as S.Schema<BetaAnalyticsProjectsResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7378,8 +7378,8 @@ export const getAnalyticsConnectors: API.PaginatedOperationMethod<
   BetaAnalyticsConnectorActivity
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4096, __c128, 0) as any as S.Schema<GetAnalyticsConnectorsRequest>,
-    output: __S(4103, __c128, 7) as any as S.Schema<BetaAnalyticsConnectorsResponse>,
+    input: __S(4064, __c127, 0) as any as S.Schema<GetAnalyticsConnectorsRequest>,
+    output: __S(4071, __c127, 7) as any as S.Schema<BetaAnalyticsConnectorsResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7407,8 +7407,8 @@ export const getAnalyticsCost: API.PaginatedOperationMethod<
   BetaAnalyticsFlatCostItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4128, __c129, 0) as any as S.Schema<GetAnalyticsCostRequest>,
-    output: __S(4133, __c129, 5) as any as S.Schema<BetaAnalyticsFlatCostResponse>,
+    input: __S(4096, __c128, 0) as any as S.Schema<GetAnalyticsCostRequest>,
+    output: __S(4101, __c128, 5) as any as S.Schema<BetaAnalyticsFlatCostResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7436,8 +7436,8 @@ export const getAnalyticsCostReport: API.PaginatedOperationMethod<
   BetaAnalyticsCostReportTimeBucket
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4160, __c130, 0) as any as S.Schema<GetAnalyticsCostReportRequest>,
-    output: __S(4165, __c130, 5) as any as S.Schema<BetaAnalyticsCostBucketedResponse>,
+    input: __S(4128, __c129, 0) as any as S.Schema<GetAnalyticsCostReportRequest>,
+    output: __S(4133, __c129, 5) as any as S.Schema<BetaAnalyticsCostBucketedResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7465,8 +7465,8 @@ export const getAnalyticsPlugins: API.PaginatedOperationMethod<
   BetaAnalyticsPluginActivity
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4192, __c131, 0) as any as S.Schema<GetAnalyticsPluginsRequest>,
-    output: __S(4196, __c131, 4) as any as S.Schema<BetaAnalyticsPluginsResponse>,
+    input: __S(4160, __c130, 0) as any as S.Schema<GetAnalyticsPluginsRequest>,
+    output: __S(4164, __c130, 4) as any as S.Schema<BetaAnalyticsPluginsResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7494,8 +7494,8 @@ export const getAnalyticsSkills: API.PaginatedOperationMethod<
   BetaAnalyticsSkillActivity
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4224, __c132, 0) as any as S.Schema<GetAnalyticsSkillsRequest>,
-    output: __S(4231, __c132, 7) as any as S.Schema<BetaAnalyticsSkillsResponse>,
+    input: __S(4192, __c131, 0) as any as S.Schema<GetAnalyticsSkillsRequest>,
+    output: __S(4199, __c131, 7) as any as S.Schema<BetaAnalyticsSkillsResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7523,8 +7523,8 @@ export const getAnalyticsSummaries: API.PaginatedOperationMethod<
   BetaAnalyticsSingleDayActivitySummary
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4256, __c133, 0) as any as S.Schema<GetAnalyticsSummariesRequest>,
-    output: __S(4259, __c133, 3) as any as S.Schema<BetaAnalyticsActivitySummaryResponse>,
+    input: __S(4224, __c132, 0) as any as S.Schema<GetAnalyticsSummariesRequest>,
+    output: __S(4227, __c132, 3) as any as S.Schema<BetaAnalyticsActivitySummaryResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7552,8 +7552,8 @@ export const getAnalyticsUsage: API.PaginatedOperationMethod<
   BetaAnalyticsFlatUsageItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4288, __c134, 0) as any as S.Schema<GetAnalyticsUsageRequest>,
-    output: __S(4293, __c134, 5) as any as S.Schema<BetaAnalyticsFlatUsageResponse>,
+    input: __S(4256, __c133, 0) as any as S.Schema<GetAnalyticsUsageRequest>,
+    output: __S(4261, __c133, 5) as any as S.Schema<BetaAnalyticsFlatUsageResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7581,8 +7581,8 @@ export const getAnalyticsUsageReport: API.PaginatedOperationMethod<
   BetaAnalyticsUsageReportTimeBucket
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4352, __c136, 0) as any as S.Schema<GetAnalyticsUsageReportRequest>,
-    output: __S(4357, __c136, 5) as any as S.Schema<BetaAnalyticsUsageBucketedResponse>,
+    input: __S(4320, __c135, 0) as any as S.Schema<GetAnalyticsUsageReportRequest>,
+    output: __S(4325, __c135, 5) as any as S.Schema<BetaAnalyticsUsageBucketedResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7610,8 +7610,8 @@ export const getAnalyticsUserCostReport: API.PaginatedOperationMethod<
   BetaAnalyticsCostUsersItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4480, __c140, 0) as any as S.Schema<GetAnalyticsUserCostReportRequest>,
-    output: __S(4483, __c140, 3) as any as S.Schema<BetaAnalyticsCostUsersResponse>,
+    input: __S(4448, __c139, 0) as any as S.Schema<GetAnalyticsUserCostReportRequest>,
+    output: __S(4451, __c139, 3) as any as S.Schema<BetaAnalyticsCostUsersResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7639,8 +7639,8 @@ export const getAnalyticsUsers: API.PaginatedOperationMethod<
   BetaAnalyticsUserActivity
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4544, __c142, 0) as any as S.Schema<GetAnalyticsUsersRequest>,
-    output: __S(4560, __c142, 16) as any as S.Schema<BetaAnalyticsUsersResponse>,
+    input: __S(4512, __c141, 0) as any as S.Schema<GetAnalyticsUsersRequest>,
+    output: __S(4528, __c141, 16) as any as S.Schema<BetaAnalyticsUsersResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7668,8 +7668,8 @@ export const getAnalyticsUserUsageReport: API.PaginatedOperationMethod<
   BetaAnalyticsUsageUsersItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4576, __c143, 0) as any as S.Schema<GetAnalyticsUserUsageReportRequest>,
-    output: __S(4579, __c143, 3) as any as S.Schema<BetaAnalyticsUsageUsersResponse>,
+    input: __S(4544, __c142, 0) as any as S.Schema<GetAnalyticsUserUsageReportRequest>,
+    output: __S(4547, __c142, 3) as any as S.Schema<BetaAnalyticsUsageUsersResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7695,8 +7695,8 @@ export const getApiKey: API.OperationMethod<
   GetApiKeyError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4608, __c144, 0) as any as S.Schema<GetApiKeyRequest>,
-  output: __S(4641, __c145, 1) as any as S.Schema<BetaApiKey>,
+  input: __S(4576, __c143, 0) as any as S.Schema<GetApiKeyRequest>,
+  output: __S(4609, __c144, 1) as any as S.Schema<BetaApiKey>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7713,8 +7713,8 @@ export const getBundle: API.OperationMethod<
   GetBundleError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4672, __c146, 0) as any as S.Schema<GetBundleRequest>,
-  output: __S(4704, __c147, 0) as any as S.Schema<BetaClaudeTagBundle>,
+  input: __S(4640, __c145, 0) as any as S.Schema<GetBundleRequest>,
+  output: __S(4672, __c146, 0) as any as S.Schema<BetaClaudeTagBundle>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7731,7 +7731,7 @@ export const getBundleTarget: API.OperationMethod<
   GetBundleTargetError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4736, __c148, 0) as any as S.Schema<GetBundleTargetRequest>,
+  input: __S(4704, __c147, 0) as any as S.Schema<GetBundleTargetRequest>,
   output: __S(192, __c6, 0) as any as S.Schema<GetBundleTargetResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
@@ -7749,8 +7749,8 @@ export const getClaudeCodeManagedSettingsConfiguration: API.OperationMethod<
   GetClaudeCodeManagedSettingsConfigurationError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4768, __c149, 0) as any as S.Schema<GetClaudeCodeManagedSettingsConfigurationRequest>,
-  output: __S(4800, __c150, 0) as any as S.Schema<BetaClaudeCodeManagedSettingsConfiguration>,
+  input: __S(4736, __c148, 0) as any as S.Schema<GetClaudeCodeManagedSettingsConfigurationRequest>,
+  output: __S(4768, __c149, 0) as any as S.Schema<BetaClaudeCodeManagedSettingsConfiguration>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7768,11 +7768,11 @@ export const getClaudeCodeRbacGroupDefaultManagedSettings: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    4832,
-    __c151,
+    4800,
+    __c150,
     0,
   ) as any as S.Schema<GetClaudeCodeRbacGroupDefaultManagedSettingsRequest>,
-  output: __S(4864, __c152, 0) as any as S.Schema<BetaClaudeCodeRbacGroupDefaultManagedSettings>,
+  output: __S(4832, __c151, 0) as any as S.Schema<BetaClaudeCodeRbacGroupDefaultManagedSettings>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7789,8 +7789,8 @@ export const getClaudeCodeRbacGroupManagedSettings: API.OperationMethod<
   GetClaudeCodeRbacGroupManagedSettingsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4928, __c154, 0) as any as S.Schema<GetClaudeCodeRbacGroupManagedSettingsRequest>,
-  output: __S(4960, __c155, 0) as any as S.Schema<BetaClaudeCodeRbacGroupManagedSettings>,
+  input: __S(4896, __c153, 0) as any as S.Schema<GetClaudeCodeRbacGroupManagedSettingsRequest>,
+  output: __S(4928, __c154, 0) as any as S.Schema<BetaClaudeCodeRbacGroupManagedSettings>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7809,8 +7809,8 @@ export const getClaudeCodeUsageReport: API.PaginatedOperationMethod<
   BetaClaudeCodeUsageReportItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(4992, __c156, 0) as any as S.Schema<GetClaudeCodeUsageReportRequest>,
-    output: __S(5003, __c156, 11) as any as S.Schema<BetaGetClaudeCodeUsageReportResponse>,
+    input: __S(4960, __c155, 0) as any as S.Schema<GetClaudeCodeUsageReportRequest>,
+    output: __S(4971, __c155, 11) as any as S.Schema<BetaGetClaudeCodeUsageReportResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7836,8 +7836,8 @@ export const getComplianceSettings: API.OperationMethod<
   GetComplianceSettingsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5088, __c159, 0) as any as S.Schema<GetComplianceSettingsRequest>,
-  output: __S(5120, __c160, 0) as any as S.Schema<BetaComplianceSettings>,
+  input: __S(5056, __c158, 0) as any as S.Schema<GetComplianceSettingsRequest>,
+  output: __S(5088, __c159, 0) as any as S.Schema<BetaComplianceSettings>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7856,8 +7856,8 @@ export const getCostReport: API.PaginatedOperationMethod<
   BetaCostReportTimeBucket
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(5152, __c161, 0) as any as S.Schema<GetCostReportRequest>,
-    output: __S(5157, __c161, 5) as any as S.Schema<BetaGetCostReportResponse>,
+    input: __S(5120, __c160, 0) as any as S.Schema<GetCostReportRequest>,
+    output: __S(5125, __c160, 5) as any as S.Schema<BetaGetCostReportResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -7883,8 +7883,8 @@ export const getCurrentOrganization: API.OperationMethod<
   GetCurrentOrganizationError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5184, __c162, 0) as any as S.Schema<GetCurrentOrganizationRequest>,
-  output: __S(5185, __c162, 1) as any as S.Schema<BetaOrganizationSchema>,
+  input: __S(5152, __c161, 0) as any as S.Schema<GetCurrentOrganizationRequest>,
+  output: __S(5153, __c161, 1) as any as S.Schema<BetaOrganizationSchema>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7901,7 +7901,7 @@ export const getExternalKey: API.OperationMethod<
   GetExternalKeyError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5216, __c163, 0) as any as S.Schema<GetExternalKeyRequest>,
+  input: __S(5184, __c162, 0) as any as S.Schema<GetExternalKeyRequest>,
   output: __S(608, __c19, 0) as any as S.Schema<BetaExternalKey>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
@@ -7919,7 +7919,7 @@ export const getExternalStorage: API.OperationMethod<
   GetExternalStorageError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5248, __c164, 0) as any as S.Schema<GetExternalStorageRequest>,
+  input: __S(5216, __c163, 0) as any as S.Schema<GetExternalStorageRequest>,
   output: __S(64, __c2, 0) as any as S.Schema<BetaExternalStorage>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
@@ -7937,8 +7937,8 @@ export const getFederationIssuer: API.OperationMethod<
   GetFederationIssuerError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5280, __c165, 0) as any as S.Schema<GetFederationIssuerRequest>,
-  output: __S(5057, __c158, 1) as any as S.Schema<BetaFederationIssuer>,
+  input: __S(5248, __c164, 0) as any as S.Schema<GetFederationIssuerRequest>,
+  output: __S(5025, __c157, 1) as any as S.Schema<BetaFederationIssuer>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7955,8 +7955,8 @@ export const getFederationRule: API.OperationMethod<
   GetFederationRuleError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5312, __c166, 0) as any as S.Schema<GetFederationRuleRequest>,
-  output: __S(5538, __c173, 2) as any as S.Schema<BetaFederationRule>,
+  input: __S(5280, __c165, 0) as any as S.Schema<GetFederationRuleRequest>,
+  output: __S(5506, __c172, 2) as any as S.Schema<BetaFederationRule>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7973,8 +7973,8 @@ export const getGoogleManagedProjectDataControls: API.OperationMethod<
   GetGoogleManagedProjectDataControlsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5344, __c167, 0) as any as S.Schema<GetGoogleManagedProjectDataControlsRequest>,
-  output: __S(5376, __c168, 0) as any as S.Schema<BetaGoogleManagedProjectDataControls>,
+  input: __S(5312, __c166, 0) as any as S.Schema<GetGoogleManagedProjectDataControlsRequest>,
+  output: __S(5344, __c167, 0) as any as S.Schema<BetaGoogleManagedProjectDataControls>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -7991,7 +7991,7 @@ export const getInvite: API.OperationMethod<
   GetInviteError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5408, __c169, 0) as any as S.Schema<GetInviteRequest>,
+  input: __S(5376, __c168, 0) as any as S.Schema<GetInviteRequest>,
   output: __S(2080, __c65, 0) as any as S.Schema<BetaInviteSchema>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
@@ -8011,8 +8011,8 @@ export const getMessagesUsageReport: API.PaginatedOperationMethod<
   BetaMessagesUsageReportTimeBucket
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(5440, __c170, 0) as any as S.Schema<GetMessagesUsageReportRequest>,
-    output: __S(5445, __c170, 5) as any as S.Schema<BetaGetMessagesUsageReportResponse>,
+    input: __S(5408, __c169, 0) as any as S.Schema<GetMessagesUsageReportRequest>,
+    output: __S(5413, __c169, 5) as any as S.Schema<BetaGetMessagesUsageReportResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8040,8 +8040,8 @@ export const getOrganizationRateLimits: API.PaginatedOperationMethod<
   BetaRateLimit
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(5600, __c175, 0) as any as S.Schema<GetOrganizationRateLimitsRequest>,
-    output: __S(5605, __c175, 5) as any as S.Schema<BetaRateLimitListResponse>,
+    input: __S(5568, __c174, 0) as any as S.Schema<GetOrganizationRateLimitsRequest>,
+    output: __S(5573, __c174, 5) as any as S.Schema<BetaRateLimitListResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8067,8 +8067,8 @@ export const getOrganizationWebhookEndpoint: API.OperationMethod<
   GetOrganizationWebhookEndpointError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5632, __c176, 0) as any as S.Schema<GetOrganizationWebhookEndpointRequest>,
-  output: __S(5664, __c177, 0) as any as S.Schema<BetaOrganizationWebhookEndpoint>,
+  input: __S(5600, __c175, 0) as any as S.Schema<GetOrganizationWebhookEndpointRequest>,
+  output: __S(5632, __c176, 0) as any as S.Schema<BetaOrganizationWebhookEndpoint>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8085,8 +8085,8 @@ export const getPlugin: API.OperationMethod<
   GetPluginError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5696, __c178, 0) as any as S.Schema<GetPluginRequest>,
-  output: __S(2656, __c83, 0) as any as S.Schema<BetaPlugin>,
+  input: __S(5664, __c177, 0) as any as S.Schema<GetPluginRequest>,
+  output: __S(2624, __c82, 0) as any as S.Schema<BetaPlugin>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8103,8 +8103,8 @@ export const getPluginMarketplace: API.OperationMethod<
   GetPluginMarketplaceError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5728, __c179, 0) as any as S.Schema<GetPluginMarketplaceRequest>,
-  output: __S(5760, __c180, 0) as any as S.Schema<BetaPluginMarketplace>,
+  input: __S(5696, __c178, 0) as any as S.Schema<GetPluginMarketplaceRequest>,
+  output: __S(5728, __c179, 0) as any as S.Schema<BetaPluginMarketplace>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8121,8 +8121,8 @@ export const getPluginVersion: API.OperationMethod<
   GetPluginVersionError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5792, __c181, 0) as any as S.Schema<GetPluginVersionRequest>,
-  output: __S(2720, __c85, 0) as any as S.Schema<BetaPluginVersion>,
+  input: __S(5760, __c180, 0) as any as S.Schema<GetPluginVersionRequest>,
+  output: __S(2688, __c84, 0) as any as S.Schema<BetaPluginVersion>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8139,8 +8139,8 @@ export const getPluginVersionContent: API.OperationMethod<
   GetPluginVersionContentError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5824, __c182, 0) as any as S.Schema<GetPluginVersionContentRequest>,
-  output: __S(5825, __c182, 1) as any as S.Schema<GetPluginVersionContentResponse>,
+  input: __S(5792, __c181, 0) as any as S.Schema<GetPluginVersionContentRequest>,
+  output: __S(5793, __c181, 1) as any as S.Schema<GetPluginVersionContentResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8157,8 +8157,8 @@ export const getRbacGroup: API.OperationMethod<
   GetRbacGroupError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5856, __c183, 0) as any as S.Schema<GetRbacGroupRequest>,
-  output: __S(2784, __c87, 0) as any as S.Schema<BetaRbacGroup>,
+  input: __S(5824, __c182, 0) as any as S.Schema<GetRbacGroupRequest>,
+  output: __S(2752, __c86, 0) as any as S.Schema<BetaRbacGroup>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8175,8 +8175,8 @@ export const getRbacRole: API.OperationMethod<
   GetRbacRoleError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5888, __c184, 0) as any as S.Schema<GetRbacRoleRequest>,
-  output: __S(5920, __c185, 0) as any as S.Schema<BetaRbacRole>,
+  input: __S(5856, __c183, 0) as any as S.Schema<GetRbacRoleRequest>,
+  output: __S(5888, __c184, 0) as any as S.Schema<BetaRbacRole>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8193,8 +8193,8 @@ export const getServiceAccount: API.OperationMethod<
   GetServiceAccountError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5952, __c186, 0) as any as S.Schema<GetServiceAccountRequest>,
-  output: __S(6048, __c189, 0) as any as S.Schema<BetaServiceAccount>,
+  input: __S(5920, __c185, 0) as any as S.Schema<GetServiceAccountRequest>,
+  output: __S(6016, __c188, 0) as any as S.Schema<BetaServiceAccount>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8211,8 +8211,8 @@ export const getServiceAccountWorkspaceMember: API.OperationMethod<
   GetServiceAccountWorkspaceMemberError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(5984, __c187, 0) as any as S.Schema<GetServiceAccountWorkspaceMemberRequest>,
-  output: __S(3968, __c124, 0) as any as S.Schema<BetaServiceAccountWorkspaceMember>,
+  input: __S(5952, __c186, 0) as any as S.Schema<GetServiceAccountWorkspaceMemberRequest>,
+  output: __S(3936, __c123, 0) as any as S.Schema<BetaServiceAccountWorkspaceMember>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8229,8 +8229,8 @@ export const getSlackChannel: API.OperationMethod<
   GetSlackChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6080, __c190, 0) as any as S.Schema<GetSlackChannelRequest>,
-  output: __S(3009, __c94, 1) as any as S.Schema<BetaClaudeTagSlackChannel>,
+  input: __S(6048, __c189, 0) as any as S.Schema<GetSlackChannelRequest>,
+  output: __S(2977, __c93, 1) as any as S.Schema<BetaClaudeTagSlackChannel>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8247,8 +8247,8 @@ export const getSlackWorkspace: API.OperationMethod<
   GetSlackWorkspaceError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6112, __c191, 0) as any as S.Schema<GetSlackWorkspaceRequest>,
-  output: __S(6145, __c192, 1) as any as S.Schema<BetaClaudeTagSlackWorkspace>,
+  input: __S(6080, __c190, 0) as any as S.Schema<GetSlackWorkspaceRequest>,
+  output: __S(6113, __c191, 1) as any as S.Schema<BetaClaudeTagSlackWorkspace>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8265,8 +8265,8 @@ export const getSpendLimit: API.OperationMethod<
   GetSpendLimitError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6176, __c193, 0) as any as S.Schema<GetSpendLimitRequest>,
-  output: __S(4448, __c139, 0) as any as S.Schema<BetaSpendLimit>,
+  input: __S(6144, __c192, 0) as any as S.Schema<GetSpendLimitRequest>,
+  output: __S(4416, __c138, 0) as any as S.Schema<BetaSpendLimit>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8283,8 +8283,8 @@ export const getSpendLimitIncreaseRequest: API.OperationMethod<
   GetSpendLimitIncreaseRequestError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6208, __c194, 0) as any as S.Schema<GetSpendLimitIncreaseRequestRequest>,
-  output: __S(3904, __c122, 0) as any as S.Schema<BetaSpendLimitIncreaseRequestSchema>,
+  input: __S(6176, __c193, 0) as any as S.Schema<GetSpendLimitIncreaseRequestRequest>,
+  output: __S(3872, __c121, 0) as any as S.Schema<BetaSpendLimitIncreaseRequestSchema>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8301,8 +8301,8 @@ export const getTelemetryDestination: API.OperationMethod<
   GetTelemetryDestinationError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6240, __c195, 0) as any as S.Schema<GetTelemetryDestinationRequest>,
-  output: __S(3138, __c98, 2) as any as S.Schema<BetaTelemetryDestination>,
+  input: __S(6208, __c194, 0) as any as S.Schema<GetTelemetryDestinationRequest>,
+  output: __S(3106, __c97, 2) as any as S.Schema<BetaTelemetryDestination>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8319,8 +8319,8 @@ export const getUser: API.OperationMethod<
   GetUserError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6272, __c196, 0) as any as S.Schema<GetUserRequest>,
-  output: __S(6304, __c197, 0) as any as S.Schema<BetaUser>,
+  input: __S(6240, __c195, 0) as any as S.Schema<GetUserRequest>,
+  output: __S(6272, __c196, 0) as any as S.Schema<BetaUser>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8337,8 +8337,8 @@ export const getWorkspace: API.OperationMethod<
   GetWorkspaceError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6336, __c198, 0) as any as S.Schema<GetWorkspaceRequest>,
-  output: __S(6562, __c205, 2) as any as S.Schema<BetaWorkspace>,
+  input: __S(6304, __c197, 0) as any as S.Schema<GetWorkspaceRequest>,
+  output: __S(6530, __c204, 2) as any as S.Schema<BetaWorkspace>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8355,8 +8355,8 @@ export const getWorkspaceMember: API.OperationMethod<
   GetWorkspaceMemberError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(6368, __c199, 0) as any as S.Schema<GetWorkspaceMemberRequest>,
-  output: __S(3264, __c102, 0) as any as S.Schema<BetaWorkspaceMemberSchema>,
+  input: __S(6336, __c198, 0) as any as S.Schema<GetWorkspaceMemberRequest>,
+  output: __S(3232, __c101, 0) as any as S.Schema<BetaWorkspaceMemberSchema>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -8375,8 +8375,8 @@ export const getWorkspaceRateLimits: API.PaginatedOperationMethod<
   BetaWorkspaceRateLimit
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6400, __c200, 0) as any as S.Schema<GetWorkspaceRateLimitsRequest>,
-    output: __S(6402, __c200, 2) as any as S.Schema<BetaWorkspaceRateLimitListResponse>,
+    input: __S(6368, __c199, 0) as any as S.Schema<GetWorkspaceRateLimitsRequest>,
+    output: __S(6370, __c199, 2) as any as S.Schema<BetaWorkspaceRateLimitListResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8404,8 +8404,8 @@ export const listApiKeys: API.PaginatedOperationMethod<
   BetaApiKey
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6464, __c202, 0) as any as S.Schema<ListApiKeysRequest>,
-    output: __S(6466, __c202, 2) as any as S.Schema<BetaListResponseApiKey>,
+    input: __S(6432, __c201, 0) as any as S.Schema<ListApiKeysRequest>,
+    output: __S(6434, __c201, 2) as any as S.Schema<BetaListResponseApiKey>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8434,8 +8434,8 @@ export const listBundles: API.PaginatedOperationMethod<
   BetaClaudeTagBundle
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6592, __c206, 0) as any as S.Schema<ListBundlesRequest>,
-    output: __S(6594, __c206, 2) as any as S.Schema<BetaClaudeTagListBundlesResponse>,
+    input: __S(6560, __c205, 0) as any as S.Schema<ListBundlesRequest>,
+    output: __S(6562, __c205, 2) as any as S.Schema<BetaClaudeTagListBundlesResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8463,8 +8463,8 @@ export const listBundleTargets: API.PaginatedOperationMethod<
   BetaClaudeTagBundleTarget
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6624, __c207, 0) as any as S.Schema<ListBundleTargetsRequest>,
-    output: __S(6626, __c207, 2) as any as S.Schema<BetaClaudeTagListBundleTargetsResponse>,
+    input: __S(6592, __c206, 0) as any as S.Schema<ListBundleTargetsRequest>,
+    output: __S(6594, __c206, 2) as any as S.Schema<BetaClaudeTagListBundleTargetsResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8492,8 +8492,8 @@ export const listClaudeCodeRbacGroupManagedSettings: API.PaginatedOperationMetho
   BetaClaudeCodeRbacGroupManagedSettingsSummary
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6656, __c208, 0) as any as S.Schema<ListClaudeCodeRbacGroupManagedSettingsRequest>,
-    output: __S(6659, __c208, 3) as any as S.Schema<BetaClaudeCodeRbacGroupManagedSettingsList>,
+    input: __S(6624, __c207, 0) as any as S.Schema<ListClaudeCodeRbacGroupManagedSettingsRequest>,
+    output: __S(6627, __c207, 3) as any as S.Schema<BetaClaudeCodeRbacGroupManagedSettingsList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8521,8 +8521,8 @@ export const listEffectiveSpendLimits: API.PaginatedOperationMethod<
   BetaSpendSummary
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6688, __c209, 0) as any as S.Schema<ListEffectiveSpendLimitsRequest>,
-    output: __S(6690, __c209, 2) as any as S.Schema<BetaListEffectiveSpendLimitsResponse>,
+    input: __S(6656, __c208, 0) as any as S.Schema<ListEffectiveSpendLimitsRequest>,
+    output: __S(6658, __c208, 2) as any as S.Schema<BetaListEffectiveSpendLimitsResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8550,8 +8550,8 @@ export const listExternalKeys: API.PaginatedOperationMethod<
   BetaExternalKey
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6720, __c210, 0) as any as S.Schema<ListExternalKeysRequest>,
-    output: __S(6722, __c210, 2) as any as S.Schema<BetaExternalKeyListResponse>,
+    input: __S(6688, __c209, 0) as any as S.Schema<ListExternalKeysRequest>,
+    output: __S(6690, __c209, 2) as any as S.Schema<BetaExternalKeyListResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8579,8 +8579,8 @@ export const listExternalStorage: API.PaginatedOperationMethod<
   BetaExternalStorage
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6752, __c211, 0) as any as S.Schema<ListExternalStorageRequest>,
-    output: __S(6754, __c211, 2) as any as S.Schema<BetaExternalStorageListResponse>,
+    input: __S(6720, __c210, 0) as any as S.Schema<ListExternalStorageRequest>,
+    output: __S(6722, __c210, 2) as any as S.Schema<BetaExternalStorageListResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8608,8 +8608,8 @@ export const listFederationIssuers: API.PaginatedOperationMethod<
   BetaFederationIssuer
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6784, __c212, 0) as any as S.Schema<ListFederationIssuersRequest>,
-    output: __S(6786, __c212, 2) as any as S.Schema<BetaFederationIssuerListResponse>,
+    input: __S(6752, __c211, 0) as any as S.Schema<ListFederationIssuersRequest>,
+    output: __S(6754, __c211, 2) as any as S.Schema<BetaFederationIssuerListResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8637,8 +8637,8 @@ export const listFederationRules: API.PaginatedOperationMethod<
   BetaFederationRule
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6816, __c213, 0) as any as S.Schema<ListFederationRulesRequest>,
-    output: __S(6818, __c213, 2) as any as S.Schema<BetaFederationRuleListResponse>,
+    input: __S(6784, __c212, 0) as any as S.Schema<ListFederationRulesRequest>,
+    output: __S(6786, __c212, 2) as any as S.Schema<BetaFederationRuleListResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8666,8 +8666,8 @@ export const listFederationRuleWorkspaces: API.PaginatedOperationMethod<
   BetaFederationRuleWorkspace
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6848, __c214, 0) as any as S.Schema<ListFederationRuleWorkspacesRequest>,
-    output: __S(6850, __c214, 2) as any as S.Schema<BetaFederationRuleWorkspaceListResponse>,
+    input: __S(6816, __c213, 0) as any as S.Schema<ListFederationRuleWorkspacesRequest>,
+    output: __S(6818, __c213, 2) as any as S.Schema<BetaFederationRuleWorkspaceListResponse>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -8695,8 +8695,8 @@ export const listInvites: API.PaginatedOperationMethod<
   BetaInviteSchema
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(6880, __c215, 0) as any as S.Schema<ListInvitesRequest>,
-    output: __S(6882, __c215, 2) as any as S.Schema<BetaListResponseInviteSchema>,
+    input: __S(6848, __c214, 0) as any as S.Schema<ListInvitesRequest>,
+    output: __S(6850, __c214, 2) as any as S.Schema<BetaListResponseInviteSchema>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -9460,7 +9460,7 @@ export const removeUser: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1248, __c39, 0) as any as S.Schema<RemoveUserRequest>,
-  output: __S(3424, __c107, 0) as any as S.Schema<BetaDeleteUserResponse>,
+  output: __S(3392, __c106, 0) as any as S.Schema<BetaDeleteUserResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9478,7 +9478,7 @@ export const removeWorkspaceFromServiceAccount: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1280, __c40, 0) as any as S.Schema<RemoveWorkspaceFromServiceAccountRequest>,
-  output: __S(3712, __c116, 0) as any as S.Schema<BetaServiceAccountWorkspaceMemberDeleteResponse>,
+  output: __S(3680, __c115, 0) as any as S.Schema<BetaServiceAccountWorkspaceMemberDeleteResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9496,7 +9496,7 @@ export const setClaudeCodeRbacGroupManagedSettings: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1312, __c41, 0) as any as S.Schema<SetClaudeCodeRbacGroupManagedSettingsRequest>,
-  output: __S(4960, __c155, 0) as any as S.Schema<BetaClaudeCodeRbacGroupManagedSettings>,
+  output: __S(4928, __c154, 0) as any as S.Schema<BetaClaudeCodeRbacGroupManagedSettings>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9532,7 +9532,7 @@ export const setSpendLimit: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1408, __c44, 0) as any as S.Schema<SetSpendLimitRequest>,
-  output: __S(4448, __c139, 0) as any as S.Schema<BetaSpendLimit>,
+  output: __S(4416, __c138, 0) as any as S.Schema<BetaSpendLimit>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9550,7 +9550,7 @@ export const signOutUser: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1440, __c45, 0) as any as S.Schema<SignOutUserRequest>,
-  output: __S(6304, __c197, 0) as any as S.Schema<BetaUser>,
+  output: __S(6272, __c196, 0) as any as S.Schema<BetaUser>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9586,7 +9586,7 @@ export const updateApiKey: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1504, __c47, 0) as any as S.Schema<UpdateApiKeyRequest>,
-  output: __S(4641, __c145, 1) as any as S.Schema<BetaApiKey>,
+  output: __S(4609, __c144, 1) as any as S.Schema<BetaApiKey>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9604,7 +9604,7 @@ export const updateBundle: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1536, __c48, 0) as any as S.Schema<UpdateBundleRequest>,
-  output: __S(4704, __c147, 0) as any as S.Schema<BetaClaudeTagBundle>,
+  output: __S(4672, __c146, 0) as any as S.Schema<BetaClaudeTagBundle>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9626,7 +9626,7 @@ export const updateClaudeCodeManagedSettingsConfiguration: API.OperationMethod<
     __c49,
     0,
   ) as any as S.Schema<UpdateClaudeCodeManagedSettingsConfigurationRequest>,
-  output: __S(4800, __c150, 0) as any as S.Schema<BetaClaudeCodeManagedSettingsConfiguration>,
+  output: __S(4768, __c149, 0) as any as S.Schema<BetaClaudeCodeManagedSettingsConfiguration>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9648,7 +9648,7 @@ export const updateClaudeCodeRbacGroupDefaultManagedSettings: API.OperationMetho
     __c50,
     0,
   ) as any as S.Schema<UpdateClaudeCodeRbacGroupDefaultManagedSettingsRequest>,
-  output: __S(4864, __c152, 0) as any as S.Schema<BetaClaudeCodeRbacGroupDefaultManagedSettings>,
+  output: __S(4832, __c151, 0) as any as S.Schema<BetaClaudeCodeRbacGroupDefaultManagedSettings>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9666,7 +9666,7 @@ export const updateComplianceSettings: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1632, __c51, 0) as any as S.Schema<UpdateComplianceSettingsRequest>,
-  output: __S(5120, __c160, 0) as any as S.Schema<BetaComplianceSettings>,
+  output: __S(5088, __c159, 0) as any as S.Schema<BetaComplianceSettings>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9720,7 +9720,7 @@ export const updateFederationIssuer: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1760, __c55, 0) as any as S.Schema<UpdateFederationIssuerRequest>,
-  output: __S(5057, __c158, 1) as any as S.Schema<BetaFederationIssuer>,
+  output: __S(5025, __c157, 1) as any as S.Schema<BetaFederationIssuer>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9738,7 +9738,7 @@ export const updateFederationRule: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1792, __c56, 0) as any as S.Schema<UpdateFederationRuleRequest>,
-  output: __S(5538, __c173, 2) as any as S.Schema<BetaFederationRule>,
+  output: __S(5506, __c172, 2) as any as S.Schema<BetaFederationRule>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9756,7 +9756,7 @@ export const updateGoogleManagedProjectDataControls: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1824, __c57, 0) as any as S.Schema<UpdateGoogleManagedProjectDataControlsRequest>,
-  output: __S(5376, __c168, 0) as any as S.Schema<BetaGoogleManagedProjectDataControls>,
+  output: __S(5344, __c167, 0) as any as S.Schema<BetaGoogleManagedProjectDataControls>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9774,7 +9774,7 @@ export const updateOrganizationWebhookEndpoint: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1856, __c58, 0) as any as S.Schema<UpdateOrganizationWebhookEndpointRequest>,
-  output: __S(5664, __c177, 0) as any as S.Schema<BetaOrganizationWebhookEndpoint>,
+  output: __S(5632, __c176, 0) as any as S.Schema<BetaOrganizationWebhookEndpoint>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9792,7 +9792,7 @@ export const updatePlugin: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1888, __c59, 0) as any as S.Schema<UpdatePluginRequest>,
-  output: __S(2656, __c83, 0) as any as S.Schema<BetaPlugin>,
+  output: __S(2624, __c82, 0) as any as S.Schema<BetaPlugin>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9810,7 +9810,7 @@ export const updatePluginMarketplace: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1920, __c60, 0) as any as S.Schema<UpdatePluginMarketplaceRequest>,
-  output: __S(5760, __c180, 0) as any as S.Schema<BetaPluginMarketplace>,
+  output: __S(5728, __c179, 0) as any as S.Schema<BetaPluginMarketplace>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9828,7 +9828,7 @@ export const updateRbacGroup: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1952, __c61, 0) as any as S.Schema<UpdateRbacGroupRequest>,
-  output: __S(2784, __c87, 0) as any as S.Schema<BetaRbacGroup>,
+  output: __S(2752, __c86, 0) as any as S.Schema<BetaRbacGroup>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9846,7 +9846,7 @@ export const updateServiceAccount: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1984, __c62, 0) as any as S.Schema<UpdateServiceAccountRequest>,
-  output: __S(6048, __c189, 0) as any as S.Schema<BetaServiceAccount>,
+  output: __S(6016, __c188, 0) as any as S.Schema<BetaServiceAccount>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9864,7 +9864,7 @@ export const updateServiceAccountWorkspaceMember: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2016, __c63, 0) as any as S.Schema<UpdateServiceAccountWorkspaceMemberRequest>,
-  output: __S(3968, __c124, 0) as any as S.Schema<BetaServiceAccountWorkspaceMember>,
+  output: __S(3936, __c123, 0) as any as S.Schema<BetaServiceAccountWorkspaceMember>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9882,7 +9882,7 @@ export const updateSlackChannel: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2112, __c66, 0) as any as S.Schema<UpdateSlackChannelRequest>,
-  output: __S(3009, __c94, 1) as any as S.Schema<BetaClaudeTagSlackChannel>,
+  output: __S(2977, __c93, 1) as any as S.Schema<BetaClaudeTagSlackChannel>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9900,7 +9900,7 @@ export const updateSlackWorkspace: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2144, __c67, 0) as any as S.Schema<UpdateSlackWorkspaceRequest>,
-  output: __S(6145, __c192, 1) as any as S.Schema<BetaClaudeTagSlackWorkspace>,
+  output: __S(6113, __c191, 1) as any as S.Schema<BetaClaudeTagSlackWorkspace>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9918,7 +9918,7 @@ export const updateTelemetryDestination: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2176, __c68, 0) as any as S.Schema<UpdateTelemetryDestinationRequest>,
-  output: __S(3138, __c98, 2) as any as S.Schema<BetaTelemetryDestination>,
+  output: __S(3106, __c97, 2) as any as S.Schema<BetaTelemetryDestination>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9936,7 +9936,7 @@ export const updateUser: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2240, __c70, 0) as any as S.Schema<UpdateUserRequest>,
-  output: __S(6304, __c197, 0) as any as S.Schema<BetaUser>,
+  output: __S(6272, __c196, 0) as any as S.Schema<BetaUser>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9954,7 +9954,7 @@ export const updateWorkspace: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2273, __c71, 1) as any as S.Schema<UpdateWorkspaceRequest>,
-  output: __S(6562, __c205, 2) as any as S.Schema<BetaWorkspace>,
+  output: __S(6530, __c204, 2) as any as S.Schema<BetaWorkspace>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9972,7 +9972,7 @@ export const updateWorkspaceMember: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2304, __c72, 0) as any as S.Schema<UpdateWorkspaceMemberRequest>,
-  output: __S(3264, __c102, 0) as any as S.Schema<BetaWorkspaceMemberSchema>,
+  output: __S(3232, __c101, 0) as any as S.Schema<BetaWorkspaceMemberSchema>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -9990,7 +9990,7 @@ export const updateWorkspaceRateLimits: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(2338, __c73, 2) as any as S.Schema<UpdateWorkspaceRateLimitsRequest>,
-  output: __S(6434, __c201, 2) as any as S.Schema<BetaWorkspaceRateLimit>,
+  output: __S(6402, __c200, 2) as any as S.Schema<BetaWorkspaceRateLimit>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -10075,7 +10075,7 @@ function __c0(j: number): any {
 function __c1(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.Unknown);
+      return S.Array(S.String);
   }
 }
 function __c2(j: number): any {
@@ -10171,7 +10171,7 @@ function __c7(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/webhooks", code: 200 })),
       ).annotate({ identifier: "ListOrganizationWebhookEndpointsRequest" });
     case 1:
-      return S.Array(__S(5664, __c177, 0));
+      return S.Array(__S(5632, __c176, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10242,7 +10242,7 @@ function __c10(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/plugin_marketplaces", code: 200 })),
       ).annotate({ identifier: "ListPluginMarketplacesRequest" });
     case 1:
-      return S.Array(__S(5760, __c180, 0));
+      return S.Array(__S(5728, __c179, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10271,7 +10271,7 @@ function __c11(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/plugins", code: 200 })),
       ).annotate({ identifier: "ListPluginsRequest" });
     case 1:
-      return S.Array(__S(2656, __c83, 0));
+      return S.Array(__S(2624, __c82, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10335,7 +10335,7 @@ function __c13(j: number): any {
         ),
       ).annotate({ identifier: "ListPluginVersionsRequest" });
     case 1:
-      return S.Array(__S(2720, __c85, 0));
+      return S.Array(__S(2688, __c84, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10363,7 +10363,7 @@ function __c14(j: number): any {
         ),
       ).annotate({ identifier: "ListRbacGroupMembersRequest" });
     case 1:
-      return S.Array(__S(2848, __c89, 0));
+      return S.Array(__S(2816, __c88, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10385,7 +10385,7 @@ function __c15(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/rbac_groups", code: 200 })),
       ).annotate({ identifier: "ListRbacGroupsRequest" });
     case 1:
-      return S.Array(__S(2784, __c87, 0));
+      return S.Array(__S(2752, __c86, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10444,7 +10444,7 @@ function __c17(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/rbac_roles", code: 200 })),
       ).annotate({ identifier: "ListRbacRolesRequest" });
     case 1:
-      return S.Array(__S(5920, __c185, 0));
+      return S.Array(__S(5888, __c184, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10500,7 +10500,7 @@ function __c20(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/service_accounts", code: 200 })),
       ).annotate({ identifier: "ListServiceAccountsRequest" });
     case 1:
-      return S.Array(__S(6048, __c189, 0));
+      return S.Array(__S(6016, __c188, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10533,7 +10533,7 @@ function __c21(j: number): any {
 function __c22(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(3968, __c124, 0));
+      return S.Array(__S(3936, __c123, 0));
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -10560,7 +10560,7 @@ function __c23(j: number): any {
         ),
       ).annotate({ identifier: "ListSlackChannelsRequest" });
     case 1:
-      return S.Array(__S(3009, __c94, 1));
+      return S.Array(__S(2977, __c93, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10590,7 +10590,7 @@ function __c24(j: number): any {
         ),
       ).annotate({ identifier: "ListSlackWorkspacesRequest" });
     case 1:
-      return S.Array(__S(6145, __c192, 1));
+      return S.Array(__S(6113, __c191, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10605,8 +10605,8 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          status__: S.optional(__S(2528, __c79, 0).pipe(T.Query("status[]"))),
-          actor_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("actor_ids[]"))),
+          status__: S.optional(__S(32, __c1, 0).pipe(T.Query("status[]"))),
+          actor_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("actor_ids[]"))),
           page: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
@@ -10619,7 +10619,7 @@ function __c25(j: number): any {
         ),
       ).annotate({ identifier: "ListSpendLimitIncreaseRequestsRequest" });
     case 1:
-      return S.Array(__S(3904, __c122, 0));
+      return S.Array(__S(3872, __c121, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10634,7 +10634,7 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          scope_type__: S.optional(__S(2528, __c79, 0).pipe(T.Query("scope_type[]"))),
+          scope_type__: S.optional(__S(32, __c1, 0).pipe(T.Query("scope_type[]"))),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
           workspace_id: S.optional(S.String.pipe(T.Query())),
@@ -10643,7 +10643,7 @@ function __c26(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/spend_limits", code: 200 })),
       ).annotate({ identifier: "ListSpendLimitsRequest" });
     case 1:
-      return S.Array(__S(4448, __c139, 0));
+      return S.Array(__S(4416, __c138, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10660,7 +10660,7 @@ function __c27(j: number): any {
         S.Struct({
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          workspace_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("workspace_ids[]"))),
+          workspace_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("workspace_ids[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           anthropicBeta: S.optional(__S(32, __c1, 0).pipe(T.Header("anthropic-beta"))),
         }).pipe(
@@ -10668,7 +10668,7 @@ function __c27(j: number): any {
         ),
       ).annotate({ identifier: "ListTelemetryDestinationsRequest" });
     case 1:
-      return S.Array(__S(3138, __c98, 2));
+      return S.Array(__S(3106, __c97, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10697,7 +10697,7 @@ function __c28(j: number): any {
         ),
       ).annotate({ identifier: "ListTelemetryDestinationWorkspacesRequest" });
     case 1:
-      return S.Array(__S(3520, __c110, 0));
+      return S.Array(__S(3488, __c109, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10716,12 +10716,12 @@ function __c29(j: number): any {
           after_id: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           email: S.optional(S.String.pipe(T.Query())),
-          roles__: S.optional(__S(5504, __c172, 0).pipe(T.Query("roles[]"))),
+          roles__: S.optional(__S(5472, __c171, 0).pipe(T.Query("roles[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/users", code: 200 })),
       ).annotate({ identifier: "ListUsersRequest" });
     case 1:
-      return S.Array(__S(6304, __c197, 0));
+      return S.Array(__S(6272, __c196, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10752,7 +10752,7 @@ function __c30(j: number): any {
         ),
       ).annotate({ identifier: "ListWorkspaceMembersRequest" });
     case 1:
-      return S.Array(__S(3264, __c102, 0));
+      return S.Array(__S(3232, __c101, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10785,7 +10785,7 @@ function __c32(j: number): any {
         S.Struct({
           include_archived: S.optional(S.Boolean.pipe(T.Query())),
           include_default: S.optional(S.Boolean.pipe(T.Query())),
-          ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("ids[]"))),
+          ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("ids[]"))),
           before_id: S.optional(S.String.pipe(T.Query())),
           after_id: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
@@ -10794,7 +10794,7 @@ function __c32(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/workspaces", code: 200 })),
       ).annotate({ identifier: "ListWorkspacesRequest" });
     case 1:
-      return S.Array(__S(6562, __c205, 2));
+      return S.Array(__S(6530, __c204, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -10994,7 +10994,7 @@ function __c41(j: number): any {
           rbac_group_id: S.String.pipe(T.Label()),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           anthropicBeta: __S(32, __c1, 0).pipe(T.Header("anthropic-beta")),
-          settings: __S(4896, __c153, 0),
+          settings: __S(4864, __c152, 0),
         }).pipe(
           T.Http({
             method: "POST",
@@ -11135,7 +11135,7 @@ function __c49(j: number): any {
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           anthropicBeta: __S(32, __c1, 0).pipe(T.Header("anthropic-beta")),
           mode: S.optional(S.Unknown),
-          rbac_group_order: S.optional(__S(5504, __c172, 0)),
+          rbac_group_order: S.optional(__S(5472, __c171, 0)),
           rbac_group_order_version: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -11154,7 +11154,7 @@ function __c50(j: number): any {
         S.Struct({
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           anthropicBeta: __S(32, __c1, 0).pipe(T.Header("anthropic-beta")),
-          settings: S.NullOr(__S(4896, __c153, 0)),
+          settings: S.NullOr(__S(4864, __c152, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -11207,13 +11207,13 @@ function __c53(j: number): any {
           anthropicBeta: S.optional(__S(32, __c1, 0).pipe(T.Header("anthropic-beta"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           applies_to_all_workspaces: S.optional(S.Boolean),
-          attributes: S.optional(S.NullOr(__S(5568, __c174, 0))),
+          attributes: S.optional(S.NullOr(__S(5536, __c173, 0))),
           description: S.optional(S.NullOr(S.String)),
           issuer_id: S.String,
-          match: __S(5536, __c173, 0),
+          match: __S(5504, __c172, 0),
           name: S.String,
           oauth_scope: S.String,
-          target: __S(5537, __c173, 1),
+          target: __S(5505, __c172, 1),
           token_lifetime_seconds: S.optional(S.Number),
           workspace_id: S.optional(S.NullOr(S.String)),
         }).pipe(T.Http({ method: "POST", uri: "/v1/organizations/federation_rules", code: 200 })),
@@ -11272,12 +11272,12 @@ function __c56(j: number): any {
           anthropicBeta: S.optional(__S(32, __c1, 0).pipe(T.Header("anthropic-beta"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           applies_to_all_workspaces: S.optional(S.NullOr(S.Boolean)),
-          attributes: S.optional(S.NullOr(__S(5568, __c174, 0))),
+          attributes: S.optional(S.NullOr(__S(5536, __c173, 0))),
           description: S.optional(S.NullOr(S.String)),
-          match: S.optional(S.NullOr(__S(5536, __c173, 0))),
+          match: S.optional(S.NullOr(__S(5504, __c172, 0))),
           name: S.optional(S.NullOr(S.String)),
           oauth_scope: S.optional(S.NullOr(S.String)),
-          target: S.optional(S.NullOr(__S(5537, __c173, 1))),
+          target: S.optional(S.NullOr(__S(5505, __c172, 1))),
           token_lifetime_seconds: S.optional(S.NullOr(S.Number)),
           workspace_id: S.optional(S.NullOr(S.String)),
         }).pipe(
@@ -11319,7 +11319,7 @@ function __c58(j: number): any {
           anthropicBeta: __S(32, __c1, 0).pipe(T.Header("anthropic-beta")),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           description: S.optional(S.String),
-          enabled_events: S.optional(__S(2528, __c79, 0)),
+          enabled_events: S.optional(__S(32, __c1, 0)),
           name: S.optional(S.String),
           state: S.optional(S.String),
           url: S.optional(S.String),
@@ -11430,7 +11430,7 @@ function __c64(j: number): any {
         S.Struct({
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           email: S.String,
-          rbac_group_ids: S.optional(__S(5504, __c172, 0)),
+          rbac_group_ids: S.optional(__S(5472, __c171, 0)),
           role: S.String,
         }).pipe(T.Http({ method: "POST", uri: "/v1/organizations/invites", code: 200 })),
       ).annotate({ identifier: "CreateInviteRequest" });
@@ -11446,7 +11446,7 @@ function __c65(j: number): any {
           expires_at: S.String,
           id: S.String,
           invited_at: S.String,
-          rbac_group_ids: __S(5504, __c172, 0),
+          rbac_group_ids: __S(5472, __c171, 0),
           role: S.String,
           status: S.String,
           type: S.String,
@@ -11462,7 +11462,7 @@ function __c66(j: number): any {
           id: S.String.pipe(T.Label()),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           anthropicBeta: S.optional(__S(32, __c1, 0).pipe(T.Header("anthropic-beta"))),
-          settings: __S(2976, __c93, 0),
+          settings: __S(2944, __c92, 0),
         }).pipe(
           T.Http({
             method: "POST",
@@ -11481,7 +11481,7 @@ function __c67(j: number): any {
           id: S.String.pipe(T.Label()),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           anthropicBeta: S.optional(__S(32, __c1, 0).pipe(T.Header("anthropic-beta"))),
-          settings: __S(2976, __c93, 0),
+          settings: __S(2944, __c92, 0),
         }).pipe(
           T.Http({
             method: "POST",
@@ -11503,7 +11503,7 @@ function __c68(j: number): any {
           display_name: S.optional(S.NullOr(S.String)),
           endpoint_url: S.optional(S.String),
           headers: S.optional(S.NullOr(__S(2208, __c69, 0))),
-          traces: S.optional(S.NullOr(__S(3104, __c97, 0))),
+          traces: S.optional(S.NullOr(__S(3072, __c96, 0))),
           state: S.optional(S.Unknown),
           workspaces: S.optional(S.Unknown),
         }).pipe(
@@ -11552,7 +11552,7 @@ function __c71(j: number): any {
           data_residency: S.optional(S.NullOr(__S(2272, __c71, 0))),
           display_color: S.optional(S.String),
           external_key_id: S.optional(S.String),
-          inference_data_privacy: S.optional(S.NullOr(__S(3200, __c100, 0))),
+          inference_data_privacy: S.optional(S.NullOr(__S(3168, __c99, 0))),
           name: S.optional(S.String),
           tags: S.optional(S.NullOr(__S(2208, __c69, 0))),
           user_profile_id: S.optional(S.String),
@@ -11728,7 +11728,7 @@ function __c78(j: number): any {
           anthropicBeta: __S(32, __c1, 0).pipe(T.Header("anthropic-beta")),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           description: S.optional(S.String),
-          enabled_events: __S(2528, __c79, 0),
+          enabled_events: __S(32, __c1, 0),
           name: S.optional(S.String),
           url: S.String,
         }).pipe(T.Http({ method: "POST", uri: "/v1/organizations/webhooks", code: 200 })),
@@ -11739,7 +11739,7 @@ function __c78(j: number): any {
           created_at: S.String,
           description: S.String,
           disabled_reason: S.String,
-          enabled_events: __S(2528, __c79, 0),
+          enabled_events: __S(32, __c1, 0),
           id: S.String,
           name: S.String,
           signing_secret: S.String.pipe(T.SensitiveValue({})),
@@ -11753,16 +11753,10 @@ function __c78(j: number): any {
 function __c79(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.String);
-  }
-}
-function __c80(j: number): any {
-  switch (j) {
-    case 0:
       return S.suspend(() =>
         S.Struct({
           anthropicBeta: __S(32, __c1, 0).pipe(T.Header("anthropic-beta")),
-          files: __S(2592, __c81, 0).pipe(T.Body("files[]")),
+          files: __S(2560, __c80, 0).pipe(T.Body("files[]")),
           marketplace_id: S.optional(S.String),
           release_notes: S.optional(S.String),
         }).pipe(
@@ -11776,7 +11770,7 @@ function __c80(j: number): any {
       ).annotate({ identifier: "CreatePluginRequest" });
   }
 }
-function __c81(j: number): any {
+function __c80(j: number): any {
   switch (j) {
     case 0:
       return S.Array(
@@ -11788,7 +11782,7 @@ function __c81(j: number): any {
       );
   }
 }
-function __c82(j: number): any {
+function __c81(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11799,7 +11793,7 @@ function __c82(j: number): any {
         }),
       ).annotate({ identifier: "BetaPluginComponent" });
     case 1:
-      return S.Array(__S(2624, __c82, 0));
+      return S.Array(__S(2592, __c81, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -11810,13 +11804,13 @@ function __c82(j: number): any {
       ).annotate({ identifier: "BetaPluginContentScan" });
   }
 }
-function __c83(j: number): any {
+function __c82(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          components: S.NullOr(__S(2625, __c82, 1)),
-          content_scan: S.NullOr(__S(2626, __c82, 2)),
+          components: S.NullOr(__S(2593, __c81, 1)),
+          content_scan: S.NullOr(__S(2594, __c81, 2)),
           created_at: S.String,
           created_by: S.NullOr(S.Unknown),
           description: S.NullOr(S.String),
@@ -11838,14 +11832,14 @@ function __c83(j: number): any {
       ).annotate({ identifier: "BetaPlugin" });
   }
 }
-function __c84(j: number): any {
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           plugin_id: S.String.pipe(T.Label()),
           anthropicBeta: __S(32, __c1, 0).pipe(T.Header("anthropic-beta")),
-          files: __S(2592, __c81, 0).pipe(T.Body("files[]")),
+          files: __S(2560, __c80, 0).pipe(T.Body("files[]")),
           release_notes: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -11858,13 +11852,13 @@ function __c84(j: number): any {
       ).annotate({ identifier: "CreatePluginVersionRequest" });
   }
 }
-function __c85(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          components: S.NullOr(__S(2625, __c82, 1)),
-          content_scan: S.NullOr(__S(2626, __c82, 2)),
+          components: S.NullOr(__S(2593, __c81, 1)),
+          content_scan: S.NullOr(__S(2594, __c81, 2)),
           created_at: S.String,
           created_by: S.NullOr(S.Unknown),
           description: S.NullOr(S.String),
@@ -11879,7 +11873,7 @@ function __c85(j: number): any {
       ).annotate({ identifier: "BetaPluginVersion" });
   }
 }
-function __c86(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11890,7 +11884,7 @@ function __c86(j: number): any {
       ).annotate({ identifier: "CreateRbacGroupRequest" });
   }
 }
-function __c87(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11898,7 +11892,7 @@ function __c87(j: number): any {
           created_at: S.String,
           id: S.String,
           name: S.String,
-          role_ids: S.NullOr(__S(5504, __c172, 0)),
+          role_ids: S.NullOr(__S(5472, __c171, 0)),
           source_type: S.String,
           type: S.String,
           updated_at: S.String,
@@ -11906,7 +11900,7 @@ function __c87(j: number): any {
       ).annotate({ identifier: "BetaRbacGroup" });
   }
 }
-function __c88(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11924,7 +11918,7 @@ function __c88(j: number): any {
       ).annotate({ identifier: "AddRbacGroupMemberRequest" });
   }
 }
-function __c89(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11938,7 +11932,7 @@ function __c89(j: number): any {
       ).annotate({ identifier: "BetaRbacGroupMember" });
   }
 }
-function __c90(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11952,7 +11946,7 @@ function __c90(j: number): any {
       ).annotate({ identifier: "CreateServiceAccountRequest" });
   }
 }
-function __c91(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -11972,22 +11966,22 @@ function __c91(j: number): any {
       ).annotate({ identifier: "CreateServiceAccountWorkspaceMemberRequest" });
   }
 }
-function __c92(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           anthropicBeta: S.optional(__S(32, __c1, 0).pipe(T.Header("anthropic-beta"))),
-          slack: __S(3008, __c94, 0),
-          settings: S.optional(__S(2976, __c93, 0)),
+          slack: __S(2976, __c93, 0),
+          settings: S.optional(__S(2944, __c92, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/organizations/claude_tag/slack_channels", code: 200 }),
         ),
       ).annotate({ identifier: "CreateSlackChannelRequest" });
   }
 }
-function __c93(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12002,7 +11996,7 @@ function __c93(j: number): any {
       ).annotate({ identifier: "BetaClaudeTagSettingsCreate" });
   }
 }
-function __c94(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12016,16 +12010,16 @@ function __c94(j: number): any {
         S.Struct({
           type: S.String,
           id: S.String,
-          slack: __S(3008, __c94, 0),
-          settings: __S(3040, __c95, 0),
-          sources: __S(3042, __c95, 2),
+          slack: __S(2976, __c93, 0),
+          settings: __S(3008, __c94, 0),
+          sources: __S(3010, __c94, 2),
           created_at: S.String,
           updated_at: S.String,
         }),
       ).annotate({ identifier: "BetaClaudeTagSlackChannel" });
   }
 }
-function __c95(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12044,7 +12038,7 @@ function __c95(j: number): any {
       return S.suspend(() =>
         S.Struct({
           enabled: S.NullOr(S.Unknown),
-          instructions: __S(3041, __c95, 1),
+          instructions: __S(3009, __c94, 1),
           model: S.NullOr(S.Unknown),
           environment_id: S.NullOr(S.Unknown),
           guest_policy: S.NullOr(S.Unknown),
@@ -12053,7 +12047,7 @@ function __c95(j: number): any {
       ).annotate({ identifier: "BetaClaudeTagSettingSources" });
   }
 }
-function __c96(j: number): any {
+function __c95(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12062,8 +12056,8 @@ function __c96(j: number): any {
           anthropicBeta: S.optional(__S(32, __c1, 0).pipe(T.Header("anthropic-beta"))),
           display_name: S.optional(S.NullOr(S.String)),
           endpoint_url: S.String,
-          headers: S.optional(__S(5568, __c174, 0)),
-          traces: S.optional(__S(3104, __c97, 0)),
+          headers: S.optional(__S(5536, __c173, 0)),
+          traces: S.optional(__S(3072, __c96, 0)),
           workspaces: S.Unknown,
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/organizations/telemetry_destinations", code: 200 }),
@@ -12071,7 +12065,7 @@ function __c96(j: number): any {
       ).annotate({ identifier: "CreateTelemetryDestinationRequest" });
   }
 }
-function __c97(j: number): any {
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12084,7 +12078,7 @@ function __c97(j: number): any {
       ).annotate({ identifier: "BetaTelemetryDestinationTracesParams" });
   }
 }
-function __c98(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12110,10 +12104,10 @@ function __c98(j: number): any {
           id: S.String,
           display_name: S.NullOr(S.String),
           endpoint_url: S.String,
-          header_names: __S(5504, __c172, 0),
-          traces: __S(3136, __c98, 0),
+          header_names: __S(5472, __c171, 0),
+          traces: __S(3104, __c97, 0),
           state: S.Unknown,
-          delivery_health: __S(3137, __c98, 1),
+          delivery_health: __S(3105, __c97, 1),
           created_at: S.String,
           updated_at: S.String,
           workspaces: S.Unknown,
@@ -12121,7 +12115,7 @@ function __c98(j: number): any {
       ).annotate({ identifier: "BetaTelemetryDestination" });
   }
 }
-function __c99(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12136,30 +12130,30 @@ function __c99(j: number): any {
         S.Struct({
           anthropicBeta: S.optional(__S(32, __c1, 0).pipe(T.Header("anthropic-beta"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
-          data_residency: S.optional(S.NullOr(__S(3168, __c99, 0))),
+          data_residency: S.optional(S.NullOr(__S(3136, __c98, 0))),
           display_color: S.optional(S.NullOr(S.String)),
           external_key_id: S.optional(S.NullOr(S.String)),
-          inference_data_privacy: S.optional(S.NullOr(__S(3200, __c100, 0))),
+          inference_data_privacy: S.optional(S.NullOr(__S(3168, __c99, 0))),
           name: S.String,
-          tags: S.optional(S.NullOr(__S(5568, __c174, 0))),
+          tags: S.optional(S.NullOr(__S(5536, __c173, 0))),
           user_profile_id: S.optional(S.NullOr(S.String)),
         }).pipe(T.Http({ method: "POST", uri: "/v1/organizations/workspaces", code: 200 })),
       ).annotate({ identifier: "CreateWorkspaceRequest" });
   }
 }
-function __c100(j: number): any {
+function __c99(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          human_review: S.optional(__S(6528, __c204, 0)),
+          human_review: S.optional(__S(6496, __c203, 0)),
           safeguards_storage: S.optional(S.Unknown),
           transcripts_storage: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "BetaInferenceDataPrivacyCreateParams" });
   }
 }
-function __c101(j: number): any {
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12178,7 +12172,7 @@ function __c101(j: number): any {
       ).annotate({ identifier: "CreateWorkspaceMemberRequest" });
   }
 }
-function __c102(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12191,7 +12185,7 @@ function __c102(j: number): any {
       ).annotate({ identifier: "BetaWorkspaceMemberSchema" });
   }
 }
-function __c103(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12210,7 +12204,7 @@ function __c103(j: number): any {
       ).annotate({ identifier: "DeleteBundleTargetRequest" });
   }
 }
-function __c104(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12221,7 +12215,7 @@ function __c104(j: number): any {
       ).annotate({ identifier: "BetaClaudeTagDeletedBundleTarget" });
   }
 }
-function __c105(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12246,7 +12240,7 @@ function __c105(j: number): any {
       ).annotate({ identifier: "DeleteClaudeCodeRbacGroupManagedSettingsRequest" });
   }
 }
-function __c106(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12263,7 +12257,7 @@ function __c106(j: number): any {
       ).annotate({ identifier: "DeleteExternalKeyRequest" });
   }
 }
-function __c107(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12274,7 +12268,7 @@ function __c107(j: number): any {
       ).annotate({ identifier: "BetaDeleteExternalKeyResponse" });
   }
 }
-function __c108(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12292,7 +12286,7 @@ function __c108(j: number): any {
       ).annotate({ identifier: "DeleteExternalStorageRequest" });
   }
 }
-function __c109(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12311,7 +12305,7 @@ function __c109(j: number): any {
       ).annotate({ identifier: "AddTelemetryDestinationWorkspaceRequest" });
   }
 }
-function __c110(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12324,7 +12318,7 @@ function __c110(j: number): any {
       ).annotate({ identifier: "BetaTelemetryDestinationWorkspace" });
   }
 }
-function __c111(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12337,7 +12331,7 @@ function __c111(j: number): any {
       ).annotate({ identifier: "DeleteInviteRequest" });
   }
 }
-function __c112(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12355,7 +12349,7 @@ function __c112(j: number): any {
       ).annotate({ identifier: "DeleteOrganizationWebhookEndpointRequest" });
   }
 }
-function __c113(j: number): any {
+function __c112(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12368,7 +12362,7 @@ function __c113(j: number): any {
       ).annotate({ identifier: "DeletePluginRequest" });
   }
 }
-function __c114(j: number): any {
+function __c113(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12385,7 +12379,7 @@ function __c114(j: number): any {
       ).annotate({ identifier: "DeleteRbacGroupRequest" });
   }
 }
-function __c115(j: number): any {
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12404,7 +12398,7 @@ function __c115(j: number): any {
       ).annotate({ identifier: "DeleteServiceAccountWorkspaceMemberRequest" });
   }
 }
-function __c116(j: number): any {
+function __c115(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12416,7 +12410,7 @@ function __c116(j: number): any {
       ).annotate({ identifier: "BetaServiceAccountWorkspaceMemberDeleteResponse" });
   }
 }
-function __c117(j: number): any {
+function __c116(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12434,7 +12428,7 @@ function __c117(j: number): any {
       ).annotate({ identifier: "DeleteSlackChannelRequest" });
   }
 }
-function __c118(j: number): any {
+function __c117(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12451,7 +12445,7 @@ function __c118(j: number): any {
       ).annotate({ identifier: "DeleteSpendLimitRequest" });
   }
 }
-function __c119(j: number): any {
+function __c118(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12469,7 +12463,7 @@ function __c119(j: number): any {
       ).annotate({ identifier: "DeleteTelemetryDestinationRequest" });
   }
 }
-function __c120(j: number): any {
+function __c119(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12495,7 +12489,7 @@ function __c120(j: number): any {
       ).annotate({ identifier: "BetaDeleteWorkspaceMemberResponse" });
   }
 }
-function __c121(j: number): any {
+function __c120(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12513,7 +12507,7 @@ function __c121(j: number): any {
       ).annotate({ identifier: "DenySpendLimitIncreaseRequestRequest" });
   }
 }
-function __c122(j: number): any {
+function __c121(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12524,14 +12518,14 @@ function __c122(j: number): any {
           period: S.String,
           resolved_at: S.NullOr(S.String),
           resolved_by: S.NullOr(S.Unknown),
-          spend_summary: S.NullOr(__S(4416, __c138, 0)),
+          spend_summary: S.NullOr(__S(4384, __c137, 0)),
           status: S.String,
           type: S.String,
         }),
       ).annotate({ identifier: "BetaSpendLimitIncreaseRequestSchema" });
   }
 }
-function __c123(j: number): any {
+function __c122(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12551,7 +12545,7 @@ function __c123(j: number): any {
       ).annotate({ identifier: "AddWorkspaceToServiceAccountRequest" });
   }
 }
-function __c124(j: number): any {
+function __c123(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12566,7 +12560,7 @@ function __c124(j: number): any {
       ).annotate({ identifier: "BetaServiceAccountWorkspaceMember" });
   }
 }
-function __c125(j: number): any {
+function __c124(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12574,8 +12568,8 @@ function __c125(j: number): any {
           date: S.String.pipe(T.Query()),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
-          filter__: S.optional(__S(5504, __c172, 0).pipe(T.Query("filter[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
+          filter__: S.optional(__S(5472, __c171, 0).pipe(T.Query("filter[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/analytics/artifacts", code: 200 })),
       ).annotate({ identifier: "GetAnalyticsArtifactsRequest" });
@@ -12594,17 +12588,17 @@ function __c125(j: number): any {
         }),
       ).annotate({ identifier: "BetaAnalyticsArtifactActivity" });
     case 2:
-      return S.Array(__S(4001, __c125, 1));
+      return S.Array(__S(3969, __c124, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4002, __c125, 2),
+          data: __S(3970, __c124, 2),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaAnalyticsArtifactsResponse" });
   }
 }
-function __c126(j: number): any {
+function __c125(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12614,8 +12608,8 @@ function __c126(j: number): any {
           ending_date: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
-          filter__: S.optional(__S(5504, __c172, 0).pipe(T.Query("filter[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
+          filter__: S.optional(__S(5472, __c171, 0).pipe(T.Query("filter[]"))),
           order_by: S.optional(S.String.pipe(T.Query())),
           order: S.optional(S.String.pipe(T.Query())),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
@@ -12631,7 +12625,7 @@ function __c126(j: number): any {
       return S.suspend(() =>
         S.Struct({
           created_at: S.NullOr(S.String),
-          created_by: S.NullOr(__S(4064, __c127, 0)),
+          created_by: S.NullOr(__S(4032, __c126, 0)),
           distinct_conversation_count: S.NullOr(S.Number),
           distinct_user_count: S.Number,
           message_count: S.Number,
@@ -12643,17 +12637,17 @@ function __c126(j: number): any {
         }),
       ).annotate({ identifier: "BetaAnalyticsProjectActivity" });
     case 2:
-      return S.Array(__S(4033, __c126, 1));
+      return S.Array(__S(4001, __c125, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4034, __c126, 2),
+          data: __S(4002, __c125, 2),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaAnalyticsProjectsResponse" });
   }
 }
-function __c127(j: number): any {
+function __c126(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12665,7 +12659,7 @@ function __c127(j: number): any {
       ).annotate({ identifier: "BetaAnalyticsUser" });
   }
 }
-function __c128(j: number): any {
+function __c127(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12675,8 +12669,8 @@ function __c128(j: number): any {
           ending_date: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
-          filter__: S.optional(__S(5504, __c172, 0).pipe(T.Query("filter[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
+          filter__: S.optional(__S(5472, __c171, 0).pipe(T.Query("filter[]"))),
           order_by: S.optional(S.String.pipe(T.Query())),
           order: S.optional(S.String.pipe(T.Query())),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
@@ -12699,32 +12693,32 @@ function __c128(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          chat: __S(4097, __c128, 1),
-          sessions: __S(4098, __c128, 2),
+          chat: __S(4065, __c127, 1),
+          sessions: __S(4066, __c127, 2),
         }),
       ).annotate({ identifier: "BetaAnalyticsConnectorChatCoworkUnifiedMetrics" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          excel: __S(4098, __c128, 2),
-          outlook: __S(4098, __c128, 2),
-          powerpoint: __S(4098, __c128, 2),
-          word: __S(4098, __c128, 2),
+          excel: __S(4066, __c127, 2),
+          outlook: __S(4066, __c127, 2),
+          powerpoint: __S(4066, __c127, 2),
+          word: __S(4066, __c127, 2),
         }),
       ).annotate({ identifier: "BetaAnalyticsConnectorOfficeMetrics" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          chat_cowork_unified_metrics: S.optional(S.NullOr(__S(4099, __c128, 3))),
-          chat_metrics: __S(4097, __c128, 1),
-          claude_code_metrics: __S(4098, __c128, 2),
+          chat_cowork_unified_metrics: S.optional(S.NullOr(__S(4067, __c127, 3))),
+          chat_metrics: __S(4065, __c127, 1),
+          claude_code_metrics: __S(4066, __c127, 2),
           connector_display_name: S.NullOr(S.String),
           connector_name: S.String,
-          cowork_metrics: __S(4098, __c128, 2),
+          cowork_metrics: __S(4066, __c127, 2),
           distinct_user_count: S.Number,
           individual_auth_distinct_user_count: S.NullOr(S.Number),
           managed_auth_distinct_user_count: S.NullOr(S.Number),
-          office_metrics: __S(4100, __c128, 4),
+          office_metrics: __S(4068, __c127, 4),
           product: S.optional(S.NullOr(S.String)),
           rbac_group_id: S.optional(S.NullOr(S.String)),
           rbac_group_name: S.optional(S.NullOr(S.String)),
@@ -12735,56 +12729,56 @@ function __c128(j: number): any {
         }),
       ).annotate({ identifier: "BetaAnalyticsConnectorActivity" });
     case 6:
-      return S.Array(__S(4101, __c128, 5));
+      return S.Array(__S(4069, __c127, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4102, __c128, 6),
+          data: __S(4070, __c127, 6),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaAnalyticsConnectorsResponse" });
   }
 }
-function __c129(j: number): any {
+function __c128(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           starting_at: S.String.pipe(T.Query()),
           ending_at: S.optional(S.String.pipe(T.Query())),
-          products__: S.optional(__S(2528, __c79, 0).pipe(T.Query("products[]"))),
-          models__: S.optional(__S(5504, __c172, 0).pipe(T.Query("models[]"))),
-          context_windows__: S.optional(__S(2528, __c79, 0).pipe(T.Query("context_windows[]"))),
-          inference_geos__: S.optional(__S(2528, __c79, 0).pipe(T.Query("inference_geos[]"))),
-          speeds__: S.optional(__S(2528, __c79, 0).pipe(T.Query("speeds[]"))),
+          products__: S.optional(__S(32, __c1, 0).pipe(T.Query("products[]"))),
+          models__: S.optional(__S(5472, __c171, 0).pipe(T.Query("models[]"))),
+          context_windows__: S.optional(__S(32, __c1, 0).pipe(T.Query("context_windows[]"))),
+          inference_geos__: S.optional(__S(32, __c1, 0).pipe(T.Query("inference_geos[]"))),
+          speeds__: S.optional(__S(32, __c1, 0).pipe(T.Query("speeds[]"))),
           slack_channel_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("slack_channel_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("slack_channel_ids[]")),
           ),
           claude_tag_categories__: S.optional(
-            __S(2528, __c79, 0).pipe(T.Query("claude_tag_categories[]")),
+            __S(32, __c1, 0).pipe(T.Query("claude_tag_categories[]")),
           ),
           claude_tag_user_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("claude_tag_user_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("claude_tag_user_ids[]")),
           ),
-          workspace_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("workspace_ids[]"))),
-          service_tiers__: S.optional(__S(2528, __c79, 0).pipe(T.Query("service_tiers[]"))),
-          rbac_group_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("rbac_group_ids[]"))),
-          user_profile_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("user_profile_ids[]"))),
-          agent_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("agent_ids[]"))),
-          environment_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("environment_ids[]"))),
-          deployment_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("deployment_ids[]"))),
-          session_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("session_ids[]"))),
-          actor_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("actor_ids[]"))),
-          actor_types__: S.optional(__S(2528, __c79, 0).pipe(T.Query("actor_types[]"))),
-          api_key_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("api_key_ids[]"))),
-          organization_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("organization_ids[]"))),
+          workspace_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("workspace_ids[]"))),
+          service_tiers__: S.optional(__S(32, __c1, 0).pipe(T.Query("service_tiers[]"))),
+          rbac_group_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("rbac_group_ids[]"))),
+          user_profile_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("user_profile_ids[]"))),
+          agent_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("agent_ids[]"))),
+          environment_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("environment_ids[]"))),
+          deployment_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("deployment_ids[]"))),
+          session_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("session_ids[]"))),
+          actor_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("actor_ids[]"))),
+          actor_types__: S.optional(__S(32, __c1, 0).pipe(T.Query("actor_types[]"))),
+          api_key_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("api_key_ids[]"))),
+          organization_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("organization_ids[]"))),
           time_bucket_width: S.optional(S.String.pipe(T.Query())),
           order: S.optional(S.String.pipe(T.Query())),
           exclude_deleted_users: S.optional(S.Boolean.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
           order_by: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           anthropicBeta: __S(32, __c1, 0).pipe(T.Header("anthropic-beta")),
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/analytics/cost", code: 200 })),
@@ -12828,18 +12822,18 @@ function __c129(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          cost: __S(4129, __c129, 1),
+          cost: __S(4097, __c128, 1),
           ending_at: S.String,
-          group: __S(4130, __c129, 2),
+          group: __S(4098, __c128, 2),
           starting_at: S.String,
         }),
       ).annotate({ identifier: "BetaAnalyticsFlatCostItem" });
     case 4:
-      return S.Array(__S(4131, __c129, 3));
+      return S.Array(__S(4099, __c128, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4132, __c129, 4),
+          data: __S(4100, __c128, 4),
           data_refreshed_at: S.NullOr(S.String),
           has_more: S.Boolean,
           next_page: S.NullOr(S.String),
@@ -12847,7 +12841,7 @@ function __c129(j: number): any {
       ).annotate({ identifier: "BetaAnalyticsFlatCostResponse" });
   }
 }
-function __c130(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12855,25 +12849,25 @@ function __c130(j: number): any {
           starting_at: S.String.pipe(T.Query()),
           ending_at: S.optional(S.String.pipe(T.Query())),
           bucket_width: S.optional(S.String.pipe(T.Query())),
-          products__: S.optional(__S(2528, __c79, 0).pipe(T.Query("products[]"))),
-          models__: S.optional(__S(5504, __c172, 0).pipe(T.Query("models[]"))),
-          context_windows__: S.optional(__S(2528, __c79, 0).pipe(T.Query("context_windows[]"))),
-          inference_geos__: S.optional(__S(2528, __c79, 0).pipe(T.Query("inference_geos[]"))),
-          speeds__: S.optional(__S(2528, __c79, 0).pipe(T.Query("speeds[]"))),
+          products__: S.optional(__S(32, __c1, 0).pipe(T.Query("products[]"))),
+          models__: S.optional(__S(5472, __c171, 0).pipe(T.Query("models[]"))),
+          context_windows__: S.optional(__S(32, __c1, 0).pipe(T.Query("context_windows[]"))),
+          inference_geos__: S.optional(__S(32, __c1, 0).pipe(T.Query("inference_geos[]"))),
+          speeds__: S.optional(__S(32, __c1, 0).pipe(T.Query("speeds[]"))),
           slack_channel_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("slack_channel_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("slack_channel_ids[]")),
           ),
           claude_tag_categories__: S.optional(
-            __S(2528, __c79, 0).pipe(T.Query("claude_tag_categories[]")),
+            __S(32, __c1, 0).pipe(T.Query("claude_tag_categories[]")),
           ),
           claude_tag_user_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("claude_tag_user_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("claude_tag_user_ids[]")),
           ),
-          rbac_group_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("rbac_group_ids[]"))),
-          user_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("user_ids[]"))),
+          rbac_group_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("rbac_group_ids[]"))),
+          user_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("user_ids[]"))),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
         }).pipe(
           T.Http({ method: "GET", uri: "/v1/organizations/analytics/cost_report", code: 200 }),
@@ -12900,21 +12894,21 @@ function __c130(j: number): any {
         }),
       ).annotate({ identifier: "BetaAnalyticsCostBucketedResult" });
     case 2:
-      return S.Array(__S(4161, __c130, 1));
+      return S.Array(__S(4129, __c129, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           ending_at: S.String,
-          results: __S(4162, __c130, 2),
+          results: __S(4130, __c129, 2),
           starting_at: S.String,
         }),
       ).annotate({ identifier: "BetaAnalyticsCostReportTimeBucket" });
     case 4:
-      return S.Array(__S(4163, __c130, 3));
+      return S.Array(__S(4131, __c129, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4164, __c130, 4),
+          data: __S(4132, __c129, 4),
           data_refreshed_at: S.NullOr(S.String),
           has_more: S.Boolean,
           next_page: S.NullOr(S.String),
@@ -12923,7 +12917,7 @@ function __c130(j: number): any {
       ).annotate({ identifier: "BetaAnalyticsCostBucketedResponse" });
   }
 }
-function __c131(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12933,8 +12927,8 @@ function __c131(j: number): any {
           ending_date: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
-          filter__: S.optional(__S(5504, __c172, 0).pipe(T.Query("filter[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
+          filter__: S.optional(__S(5472, __c171, 0).pipe(T.Query("filter[]"))),
           order_by: S.optional(S.String.pipe(T.Query())),
           order: S.optional(S.String.pipe(T.Query())),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
@@ -12949,9 +12943,9 @@ function __c131(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          chat_cowork_unified_metrics: S.optional(S.NullOr(__S(4193, __c131, 1))),
-          claude_code_metrics: __S(4193, __c131, 1),
-          cowork_metrics: __S(4193, __c131, 1),
+          chat_cowork_unified_metrics: S.optional(S.NullOr(__S(4161, __c130, 1))),
+          claude_code_metrics: __S(4161, __c130, 1),
+          cowork_metrics: __S(4161, __c130, 1),
           distinct_user_count: S.Number,
           install_count: S.NullOr(S.Number),
           invocation_count: S.Number,
@@ -12964,17 +12958,17 @@ function __c131(j: number): any {
         }),
       ).annotate({ identifier: "BetaAnalyticsPluginActivity" });
     case 3:
-      return S.Array(__S(4194, __c131, 2));
+      return S.Array(__S(4162, __c130, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4195, __c131, 3),
+          data: __S(4163, __c130, 3),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaAnalyticsPluginsResponse" });
   }
 }
-function __c132(j: number): any {
+function __c131(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -12984,8 +12978,8 @@ function __c132(j: number): any {
           ending_date: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
-          filter__: S.optional(__S(5504, __c172, 0).pipe(T.Query("filter[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
+          filter__: S.optional(__S(5472, __c171, 0).pipe(T.Query("filter[]"))),
           order_by: S.optional(S.String.pipe(T.Query())),
           order: S.optional(S.String.pipe(T.Query())),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
@@ -13006,33 +13000,33 @@ function __c132(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          chat: __S(4225, __c132, 1),
-          sessions: __S(4226, __c132, 2),
+          chat: __S(4193, __c131, 1),
+          sessions: __S(4194, __c131, 2),
         }),
       ).annotate({ identifier: "BetaAnalyticsSkillChatCoworkUnifiedMetrics" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          excel: __S(4226, __c132, 2),
-          outlook: __S(4226, __c132, 2),
-          powerpoint: __S(4226, __c132, 2),
-          word: __S(4226, __c132, 2),
+          excel: __S(4194, __c131, 2),
+          outlook: __S(4194, __c131, 2),
+          powerpoint: __S(4194, __c131, 2),
+          word: __S(4194, __c131, 2),
         }),
       ).annotate({ identifier: "BetaAnalyticsSkillOfficeMetrics" });
     case 5:
       return S.suspend(() =>
         S.Struct({
           attributed_list_price: S.NullOr(S.String),
-          chat_cowork_unified_metrics: S.optional(S.NullOr(__S(4227, __c132, 3))),
-          chat_metrics: __S(4225, __c132, 1),
-          claude_code_metrics: __S(4226, __c132, 2),
-          cowork_metrics: __S(4226, __c132, 2),
+          chat_cowork_unified_metrics: S.optional(S.NullOr(__S(4195, __c131, 3))),
+          chat_metrics: __S(4193, __c131, 1),
+          claude_code_metrics: __S(4194, __c131, 2),
+          cowork_metrics: __S(4194, __c131, 2),
           currency: S.NullOr(S.String),
           distinct_user_count: S.Number,
           enable_count: S.NullOr(S.Number),
           estimated_overage_spend: S.NullOr(S.String),
           invocation_count: S.NullOr(S.Number),
-          office_metrics: __S(4228, __c132, 4),
+          office_metrics: __S(4196, __c131, 4),
           product: S.optional(S.NullOr(S.String)),
           rbac_group_id: S.optional(S.NullOr(S.String)),
           rbac_group_name: S.optional(S.NullOr(S.String)),
@@ -13043,17 +13037,17 @@ function __c132(j: number): any {
         }),
       ).annotate({ identifier: "BetaAnalyticsSkillActivity" });
     case 6:
-      return S.Array(__S(4229, __c132, 5));
+      return S.Array(__S(4197, __c131, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4230, __c132, 6),
+          data: __S(4198, __c131, 6),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaAnalyticsSkillsResponse" });
   }
 }
-function __c133(j: number): any {
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13062,7 +13056,7 @@ function __c133(j: number): any {
           ending_date: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          filter__: S.optional(__S(5504, __c172, 0).pipe(T.Query("filter[]"))),
+          filter__: S.optional(__S(5472, __c171, 0).pipe(T.Query("filter[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/analytics/summaries", code: 200 })),
       ).annotate({ identifier: "GetAnalyticsSummariesRequest" });
@@ -13107,56 +13101,56 @@ function __c133(j: number): any {
         }),
       ).annotate({ identifier: "BetaAnalyticsSingleDayActivitySummary" });
     case 2:
-      return S.Array(__S(4257, __c133, 1));
+      return S.Array(__S(4225, __c132, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4258, __c133, 2),
+          data: __S(4226, __c132, 2),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaAnalyticsActivitySummaryResponse" });
   }
 }
-function __c134(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           starting_at: S.String.pipe(T.Query()),
           ending_at: S.optional(S.String.pipe(T.Query())),
-          products__: S.optional(__S(2528, __c79, 0).pipe(T.Query("products[]"))),
-          models__: S.optional(__S(5504, __c172, 0).pipe(T.Query("models[]"))),
-          context_windows__: S.optional(__S(2528, __c79, 0).pipe(T.Query("context_windows[]"))),
-          inference_geos__: S.optional(__S(2528, __c79, 0).pipe(T.Query("inference_geos[]"))),
-          speeds__: S.optional(__S(2528, __c79, 0).pipe(T.Query("speeds[]"))),
+          products__: S.optional(__S(32, __c1, 0).pipe(T.Query("products[]"))),
+          models__: S.optional(__S(5472, __c171, 0).pipe(T.Query("models[]"))),
+          context_windows__: S.optional(__S(32, __c1, 0).pipe(T.Query("context_windows[]"))),
+          inference_geos__: S.optional(__S(32, __c1, 0).pipe(T.Query("inference_geos[]"))),
+          speeds__: S.optional(__S(32, __c1, 0).pipe(T.Query("speeds[]"))),
           slack_channel_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("slack_channel_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("slack_channel_ids[]")),
           ),
           claude_tag_categories__: S.optional(
-            __S(2528, __c79, 0).pipe(T.Query("claude_tag_categories[]")),
+            __S(32, __c1, 0).pipe(T.Query("claude_tag_categories[]")),
           ),
           claude_tag_user_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("claude_tag_user_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("claude_tag_user_ids[]")),
           ),
-          workspace_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("workspace_ids[]"))),
-          service_tiers__: S.optional(__S(2528, __c79, 0).pipe(T.Query("service_tiers[]"))),
-          rbac_group_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("rbac_group_ids[]"))),
-          user_profile_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("user_profile_ids[]"))),
-          agent_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("agent_ids[]"))),
-          environment_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("environment_ids[]"))),
-          deployment_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("deployment_ids[]"))),
-          session_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("session_ids[]"))),
-          actor_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("actor_ids[]"))),
-          actor_types__: S.optional(__S(2528, __c79, 0).pipe(T.Query("actor_types[]"))),
-          api_key_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("api_key_ids[]"))),
-          organization_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("organization_ids[]"))),
+          workspace_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("workspace_ids[]"))),
+          service_tiers__: S.optional(__S(32, __c1, 0).pipe(T.Query("service_tiers[]"))),
+          rbac_group_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("rbac_group_ids[]"))),
+          user_profile_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("user_profile_ids[]"))),
+          agent_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("agent_ids[]"))),
+          environment_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("environment_ids[]"))),
+          deployment_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("deployment_ids[]"))),
+          session_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("session_ids[]"))),
+          actor_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("actor_ids[]"))),
+          actor_types__: S.optional(__S(32, __c1, 0).pipe(T.Query("actor_types[]"))),
+          api_key_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("api_key_ids[]"))),
+          organization_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("organization_ids[]"))),
           time_bucket_width: S.optional(S.String.pipe(T.Query())),
           order: S.optional(S.String.pipe(T.Query())),
           exclude_deleted_users: S.optional(S.Boolean.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
           order_by: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           anthropicBeta: __S(32, __c1, 0).pipe(T.Header("anthropic-beta")),
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/analytics/usage", code: 200 })),
@@ -13189,11 +13183,11 @@ function __c134(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          cache_creation: __S(4320, __c135, 0),
+          cache_creation: __S(4288, __c134, 0),
           cache_read_input_tokens: S.Number,
           output_tokens: S.Number,
           requests: S.NullOr(S.Number),
-          server_tool_use: __S(4321, __c135, 1),
+          server_tool_use: __S(4289, __c134, 1),
           total_tokens: S.Number,
           uncached_input_tokens: S.Number,
         }),
@@ -13202,17 +13196,17 @@ function __c134(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ending_at: S.String,
-          group: __S(4289, __c134, 1),
+          group: __S(4257, __c133, 1),
           starting_at: S.String,
-          usage: __S(4290, __c134, 2),
+          usage: __S(4258, __c133, 2),
         }),
       ).annotate({ identifier: "BetaAnalyticsFlatUsageItem" });
     case 4:
-      return S.Array(__S(4291, __c134, 3));
+      return S.Array(__S(4259, __c133, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4292, __c134, 4),
+          data: __S(4260, __c133, 4),
           data_refreshed_at: S.NullOr(S.String),
           has_more: S.Boolean,
           next_page: S.NullOr(S.String),
@@ -13220,7 +13214,7 @@ function __c134(j: number): any {
       ).annotate({ identifier: "BetaAnalyticsFlatUsageResponse" });
   }
 }
-function __c135(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13237,7 +13231,7 @@ function __c135(j: number): any {
       ).annotate({ identifier: "BetaServerToolUse" });
   }
 }
-function __c136(j: number): any {
+function __c135(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13245,25 +13239,25 @@ function __c136(j: number): any {
           starting_at: S.String.pipe(T.Query()),
           ending_at: S.optional(S.String.pipe(T.Query())),
           bucket_width: S.optional(S.String.pipe(T.Query())),
-          products__: S.optional(__S(2528, __c79, 0).pipe(T.Query("products[]"))),
-          models__: S.optional(__S(5504, __c172, 0).pipe(T.Query("models[]"))),
-          context_windows__: S.optional(__S(2528, __c79, 0).pipe(T.Query("context_windows[]"))),
-          inference_geos__: S.optional(__S(2528, __c79, 0).pipe(T.Query("inference_geos[]"))),
-          speeds__: S.optional(__S(2528, __c79, 0).pipe(T.Query("speeds[]"))),
+          products__: S.optional(__S(32, __c1, 0).pipe(T.Query("products[]"))),
+          models__: S.optional(__S(5472, __c171, 0).pipe(T.Query("models[]"))),
+          context_windows__: S.optional(__S(32, __c1, 0).pipe(T.Query("context_windows[]"))),
+          inference_geos__: S.optional(__S(32, __c1, 0).pipe(T.Query("inference_geos[]"))),
+          speeds__: S.optional(__S(32, __c1, 0).pipe(T.Query("speeds[]"))),
           slack_channel_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("slack_channel_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("slack_channel_ids[]")),
           ),
           claude_tag_categories__: S.optional(
-            __S(2528, __c79, 0).pipe(T.Query("claude_tag_categories[]")),
+            __S(32, __c1, 0).pipe(T.Query("claude_tag_categories[]")),
           ),
           claude_tag_user_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("claude_tag_user_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("claude_tag_user_ids[]")),
           ),
-          rbac_group_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("rbac_group_ids[]"))),
-          user_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("user_ids[]"))),
+          rbac_group_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("rbac_group_ids[]"))),
+          user_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("user_ids[]"))),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
         }).pipe(
           T.Http({ method: "GET", uri: "/v1/organizations/analytics/usage_report", code: 200 }),
@@ -13272,7 +13266,7 @@ function __c136(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          cache_creation: __S(4320, __c135, 0),
+          cache_creation: __S(4288, __c134, 0),
           cache_read_input_tokens: S.Number,
           claude_tag_category: S.NullOr(S.String),
           claude_tag_user_id: S.NullOr(S.String),
@@ -13283,28 +13277,28 @@ function __c136(j: number): any {
           product: S.NullOr(S.String),
           rbac_group_id: S.NullOr(S.String),
           requests: S.NullOr(S.Number),
-          server_tool_use: __S(4321, __c135, 1),
+          server_tool_use: __S(4289, __c134, 1),
           slack_channel_id: S.NullOr(S.String),
           speed: S.NullOr(S.String),
           uncached_input_tokens: S.Number,
         }),
       ).annotate({ identifier: "BetaAnalyticsUsageBucketedResult" });
     case 2:
-      return S.Array(__S(4353, __c136, 1));
+      return S.Array(__S(4321, __c135, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           ending_at: S.String,
-          results: __S(4354, __c136, 2),
+          results: __S(4322, __c135, 2),
           starting_at: S.String,
         }),
       ).annotate({ identifier: "BetaAnalyticsUsageReportTimeBucket" });
     case 4:
-      return S.Array(__S(4355, __c136, 3));
+      return S.Array(__S(4323, __c135, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4356, __c136, 4),
+          data: __S(4324, __c135, 4),
           data_refreshed_at: S.NullOr(S.String),
           has_more: S.Boolean,
           next_page: S.NullOr(S.String),
@@ -13313,7 +13307,7 @@ function __c136(j: number): any {
       ).annotate({ identifier: "BetaAnalyticsUsageBucketedResponse" });
   }
 }
-function __c137(j: number): any {
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13340,15 +13334,15 @@ function __c137(j: number): any {
           period: S.String,
           resolved_at: S.NullOr(S.String),
           resolved_by: S.NullOr(S.Unknown),
-          spend_limit: S.NullOr(__S(4448, __c139, 0)),
-          spend_summary: S.NullOr(__S(4416, __c138, 0)),
+          spend_limit: S.NullOr(__S(4416, __c138, 0)),
+          spend_summary: S.NullOr(__S(4384, __c137, 0)),
           status: S.String,
           type: S.String,
         }),
       ).annotate({ identifier: "BetaApproveSpendLimitIncreaseRequestResponse" });
   }
 }
-function __c138(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13365,7 +13359,7 @@ function __c138(j: number): any {
       ).annotate({ identifier: "BetaSpendSummary" });
   }
 }
-function __c139(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13383,36 +13377,36 @@ function __c139(j: number): any {
       ).annotate({ identifier: "BetaSpendLimit" });
   }
 }
-function __c140(j: number): any {
+function __c139(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           starting_at: S.String.pipe(T.Query()),
           ending_at: S.optional(S.String.pipe(T.Query())),
-          products__: S.optional(__S(2528, __c79, 0).pipe(T.Query("products[]"))),
-          models__: S.optional(__S(5504, __c172, 0).pipe(T.Query("models[]"))),
-          context_windows__: S.optional(__S(2528, __c79, 0).pipe(T.Query("context_windows[]"))),
-          inference_geos__: S.optional(__S(2528, __c79, 0).pipe(T.Query("inference_geos[]"))),
-          speeds__: S.optional(__S(2528, __c79, 0).pipe(T.Query("speeds[]"))),
+          products__: S.optional(__S(32, __c1, 0).pipe(T.Query("products[]"))),
+          models__: S.optional(__S(5472, __c171, 0).pipe(T.Query("models[]"))),
+          context_windows__: S.optional(__S(32, __c1, 0).pipe(T.Query("context_windows[]"))),
+          inference_geos__: S.optional(__S(32, __c1, 0).pipe(T.Query("inference_geos[]"))),
+          speeds__: S.optional(__S(32, __c1, 0).pipe(T.Query("speeds[]"))),
           slack_channel_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("slack_channel_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("slack_channel_ids[]")),
           ),
           claude_tag_categories__: S.optional(
-            __S(2528, __c79, 0).pipe(T.Query("claude_tag_categories[]")),
+            __S(32, __c1, 0).pipe(T.Query("claude_tag_categories[]")),
           ),
           claude_tag_user_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("claude_tag_user_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("claude_tag_user_ids[]")),
           ),
-          rbac_group_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("rbac_group_ids[]"))),
-          user_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("user_ids[]"))),
+          rbac_group_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("rbac_group_ids[]"))),
+          user_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("user_ids[]"))),
           bucket_width: S.optional(S.String.pipe(T.Query())),
           order: S.optional(S.String.pipe(T.Query())),
           exclude_deleted_users: S.optional(S.Boolean.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
           order_by: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
         }).pipe(
           T.Http({ method: "GET", uri: "/v1/organizations/analytics/user_cost_report", code: 200 }),
@@ -13421,7 +13415,7 @@ function __c140(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          actor: __S(4512, __c141, 0),
+          actor: __S(4480, __c140, 0),
           amount: S.String,
           claude_tag_category: S.NullOr(S.String),
           claude_tag_user_id: S.NullOr(S.String),
@@ -13442,11 +13436,11 @@ function __c140(j: number): any {
         }),
       ).annotate({ identifier: "BetaAnalyticsCostUsersItem" });
     case 2:
-      return S.Array(__S(4481, __c140, 1));
+      return S.Array(__S(4449, __c139, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4482, __c140, 2),
+          data: __S(4450, __c139, 2),
           data_refreshed_at: S.NullOr(S.String),
           has_more: S.Boolean,
           next_page: S.NullOr(S.String),
@@ -13455,7 +13449,7 @@ function __c140(j: number): any {
       ).annotate({ identifier: "BetaAnalyticsCostUsersResponse" });
   }
 }
-function __c141(j: number): any {
+function __c140(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13469,7 +13463,7 @@ function __c141(j: number): any {
       ).annotate({ identifier: "BetaUserActorSchema" });
   }
 }
-function __c142(j: number): any {
+function __c141(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13479,8 +13473,8 @@ function __c142(j: number): any {
           ending_date: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
-          filter__: S.optional(__S(5504, __c172, 0).pipe(T.Query("filter[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
+          filter__: S.optional(__S(5472, __c171, 0).pipe(T.Query("filter[]"))),
           order_by: S.optional(S.String.pipe(T.Query())),
           order: S.optional(S.String.pipe(T.Query())),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
@@ -13528,8 +13522,8 @@ function __c142(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          chat: __S(4545, __c142, 1),
-          sessions: __S(4546, __c142, 2),
+          chat: __S(4513, __c141, 1),
+          sessions: __S(4514, __c141, 2),
         }),
       ).annotate({ identifier: "BetaAnalyticsChatCoworkUnifiedMetrics" });
     case 4:
@@ -13545,7 +13539,7 @@ function __c142(j: number): any {
           artifacts_created_count: S.Number,
           commit_count: S.Number,
           distinct_session_count: S.NullOr(S.Number),
-          lines_of_code: __S(4548, __c142, 4),
+          lines_of_code: __S(4516, __c141, 4),
           pull_request_count: S.Number,
         }),
       ).annotate({ identifier: "BetaAnalyticsCoreCodeMetrics" });
@@ -13559,17 +13553,17 @@ function __c142(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          edit_tool: __S(4550, __c142, 6),
-          multi_edit_tool: __S(4550, __c142, 6),
-          notebook_edit_tool: __S(4550, __c142, 6),
-          write_tool: __S(4550, __c142, 6),
+          edit_tool: __S(4518, __c141, 6),
+          multi_edit_tool: __S(4518, __c141, 6),
+          notebook_edit_tool: __S(4518, __c141, 6),
+          write_tool: __S(4518, __c141, 6),
         }),
       ).annotate({ identifier: "BetaAnalyticsToolActions" });
     case 8:
       return S.suspend(() =>
         S.Struct({
-          core_metrics: __S(4549, __c142, 5),
-          tool_actions: __S(4551, __c142, 7),
+          core_metrics: __S(4517, __c141, 5),
+          tool_actions: __S(4519, __c141, 7),
         }),
       ).annotate({ identifier: "BetaAnalyticsClaudeCodeMetrics" });
     case 9:
@@ -13602,10 +13596,10 @@ function __c142(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          excel: __S(4555, __c142, 11),
-          outlook: __S(4555, __c142, 11),
-          powerpoint: __S(4555, __c142, 11),
-          word: __S(4555, __c142, 11),
+          excel: __S(4523, __c141, 11),
+          outlook: __S(4523, __c141, 11),
+          powerpoint: __S(4523, __c141, 11),
+          word: __S(4523, __c141, 11),
         }),
       ).annotate({ identifier: "BetaAnalyticsOfficeMetrics" });
     case 13:
@@ -13621,63 +13615,63 @@ function __c142(j: number): any {
     case 14:
       return S.suspend(() =>
         S.Struct({
-          chat_cowork_unified_metrics: S.optional(S.NullOr(__S(4547, __c142, 3))),
-          chat_metrics: __S(4545, __c142, 1),
-          claude_code_metrics: __S(4552, __c142, 8),
-          claude_tag_metrics: S.optional(S.NullOr(__S(4553, __c142, 9))),
-          cowork_metrics: __S(4546, __c142, 2),
-          design_metrics: __S(4554, __c142, 10),
+          chat_cowork_unified_metrics: S.optional(S.NullOr(__S(4515, __c141, 3))),
+          chat_metrics: __S(4513, __c141, 1),
+          claude_code_metrics: __S(4520, __c141, 8),
+          claude_tag_metrics: S.optional(S.NullOr(__S(4521, __c141, 9))),
+          cowork_metrics: __S(4514, __c141, 2),
+          design_metrics: __S(4522, __c141, 10),
           distinct_user_count: S.NullOr(S.Number),
           last_activity_date: S.optional(S.NullOr(S.String)),
-          office_metrics: __S(4556, __c142, 12),
+          office_metrics: __S(4524, __c141, 12),
           rbac_group_id: S.optional(S.NullOr(S.String)),
           rbac_group_name: S.optional(S.NullOr(S.String)),
-          science_metrics: __S(4557, __c142, 13),
-          user: S.NullOr(__S(4064, __c127, 0)),
+          science_metrics: __S(4525, __c141, 13),
+          user: S.NullOr(__S(4032, __c126, 0)),
           web_search_count: S.Number,
         }),
       ).annotate({ identifier: "BetaAnalyticsUserActivity" });
     case 15:
-      return S.Array(__S(4558, __c142, 14));
+      return S.Array(__S(4526, __c141, 14));
     case 16:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4559, __c142, 15),
+          data: __S(4527, __c141, 15),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaAnalyticsUsersResponse" });
   }
 }
-function __c143(j: number): any {
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           starting_at: S.String.pipe(T.Query()),
           ending_at: S.optional(S.String.pipe(T.Query())),
-          products__: S.optional(__S(2528, __c79, 0).pipe(T.Query("products[]"))),
-          models__: S.optional(__S(5504, __c172, 0).pipe(T.Query("models[]"))),
-          context_windows__: S.optional(__S(2528, __c79, 0).pipe(T.Query("context_windows[]"))),
-          inference_geos__: S.optional(__S(2528, __c79, 0).pipe(T.Query("inference_geos[]"))),
-          speeds__: S.optional(__S(2528, __c79, 0).pipe(T.Query("speeds[]"))),
+          products__: S.optional(__S(32, __c1, 0).pipe(T.Query("products[]"))),
+          models__: S.optional(__S(5472, __c171, 0).pipe(T.Query("models[]"))),
+          context_windows__: S.optional(__S(32, __c1, 0).pipe(T.Query("context_windows[]"))),
+          inference_geos__: S.optional(__S(32, __c1, 0).pipe(T.Query("inference_geos[]"))),
+          speeds__: S.optional(__S(32, __c1, 0).pipe(T.Query("speeds[]"))),
           slack_channel_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("slack_channel_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("slack_channel_ids[]")),
           ),
           claude_tag_categories__: S.optional(
-            __S(2528, __c79, 0).pipe(T.Query("claude_tag_categories[]")),
+            __S(32, __c1, 0).pipe(T.Query("claude_tag_categories[]")),
           ),
           claude_tag_user_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("claude_tag_user_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("claude_tag_user_ids[]")),
           ),
-          rbac_group_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("rbac_group_ids[]"))),
-          user_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("user_ids[]"))),
+          rbac_group_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("rbac_group_ids[]"))),
+          user_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("user_ids[]"))),
           bucket_width: S.optional(S.String.pipe(T.Query())),
           order: S.optional(S.String.pipe(T.Query())),
           exclude_deleted_users: S.optional(S.Boolean.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
           order_by: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
         }).pipe(
           T.Http({
@@ -13690,8 +13684,8 @@ function __c143(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          actor: __S(4512, __c141, 0),
-          cache_creation: __S(4320, __c135, 0),
+          actor: __S(4480, __c140, 0),
+          cache_creation: __S(4288, __c134, 0),
           cache_read_input_tokens: S.Number,
           claude_tag_category: S.NullOr(S.String),
           claude_tag_user_id: S.NullOr(S.String),
@@ -13703,7 +13697,7 @@ function __c143(j: number): any {
           product: S.NullOr(S.String),
           rbac_group_id: S.NullOr(S.String),
           requests: S.NullOr(S.Number),
-          server_tool_use: __S(4321, __c135, 1),
+          server_tool_use: __S(4289, __c134, 1),
           slack_channel_id: S.NullOr(S.String),
           speed: S.NullOr(S.String),
           starting_at: S.NullOr(S.String),
@@ -13712,11 +13706,11 @@ function __c143(j: number): any {
         }),
       ).annotate({ identifier: "BetaAnalyticsUsageUsersItem" });
     case 2:
-      return S.Array(__S(4577, __c143, 1));
+      return S.Array(__S(4545, __c142, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(4578, __c143, 2),
+          data: __S(4546, __c142, 2),
           data_refreshed_at: S.NullOr(S.String),
           has_more: S.Boolean,
           next_page: S.NullOr(S.String),
@@ -13725,7 +13719,7 @@ function __c143(j: number): any {
       ).annotate({ identifier: "BetaAnalyticsUsageUsersResponse" });
   }
 }
-function __c144(j: number): any {
+function __c143(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13738,7 +13732,7 @@ function __c144(j: number): any {
       ).annotate({ identifier: "GetApiKeyRequest" });
   }
 }
-function __c145(j: number): any {
+function __c144(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13751,7 +13745,7 @@ function __c145(j: number): any {
       return S.suspend(() =>
         S.Struct({
           created_at: S.String,
-          created_by: S.NullOr(__S(4640, __c145, 0)),
+          created_by: S.NullOr(__S(4608, __c144, 0)),
           expires_at: S.NullOr(S.String),
           id: S.String,
           name: S.String,
@@ -13764,7 +13758,7 @@ function __c145(j: number): any {
       ).annotate({ identifier: "BetaApiKey" });
   }
 }
-function __c146(j: number): any {
+function __c145(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13782,7 +13776,7 @@ function __c146(j: number): any {
       ).annotate({ identifier: "GetBundleRequest" });
   }
 }
-function __c147(j: number): any {
+function __c146(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13798,7 +13792,7 @@ function __c147(j: number): any {
       ).annotate({ identifier: "BetaClaudeTagBundle" });
   }
 }
-function __c148(j: number): any {
+function __c147(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13817,7 +13811,7 @@ function __c148(j: number): any {
       ).annotate({ identifier: "GetBundleTargetRequest" });
   }
 }
-function __c149(j: number): any {
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13834,21 +13828,21 @@ function __c149(j: number): any {
       ).annotate({ identifier: "GetClaudeCodeManagedSettingsConfigurationRequest" });
   }
 }
-function __c150(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           mode: S.Unknown,
           mode_updated_at: S.NullOr(S.String),
-          rbac_group_order: __S(5504, __c172, 0),
+          rbac_group_order: __S(5472, __c171, 0),
           rbac_group_order_version: S.String,
           type: S.String,
         }),
       ).annotate({ identifier: "BetaClaudeCodeManagedSettingsConfiguration" });
   }
 }
-function __c151(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13865,25 +13859,25 @@ function __c151(j: number): any {
       ).annotate({ identifier: "GetClaudeCodeRbacGroupDefaultManagedSettingsRequest" });
   }
 }
-function __c152(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          settings: S.NullOr(__S(4896, __c153, 0)),
+          settings: S.NullOr(__S(4864, __c152, 0)),
           type: S.String,
           updated_at: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaClaudeCodeRbacGroupDefaultManagedSettings" });
   }
 }
-function __c153(j: number): any {
+function __c152(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.Unknown);
   }
 }
-function __c154(j: number): any {
+function __c153(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13901,7 +13895,7 @@ function __c154(j: number): any {
       ).annotate({ identifier: "GetClaudeCodeRbacGroupManagedSettingsRequest" });
   }
 }
-function __c155(j: number): any {
+function __c154(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13909,14 +13903,14 @@ function __c155(j: number): any {
           created_at: S.String,
           rbac_group_id: S.String,
           rbac_group_status: S.Unknown,
-          settings: S.NullOr(__S(4896, __c153, 0)),
+          settings: S.NullOr(__S(4864, __c152, 0)),
           type: S.String,
           updated_at: S.String,
         }),
       ).annotate({ identifier: "BetaClaudeCodeRbacGroupManagedSettings" });
   }
 }
-function __c156(j: number): any {
+function __c155(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -13940,7 +13934,7 @@ function __c156(j: number): any {
       return S.suspend(() =>
         S.Struct({
           commits_by_claude_code: S.Number,
-          lines_of_code: __S(4993, __c156, 1),
+          lines_of_code: __S(4961, __c155, 1),
           num_sessions: S.Number,
           pull_requests_by_claude_code: S.Number,
         }),
@@ -13964,13 +13958,13 @@ function __c156(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          estimated_cost: __S(4995, __c156, 3),
+          estimated_cost: __S(4963, __c155, 3),
           model: S.String,
-          tokens: __S(4996, __c156, 4),
+          tokens: __S(4964, __c155, 4),
         }),
       ).annotate({ identifier: "BetaModelBreakdown" });
     case 6:
-      return S.Array(__S(4997, __c156, 5));
+      return S.Array(__S(4965, __c155, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -13979,35 +13973,35 @@ function __c156(j: number): any {
         }),
       ).annotate({ identifier: "BetaApprovalMetrics" });
     case 8:
-      return S.Record(S.String, __S(4999, __c156, 7));
+      return S.Record(S.String, __S(4967, __c155, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
           actor: S.Unknown,
-          core_metrics: __S(4994, __c156, 2),
+          core_metrics: __S(4962, __c155, 2),
           customer_type: S.String,
           date: S.String,
           is_remote: S.Boolean,
-          model_breakdown: __S(4998, __c156, 6),
+          model_breakdown: __S(4966, __c155, 6),
           organization_id: S.String,
           subscription_type: S.optional(S.NullOr(S.String)),
           terminal_type: S.String,
-          tool_actions: __S(5000, __c156, 8),
+          tool_actions: __S(4968, __c155, 8),
         }),
       ).annotate({ identifier: "BetaClaudeCodeUsageReportItem" });
     case 10:
-      return S.Array(__S(5001, __c156, 9));
+      return S.Array(__S(4969, __c155, 9));
     case 11:
       return S.suspend(() =>
         S.Struct({
-          data: __S(5002, __c156, 10),
+          data: __S(4970, __c155, 10),
           has_more: S.Boolean,
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaGetClaudeCodeUsageReportResponse" });
   }
 }
-function __c157(j: number): any {
+function __c156(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14025,7 +14019,7 @@ function __c157(j: number): any {
       ).annotate({ identifier: "ArchiveFederationIssuerRequest" });
   }
 }
-function __c158(j: number): any {
+function __c157(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14049,7 +14043,7 @@ function __c158(j: number): any {
           jwks_polling_disabled_at: S.NullOr(S.String),
           max_jwt_lifetime_seconds: S.Number,
           name: S.String,
-          poll_status: S.NullOr(__S(5056, __c158, 0)),
+          poll_status: S.NullOr(__S(5024, __c157, 0)),
           type: S.String,
           updated_at: S.String,
           updated_by_actor_id: S.NullOr(S.String),
@@ -14057,7 +14051,7 @@ function __c158(j: number): any {
       ).annotate({ identifier: "BetaFederationIssuer" });
   }
 }
-function __c159(j: number): any {
+function __c158(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14068,19 +14062,19 @@ function __c159(j: number): any {
       ).annotate({ identifier: "GetComplianceSettingsRequest" });
   }
 }
-function __c160(j: number): any {
+function __c159(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          access_transparency: S.optional(__S(6528, __c204, 0)),
+          access_transparency: S.optional(__S(6496, __c203, 0)),
           state: S.Unknown,
           type: S.String,
         }),
       ).annotate({ identifier: "BetaComplianceSettings" });
   }
 }
-function __c161(j: number): any {
+function __c160(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14089,7 +14083,7 @@ function __c161(j: number): any {
           page: S.optional(S.String.pipe(T.Query())),
           starting_at: S.String.pipe(T.Query()),
           ending_at: S.optional(S.String.pipe(T.Query())),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
           bucket_width: S.optional(S.String.pipe(T.Query())),
           anthropicBeta: S.optional(__S(32, __c1, 0).pipe(T.Header("anthropic-beta"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
@@ -14112,28 +14106,28 @@ function __c161(j: number): any {
         }),
       ).annotate({ identifier: "BetaCostReportItem" });
     case 2:
-      return S.Array(__S(5153, __c161, 1));
+      return S.Array(__S(5121, __c160, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           starting_at: S.String,
           ending_at: S.String,
-          results: __S(5154, __c161, 2),
+          results: __S(5122, __c160, 2),
         }),
       ).annotate({ identifier: "BetaCostReportTimeBucket" });
     case 4:
-      return S.Array(__S(5155, __c161, 3));
+      return S.Array(__S(5123, __c160, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          data: __S(5156, __c161, 4),
+          data: __S(5124, __c160, 4),
           has_more: S.Boolean,
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaGetCostReportResponse" });
   }
 }
-function __c162(j: number): any {
+function __c161(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14151,7 +14145,7 @@ function __c162(j: number): any {
       ).annotate({ identifier: "BetaOrganizationSchema" });
   }
 }
-function __c163(j: number): any {
+function __c162(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14168,7 +14162,7 @@ function __c163(j: number): any {
       ).annotate({ identifier: "GetExternalKeyRequest" });
   }
 }
-function __c164(j: number): any {
+function __c163(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14186,7 +14180,7 @@ function __c164(j: number): any {
       ).annotate({ identifier: "GetExternalStorageRequest" });
   }
 }
-function __c165(j: number): any {
+function __c164(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14204,7 +14198,7 @@ function __c165(j: number): any {
       ).annotate({ identifier: "GetFederationIssuerRequest" });
   }
 }
-function __c166(j: number): any {
+function __c165(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14222,7 +14216,7 @@ function __c166(j: number): any {
       ).annotate({ identifier: "GetFederationRuleRequest" });
   }
 }
-function __c167(j: number): any {
+function __c166(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14240,7 +14234,7 @@ function __c167(j: number): any {
       ).annotate({ identifier: "GetGoogleManagedProjectDataControlsRequest" });
   }
 }
-function __c168(j: number): any {
+function __c167(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14254,7 +14248,7 @@ function __c168(j: number): any {
       ).annotate({ identifier: "BetaGoogleManagedProjectDataControls" });
   }
 }
-function __c169(j: number): any {
+function __c168(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14265,7 +14259,7 @@ function __c169(j: number): any {
       ).annotate({ identifier: "GetInviteRequest" });
   }
 }
-function __c170(j: number): any {
+function __c169(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14274,18 +14268,18 @@ function __c170(j: number): any {
           page: S.optional(S.String.pipe(T.Query())),
           starting_at: S.String.pipe(T.Query()),
           ending_at: S.optional(S.String.pipe(T.Query())),
-          api_key_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("api_key_ids[]"))),
-          workspace_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("workspace_ids[]"))),
-          account_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("account_ids[]"))),
+          api_key_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("api_key_ids[]"))),
+          workspace_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("workspace_ids[]"))),
+          account_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("account_ids[]"))),
           service_account_ids__: S.optional(
-            __S(5504, __c172, 0).pipe(T.Query("service_account_ids[]")),
+            __S(5472, __c171, 0).pipe(T.Query("service_account_ids[]")),
           ),
-          models__: S.optional(__S(5504, __c172, 0).pipe(T.Query("models[]"))),
-          service_tiers__: S.optional(__S(2528, __c79, 0).pipe(T.Query("service_tiers[]"))),
-          context_window__: S.optional(__S(2528, __c79, 0).pipe(T.Query("context_window[]"))),
-          inference_geos__: S.optional(__S(2528, __c79, 0).pipe(T.Query("inference_geos[]"))),
-          speeds__: S.optional(__S(2528, __c79, 0).pipe(T.Query("speeds[]"))),
-          group_by__: S.optional(__S(2528, __c79, 0).pipe(T.Query("group_by[]"))),
+          models__: S.optional(__S(5472, __c171, 0).pipe(T.Query("models[]"))),
+          service_tiers__: S.optional(__S(32, __c1, 0).pipe(T.Query("service_tiers[]"))),
+          context_window__: S.optional(__S(32, __c1, 0).pipe(T.Query("context_window[]"))),
+          inference_geos__: S.optional(__S(32, __c1, 0).pipe(T.Query("inference_geos[]"))),
+          speeds__: S.optional(__S(32, __c1, 0).pipe(T.Query("speeds[]"))),
+          group_by__: S.optional(__S(32, __c1, 0).pipe(T.Query("group_by[]"))),
           bucket_width: S.optional(S.String.pipe(T.Query())),
           anthropicBeta: S.optional(__S(32, __c1, 0).pipe(T.Header("anthropic-beta"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
@@ -14297,10 +14291,10 @@ function __c170(j: number): any {
       return S.suspend(() =>
         S.Struct({
           uncached_input_tokens: S.Number,
-          cache_creation: __S(4320, __c135, 0),
+          cache_creation: __S(4288, __c134, 0),
           cache_read_input_tokens: S.Number,
           output_tokens: S.Number,
-          server_tool_use: __S(4321, __c135, 1),
+          server_tool_use: __S(4289, __c134, 1),
           api_key_id: S.NullOr(S.String),
           workspace_id: S.NullOr(S.String),
           account_id: S.NullOr(S.String),
@@ -14313,28 +14307,28 @@ function __c170(j: number): any {
         }),
       ).annotate({ identifier: "BetaMessagesUsageReportItem" });
     case 2:
-      return S.Array(__S(5441, __c170, 1));
+      return S.Array(__S(5409, __c169, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           starting_at: S.String,
           ending_at: S.String,
-          results: __S(5442, __c170, 2),
+          results: __S(5410, __c169, 2),
         }),
       ).annotate({ identifier: "BetaMessagesUsageReportTimeBucket" });
     case 4:
-      return S.Array(__S(5443, __c170, 3));
+      return S.Array(__S(5411, __c169, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          data: __S(5444, __c170, 4),
+          data: __S(5412, __c169, 4),
           has_more: S.Boolean,
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaGetMessagesUsageReportResponse" });
   }
 }
-function __c171(j: number): any {
+function __c170(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14352,19 +14346,19 @@ function __c171(j: number): any {
       ).annotate({ identifier: "ArchiveFederationRuleRequest" });
   }
 }
-function __c172(j: number): any {
+function __c171(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c173(j: number): any {
+function __c172(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           audience: S.optional(S.NullOr(S.String)),
-          claims: S.optional(S.NullOr(__S(5568, __c174, 0))),
+          claims: S.optional(S.NullOr(__S(5536, __c173, 0))),
           condition: S.optional(S.NullOr(S.String)),
           subject_prefix: S.optional(S.NullOr(S.String)),
         }),
@@ -14383,34 +14377,34 @@ function __c173(j: number): any {
           applies_to_all_workspaces: S.Boolean,
           archived_at: S.NullOr(S.String),
           archived_by_actor_id: S.NullOr(S.String),
-          attributes: S.NullOr(__S(5568, __c174, 0)),
+          attributes: S.NullOr(__S(5536, __c173, 0)),
           created_at: S.String,
           created_by_actor_id: S.NullOr(S.String),
           description: S.NullOr(S.String),
           id: S.String,
           issuer_id: S.String,
           issuer_name: S.NullOr(S.String),
-          match: __S(5536, __c173, 0),
+          match: __S(5504, __c172, 0),
           name: S.String,
           oauth_scope: S.String,
-          target: __S(5537, __c173, 1),
+          target: __S(5505, __c172, 1),
           token_lifetime_seconds: S.Number,
           type: S.String,
           updated_at: S.String,
           updated_by_actor_id: S.NullOr(S.String),
           workspace_id: S.NullOr(S.String),
-          workspace_ids: __S(5504, __c172, 0),
+          workspace_ids: __S(5472, __c171, 0),
         }),
       ).annotate({ identifier: "BetaFederationRule" });
   }
 }
-function __c174(j: number): any {
+function __c173(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.String);
   }
 }
-function __c175(j: number): any {
+function __c174(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14430,29 +14424,29 @@ function __c175(j: number): any {
         }),
       ).annotate({ identifier: "BetaRateLimitValue" });
     case 2:
-      return S.Array(__S(5601, __c175, 1));
+      return S.Array(__S(5569, __c174, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           group: S.Unknown,
           id: S.String,
-          limits: __S(5602, __c175, 2),
-          models: S.NullOr(__S(5504, __c172, 0)),
+          limits: __S(5570, __c174, 2),
+          models: S.NullOr(__S(5472, __c171, 0)),
           type: S.String,
         }),
       ).annotate({ identifier: "BetaRateLimit" });
     case 4:
-      return S.Array(__S(5603, __c175, 3));
+      return S.Array(__S(5571, __c174, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          data: __S(5604, __c175, 4),
+          data: __S(5572, __c174, 4),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaRateLimitListResponse" });
   }
 }
-function __c176(j: number): any {
+function __c175(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14470,7 +14464,7 @@ function __c176(j: number): any {
       ).annotate({ identifier: "GetOrganizationWebhookEndpointRequest" });
   }
 }
-function __c177(j: number): any {
+function __c176(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14478,7 +14472,7 @@ function __c177(j: number): any {
           created_at: S.String,
           description: S.String,
           disabled_reason: S.String,
-          enabled_events: __S(2528, __c79, 0),
+          enabled_events: __S(32, __c1, 0),
           id: S.String,
           name: S.String,
           state: S.String,
@@ -14488,7 +14482,7 @@ function __c177(j: number): any {
       ).annotate({ identifier: "BetaOrganizationWebhookEndpoint" });
   }
 }
-function __c178(j: number): any {
+function __c177(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14500,7 +14494,7 @@ function __c178(j: number): any {
       ).annotate({ identifier: "GetPluginRequest" });
   }
 }
-function __c179(j: number): any {
+function __c178(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14518,7 +14512,7 @@ function __c179(j: number): any {
       ).annotate({ identifier: "GetPluginMarketplaceRequest" });
   }
 }
-function __c180(j: number): any {
+function __c179(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14537,7 +14531,7 @@ function __c180(j: number): any {
       ).annotate({ identifier: "BetaPluginMarketplace" });
   }
 }
-function __c181(j: number): any {
+function __c180(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14556,7 +14550,7 @@ function __c181(j: number): any {
       ).annotate({ identifier: "GetPluginVersionRequest" });
   }
 }
-function __c182(j: number): any {
+function __c181(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14582,7 +14576,7 @@ function __c182(j: number): any {
       ).annotate({ identifier: "GetPluginVersionContentResponse" });
   }
 }
-function __c183(j: number): any {
+function __c182(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14599,7 +14593,7 @@ function __c183(j: number): any {
       ).annotate({ identifier: "GetRbacGroupRequest" });
   }
 }
-function __c184(j: number): any {
+function __c183(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14612,7 +14606,7 @@ function __c184(j: number): any {
       ).annotate({ identifier: "GetRbacRoleRequest" });
   }
 }
-function __c185(j: number): any {
+function __c184(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14627,7 +14621,7 @@ function __c185(j: number): any {
       ).annotate({ identifier: "BetaRbacRole" });
   }
 }
-function __c186(j: number): any {
+function __c185(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14645,7 +14639,7 @@ function __c186(j: number): any {
       ).annotate({ identifier: "GetServiceAccountRequest" });
   }
 }
-function __c187(j: number): any {
+function __c186(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14664,7 +14658,7 @@ function __c187(j: number): any {
       ).annotate({ identifier: "GetServiceAccountWorkspaceMemberRequest" });
   }
 }
-function __c188(j: number): any {
+function __c187(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14682,7 +14676,7 @@ function __c188(j: number): any {
       ).annotate({ identifier: "ArchiveServiceAccountRequest" });
   }
 }
-function __c189(j: number): any {
+function __c188(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14702,7 +14696,7 @@ function __c189(j: number): any {
       ).annotate({ identifier: "BetaServiceAccount" });
   }
 }
-function __c190(j: number): any {
+function __c189(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14721,7 +14715,7 @@ function __c190(j: number): any {
       ).annotate({ identifier: "GetSlackChannelRequest" });
   }
 }
-function __c191(j: number): any {
+function __c190(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14740,7 +14734,7 @@ function __c191(j: number): any {
       ).annotate({ identifier: "GetSlackWorkspaceRequest" });
   }
 }
-function __c192(j: number): any {
+function __c191(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14753,16 +14747,16 @@ function __c192(j: number): any {
         S.Struct({
           type: S.String,
           id: S.String,
-          slack: __S(6144, __c192, 0),
-          settings: __S(3040, __c95, 0),
-          sources: __S(3042, __c95, 2),
+          slack: __S(6112, __c191, 0),
+          settings: __S(3008, __c94, 0),
+          sources: __S(3010, __c94, 2),
           created_at: S.String,
           updated_at: S.String,
         }),
       ).annotate({ identifier: "BetaClaudeTagSlackWorkspace" });
   }
 }
-function __c193(j: number): any {
+function __c192(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14779,7 +14773,7 @@ function __c193(j: number): any {
       ).annotate({ identifier: "GetSpendLimitRequest" });
   }
 }
-function __c194(j: number): any {
+function __c193(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14796,7 +14790,7 @@ function __c194(j: number): any {
       ).annotate({ identifier: "GetSpendLimitIncreaseRequestRequest" });
   }
 }
-function __c195(j: number): any {
+function __c194(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14814,7 +14808,7 @@ function __c195(j: number): any {
       ).annotate({ identifier: "GetTelemetryDestinationRequest" });
   }
 }
-function __c196(j: number): any {
+function __c195(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14825,7 +14819,7 @@ function __c196(j: number): any {
       ).annotate({ identifier: "GetUserRequest" });
   }
 }
-function __c197(j: number): any {
+function __c196(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14840,7 +14834,7 @@ function __c197(j: number): any {
       ).annotate({ identifier: "BetaUser" });
   }
 }
-function __c198(j: number): any {
+function __c197(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14854,7 +14848,7 @@ function __c198(j: number): any {
       ).annotate({ identifier: "GetWorkspaceRequest" });
   }
 }
-function __c199(j: number): any {
+function __c198(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14872,7 +14866,7 @@ function __c199(j: number): any {
       ).annotate({ identifier: "GetWorkspaceMemberRequest" });
   }
 }
-function __c200(j: number): any {
+function __c199(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14892,17 +14886,17 @@ function __c200(j: number): any {
         ),
       ).annotate({ identifier: "GetWorkspaceRateLimitsRequest" });
     case 1:
-      return S.Array(__S(6434, __c201, 2));
+      return S.Array(__S(6402, __c200, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6401, __c200, 1),
+          data: __S(6369, __c199, 1),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaWorkspaceRateLimitListResponse" });
   }
 }
-function __c201(j: number): any {
+function __c200(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14914,13 +14908,13 @@ function __c201(j: number): any {
         }),
       ).annotate({ identifier: "BetaWorkspaceRateLimitValue" });
     case 1:
-      return S.Array(__S(6432, __c201, 0));
+      return S.Array(__S(6400, __c200, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           group: S.Unknown,
-          limits: __S(6433, __c201, 1),
-          models: S.NullOr(__S(5504, __c172, 0)),
+          limits: __S(6401, __c200, 1),
+          models: S.NullOr(__S(5472, __c171, 0)),
           rate_limit_id: S.String,
           type: S.String,
           workspace_id: S.String,
@@ -14928,7 +14922,7 @@ function __c201(j: number): any {
       ).annotate({ identifier: "BetaWorkspaceRateLimit" });
   }
 }
-function __c202(j: number): any {
+function __c201(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14943,11 +14937,11 @@ function __c202(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/api_keys", code: 200 })),
       ).annotate({ identifier: "ListApiKeysRequest" });
     case 1:
-      return S.Array(__S(4641, __c145, 1));
+      return S.Array(__S(4609, __c144, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6465, __c202, 1),
+          data: __S(6433, __c201, 1),
           first_id: S.NullOr(S.String),
           has_more: S.Boolean,
           last_id: S.NullOr(S.String),
@@ -14955,7 +14949,7 @@ function __c202(j: number): any {
       ).annotate({ identifier: "BetaListResponseApiKey" });
   }
 }
-function __c203(j: number): any {
+function __c202(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14973,7 +14967,7 @@ function __c203(j: number): any {
       ).annotate({ identifier: "ArchiveWorkspaceRequest" });
   }
 }
-function __c204(j: number): any {
+function __c203(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14983,7 +14977,7 @@ function __c204(j: number): any {
       ).annotate({ identifier: "BetaHumanReview" });
   }
 }
-function __c205(j: number): any {
+function __c204(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -14996,7 +14990,7 @@ function __c205(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          human_review: S.optional(__S(6528, __c204, 0)),
+          human_review: S.optional(__S(6496, __c203, 0)),
           safeguards_storage: S.optional(S.Unknown),
           transcripts_storage: S.optional(S.Unknown),
         }),
@@ -15007,20 +15001,20 @@ function __c205(j: number): any {
           archived_at: S.NullOr(S.String),
           compartment_id: S.String,
           created_at: S.String,
-          data_residency: __S(6560, __c205, 0),
+          data_residency: __S(6528, __c204, 0),
           display_color: S.String,
           external_key_id: S.NullOr(S.String),
           id: S.String,
-          inference_data_privacy: S.optional(__S(6561, __c205, 1)),
+          inference_data_privacy: S.optional(__S(6529, __c204, 1)),
           name: S.String,
-          tags: __S(5568, __c174, 0),
+          tags: __S(5536, __c173, 0),
           type: S.String,
           user_profile_id: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaWorkspace" });
   }
 }
-function __c206(j: number): any {
+function __c205(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15032,17 +15026,17 @@ function __c206(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/claude_tag/bundles", code: 200 })),
       ).annotate({ identifier: "ListBundlesRequest" });
     case 1:
-      return S.Array(__S(4704, __c147, 0));
+      return S.Array(__S(4672, __c146, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6593, __c206, 1),
+          data: __S(6561, __c205, 1),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaClaudeTagListBundlesResponse" });
   }
 }
-function __c207(j: number): any {
+function __c206(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15065,13 +15059,13 @@ function __c207(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6625, __c207, 1),
+          data: __S(6593, __c206, 1),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaClaudeTagListBundleTargetsResponse" });
   }
 }
-function __c208(j: number): any {
+function __c207(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15099,23 +15093,23 @@ function __c208(j: number): any {
         }),
       ).annotate({ identifier: "BetaClaudeCodeRbacGroupManagedSettingsSummary" });
     case 2:
-      return S.Array(__S(6657, __c208, 1));
+      return S.Array(__S(6625, __c207, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6658, __c208, 2),
+          data: __S(6626, __c207, 2),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaClaudeCodeRbacGroupManagedSettingsList" });
   }
 }
-function __c209(j: number): any {
+function __c208(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          user_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("user_ids[]"))),
-          period__: S.optional(__S(2528, __c79, 0).pipe(T.Query("period[]"))),
+          user_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("user_ids[]"))),
+          period__: S.optional(__S(32, __c1, 0).pipe(T.Query("period[]"))),
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
@@ -15124,17 +15118,17 @@ function __c209(j: number): any {
         ),
       ).annotate({ identifier: "ListEffectiveSpendLimitsRequest" });
     case 1:
-      return S.Array(__S(4416, __c138, 0));
+      return S.Array(__S(4384, __c137, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6689, __c209, 1),
+          data: __S(6657, __c208, 1),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaListEffectiveSpendLimitsResponse" });
   }
 }
-function __c210(j: number): any {
+function __c209(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15149,20 +15143,20 @@ function __c210(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6721, __c210, 1),
+          data: __S(6689, __c209, 1),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaExternalKeyListResponse" });
   }
 }
-function __c211(j: number): any {
+function __c210(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           limit: S.optional(S.Number.pipe(T.Query())),
           page: S.optional(S.String.pipe(T.Query())),
-          user_profile_ids__: S.optional(__S(5504, __c172, 0).pipe(T.Query("user_profile_ids[]"))),
+          user_profile_ids__: S.optional(__S(5472, __c171, 0).pipe(T.Query("user_profile_ids[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
           anthropicBeta: __S(32, __c1, 0).pipe(T.Header("anthropic-beta")),
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/external_storage", code: 200 })),
@@ -15172,13 +15166,13 @@ function __c211(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6753, __c211, 1),
+          data: __S(6721, __c210, 1),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaExternalStorageListResponse" });
   }
 }
-function __c212(j: number): any {
+function __c211(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15191,17 +15185,17 @@ function __c212(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/federation_issuers", code: 200 })),
       ).annotate({ identifier: "ListFederationIssuersRequest" });
     case 1:
-      return S.Array(__S(5057, __c158, 1));
+      return S.Array(__S(5025, __c157, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6785, __c212, 1),
+          data: __S(6753, __c211, 1),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaFederationIssuerListResponse" });
   }
 }
-function __c213(j: number): any {
+function __c212(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15215,17 +15209,17 @@ function __c213(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/federation_rules", code: 200 })),
       ).annotate({ identifier: "ListFederationRulesRequest" });
     case 1:
-      return S.Array(__S(5538, __c173, 2));
+      return S.Array(__S(5506, __c172, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6817, __c213, 1),
+          data: __S(6785, __c212, 1),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaFederationRuleListResponse" });
   }
 }
-function __c214(j: number): any {
+function __c213(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15248,13 +15242,13 @@ function __c214(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6849, __c214, 1),
+          data: __S(6817, __c213, 1),
           next_page: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "BetaFederationRuleWorkspaceListResponse" });
   }
 }
-function __c215(j: number): any {
+function __c214(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -15262,9 +15256,9 @@ function __c215(j: number): any {
           before_id: S.optional(S.String.pipe(T.Query())),
           after_id: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
-          statuses__: S.optional(__S(2528, __c79, 0).pipe(T.Query("statuses[]"))),
+          statuses__: S.optional(__S(32, __c1, 0).pipe(T.Query("statuses[]"))),
           email: S.optional(S.String.pipe(T.Query())),
-          roles__: S.optional(__S(5504, __c172, 0).pipe(T.Query("roles[]"))),
+          roles__: S.optional(__S(5472, __c171, 0).pipe(T.Query("roles[]"))),
           anthropicVersion: S.optional(S.String.pipe(T.Header("anthropic-version"))),
         }).pipe(T.Http({ method: "GET", uri: "/v1/organizations/invites", code: 200 })),
       ).annotate({ identifier: "ListInvitesRequest" });
@@ -15273,7 +15267,7 @@ function __c215(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(6881, __c215, 1),
+          data: __S(6849, __c214, 1),
           first_id: S.NullOr(S.String),
           has_more: S.Boolean,
           last_id: S.NullOr(S.String),

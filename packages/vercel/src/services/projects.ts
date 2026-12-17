@@ -690,10 +690,10 @@ export interface CreateProjectResponseConnectConfigurationsItemAws {
   securityGroupId?: string | undefined;
   subnetIds: CreateProjectResponseConnectConfigurationsItemAwsSubnetIdsList;
 }
-export type CreateProjectResponseConnectConfigurationsItemEnvIdCase1 = "preview" | "production";
 export type CreateProjectResponseConnectConfigurationsItemEnvId =
-  | string
-  | CreateProjectResponseConnectConfigurationsItemEnvIdCase1;
+  | "preview"
+  | "production"
+  | (string & {});
 export interface CreateProjectResponseConnectConfigurationsItem {
   aws?: CreateProjectResponseConnectConfigurationsItemAws | undefined;
   buildsEnabled: boolean;
@@ -4733,12 +4733,10 @@ export interface DeleteProjectAvatarResponseConnectConfigurationsItemAws {
   securityGroupId?: string | undefined;
   subnetIds: DeleteProjectAvatarResponseConnectConfigurationsItemAwsSubnetIdsList;
 }
-export type DeleteProjectAvatarResponseConnectConfigurationsItemEnvIdCase1 =
-  | "preview"
-  | "production";
 export type DeleteProjectAvatarResponseConnectConfigurationsItemEnvId =
-  | string
-  | DeleteProjectAvatarResponseConnectConfigurationsItemEnvIdCase1;
+  | "preview"
+  | "production"
+  | (string & {});
 export interface DeleteProjectAvatarResponseConnectConfigurationsItem {
   aws?: DeleteProjectAvatarResponseConnectConfigurationsItemAws | undefined;
   buildsEnabled: boolean;
@@ -9134,10 +9132,10 @@ export interface GetProjectResponseConnectConfigurationsItemAws {
   securityGroupId?: string | undefined;
   subnetIds: GetProjectResponseConnectConfigurationsItemAwsSubnetIdsList;
 }
-export type GetProjectResponseConnectConfigurationsItemEnvIdCase1 = "preview" | "production";
 export type GetProjectResponseConnectConfigurationsItemEnvId =
-  | string
-  | GetProjectResponseConnectConfigurationsItemEnvIdCase1;
+  | "preview"
+  | "production"
+  | (string & {});
 export interface GetProjectResponseConnectConfigurationsItem {
   aws?: GetProjectResponseConnectConfigurationsItemAws | undefined;
   buildsEnabled: boolean;
@@ -16799,12 +16797,10 @@ export interface GetProjectsResponseBodyCase2ProjectsItemConnectConfigurationsIt
   securityGroupId?: string | undefined;
   subnetIds: GetProjectsResponseBodyCase2ProjectsItemConnectConfigurationsItemAwsSubnetIdsList;
 }
-export type GetProjectsResponseBodyCase2ProjectsItemConnectConfigurationsItemEnvIdCase1 =
-  | "preview"
-  | "production";
 export type GetProjectsResponseBodyCase2ProjectsItemConnectConfigurationsItemEnvId =
-  | string
-  | GetProjectsResponseBodyCase2ProjectsItemConnectConfigurationsItemEnvIdCase1;
+  | "preview"
+  | "production"
+  | (string & {});
 export interface GetProjectsResponseBodyCase2ProjectsItemConnectConfigurationsItem {
   aws?: GetProjectsResponseBodyCase2ProjectsItemConnectConfigurationsItemAws | undefined;
   buildsEnabled: boolean;
@@ -21766,12 +21762,10 @@ export interface UpdateMicrofrontendsResponseConnectConfigurationsItemAws {
   securityGroupId?: string | undefined;
   subnetIds: UpdateMicrofrontendsResponseConnectConfigurationsItemAwsSubnetIdsList;
 }
-export type UpdateMicrofrontendsResponseConnectConfigurationsItemEnvIdCase1 =
-  | "preview"
-  | "production";
 export type UpdateMicrofrontendsResponseConnectConfigurationsItemEnvId =
-  | string
-  | UpdateMicrofrontendsResponseConnectConfigurationsItemEnvIdCase1;
+  | "preview"
+  | "production"
+  | (string & {});
 export interface UpdateMicrofrontendsResponseConnectConfigurationsItem {
   aws?: UpdateMicrofrontendsResponseConnectConfigurationsItemAws | undefined;
   buildsEnabled: boolean;
@@ -26075,10 +26069,10 @@ export interface UpdateProjectResponseConnectConfigurationsItemAws {
   securityGroupId?: string | undefined;
   subnetIds: UpdateProjectResponseConnectConfigurationsItemAwsSubnetIdsList;
 }
-export type UpdateProjectResponseConnectConfigurationsItemEnvIdCase1 = "preview" | "production";
 export type UpdateProjectResponseConnectConfigurationsItemEnvId =
-  | string
-  | UpdateProjectResponseConnectConfigurationsItemEnvIdCase1;
+  | "preview"
+  | "production"
+  | (string & {});
 export interface UpdateProjectResponseConnectConfigurationsItem {
   aws?: UpdateProjectResponseConnectConfigurationsItemAws | undefined;
   buildsEnabled: boolean;
@@ -29696,12 +29690,10 @@ export interface UploadProjectAvatarResponseConnectConfigurationsItemAws {
   securityGroupId?: string | undefined;
   subnetIds: UploadProjectAvatarResponseConnectConfigurationsItemAwsSubnetIdsList;
 }
-export type UploadProjectAvatarResponseConnectConfigurationsItemEnvIdCase1 =
-  | "preview"
-  | "production";
 export type UploadProjectAvatarResponseConnectConfigurationsItemEnvId =
-  | string
-  | UploadProjectAvatarResponseConnectConfigurationsItemEnvIdCase1;
+  | "preview"
+  | "production"
+  | (string & {});
 export interface UploadProjectAvatarResponseConnectConfigurationsItem {
   aws?: UploadProjectAvatarResponseConnectConfigurationsItemAws | undefined;
   buildsEnabled: boolean;
@@ -33334,7 +33326,7 @@ export const createProject: API.OperationMethod<
   VercelOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1349, __c42, 5) as any as S.Schema<CreateProjectRequest>,
-  output: __S(1387, __c43, 11) as any as S.Schema<CreateProjectResponse>,
+  output: __S(1385, __c43, 9) as any as S.Schema<CreateProjectResponse>,
   errors: [BadRequest, PaymentRequired, Forbidden, NotFound, Conflict],
   serviceErrors: VercelServiceErrors,
   protocol: VercelProtocol,
@@ -33440,7 +33432,7 @@ export const deleteProjectAvatar: API.OperationMethod<
   VercelOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(192, __c6, 0) as any as S.Schema<DeleteProjectAvatarRequest>,
-  output: __S(230, __c7, 6) as any as S.Schema<DeleteProjectAvatarResponse>,
+  output: __S(228, __c7, 4) as any as S.Schema<DeleteProjectAvatarResponse>,
   errors: [BadRequest, Forbidden, NotFound],
   serviceErrors: VercelServiceErrors,
   protocol: VercelProtocol,
@@ -33494,7 +33486,7 @@ export const getProject: API.OperationMethod<
   VercelOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(320, __c10, 0) as any as S.Schema<GetProjectRequest>,
-  output: __S(362, __c11, 10) as any as S.Schema<GetProjectResponse>,
+  output: __S(360, __c11, 8) as any as S.Schema<GetProjectResponse>,
   errors: [BadRequest, Forbidden, NotFound],
   serviceErrors: VercelServiceErrors,
   protocol: VercelProtocol,
@@ -33782,7 +33774,7 @@ export const updateMicrofrontends: API.OperationMethod<
   VercelOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(832, __c26, 0) as any as S.Schema<UpdateMicrofrontendsRequest>,
-  output: __S(870, __c27, 6) as any as S.Schema<UpdateMicrofrontendsResponse>,
+  output: __S(868, __c27, 4) as any as S.Schema<UpdateMicrofrontendsResponse>,
   errors: [BadRequest, Forbidden, NotFound, Conflict],
   serviceErrors: VercelServiceErrors,
   protocol: VercelProtocol,
@@ -33806,7 +33798,7 @@ export const updateProject: API.OperationMethod<
   VercelOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(918, __c28, 22) as any as S.Schema<UpdateProjectRequest>,
-  output: __S(956, __c29, 28) as any as S.Schema<UpdateProjectResponse>,
+  output: __S(954, __c29, 26) as any as S.Schema<UpdateProjectResponse>,
   errors: [BadRequest, PaymentRequired, Forbidden, NotFound, Conflict],
   serviceErrors: VercelServiceErrors,
   protocol: VercelProtocol,
@@ -33897,7 +33889,7 @@ export const uploadProjectAvatar: API.OperationMethod<
   VercelOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1056, __c33, 0) as any as S.Schema<UploadProjectAvatarRequest>,
-  output: __S(1094, __c34, 6) as any as S.Schema<UploadProjectAvatarResponse>,
+  output: __S(1092, __c34, 4) as any as S.Schema<UploadProjectAvatarResponse>,
   errors: [BadRequest, Forbidden, NotFound],
   serviceErrors: VercelServiceErrors,
   protocol: VercelProtocol,
@@ -34104,24 +34096,9 @@ function __c6(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          aws: S.optional(__S(1483, __c46, 11)),
-          buildsEnabled: S.Boolean,
-          connectConfigurationId: S.String,
-          createdAt: S.Number,
-          dc: S.optional(S.String),
-          envId: S.Unknown,
-          passive: S.Boolean,
-          updatedAt: S.Number,
-        }),
-      ).annotate({ identifier: "DeleteProjectAvatarResponseConnectConfigurationsItem" });
-    case 5:
-      return S.Array(__S(196, __c6, 4));
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -34136,42 +34113,42 @@ function __c6(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseDefaultResourceConfig" });
-    case 7:
+    case 5:
       return S.Array(S.Unknown);
-    case 8:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(199, __c6, 7),
+          environments: __S(197, __c6, 5),
           sources: __S(1408, __c44, 0),
         }),
       ).annotate({
         identifier: "DeleteProjectAvatarResponseDeploymentPolicyDeploymentSourcesItem",
       });
+    case 7:
+      return S.Array(__S(198, __c6, 6));
+    case 8:
+      return S.Array(S.Unknown);
     case 9:
-      return S.Array(__S(200, __c6, 8));
+      return S.Array(S.Unknown);
     case 10:
-      return S.Array(S.Unknown);
-    case 11:
-      return S.Array(S.Unknown);
-    case 12:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(202, __c6, 10),
-          sources: __S(203, __c6, 11),
+          environments: __S(200, __c6, 8),
+          sources: __S(201, __c6, 9),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseDeploymentPolicyGitSourcesItem" });
-    case 13:
-      return S.Array(__S(204, __c6, 12));
-    case 14:
+    case 11:
+      return S.Array(__S(202, __c6, 10));
+    case 12:
       return S.suspend(() =>
         S.Struct({
-          deploymentSources: S.optional(S.NullOr(__S(201, __c6, 9))),
-          gitSources: S.optional(S.NullOr(__S(205, __c6, 13))),
+          deploymentSources: S.optional(S.NullOr(__S(199, __c6, 7))),
+          gitSources: S.optional(S.NullOr(__S(203, __c6, 11))),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseDeploymentPolicy" });
-    case 15:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
@@ -34180,9 +34157,9 @@ function __c6(j: number): any {
           value: S.NullOr(S.Unknown),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseDismissedToastsItem" });
-    case 16:
-      return S.Array(__S(207, __c6, 15));
-    case 17:
+    case 14:
+      return S.Array(__S(205, __c6, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           comment: S.optional(S.String),
@@ -34209,11 +34186,11 @@ function __c6(j: number): any {
           vsmValue: S.optional(S.String),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseEnvItem" });
-    case 18:
-      return S.Array(__S(209, __c6, 17));
-    case 19:
+    case 16:
+      return S.Array(__S(207, __c6, 15));
+    case 17:
       return S.Array(S.Unknown);
-    case 20:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -34254,16 +34231,16 @@ function __c6(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseLatestDeploymentsItem" });
-    case 21:
-      return S.Array(__S(212, __c6, 20));
-    case 22:
+    case 19:
+      return S.Array(__S(210, __c6, 18));
+    case 20:
       return S.Record(S.String, S.Unknown);
-    case 23:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -34278,7 +34255,7 @@ function __c6(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseResourceConfig" });
-    case 24:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           createdAt: S.Number,
@@ -34288,20 +34265,20 @@ function __c6(j: number): any {
           username: S.optional(S.String),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseRollbackDescription" });
-    case 25:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
           actionDuration: S.optional(S.NullOr(S.String)),
           bypassSystem: S.optional(S.NullOr(S.Boolean)),
           logHeaders: S.optional(S.Unknown),
-          rateLimit: S.optional(S.NullOr(__S(1515, __c47, 11))),
-          redirect: S.optional(S.NullOr(__S(1516, __c47, 12))),
+          rateLimit: S.optional(S.NullOr(__S(1517, __c47, 13))),
+          redirect: S.optional(S.NullOr(__S(1518, __c47, 14))),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseSecurityRulesetsValue" });
-    case 26:
-      return S.Record(S.String, __S(217, __c6, 25));
-    case 27:
+    case 24:
+      return S.Record(S.String, __S(215, __c6, 23));
+    case 25:
       return S.suspend(() =>
         S.Struct({
           attackModeActiveUntil: S.optional(S.NullOr(S.Number)),
@@ -34316,12 +34293,12 @@ function __c6(j: number): any {
           ja3Enabled: S.optional(S.Boolean),
           ja4Enabled: S.optional(S.Boolean),
           log_headers: S.optional(S.Unknown),
-          managedRules: S.optional(S.NullOr(__S(1514, __c47, 10))),
+          managedRules: S.optional(S.NullOr(__S(1516, __c47, 12))),
           pageIntegrityEnabled: S.optional(S.Boolean),
-          rulesets: S.optional(__S(218, __c6, 26)),
+          rulesets: S.optional(__S(216, __c6, 24)),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseSecurity" });
-    case 28:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -34362,25 +34339,21 @@ function __c6(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseTargetsValue" });
-    case 29:
-      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(220, __c6, 28)));
-    case 30:
+    case 27:
+      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(218, __c6, 26)));
+    case 28:
       return S.suspend(() =>
         S.Struct({
           to: S.Unknown,
-          claims: __S(1525, __c47, 21),
+          claims: __S(1527, __c47, 23),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseTrustedSourcesOidcProvidersValueItem" });
+    case 29:
+      return S.Array(__S(220, __c6, 28));
+    case 30:
+      return S.Record(S.String, __S(221, __c6, 29));
     case 31:
-      return S.Array(__S(222, __c6, 30));
-  }
-}
-function __c7(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, __S(223, __c6, 31));
-    case 1:
       return S.suspend(() =>
         S.Struct({
           from: S.Unknown,
@@ -34389,26 +34362,30 @@ function __c7(j: number): any {
       ).annotate({
         identifier: "DeleteProjectAvatarResponseTrustedSourcesProjectsValueCustomAllowItem",
       });
-    case 2:
-      return S.Array(__S(225, __c7, 1));
-    case 3:
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(223, __c6, 31));
+    case 1:
       return S.suspend(() =>
         S.Struct({
-          customAllow: S.optional(__S(226, __c7, 2)),
+          customAllow: S.optional(__S(224, __c7, 0)),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseTrustedSourcesProjectsValue" });
-    case 4:
-      return S.Record(S.String, __S(227, __c7, 3));
-    case 5:
+    case 2:
+      return S.Record(S.String, __S(225, __c7, 1));
+    case 3:
       return S.suspend(() =>
         S.Struct({
           enableVercelCiSameRepository: S.optional(S.Boolean),
-          oidcProviders: S.optional(__S(224, __c7, 0)),
-          projects: S.optional(__S(228, __c7, 4)),
+          oidcProviders: S.optional(__S(222, __c6, 30)),
+          projects: S.optional(__S(226, __c7, 2)),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponseTrustedSources" });
-    case 6:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String,
@@ -34426,89 +34403,89 @@ function __c7(j: number): any {
           concurrencyBucketName: S.optional(S.String),
           connectBuildsEnabled: S.optional(S.Boolean),
           connectConfigurationId: S.optional(S.NullOr(S.String)),
-          connectConfigurations: S.optional(S.NullOr(__S(197, __c6, 5))),
+          connectConfigurations: S.optional(S.NullOr(__S(1485, __c46, 13))),
           createdAt: S.optional(S.Number),
           creator: S.optional(S.Unknown),
-          crons: S.optional(__S(1486, __c46, 14)),
-          customEnvironments: S.optional(__S(1489, __c46, 17)),
+          crons: S.optional(__S(1488, __c46, 16)),
+          customEnvironments: S.optional(__S(1491, __c46, 19)),
           customerSupportCodeVisibility: S.optional(S.Boolean),
-          dataCache: S.optional(__S(1490, __c46, 18)),
-          defaultResourceConfig: __S(198, __c6, 6),
-          deploymentExpiration: __S(1492, __c46, 20),
-          deploymentPolicy: S.optional(S.NullOr(__S(206, __c6, 14))),
+          dataCache: S.optional(__S(1492, __c46, 20)),
+          defaultResourceConfig: __S(196, __c6, 4),
+          deploymentExpiration: __S(1494, __c46, 22),
+          deploymentPolicy: S.optional(S.NullOr(__S(204, __c6, 12))),
           devCommand: S.optional(S.NullOr(S.String)),
           directoryListing: S.Boolean,
-          dismissedToasts: S.optional(__S(208, __c6, 16)),
+          dismissedToasts: S.optional(__S(206, __c6, 14)),
           enableAffectedProjectsDeployments: S.optional(S.Boolean),
           enableExternalRewriteCaching: S.optional(S.Boolean),
           enablePreviewFeedback: S.optional(S.NullOr(S.Boolean)),
           enableProductionFeedback: S.optional(S.NullOr(S.Boolean)),
-          env: S.optional(__S(210, __c6, 18)),
+          env: S.optional(__S(208, __c6, 16)),
           expiration: S.optional(S.Unknown),
-          features: S.optional(__S(1493, __c46, 21)),
+          features: S.optional(__S(1495, __c46, 23)),
           framework: S.optional(S.NullOr(S.String)),
-          gitComments: S.optional(__S(1494, __c46, 22)),
+          gitComments: S.optional(__S(1496, __c46, 24)),
           gitForkProtection: S.optional(S.Boolean),
           gitLFS: S.optional(S.Boolean),
-          gitProviderOptions: S.optional(__S(1496, __c46, 24)),
+          gitProviderOptions: S.optional(__S(1498, __c46, 26)),
           hasActiveBranches: S.optional(S.Boolean),
           hasDeployments: S.optional(S.Boolean),
           id: S.String,
           installCommand: S.optional(S.NullOr(S.String)),
-          internalRoutes: S.optional(__S(211, __c6, 19)),
-          ipBuckets: S.optional(__S(1498, __c46, 26)),
-          jobs: S.optional(__S(1500, __c46, 28)),
-          lastAliasRequest: S.optional(S.NullOr(__S(1501, __c46, 29))),
+          internalRoutes: S.optional(__S(209, __c6, 17)),
+          ipBuckets: S.optional(__S(1500, __c46, 28)),
+          jobs: S.optional(__S(1502, __c46, 30)),
+          lastAliasRequest: S.optional(S.NullOr(__S(1503, __c46, 31))),
           lastRollbackTarget: S.optional(S.NullOr(S.Unknown)),
-          latestDeployments: S.optional(__S(213, __c6, 21)),
+          latestDeployments: S.optional(__S(211, __c6, 19)),
           link: S.optional(S.Unknown),
           live: S.optional(S.Boolean),
           microfrontends: S.optional(S.Unknown),
           name: S.String,
           nodeVersion: S.String,
           oidcTokenConfig: S.optional(__S(1473, __c46, 1)),
-          optionsAllowlist: S.optional(S.NullOr(__S(1504, __c47, 0))),
+          optionsAllowlist: S.optional(S.NullOr(__S(1506, __c47, 2))),
           outputDirectory: S.optional(S.NullOr(S.String)),
           passiveConnectConfigurationId: S.optional(S.NullOr(S.String)),
-          passport: S.optional(S.NullOr(__S(1505, __c47, 1))),
+          passport: S.optional(S.NullOr(__S(1507, __c47, 3))),
           passwordProtection: S.optional(S.NullOr(__S(1472, __c46, 0))),
           paused: S.optional(S.Boolean),
-          permissions: S.optional(__S(1506, __c47, 2)),
+          permissions: S.optional(__S(1508, __c47, 4)),
           productionDeploymentsFastLane: S.optional(S.Boolean),
           protectedSourcemaps: S.optional(S.Boolean),
-          protectionBypass: S.optional(__S(214, __c6, 22)),
-          protectionConfig: S.optional(__S(1508, __c47, 4)),
-          resourceConfig: __S(215, __c6, 23),
-          rollbackDescription: S.optional(__S(216, __c6, 24)),
-          rollingRelease: S.optional(S.NullOr(__S(1511, __c47, 7))),
+          protectionBypass: S.optional(__S(212, __c6, 20)),
+          protectionConfig: S.optional(__S(1510, __c47, 6)),
+          resourceConfig: __S(213, __c6, 21),
+          rollbackDescription: S.optional(__S(214, __c6, 22)),
+          rollingRelease: S.optional(S.NullOr(__S(1513, __c47, 9))),
           rootDirectory: S.optional(S.NullOr(S.String)),
-          sandbox: S.optional(__S(1512, __c47, 8)),
-          security: S.optional(__S(219, __c6, 27)),
+          sandbox: S.optional(__S(1514, __c47, 10)),
+          security: S.optional(__S(217, __c6, 25)),
           serverlessFunctionZeroConfigFailover: S.optional(S.Boolean),
-          services: S.optional(__S(1518, __c47, 14)),
+          services: S.optional(__S(1520, __c47, 16)),
           skewProtectionAllowedDomains: S.optional(__S(1216, __c38, 0)),
           skewProtectionBoundaryAt: S.optional(S.Number),
           skewProtectionMaxAge: S.optional(S.Number),
           skipGitConnectDuringLink: S.optional(S.Boolean),
           sourceFilesOutsideRootDirectory: S.optional(S.Boolean),
-          speedInsights: S.optional(__S(1519, __c47, 15)),
-          ssoProtection: S.optional(S.NullOr(__S(1520, __c47, 16))),
-          staticIps: S.optional(__S(1521, __c47, 17)),
-          targets: S.optional(__S(221, __c6, 29)),
+          speedInsights: S.optional(__S(1521, __c47, 17)),
+          ssoProtection: S.optional(S.NullOr(__S(1522, __c47, 18))),
+          staticIps: S.optional(__S(1523, __c47, 19)),
+          targets: S.optional(__S(219, __c6, 27)),
           tier: S.optional(S.String),
-          tracing: S.optional(__S(1524, __c47, 20)),
+          tracing: S.optional(__S(1526, __c47, 22)),
           transferCompletedAt: S.optional(S.Number),
           transferredFromAccountId: S.optional(S.String),
           transferStartedAt: S.optional(S.Number),
           transferToAccountId: S.optional(S.String),
           trustedIps: S.optional(S.NullOr(S.Unknown)),
-          trustedSources: S.optional(S.NullOr(__S(229, __c7, 5))),
+          trustedSources: S.optional(S.NullOr(__S(227, __c7, 3))),
           updatedAt: S.optional(S.Number),
-          usageStatus: S.optional(__S(1526, __c47, 22)),
+          usageStatus: S.optional(__S(1528, __c47, 24)),
           v0: S.optional(S.Boolean),
           v0Created: S.optional(S.Boolean),
-          vercelFlags: S.optional(__S(1527, __c47, 23)),
-          webAnalytics: S.optional(__S(1528, __c47, 24)),
+          vercelFlags: S.optional(__S(1529, __c47, 25)),
+          webAnalytics: S.optional(__S(1530, __c47, 26)),
         }),
       ).annotate({ identifier: "DeleteProjectAvatarResponse" });
   }
@@ -34652,24 +34629,9 @@ function __c10(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          aws: S.optional(__S(1483, __c46, 11)),
-          buildsEnabled: S.Boolean,
-          connectConfigurationId: S.String,
-          createdAt: S.Number,
-          dc: S.optional(S.String),
-          envId: S.Unknown,
-          passive: S.Boolean,
-          updatedAt: S.Number,
-        }),
-      ).annotate({ identifier: "GetProjectResponseConnectConfigurationsItem" });
-    case 5:
-      return S.Array(__S(324, __c10, 4));
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -34684,40 +34646,40 @@ function __c10(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetProjectResponseDefaultResourceConfig" });
-    case 7:
+    case 5:
       return S.Array(S.Unknown);
-    case 8:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(327, __c10, 7),
+          environments: __S(325, __c10, 5),
           sources: __S(1408, __c44, 0),
         }),
       ).annotate({ identifier: "GetProjectResponseDeploymentPolicyDeploymentSourcesItem" });
+    case 7:
+      return S.Array(__S(326, __c10, 6));
+    case 8:
+      return S.Array(S.Unknown);
     case 9:
-      return S.Array(__S(328, __c10, 8));
+      return S.Array(S.Unknown);
     case 10:
-      return S.Array(S.Unknown);
-    case 11:
-      return S.Array(S.Unknown);
-    case 12:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(330, __c10, 10),
-          sources: __S(331, __c10, 11),
+          environments: __S(328, __c10, 8),
+          sources: __S(329, __c10, 9),
         }),
       ).annotate({ identifier: "GetProjectResponseDeploymentPolicyGitSourcesItem" });
-    case 13:
-      return S.Array(__S(332, __c10, 12));
-    case 14:
+    case 11:
+      return S.Array(__S(330, __c10, 10));
+    case 12:
       return S.suspend(() =>
         S.Struct({
-          deploymentSources: S.optional(S.NullOr(__S(329, __c10, 9))),
-          gitSources: S.optional(S.NullOr(__S(333, __c10, 13))),
+          deploymentSources: S.optional(S.NullOr(__S(327, __c10, 7))),
+          gitSources: S.optional(S.NullOr(__S(331, __c10, 11))),
         }),
       ).annotate({ identifier: "GetProjectResponseDeploymentPolicy" });
-    case 15:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
@@ -34726,9 +34688,9 @@ function __c10(j: number): any {
           value: S.NullOr(S.Unknown),
         }),
       ).annotate({ identifier: "GetProjectResponseDismissedToastsItem" });
-    case 16:
-      return S.Array(__S(335, __c10, 15));
-    case 17:
+    case 14:
+      return S.Array(__S(333, __c10, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           comment: S.optional(S.String),
@@ -34755,28 +34717,28 @@ function __c10(j: number): any {
           vsmValue: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetProjectResponseEnvItem" });
-    case 18:
-      return S.Array(__S(337, __c10, 17));
-    case 19:
+    case 16:
+      return S.Array(__S(335, __c10, 15));
+    case 17:
       return S.suspend(() =>
         S.Struct({
           externalResourceId: S.String,
         }),
       ).annotate({ identifier: "GetProjectResponseIntegrationsItemResourcesItem" });
-    case 20:
-      return S.Array(__S(339, __c10, 19));
-    case 21:
+    case 18:
+      return S.Array(__S(337, __c10, 17));
+    case 19:
       return S.suspend(() =>
         S.Struct({
           installationId: S.String,
-          resources: S.optional(__S(340, __c10, 20)),
+          resources: S.optional(__S(338, __c10, 18)),
         }),
       ).annotate({ identifier: "GetProjectResponseIntegrationsItem" });
-    case 22:
-      return S.Array(__S(341, __c10, 21));
-    case 23:
+    case 20:
+      return S.Array(__S(339, __c10, 19));
+    case 21:
       return S.Array(S.Unknown);
-    case 24:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -34817,16 +34779,16 @@ function __c10(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "GetProjectResponseLatestDeploymentsItem" });
-    case 25:
-      return S.Array(__S(344, __c10, 24));
-    case 26:
+    case 23:
+      return S.Array(__S(342, __c10, 22));
+    case 24:
       return S.Record(S.String, S.Unknown);
-    case 27:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -34841,7 +34803,7 @@ function __c10(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetProjectResponseResourceConfig" });
-    case 28:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           createdAt: S.Number,
@@ -34851,20 +34813,20 @@ function __c10(j: number): any {
           username: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetProjectResponseRollbackDescription" });
-    case 29:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
           actionDuration: S.optional(S.NullOr(S.String)),
           bypassSystem: S.optional(S.NullOr(S.Boolean)),
           logHeaders: S.optional(S.Unknown),
-          rateLimit: S.optional(S.NullOr(__S(1515, __c47, 11))),
-          redirect: S.optional(S.NullOr(__S(1516, __c47, 12))),
+          rateLimit: S.optional(S.NullOr(__S(1517, __c47, 13))),
+          redirect: S.optional(S.NullOr(__S(1518, __c47, 14))),
         }),
       ).annotate({ identifier: "GetProjectResponseSecurityRulesetsValue" });
-    case 30:
-      return S.Record(S.String, __S(349, __c10, 29));
-    case 31:
+    case 28:
+      return S.Record(S.String, __S(347, __c10, 27));
+    case 29:
       return S.suspend(() =>
         S.Struct({
           attackModeActiveUntil: S.optional(S.NullOr(S.Number)),
@@ -34879,16 +34841,12 @@ function __c10(j: number): any {
           ja3Enabled: S.optional(S.Boolean),
           ja4Enabled: S.optional(S.Boolean),
           log_headers: S.optional(S.Unknown),
-          managedRules: S.optional(S.NullOr(__S(1514, __c47, 10))),
+          managedRules: S.optional(S.NullOr(__S(1516, __c47, 12))),
           pageIntegrityEnabled: S.optional(S.Boolean),
-          rulesets: S.optional(__S(350, __c10, 30)),
+          rulesets: S.optional(__S(348, __c10, 28)),
         }),
       ).annotate({ identifier: "GetProjectResponseSecurity" });
-  }
-}
-function __c11(j: number): any {
-  switch (j) {
-    case 0:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -34929,47 +34887,51 @@ function __c11(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "GetProjectResponseTargetsValue" });
-    case 1:
-      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(352, __c11, 0)));
-    case 2:
+    case 31:
+      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(350, __c10, 30)));
+  }
+}
+function __c11(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           to: S.Unknown,
-          claims: __S(1525, __c47, 21),
+          claims: __S(1527, __c47, 23),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetProjectResponseTrustedSourcesOidcProvidersValueItem" });
+    case 1:
+      return S.Array(__S(352, __c11, 0));
+    case 2:
+      return S.Record(S.String, __S(353, __c11, 1));
     case 3:
-      return S.Array(__S(354, __c11, 2));
-    case 4:
-      return S.Record(S.String, __S(355, __c11, 3));
-    case 5:
       return S.suspend(() =>
         S.Struct({
           from: S.Unknown,
           to: S.Unknown,
         }),
       ).annotate({ identifier: "GetProjectResponseTrustedSourcesProjectsValueCustomAllowItem" });
-    case 6:
-      return S.Array(__S(357, __c11, 5));
-    case 7:
+    case 4:
+      return S.Array(__S(355, __c11, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
-          customAllow: S.optional(__S(358, __c11, 6)),
+          customAllow: S.optional(__S(356, __c11, 4)),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "GetProjectResponseTrustedSourcesProjectsValue" });
-    case 8:
-      return S.Record(S.String, __S(359, __c11, 7));
-    case 9:
+    case 6:
+      return S.Record(S.String, __S(357, __c11, 5));
+    case 7:
       return S.suspend(() =>
         S.Struct({
           enableVercelCiSameRepository: S.optional(S.Boolean),
-          oidcProviders: S.optional(__S(356, __c11, 4)),
-          projects: S.optional(__S(360, __c11, 8)),
+          oidcProviders: S.optional(__S(354, __c11, 2)),
+          projects: S.optional(__S(358, __c11, 6)),
         }),
       ).annotate({ identifier: "GetProjectResponseTrustedSources" });
-    case 10:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String,
@@ -34987,90 +34949,90 @@ function __c11(j: number): any {
           concurrencyBucketName: S.optional(S.String),
           connectBuildsEnabled: S.optional(S.Boolean),
           connectConfigurationId: S.optional(S.NullOr(S.String)),
-          connectConfigurations: S.optional(S.NullOr(__S(325, __c10, 5))),
+          connectConfigurations: S.optional(S.NullOr(__S(1485, __c46, 13))),
           createdAt: S.optional(S.Number),
           creator: S.optional(S.Unknown),
-          crons: S.optional(__S(1486, __c46, 14)),
-          customEnvironments: S.optional(__S(1489, __c46, 17)),
+          crons: S.optional(__S(1488, __c46, 16)),
+          customEnvironments: S.optional(__S(1491, __c46, 19)),
           customerSupportCodeVisibility: S.optional(S.Boolean),
-          dataCache: S.optional(__S(1490, __c46, 18)),
-          defaultResourceConfig: __S(326, __c10, 6),
-          deploymentExpiration: __S(1492, __c46, 20),
-          deploymentPolicy: S.optional(S.NullOr(__S(334, __c10, 14))),
+          dataCache: S.optional(__S(1492, __c46, 20)),
+          defaultResourceConfig: __S(324, __c10, 4),
+          deploymentExpiration: __S(1494, __c46, 22),
+          deploymentPolicy: S.optional(S.NullOr(__S(332, __c10, 12))),
           devCommand: S.optional(S.NullOr(S.String)),
           directoryListing: S.Boolean,
-          dismissedToasts: S.optional(__S(336, __c10, 16)),
+          dismissedToasts: S.optional(__S(334, __c10, 14)),
           enableAffectedProjectsDeployments: S.optional(S.Boolean),
           enableExternalRewriteCaching: S.optional(S.Boolean),
           enablePreviewFeedback: S.optional(S.NullOr(S.Boolean)),
           enableProductionFeedback: S.optional(S.NullOr(S.Boolean)),
-          env: S.optional(__S(338, __c10, 18)),
+          env: S.optional(__S(336, __c10, 16)),
           expiration: S.optional(S.Unknown),
-          features: S.optional(__S(1493, __c46, 21)),
+          features: S.optional(__S(1495, __c46, 23)),
           framework: S.optional(S.NullOr(S.String)),
-          gitComments: S.optional(__S(1494, __c46, 22)),
+          gitComments: S.optional(__S(1496, __c46, 24)),
           gitForkProtection: S.optional(S.Boolean),
           gitLFS: S.optional(S.Boolean),
-          gitProviderOptions: S.optional(__S(1496, __c46, 24)),
+          gitProviderOptions: S.optional(__S(1498, __c46, 26)),
           hasActiveBranches: S.optional(S.Boolean),
           hasDeployments: S.optional(S.Boolean),
           id: S.String,
           installCommand: S.optional(S.NullOr(S.String)),
-          integrations: S.optional(__S(342, __c10, 22)),
-          internalRoutes: S.optional(__S(343, __c10, 23)),
-          ipBuckets: S.optional(__S(1498, __c46, 26)),
-          jobs: S.optional(__S(1500, __c46, 28)),
-          lastAliasRequest: S.optional(S.NullOr(__S(1501, __c46, 29))),
+          integrations: S.optional(__S(340, __c10, 20)),
+          internalRoutes: S.optional(__S(341, __c10, 21)),
+          ipBuckets: S.optional(__S(1500, __c46, 28)),
+          jobs: S.optional(__S(1502, __c46, 30)),
+          lastAliasRequest: S.optional(S.NullOr(__S(1503, __c46, 31))),
           lastRollbackTarget: S.optional(S.NullOr(S.Unknown)),
-          latestDeployments: S.optional(__S(345, __c10, 25)),
+          latestDeployments: S.optional(__S(343, __c10, 23)),
           link: S.optional(S.Unknown),
           live: S.optional(S.Boolean),
           microfrontends: S.optional(S.Unknown),
           name: S.String,
           nodeVersion: S.String,
           oidcTokenConfig: S.optional(__S(1473, __c46, 1)),
-          optionsAllowlist: S.optional(S.NullOr(__S(1504, __c47, 0))),
+          optionsAllowlist: S.optional(S.NullOr(__S(1506, __c47, 2))),
           outputDirectory: S.optional(S.NullOr(S.String)),
           passiveConnectConfigurationId: S.optional(S.NullOr(S.String)),
-          passport: S.optional(S.NullOr(__S(1505, __c47, 1))),
+          passport: S.optional(S.NullOr(__S(1507, __c47, 3))),
           passwordProtection: S.optional(S.NullOr(__S(1472, __c46, 0))),
           paused: S.optional(S.Boolean),
-          permissions: S.optional(__S(1506, __c47, 2)),
+          permissions: S.optional(__S(1508, __c47, 4)),
           productionDeploymentsFastLane: S.optional(S.Boolean),
           protectedSourcemaps: S.optional(S.Boolean),
-          protectionBypass: S.optional(__S(346, __c10, 26)),
-          protectionConfig: S.optional(__S(1508, __c47, 4)),
-          resourceConfig: __S(347, __c10, 27),
-          rollbackDescription: S.optional(__S(348, __c10, 28)),
-          rollingRelease: S.optional(S.NullOr(__S(1511, __c47, 7))),
+          protectionBypass: S.optional(__S(344, __c10, 24)),
+          protectionConfig: S.optional(__S(1510, __c47, 6)),
+          resourceConfig: __S(345, __c10, 25),
+          rollbackDescription: S.optional(__S(346, __c10, 26)),
+          rollingRelease: S.optional(S.NullOr(__S(1513, __c47, 9))),
           rootDirectory: S.optional(S.NullOr(S.String)),
-          sandbox: S.optional(__S(1512, __c47, 8)),
-          security: S.optional(__S(351, __c10, 31)),
+          sandbox: S.optional(__S(1514, __c47, 10)),
+          security: S.optional(__S(349, __c10, 29)),
           serverlessFunctionZeroConfigFailover: S.optional(S.Boolean),
-          services: S.optional(__S(1518, __c47, 14)),
+          services: S.optional(__S(1520, __c47, 16)),
           skewProtectionAllowedDomains: S.optional(__S(1216, __c38, 0)),
           skewProtectionBoundaryAt: S.optional(S.Number),
           skewProtectionMaxAge: S.optional(S.Number),
           skipGitConnectDuringLink: S.optional(S.Boolean),
           sourceFilesOutsideRootDirectory: S.optional(S.Boolean),
-          speedInsights: S.optional(__S(1519, __c47, 15)),
-          ssoProtection: S.optional(S.NullOr(__S(1520, __c47, 16))),
-          staticIps: S.optional(__S(1521, __c47, 17)),
-          targets: S.optional(__S(353, __c11, 1)),
+          speedInsights: S.optional(__S(1521, __c47, 17)),
+          ssoProtection: S.optional(S.NullOr(__S(1522, __c47, 18))),
+          staticIps: S.optional(__S(1523, __c47, 19)),
+          targets: S.optional(__S(351, __c10, 31)),
           tier: S.optional(S.String),
-          tracing: S.optional(__S(1524, __c47, 20)),
+          tracing: S.optional(__S(1526, __c47, 22)),
           transferCompletedAt: S.optional(S.Number),
           transferredFromAccountId: S.optional(S.String),
           transferStartedAt: S.optional(S.Number),
           transferToAccountId: S.optional(S.String),
           trustedIps: S.optional(S.NullOr(S.Unknown)),
-          trustedSources: S.optional(S.NullOr(__S(361, __c11, 9))),
+          trustedSources: S.optional(S.NullOr(__S(359, __c11, 7))),
           updatedAt: S.optional(S.Number),
-          usageStatus: S.optional(__S(1526, __c47, 22)),
+          usageStatus: S.optional(__S(1528, __c47, 24)),
           v0: S.optional(S.Boolean),
           v0Created: S.optional(S.Boolean),
-          vercelFlags: S.optional(__S(1527, __c47, 23)),
-          webAnalytics: S.optional(__S(1528, __c47, 24)),
+          vercelFlags: S.optional(__S(1529, __c47, 25)),
+          webAnalytics: S.optional(__S(1530, __c47, 26)),
         }),
       ).annotate({ identifier: "GetProjectResponse" });
   }
@@ -35494,24 +35456,9 @@ function __c26(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          aws: S.optional(__S(1483, __c46, 11)),
-          buildsEnabled: S.Boolean,
-          connectConfigurationId: S.String,
-          createdAt: S.Number,
-          dc: S.optional(S.String),
-          envId: S.Unknown,
-          passive: S.Boolean,
-          updatedAt: S.Number,
-        }),
-      ).annotate({ identifier: "UpdateMicrofrontendsResponseConnectConfigurationsItem" });
-    case 5:
-      return S.Array(__S(836, __c26, 4));
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -35526,42 +35473,42 @@ function __c26(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseDefaultResourceConfig" });
-    case 7:
+    case 5:
       return S.Array(S.Unknown);
-    case 8:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(839, __c26, 7),
+          environments: __S(837, __c26, 5),
           sources: __S(1408, __c44, 0),
         }),
       ).annotate({
         identifier: "UpdateMicrofrontendsResponseDeploymentPolicyDeploymentSourcesItem",
       });
+    case 7:
+      return S.Array(__S(838, __c26, 6));
+    case 8:
+      return S.Array(S.Unknown);
     case 9:
-      return S.Array(__S(840, __c26, 8));
+      return S.Array(S.Unknown);
     case 10:
-      return S.Array(S.Unknown);
-    case 11:
-      return S.Array(S.Unknown);
-    case 12:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(842, __c26, 10),
-          sources: __S(843, __c26, 11),
+          environments: __S(840, __c26, 8),
+          sources: __S(841, __c26, 9),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseDeploymentPolicyGitSourcesItem" });
-    case 13:
-      return S.Array(__S(844, __c26, 12));
-    case 14:
+    case 11:
+      return S.Array(__S(842, __c26, 10));
+    case 12:
       return S.suspend(() =>
         S.Struct({
-          deploymentSources: S.optional(S.NullOr(__S(841, __c26, 9))),
-          gitSources: S.optional(S.NullOr(__S(845, __c26, 13))),
+          deploymentSources: S.optional(S.NullOr(__S(839, __c26, 7))),
+          gitSources: S.optional(S.NullOr(__S(843, __c26, 11))),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseDeploymentPolicy" });
-    case 15:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
@@ -35570,9 +35517,9 @@ function __c26(j: number): any {
           value: S.NullOr(S.Unknown),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseDismissedToastsItem" });
-    case 16:
-      return S.Array(__S(847, __c26, 15));
-    case 17:
+    case 14:
+      return S.Array(__S(845, __c26, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           comment: S.optional(S.String),
@@ -35599,11 +35546,11 @@ function __c26(j: number): any {
           vsmValue: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseEnvItem" });
-    case 18:
-      return S.Array(__S(849, __c26, 17));
-    case 19:
+    case 16:
+      return S.Array(__S(847, __c26, 15));
+    case 17:
       return S.Array(S.Unknown);
-    case 20:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -35644,16 +35591,16 @@ function __c26(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseLatestDeploymentsItem" });
-    case 21:
-      return S.Array(__S(852, __c26, 20));
-    case 22:
+    case 19:
+      return S.Array(__S(850, __c26, 18));
+    case 20:
       return S.Record(S.String, S.Unknown);
-    case 23:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -35668,7 +35615,7 @@ function __c26(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseResourceConfig" });
-    case 24:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           createdAt: S.Number,
@@ -35678,20 +35625,20 @@ function __c26(j: number): any {
           username: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseRollbackDescription" });
-    case 25:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
           actionDuration: S.optional(S.NullOr(S.String)),
           bypassSystem: S.optional(S.NullOr(S.Boolean)),
           logHeaders: S.optional(S.Unknown),
-          rateLimit: S.optional(S.NullOr(__S(1515, __c47, 11))),
-          redirect: S.optional(S.NullOr(__S(1516, __c47, 12))),
+          rateLimit: S.optional(S.NullOr(__S(1517, __c47, 13))),
+          redirect: S.optional(S.NullOr(__S(1518, __c47, 14))),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseSecurityRulesetsValue" });
-    case 26:
-      return S.Record(S.String, __S(857, __c26, 25));
-    case 27:
+    case 24:
+      return S.Record(S.String, __S(855, __c26, 23));
+    case 25:
       return S.suspend(() =>
         S.Struct({
           attackModeActiveUntil: S.optional(S.NullOr(S.Number)),
@@ -35706,12 +35653,12 @@ function __c26(j: number): any {
           ja3Enabled: S.optional(S.Boolean),
           ja4Enabled: S.optional(S.Boolean),
           log_headers: S.optional(S.Unknown),
-          managedRules: S.optional(S.NullOr(__S(1514, __c47, 10))),
+          managedRules: S.optional(S.NullOr(__S(1516, __c47, 12))),
           pageIntegrityEnabled: S.optional(S.Boolean),
-          rulesets: S.optional(__S(858, __c26, 26)),
+          rulesets: S.optional(__S(856, __c26, 24)),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseSecurity" });
-    case 28:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -35752,27 +35699,23 @@ function __c26(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseTargetsValue" });
-    case 29:
-      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(860, __c26, 28)));
-    case 30:
+    case 27:
+      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(858, __c26, 26)));
+    case 28:
       return S.suspend(() =>
         S.Struct({
           to: S.Unknown,
-          claims: __S(1525, __c47, 21),
+          claims: __S(1527, __c47, 23),
           label: S.optional(S.String),
         }),
       ).annotate({
         identifier: "UpdateMicrofrontendsResponseTrustedSourcesOidcProvidersValueItem",
       });
+    case 29:
+      return S.Array(__S(860, __c26, 28));
+    case 30:
+      return S.Record(S.String, __S(861, __c26, 29));
     case 31:
-      return S.Array(__S(862, __c26, 30));
-  }
-}
-function __c27(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, __S(863, __c26, 31));
-    case 1:
       return S.suspend(() =>
         S.Struct({
           from: S.Unknown,
@@ -35781,26 +35724,30 @@ function __c27(j: number): any {
       ).annotate({
         identifier: "UpdateMicrofrontendsResponseTrustedSourcesProjectsValueCustomAllowItem",
       });
-    case 2:
-      return S.Array(__S(865, __c27, 1));
-    case 3:
+  }
+}
+function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(863, __c26, 31));
+    case 1:
       return S.suspend(() =>
         S.Struct({
-          customAllow: S.optional(__S(866, __c27, 2)),
+          customAllow: S.optional(__S(864, __c27, 0)),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseTrustedSourcesProjectsValue" });
-    case 4:
-      return S.Record(S.String, __S(867, __c27, 3));
-    case 5:
+    case 2:
+      return S.Record(S.String, __S(865, __c27, 1));
+    case 3:
       return S.suspend(() =>
         S.Struct({
           enableVercelCiSameRepository: S.optional(S.Boolean),
-          oidcProviders: S.optional(__S(864, __c27, 0)),
-          projects: S.optional(__S(868, __c27, 4)),
+          oidcProviders: S.optional(__S(862, __c26, 30)),
+          projects: S.optional(__S(866, __c27, 2)),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponseTrustedSources" });
-    case 6:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String,
@@ -35818,89 +35765,89 @@ function __c27(j: number): any {
           concurrencyBucketName: S.optional(S.String),
           connectBuildsEnabled: S.optional(S.Boolean),
           connectConfigurationId: S.optional(S.NullOr(S.String)),
-          connectConfigurations: S.optional(S.NullOr(__S(837, __c26, 5))),
+          connectConfigurations: S.optional(S.NullOr(__S(1485, __c46, 13))),
           createdAt: S.optional(S.Number),
           creator: S.optional(S.Unknown),
-          crons: S.optional(__S(1486, __c46, 14)),
-          customEnvironments: S.optional(__S(1489, __c46, 17)),
+          crons: S.optional(__S(1488, __c46, 16)),
+          customEnvironments: S.optional(__S(1491, __c46, 19)),
           customerSupportCodeVisibility: S.optional(S.Boolean),
-          dataCache: S.optional(__S(1490, __c46, 18)),
-          defaultResourceConfig: __S(838, __c26, 6),
-          deploymentExpiration: __S(1492, __c46, 20),
-          deploymentPolicy: S.optional(S.NullOr(__S(846, __c26, 14))),
+          dataCache: S.optional(__S(1492, __c46, 20)),
+          defaultResourceConfig: __S(836, __c26, 4),
+          deploymentExpiration: __S(1494, __c46, 22),
+          deploymentPolicy: S.optional(S.NullOr(__S(844, __c26, 12))),
           devCommand: S.optional(S.NullOr(S.String)),
           directoryListing: S.Boolean,
-          dismissedToasts: S.optional(__S(848, __c26, 16)),
+          dismissedToasts: S.optional(__S(846, __c26, 14)),
           enableAffectedProjectsDeployments: S.optional(S.Boolean),
           enableExternalRewriteCaching: S.optional(S.Boolean),
           enablePreviewFeedback: S.optional(S.NullOr(S.Boolean)),
           enableProductionFeedback: S.optional(S.NullOr(S.Boolean)),
-          env: S.optional(__S(850, __c26, 18)),
+          env: S.optional(__S(848, __c26, 16)),
           expiration: S.optional(S.Unknown),
-          features: S.optional(__S(1493, __c46, 21)),
+          features: S.optional(__S(1495, __c46, 23)),
           framework: S.optional(S.NullOr(S.String)),
-          gitComments: S.optional(__S(1494, __c46, 22)),
+          gitComments: S.optional(__S(1496, __c46, 24)),
           gitForkProtection: S.optional(S.Boolean),
           gitLFS: S.optional(S.Boolean),
-          gitProviderOptions: S.optional(__S(1496, __c46, 24)),
+          gitProviderOptions: S.optional(__S(1498, __c46, 26)),
           hasActiveBranches: S.optional(S.Boolean),
           hasDeployments: S.optional(S.Boolean),
           id: S.String,
           installCommand: S.optional(S.NullOr(S.String)),
-          internalRoutes: S.optional(__S(851, __c26, 19)),
-          ipBuckets: S.optional(__S(1498, __c46, 26)),
-          jobs: S.optional(__S(1500, __c46, 28)),
-          lastAliasRequest: S.optional(S.NullOr(__S(1501, __c46, 29))),
+          internalRoutes: S.optional(__S(849, __c26, 17)),
+          ipBuckets: S.optional(__S(1500, __c46, 28)),
+          jobs: S.optional(__S(1502, __c46, 30)),
+          lastAliasRequest: S.optional(S.NullOr(__S(1503, __c46, 31))),
           lastRollbackTarget: S.optional(S.NullOr(S.Unknown)),
-          latestDeployments: S.optional(__S(853, __c26, 21)),
+          latestDeployments: S.optional(__S(851, __c26, 19)),
           link: S.optional(S.Unknown),
           live: S.optional(S.Boolean),
           microfrontends: S.optional(S.Unknown),
           name: S.String,
           nodeVersion: S.String,
           oidcTokenConfig: S.optional(__S(1473, __c46, 1)),
-          optionsAllowlist: S.optional(S.NullOr(__S(1504, __c47, 0))),
+          optionsAllowlist: S.optional(S.NullOr(__S(1506, __c47, 2))),
           outputDirectory: S.optional(S.NullOr(S.String)),
           passiveConnectConfigurationId: S.optional(S.NullOr(S.String)),
-          passport: S.optional(S.NullOr(__S(1505, __c47, 1))),
+          passport: S.optional(S.NullOr(__S(1507, __c47, 3))),
           passwordProtection: S.optional(S.NullOr(__S(1472, __c46, 0))),
           paused: S.optional(S.Boolean),
-          permissions: S.optional(__S(1506, __c47, 2)),
+          permissions: S.optional(__S(1508, __c47, 4)),
           productionDeploymentsFastLane: S.optional(S.Boolean),
           protectedSourcemaps: S.optional(S.Boolean),
-          protectionBypass: S.optional(__S(854, __c26, 22)),
-          protectionConfig: S.optional(__S(1508, __c47, 4)),
-          resourceConfig: __S(855, __c26, 23),
-          rollbackDescription: S.optional(__S(856, __c26, 24)),
-          rollingRelease: S.optional(S.NullOr(__S(1511, __c47, 7))),
+          protectionBypass: S.optional(__S(852, __c26, 20)),
+          protectionConfig: S.optional(__S(1510, __c47, 6)),
+          resourceConfig: __S(853, __c26, 21),
+          rollbackDescription: S.optional(__S(854, __c26, 22)),
+          rollingRelease: S.optional(S.NullOr(__S(1513, __c47, 9))),
           rootDirectory: S.optional(S.NullOr(S.String)),
-          sandbox: S.optional(__S(1512, __c47, 8)),
-          security: S.optional(__S(859, __c26, 27)),
+          sandbox: S.optional(__S(1514, __c47, 10)),
+          security: S.optional(__S(857, __c26, 25)),
           serverlessFunctionZeroConfigFailover: S.optional(S.Boolean),
-          services: S.optional(__S(1518, __c47, 14)),
+          services: S.optional(__S(1520, __c47, 16)),
           skewProtectionAllowedDomains: S.optional(__S(1216, __c38, 0)),
           skewProtectionBoundaryAt: S.optional(S.Number),
           skewProtectionMaxAge: S.optional(S.Number),
           skipGitConnectDuringLink: S.optional(S.Boolean),
           sourceFilesOutsideRootDirectory: S.optional(S.Boolean),
-          speedInsights: S.optional(__S(1519, __c47, 15)),
-          ssoProtection: S.optional(S.NullOr(__S(1520, __c47, 16))),
-          staticIps: S.optional(__S(1521, __c47, 17)),
-          targets: S.optional(__S(861, __c26, 29)),
+          speedInsights: S.optional(__S(1521, __c47, 17)),
+          ssoProtection: S.optional(S.NullOr(__S(1522, __c47, 18))),
+          staticIps: S.optional(__S(1523, __c47, 19)),
+          targets: S.optional(__S(859, __c26, 27)),
           tier: S.optional(S.String),
-          tracing: S.optional(__S(1524, __c47, 20)),
+          tracing: S.optional(__S(1526, __c47, 22)),
           transferCompletedAt: S.optional(S.Number),
           transferredFromAccountId: S.optional(S.String),
           transferStartedAt: S.optional(S.Number),
           transferToAccountId: S.optional(S.String),
           trustedIps: S.optional(S.NullOr(S.Unknown)),
-          trustedSources: S.optional(S.NullOr(__S(869, __c27, 5))),
+          trustedSources: S.optional(S.NullOr(__S(867, __c27, 3))),
           updatedAt: S.optional(S.Number),
-          usageStatus: S.optional(__S(1526, __c47, 22)),
+          usageStatus: S.optional(__S(1528, __c47, 24)),
           v0: S.optional(S.Boolean),
           v0Created: S.optional(S.Boolean),
-          vercelFlags: S.optional(__S(1527, __c47, 23)),
-          webAnalytics: S.optional(__S(1528, __c47, 24)),
+          vercelFlags: S.optional(__S(1529, __c47, 25)),
+          webAnalytics: S.optional(__S(1530, __c47, 26)),
         }),
       ).annotate({ identifier: "UpdateMicrofrontendsResponse" });
   }
@@ -36020,7 +35967,7 @@ function __c28(j: number): any {
         S.Struct({
           label: S.optional(S.String),
           to: S.Unknown,
-          claims: __S(1525, __c47, 21),
+          claims: __S(1527, __c47, 23),
         }),
       ).annotate({ identifier: "UpdateProjectRequestTrustedSourcesOidcProvidersValueItem" });
     case 17:
@@ -36096,7 +36043,7 @@ function __c28(j: number): any {
           trustedIps: S.optional(S.NullOr(__S(907, __c28, 11))),
           trustedSources: S.optional(S.NullOr(__S(915, __c28, 19))),
           deploymentPolicy: S.optional(S.Unknown),
-          optionsAllowlist: S.optional(S.NullOr(__S(1504, __c47, 0))),
+          optionsAllowlist: S.optional(S.NullOr(__S(1506, __c47, 2))),
           connectConfigurations: S.optional(S.NullOr(__S(1184, __c37, 0))),
           dismissedToasts: S.optional(__S(917, __c28, 21)),
         }).pipe(T.Http({ method: "PATCH", uri: "/v9/projects/{idOrName}", code: 200 })),
@@ -36162,24 +36109,9 @@ function __c28(j: number): any {
     case 26:
       return S.suspend(() =>
         S.Struct({
-          aws: S.optional(__S(1483, __c46, 11)),
-          buildsEnabled: S.Boolean,
-          connectConfigurationId: S.String,
-          createdAt: S.Number,
-          dc: S.optional(S.String),
-          envId: S.Unknown,
-          passive: S.Boolean,
-          updatedAt: S.Number,
-        }),
-      ).annotate({ identifier: "UpdateProjectResponseConnectConfigurationsItem" });
-    case 27:
-      return S.Array(__S(922, __c28, 26));
-    case 28:
-      return S.suspend(() =>
-        S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -36194,44 +36126,44 @@ function __c28(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateProjectResponseDefaultResourceConfig" });
-    case 29:
+    case 27:
       return S.Array(S.Unknown);
-    case 30:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(925, __c28, 29),
+          environments: __S(923, __c28, 27),
           sources: __S(1408, __c44, 0),
         }),
       ).annotate({ identifier: "UpdateProjectResponseDeploymentPolicyDeploymentSourcesItem" });
+    case 29:
+      return S.Array(__S(924, __c28, 28));
+    case 30:
+      return S.Array(S.Unknown);
     case 31:
-      return S.Array(__S(926, __c28, 30));
+      return S.Array(S.Unknown);
   }
 }
 function __c29(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.Unknown);
-    case 1:
-      return S.Array(S.Unknown);
-    case 2:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(928, __c29, 0),
-          sources: __S(929, __c29, 1),
+          environments: __S(926, __c28, 30),
+          sources: __S(927, __c28, 31),
         }),
       ).annotate({ identifier: "UpdateProjectResponseDeploymentPolicyGitSourcesItem" });
-    case 3:
-      return S.Array(__S(930, __c29, 2));
-    case 4:
+    case 1:
+      return S.Array(__S(928, __c29, 0));
+    case 2:
       return S.suspend(() =>
         S.Struct({
-          deploymentSources: S.optional(S.NullOr(__S(927, __c28, 31))),
-          gitSources: S.optional(S.NullOr(__S(931, __c29, 3))),
+          deploymentSources: S.optional(S.NullOr(__S(925, __c28, 29))),
+          gitSources: S.optional(S.NullOr(__S(929, __c29, 1))),
         }),
       ).annotate({ identifier: "UpdateProjectResponseDeploymentPolicy" });
-    case 5:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
@@ -36240,9 +36172,9 @@ function __c29(j: number): any {
           value: S.NullOr(S.Unknown),
         }),
       ).annotate({ identifier: "UpdateProjectResponseDismissedToastsItem" });
-    case 6:
-      return S.Array(__S(933, __c29, 5));
-    case 7:
+    case 4:
+      return S.Array(__S(931, __c29, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
           comment: S.optional(S.String),
@@ -36269,11 +36201,11 @@ function __c29(j: number): any {
           vsmValue: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateProjectResponseEnvItem" });
-    case 8:
-      return S.Array(__S(935, __c29, 7));
-    case 9:
+    case 6:
+      return S.Array(__S(933, __c29, 5));
+    case 7:
       return S.Array(S.Unknown);
-    case 10:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -36314,16 +36246,16 @@ function __c29(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "UpdateProjectResponseLatestDeploymentsItem" });
-    case 11:
-      return S.Array(__S(938, __c29, 10));
-    case 12:
+    case 9:
+      return S.Array(__S(936, __c29, 8));
+    case 10:
       return S.Record(S.String, S.Unknown);
-    case 13:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -36338,7 +36270,7 @@ function __c29(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateProjectResponseResourceConfig" });
-    case 14:
+    case 12:
       return S.suspend(() =>
         S.Struct({
           createdAt: S.Number,
@@ -36348,20 +36280,20 @@ function __c29(j: number): any {
           username: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateProjectResponseRollbackDescription" });
-    case 15:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
           actionDuration: S.optional(S.NullOr(S.String)),
           bypassSystem: S.optional(S.NullOr(S.Boolean)),
           logHeaders: S.optional(S.Unknown),
-          rateLimit: S.optional(S.NullOr(__S(1515, __c47, 11))),
-          redirect: S.optional(S.NullOr(__S(1516, __c47, 12))),
+          rateLimit: S.optional(S.NullOr(__S(1517, __c47, 13))),
+          redirect: S.optional(S.NullOr(__S(1518, __c47, 14))),
         }),
       ).annotate({ identifier: "UpdateProjectResponseSecurityRulesetsValue" });
-    case 16:
-      return S.Record(S.String, __S(943, __c29, 15));
-    case 17:
+    case 14:
+      return S.Record(S.String, __S(941, __c29, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           attackModeActiveUntil: S.optional(S.NullOr(S.Number)),
@@ -36376,12 +36308,12 @@ function __c29(j: number): any {
           ja3Enabled: S.optional(S.Boolean),
           ja4Enabled: S.optional(S.Boolean),
           log_headers: S.optional(S.Unknown),
-          managedRules: S.optional(S.NullOr(__S(1514, __c47, 10))),
+          managedRules: S.optional(S.NullOr(__S(1516, __c47, 12))),
           pageIntegrityEnabled: S.optional(S.Boolean),
-          rulesets: S.optional(__S(944, __c29, 16)),
+          rulesets: S.optional(__S(942, __c29, 14)),
         }),
       ).annotate({ identifier: "UpdateProjectResponseSecurity" });
-    case 18:
+    case 16:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -36422,47 +36354,47 @@ function __c29(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "UpdateProjectResponseTargetsValue" });
-    case 19:
-      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(946, __c29, 18)));
-    case 20:
+    case 17:
+      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(944, __c29, 16)));
+    case 18:
       return S.suspend(() =>
         S.Struct({
           to: S.Unknown,
-          claims: __S(1525, __c47, 21),
+          claims: __S(1527, __c47, 23),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateProjectResponseTrustedSourcesOidcProvidersValueItem" });
+    case 19:
+      return S.Array(__S(946, __c29, 18));
+    case 20:
+      return S.Record(S.String, __S(947, __c29, 19));
     case 21:
-      return S.Array(__S(948, __c29, 20));
-    case 22:
-      return S.Record(S.String, __S(949, __c29, 21));
-    case 23:
       return S.suspend(() =>
         S.Struct({
           from: S.Unknown,
           to: S.Unknown,
         }),
       ).annotate({ identifier: "UpdateProjectResponseTrustedSourcesProjectsValueCustomAllowItem" });
-    case 24:
-      return S.Array(__S(951, __c29, 23));
-    case 25:
+    case 22:
+      return S.Array(__S(949, __c29, 21));
+    case 23:
       return S.suspend(() =>
         S.Struct({
-          customAllow: S.optional(__S(952, __c29, 24)),
+          customAllow: S.optional(__S(950, __c29, 22)),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateProjectResponseTrustedSourcesProjectsValue" });
-    case 26:
-      return S.Record(S.String, __S(953, __c29, 25));
-    case 27:
+    case 24:
+      return S.Record(S.String, __S(951, __c29, 23));
+    case 25:
       return S.suspend(() =>
         S.Struct({
           enableVercelCiSameRepository: S.optional(S.Boolean),
-          oidcProviders: S.optional(__S(950, __c29, 22)),
-          projects: S.optional(__S(954, __c29, 26)),
+          oidcProviders: S.optional(__S(948, __c29, 20)),
+          projects: S.optional(__S(952, __c29, 24)),
         }),
       ).annotate({ identifier: "UpdateProjectResponseTrustedSources" });
-    case 28:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String,
@@ -36480,89 +36412,89 @@ function __c29(j: number): any {
           concurrencyBucketName: S.optional(S.String),
           connectBuildsEnabled: S.optional(S.Boolean),
           connectConfigurationId: S.optional(S.NullOr(S.String)),
-          connectConfigurations: S.optional(S.NullOr(__S(923, __c28, 27))),
+          connectConfigurations: S.optional(S.NullOr(__S(1485, __c46, 13))),
           createdAt: S.optional(S.Number),
           creator: S.optional(S.Unknown),
-          crons: S.optional(__S(1486, __c46, 14)),
-          customEnvironments: S.optional(__S(1489, __c46, 17)),
+          crons: S.optional(__S(1488, __c46, 16)),
+          customEnvironments: S.optional(__S(1491, __c46, 19)),
           customerSupportCodeVisibility: S.optional(S.Boolean),
-          dataCache: S.optional(__S(1490, __c46, 18)),
-          defaultResourceConfig: __S(924, __c28, 28),
-          deploymentExpiration: __S(1492, __c46, 20),
-          deploymentPolicy: S.optional(S.NullOr(__S(932, __c29, 4))),
+          dataCache: S.optional(__S(1492, __c46, 20)),
+          defaultResourceConfig: __S(922, __c28, 26),
+          deploymentExpiration: __S(1494, __c46, 22),
+          deploymentPolicy: S.optional(S.NullOr(__S(930, __c29, 2))),
           devCommand: S.optional(S.NullOr(S.String)),
           directoryListing: S.Boolean,
-          dismissedToasts: S.optional(__S(934, __c29, 6)),
+          dismissedToasts: S.optional(__S(932, __c29, 4)),
           enableAffectedProjectsDeployments: S.optional(S.Boolean),
           enableExternalRewriteCaching: S.optional(S.Boolean),
           enablePreviewFeedback: S.optional(S.NullOr(S.Boolean)),
           enableProductionFeedback: S.optional(S.NullOr(S.Boolean)),
-          env: S.optional(__S(936, __c29, 8)),
+          env: S.optional(__S(934, __c29, 6)),
           expiration: S.optional(S.Unknown),
-          features: S.optional(__S(1493, __c46, 21)),
+          features: S.optional(__S(1495, __c46, 23)),
           framework: S.optional(S.NullOr(S.String)),
-          gitComments: S.optional(__S(1494, __c46, 22)),
+          gitComments: S.optional(__S(1496, __c46, 24)),
           gitForkProtection: S.optional(S.Boolean),
           gitLFS: S.optional(S.Boolean),
-          gitProviderOptions: S.optional(__S(1496, __c46, 24)),
+          gitProviderOptions: S.optional(__S(1498, __c46, 26)),
           hasActiveBranches: S.optional(S.Boolean),
           hasDeployments: S.optional(S.Boolean),
           id: S.String,
           installCommand: S.optional(S.NullOr(S.String)),
-          internalRoutes: S.optional(__S(937, __c29, 9)),
-          ipBuckets: S.optional(__S(1498, __c46, 26)),
-          jobs: S.optional(__S(1500, __c46, 28)),
-          lastAliasRequest: S.optional(S.NullOr(__S(1501, __c46, 29))),
+          internalRoutes: S.optional(__S(935, __c29, 7)),
+          ipBuckets: S.optional(__S(1500, __c46, 28)),
+          jobs: S.optional(__S(1502, __c46, 30)),
+          lastAliasRequest: S.optional(S.NullOr(__S(1503, __c46, 31))),
           lastRollbackTarget: S.optional(S.NullOr(S.Unknown)),
-          latestDeployments: S.optional(__S(939, __c29, 11)),
+          latestDeployments: S.optional(__S(937, __c29, 9)),
           link: S.optional(S.Unknown),
           live: S.optional(S.Boolean),
           microfrontends: S.optional(S.Unknown),
           name: S.String,
           nodeVersion: S.String,
           oidcTokenConfig: S.optional(__S(1473, __c46, 1)),
-          optionsAllowlist: S.optional(S.NullOr(__S(1504, __c47, 0))),
+          optionsAllowlist: S.optional(S.NullOr(__S(1506, __c47, 2))),
           outputDirectory: S.optional(S.NullOr(S.String)),
           passiveConnectConfigurationId: S.optional(S.NullOr(S.String)),
-          passport: S.optional(S.NullOr(__S(1505, __c47, 1))),
+          passport: S.optional(S.NullOr(__S(1507, __c47, 3))),
           passwordProtection: S.optional(S.NullOr(__S(1472, __c46, 0))),
           paused: S.optional(S.Boolean),
-          permissions: S.optional(__S(1506, __c47, 2)),
+          permissions: S.optional(__S(1508, __c47, 4)),
           productionDeploymentsFastLane: S.optional(S.Boolean),
           protectedSourcemaps: S.optional(S.Boolean),
-          protectionBypass: S.optional(__S(940, __c29, 12)),
-          protectionConfig: S.optional(__S(1508, __c47, 4)),
-          resourceConfig: __S(941, __c29, 13),
-          rollbackDescription: S.optional(__S(942, __c29, 14)),
-          rollingRelease: S.optional(S.NullOr(__S(1511, __c47, 7))),
+          protectionBypass: S.optional(__S(938, __c29, 10)),
+          protectionConfig: S.optional(__S(1510, __c47, 6)),
+          resourceConfig: __S(939, __c29, 11),
+          rollbackDescription: S.optional(__S(940, __c29, 12)),
+          rollingRelease: S.optional(S.NullOr(__S(1513, __c47, 9))),
           rootDirectory: S.optional(S.NullOr(S.String)),
-          sandbox: S.optional(__S(1512, __c47, 8)),
-          security: S.optional(__S(945, __c29, 17)),
+          sandbox: S.optional(__S(1514, __c47, 10)),
+          security: S.optional(__S(943, __c29, 15)),
           serverlessFunctionZeroConfigFailover: S.optional(S.Boolean),
-          services: S.optional(__S(1518, __c47, 14)),
+          services: S.optional(__S(1520, __c47, 16)),
           skewProtectionAllowedDomains: S.optional(__S(1216, __c38, 0)),
           skewProtectionBoundaryAt: S.optional(S.Number),
           skewProtectionMaxAge: S.optional(S.Number),
           skipGitConnectDuringLink: S.optional(S.Boolean),
           sourceFilesOutsideRootDirectory: S.optional(S.Boolean),
-          speedInsights: S.optional(__S(1519, __c47, 15)),
-          ssoProtection: S.optional(S.NullOr(__S(1520, __c47, 16))),
-          staticIps: S.optional(__S(1521, __c47, 17)),
-          targets: S.optional(__S(947, __c29, 19)),
+          speedInsights: S.optional(__S(1521, __c47, 17)),
+          ssoProtection: S.optional(S.NullOr(__S(1522, __c47, 18))),
+          staticIps: S.optional(__S(1523, __c47, 19)),
+          targets: S.optional(__S(945, __c29, 17)),
           tier: S.optional(S.String),
-          tracing: S.optional(__S(1524, __c47, 20)),
+          tracing: S.optional(__S(1526, __c47, 22)),
           transferCompletedAt: S.optional(S.Number),
           transferredFromAccountId: S.optional(S.String),
           transferStartedAt: S.optional(S.Number),
           transferToAccountId: S.optional(S.String),
           trustedIps: S.optional(S.NullOr(S.Unknown)),
-          trustedSources: S.optional(S.NullOr(__S(955, __c29, 27))),
+          trustedSources: S.optional(S.NullOr(__S(953, __c29, 25))),
           updatedAt: S.optional(S.Number),
-          usageStatus: S.optional(__S(1526, __c47, 22)),
+          usageStatus: S.optional(__S(1528, __c47, 24)),
           v0: S.optional(S.Boolean),
           v0Created: S.optional(S.Boolean),
-          vercelFlags: S.optional(__S(1527, __c47, 23)),
-          webAnalytics: S.optional(__S(1528, __c47, 24)),
+          vercelFlags: S.optional(__S(1529, __c47, 25)),
+          webAnalytics: S.optional(__S(1530, __c47, 26)),
         }),
       ).annotate({ identifier: "UpdateProjectResponse" });
   }
@@ -36723,24 +36655,9 @@ function __c33(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          aws: S.optional(__S(1483, __c46, 11)),
-          buildsEnabled: S.Boolean,
-          connectConfigurationId: S.String,
-          createdAt: S.Number,
-          dc: S.optional(S.String),
-          envId: S.Unknown,
-          passive: S.Boolean,
-          updatedAt: S.Number,
-        }),
-      ).annotate({ identifier: "UploadProjectAvatarResponseConnectConfigurationsItem" });
-    case 5:
-      return S.Array(__S(1060, __c33, 4));
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -36755,42 +36672,42 @@ function __c33(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseDefaultResourceConfig" });
-    case 7:
+    case 5:
       return S.Array(S.Unknown);
-    case 8:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(1063, __c33, 7),
+          environments: __S(1061, __c33, 5),
           sources: __S(1408, __c44, 0),
         }),
       ).annotate({
         identifier: "UploadProjectAvatarResponseDeploymentPolicyDeploymentSourcesItem",
       });
+    case 7:
+      return S.Array(__S(1062, __c33, 6));
+    case 8:
+      return S.Array(S.Unknown);
     case 9:
-      return S.Array(__S(1064, __c33, 8));
+      return S.Array(S.Unknown);
     case 10:
-      return S.Array(S.Unknown);
-    case 11:
-      return S.Array(S.Unknown);
-    case 12:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(1066, __c33, 10),
-          sources: __S(1067, __c33, 11),
+          environments: __S(1064, __c33, 8),
+          sources: __S(1065, __c33, 9),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseDeploymentPolicyGitSourcesItem" });
-    case 13:
-      return S.Array(__S(1068, __c33, 12));
-    case 14:
+    case 11:
+      return S.Array(__S(1066, __c33, 10));
+    case 12:
       return S.suspend(() =>
         S.Struct({
-          deploymentSources: S.optional(S.NullOr(__S(1065, __c33, 9))),
-          gitSources: S.optional(S.NullOr(__S(1069, __c33, 13))),
+          deploymentSources: S.optional(S.NullOr(__S(1063, __c33, 7))),
+          gitSources: S.optional(S.NullOr(__S(1067, __c33, 11))),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseDeploymentPolicy" });
-    case 15:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
@@ -36799,9 +36716,9 @@ function __c33(j: number): any {
           value: S.NullOr(S.Unknown),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseDismissedToastsItem" });
-    case 16:
-      return S.Array(__S(1071, __c33, 15));
-    case 17:
+    case 14:
+      return S.Array(__S(1069, __c33, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           comment: S.optional(S.String),
@@ -36828,11 +36745,11 @@ function __c33(j: number): any {
           vsmValue: S.optional(S.String),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseEnvItem" });
-    case 18:
-      return S.Array(__S(1073, __c33, 17));
-    case 19:
+    case 16:
+      return S.Array(__S(1071, __c33, 15));
+    case 17:
       return S.Array(S.Unknown);
-    case 20:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -36873,16 +36790,16 @@ function __c33(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseLatestDeploymentsItem" });
-    case 21:
-      return S.Array(__S(1076, __c33, 20));
-    case 22:
+    case 19:
+      return S.Array(__S(1074, __c33, 18));
+    case 20:
       return S.Record(S.String, S.Unknown);
-    case 23:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -36897,7 +36814,7 @@ function __c33(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseResourceConfig" });
-    case 24:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           createdAt: S.Number,
@@ -36907,20 +36824,20 @@ function __c33(j: number): any {
           username: S.optional(S.String),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseRollbackDescription" });
-    case 25:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
           actionDuration: S.optional(S.NullOr(S.String)),
           bypassSystem: S.optional(S.NullOr(S.Boolean)),
           logHeaders: S.optional(S.Unknown),
-          rateLimit: S.optional(S.NullOr(__S(1515, __c47, 11))),
-          redirect: S.optional(S.NullOr(__S(1516, __c47, 12))),
+          rateLimit: S.optional(S.NullOr(__S(1517, __c47, 13))),
+          redirect: S.optional(S.NullOr(__S(1518, __c47, 14))),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseSecurityRulesetsValue" });
-    case 26:
-      return S.Record(S.String, __S(1081, __c33, 25));
-    case 27:
+    case 24:
+      return S.Record(S.String, __S(1079, __c33, 23));
+    case 25:
       return S.suspend(() =>
         S.Struct({
           attackModeActiveUntil: S.optional(S.NullOr(S.Number)),
@@ -36935,12 +36852,12 @@ function __c33(j: number): any {
           ja3Enabled: S.optional(S.Boolean),
           ja4Enabled: S.optional(S.Boolean),
           log_headers: S.optional(S.Unknown),
-          managedRules: S.optional(S.NullOr(__S(1514, __c47, 10))),
+          managedRules: S.optional(S.NullOr(__S(1516, __c47, 12))),
           pageIntegrityEnabled: S.optional(S.Boolean),
-          rulesets: S.optional(__S(1082, __c33, 26)),
+          rulesets: S.optional(__S(1080, __c33, 24)),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseSecurity" });
-    case 28:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -36981,25 +36898,21 @@ function __c33(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseTargetsValue" });
-    case 29:
-      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(1084, __c33, 28)));
-    case 30:
+    case 27:
+      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(1082, __c33, 26)));
+    case 28:
       return S.suspend(() =>
         S.Struct({
           to: S.Unknown,
-          claims: __S(1525, __c47, 21),
+          claims: __S(1527, __c47, 23),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseTrustedSourcesOidcProvidersValueItem" });
+    case 29:
+      return S.Array(__S(1084, __c33, 28));
+    case 30:
+      return S.Record(S.String, __S(1085, __c33, 29));
     case 31:
-      return S.Array(__S(1086, __c33, 30));
-  }
-}
-function __c34(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, __S(1087, __c33, 31));
-    case 1:
       return S.suspend(() =>
         S.Struct({
           from: S.Unknown,
@@ -37008,26 +36921,30 @@ function __c34(j: number): any {
       ).annotate({
         identifier: "UploadProjectAvatarResponseTrustedSourcesProjectsValueCustomAllowItem",
       });
-    case 2:
-      return S.Array(__S(1089, __c34, 1));
-    case 3:
+  }
+}
+function __c34(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(1087, __c33, 31));
+    case 1:
       return S.suspend(() =>
         S.Struct({
-          customAllow: S.optional(__S(1090, __c34, 2)),
+          customAllow: S.optional(__S(1088, __c34, 0)),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseTrustedSourcesProjectsValue" });
-    case 4:
-      return S.Record(S.String, __S(1091, __c34, 3));
-    case 5:
+    case 2:
+      return S.Record(S.String, __S(1089, __c34, 1));
+    case 3:
       return S.suspend(() =>
         S.Struct({
           enableVercelCiSameRepository: S.optional(S.Boolean),
-          oidcProviders: S.optional(__S(1088, __c34, 0)),
-          projects: S.optional(__S(1092, __c34, 4)),
+          oidcProviders: S.optional(__S(1086, __c33, 30)),
+          projects: S.optional(__S(1090, __c34, 2)),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponseTrustedSources" });
-    case 6:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String,
@@ -37045,89 +36962,89 @@ function __c34(j: number): any {
           concurrencyBucketName: S.optional(S.String),
           connectBuildsEnabled: S.optional(S.Boolean),
           connectConfigurationId: S.optional(S.NullOr(S.String)),
-          connectConfigurations: S.optional(S.NullOr(__S(1061, __c33, 5))),
+          connectConfigurations: S.optional(S.NullOr(__S(1485, __c46, 13))),
           createdAt: S.optional(S.Number),
           creator: S.optional(S.Unknown),
-          crons: S.optional(__S(1486, __c46, 14)),
-          customEnvironments: S.optional(__S(1489, __c46, 17)),
+          crons: S.optional(__S(1488, __c46, 16)),
+          customEnvironments: S.optional(__S(1491, __c46, 19)),
           customerSupportCodeVisibility: S.optional(S.Boolean),
-          dataCache: S.optional(__S(1490, __c46, 18)),
-          defaultResourceConfig: __S(1062, __c33, 6),
-          deploymentExpiration: __S(1492, __c46, 20),
-          deploymentPolicy: S.optional(S.NullOr(__S(1070, __c33, 14))),
+          dataCache: S.optional(__S(1492, __c46, 20)),
+          defaultResourceConfig: __S(1060, __c33, 4),
+          deploymentExpiration: __S(1494, __c46, 22),
+          deploymentPolicy: S.optional(S.NullOr(__S(1068, __c33, 12))),
           devCommand: S.optional(S.NullOr(S.String)),
           directoryListing: S.Boolean,
-          dismissedToasts: S.optional(__S(1072, __c33, 16)),
+          dismissedToasts: S.optional(__S(1070, __c33, 14)),
           enableAffectedProjectsDeployments: S.optional(S.Boolean),
           enableExternalRewriteCaching: S.optional(S.Boolean),
           enablePreviewFeedback: S.optional(S.NullOr(S.Boolean)),
           enableProductionFeedback: S.optional(S.NullOr(S.Boolean)),
-          env: S.optional(__S(1074, __c33, 18)),
+          env: S.optional(__S(1072, __c33, 16)),
           expiration: S.optional(S.Unknown),
-          features: S.optional(__S(1493, __c46, 21)),
+          features: S.optional(__S(1495, __c46, 23)),
           framework: S.optional(S.NullOr(S.String)),
-          gitComments: S.optional(__S(1494, __c46, 22)),
+          gitComments: S.optional(__S(1496, __c46, 24)),
           gitForkProtection: S.optional(S.Boolean),
           gitLFS: S.optional(S.Boolean),
-          gitProviderOptions: S.optional(__S(1496, __c46, 24)),
+          gitProviderOptions: S.optional(__S(1498, __c46, 26)),
           hasActiveBranches: S.optional(S.Boolean),
           hasDeployments: S.optional(S.Boolean),
           id: S.String,
           installCommand: S.optional(S.NullOr(S.String)),
-          internalRoutes: S.optional(__S(1075, __c33, 19)),
-          ipBuckets: S.optional(__S(1498, __c46, 26)),
-          jobs: S.optional(__S(1500, __c46, 28)),
-          lastAliasRequest: S.optional(S.NullOr(__S(1501, __c46, 29))),
+          internalRoutes: S.optional(__S(1073, __c33, 17)),
+          ipBuckets: S.optional(__S(1500, __c46, 28)),
+          jobs: S.optional(__S(1502, __c46, 30)),
+          lastAliasRequest: S.optional(S.NullOr(__S(1503, __c46, 31))),
           lastRollbackTarget: S.optional(S.NullOr(S.Unknown)),
-          latestDeployments: S.optional(__S(1077, __c33, 21)),
+          latestDeployments: S.optional(__S(1075, __c33, 19)),
           link: S.optional(S.Unknown),
           live: S.optional(S.Boolean),
           microfrontends: S.optional(S.Unknown),
           name: S.String,
           nodeVersion: S.String,
           oidcTokenConfig: S.optional(__S(1473, __c46, 1)),
-          optionsAllowlist: S.optional(S.NullOr(__S(1504, __c47, 0))),
+          optionsAllowlist: S.optional(S.NullOr(__S(1506, __c47, 2))),
           outputDirectory: S.optional(S.NullOr(S.String)),
           passiveConnectConfigurationId: S.optional(S.NullOr(S.String)),
-          passport: S.optional(S.NullOr(__S(1505, __c47, 1))),
+          passport: S.optional(S.NullOr(__S(1507, __c47, 3))),
           passwordProtection: S.optional(S.NullOr(__S(1472, __c46, 0))),
           paused: S.optional(S.Boolean),
-          permissions: S.optional(__S(1506, __c47, 2)),
+          permissions: S.optional(__S(1508, __c47, 4)),
           productionDeploymentsFastLane: S.optional(S.Boolean),
           protectedSourcemaps: S.optional(S.Boolean),
-          protectionBypass: S.optional(__S(1078, __c33, 22)),
-          protectionConfig: S.optional(__S(1508, __c47, 4)),
-          resourceConfig: __S(1079, __c33, 23),
-          rollbackDescription: S.optional(__S(1080, __c33, 24)),
-          rollingRelease: S.optional(S.NullOr(__S(1511, __c47, 7))),
+          protectionBypass: S.optional(__S(1076, __c33, 20)),
+          protectionConfig: S.optional(__S(1510, __c47, 6)),
+          resourceConfig: __S(1077, __c33, 21),
+          rollbackDescription: S.optional(__S(1078, __c33, 22)),
+          rollingRelease: S.optional(S.NullOr(__S(1513, __c47, 9))),
           rootDirectory: S.optional(S.NullOr(S.String)),
-          sandbox: S.optional(__S(1512, __c47, 8)),
-          security: S.optional(__S(1083, __c33, 27)),
+          sandbox: S.optional(__S(1514, __c47, 10)),
+          security: S.optional(__S(1081, __c33, 25)),
           serverlessFunctionZeroConfigFailover: S.optional(S.Boolean),
-          services: S.optional(__S(1518, __c47, 14)),
+          services: S.optional(__S(1520, __c47, 16)),
           skewProtectionAllowedDomains: S.optional(__S(1216, __c38, 0)),
           skewProtectionBoundaryAt: S.optional(S.Number),
           skewProtectionMaxAge: S.optional(S.Number),
           skipGitConnectDuringLink: S.optional(S.Boolean),
           sourceFilesOutsideRootDirectory: S.optional(S.Boolean),
-          speedInsights: S.optional(__S(1519, __c47, 15)),
-          ssoProtection: S.optional(S.NullOr(__S(1520, __c47, 16))),
-          staticIps: S.optional(__S(1521, __c47, 17)),
-          targets: S.optional(__S(1085, __c33, 29)),
+          speedInsights: S.optional(__S(1521, __c47, 17)),
+          ssoProtection: S.optional(S.NullOr(__S(1522, __c47, 18))),
+          staticIps: S.optional(__S(1523, __c47, 19)),
+          targets: S.optional(__S(1083, __c33, 27)),
           tier: S.optional(S.String),
-          tracing: S.optional(__S(1524, __c47, 20)),
+          tracing: S.optional(__S(1526, __c47, 22)),
           transferCompletedAt: S.optional(S.Number),
           transferredFromAccountId: S.optional(S.String),
           transferStartedAt: S.optional(S.Number),
           transferToAccountId: S.optional(S.String),
           trustedIps: S.optional(S.NullOr(S.Unknown)),
-          trustedSources: S.optional(S.NullOr(__S(1093, __c34, 5))),
+          trustedSources: S.optional(S.NullOr(__S(1091, __c34, 3))),
           updatedAt: S.optional(S.Number),
-          usageStatus: S.optional(__S(1526, __c47, 22)),
+          usageStatus: S.optional(__S(1528, __c47, 24)),
           v0: S.optional(S.Boolean),
           v0Created: S.optional(S.Boolean),
-          vercelFlags: S.optional(__S(1527, __c47, 23)),
-          webAnalytics: S.optional(__S(1528, __c47, 24)),
+          vercelFlags: S.optional(__S(1529, __c47, 25)),
+          webAnalytics: S.optional(__S(1530, __c47, 26)),
         }),
       ).annotate({ identifier: "UploadProjectAvatarResponse" });
   }
@@ -37446,24 +37363,9 @@ function __c42(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          aws: S.optional(__S(1483, __c46, 11)),
-          buildsEnabled: S.Boolean,
-          connectConfigurationId: S.String,
-          createdAt: S.Number,
-          dc: S.optional(S.String),
-          envId: S.Unknown,
-          passive: S.Boolean,
-          updatedAt: S.Number,
-        }),
-      ).annotate({ identifier: "CreateProjectResponseConnectConfigurationsItem" });
-    case 10:
-      return S.Array(__S(1353, __c42, 9));
-    case 11:
-      return S.suspend(() =>
-        S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -37478,40 +37380,40 @@ function __c42(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateProjectResponseDefaultResourceConfig" });
-    case 12:
+    case 10:
       return S.Array(S.Unknown);
-    case 13:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(1356, __c42, 12),
+          environments: __S(1354, __c42, 10),
           sources: __S(1408, __c44, 0),
         }),
       ).annotate({ identifier: "CreateProjectResponseDeploymentPolicyDeploymentSourcesItem" });
+    case 12:
+      return S.Array(__S(1355, __c42, 11));
+    case 13:
+      return S.Array(S.Unknown);
     case 14:
-      return S.Array(__S(1357, __c42, 13));
+      return S.Array(S.Unknown);
     case 15:
-      return S.Array(S.Unknown);
-    case 16:
-      return S.Array(S.Unknown);
-    case 17:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
-          environments: __S(1359, __c42, 15),
-          sources: __S(1360, __c42, 16),
+          environments: __S(1357, __c42, 13),
+          sources: __S(1358, __c42, 14),
         }),
       ).annotate({ identifier: "CreateProjectResponseDeploymentPolicyGitSourcesItem" });
-    case 18:
-      return S.Array(__S(1361, __c42, 17));
-    case 19:
+    case 16:
+      return S.Array(__S(1359, __c42, 15));
+    case 17:
       return S.suspend(() =>
         S.Struct({
-          deploymentSources: S.optional(S.NullOr(__S(1358, __c42, 14))),
-          gitSources: S.optional(S.NullOr(__S(1362, __c42, 18))),
+          deploymentSources: S.optional(S.NullOr(__S(1356, __c42, 12))),
+          gitSources: S.optional(S.NullOr(__S(1360, __c42, 16))),
         }),
       ).annotate({ identifier: "CreateProjectResponseDeploymentPolicy" });
-    case 20:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
@@ -37520,9 +37422,9 @@ function __c42(j: number): any {
           value: S.NullOr(S.Unknown),
         }),
       ).annotate({ identifier: "CreateProjectResponseDismissedToastsItem" });
-    case 21:
-      return S.Array(__S(1364, __c42, 20));
-    case 22:
+    case 19:
+      return S.Array(__S(1362, __c42, 18));
+    case 20:
       return S.suspend(() =>
         S.Struct({
           comment: S.optional(S.String),
@@ -37549,11 +37451,11 @@ function __c42(j: number): any {
           vsmValue: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateProjectResponseEnvItem" });
-    case 23:
-      return S.Array(__S(1366, __c42, 22));
-    case 24:
+    case 21:
+      return S.Array(__S(1364, __c42, 20));
+    case 22:
       return S.Array(S.Unknown);
-    case 25:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -37594,16 +37496,16 @@ function __c42(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CreateProjectResponseLatestDeploymentsItem" });
-    case 26:
-      return S.Array(__S(1369, __c42, 25));
-    case 27:
+    case 24:
+      return S.Array(__S(1367, __c42, 23));
+    case 25:
       return S.Record(S.String, S.Unknown);
-    case 28:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           buildMachineElasticLastUpdated: S.optional(S.Number),
           buildMachineElasticReason: S.optional(S.String),
-          buildMachineElasticTransition: S.optional(__S(1491, __c46, 19)),
+          buildMachineElasticTransition: S.optional(__S(1493, __c46, 21)),
           buildMachineSelection: S.optional(S.String),
           buildQueue: S.optional(__S(1474, __c46, 2)),
           elasticBuildMachine: S.optional(S.Unknown),
@@ -37618,7 +37520,7 @@ function __c42(j: number): any {
           buildMachineType: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateProjectResponseResourceConfig" });
-    case 29:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           createdAt: S.Number,
@@ -37628,24 +37530,20 @@ function __c42(j: number): any {
           username: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateProjectResponseRollbackDescription" });
-    case 30:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           action: S.String,
           actionDuration: S.optional(S.NullOr(S.String)),
           bypassSystem: S.optional(S.NullOr(S.Boolean)),
           logHeaders: S.optional(S.Unknown),
-          rateLimit: S.optional(S.NullOr(__S(1515, __c47, 11))),
-          redirect: S.optional(S.NullOr(__S(1516, __c47, 12))),
+          rateLimit: S.optional(S.NullOr(__S(1517, __c47, 13))),
+          redirect: S.optional(S.NullOr(__S(1518, __c47, 14))),
         }),
       ).annotate({ identifier: "CreateProjectResponseSecurityRulesetsValue" });
-    case 31:
-      return S.Record(S.String, __S(1374, __c42, 30));
-  }
-}
-function __c43(j: number): any {
-  switch (j) {
-    case 0:
+    case 29:
+      return S.Record(S.String, __S(1372, __c42, 28));
+    case 30:
       return S.suspend(() =>
         S.Struct({
           attackModeActiveUntil: S.optional(S.NullOr(S.Number)),
@@ -37660,12 +37558,12 @@ function __c43(j: number): any {
           ja3Enabled: S.optional(S.Boolean),
           ja4Enabled: S.optional(S.Boolean),
           log_headers: S.optional(S.Unknown),
-          managedRules: S.optional(S.NullOr(__S(1514, __c47, 10))),
+          managedRules: S.optional(S.NullOr(__S(1516, __c47, 12))),
           pageIntegrityEnabled: S.optional(S.Boolean),
-          rulesets: S.optional(__S(1375, __c42, 31)),
+          rulesets: S.optional(__S(1373, __c42, 29)),
         }),
       ).annotate({ identifier: "CreateProjectResponseSecurity" });
-    case 1:
+    case 31:
       return S.suspend(() =>
         S.Struct({
           alias: S.optional(__S(1216, __c38, 0)),
@@ -37706,47 +37604,51 @@ function __c43(j: number): any {
           withCache: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CreateProjectResponseTargetsValue" });
-    case 2:
-      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(1377, __c43, 1)));
-    case 3:
+  }
+}
+function __c43(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, /*@__PURE__*/ S.NullOr(__S(1375, __c42, 31)));
+    case 1:
       return S.suspend(() =>
         S.Struct({
           to: S.Unknown,
-          claims: __S(1525, __c47, 21),
+          claims: __S(1527, __c47, 23),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateProjectResponseTrustedSourcesOidcProvidersValueItem" });
+    case 2:
+      return S.Array(__S(1377, __c43, 1));
+    case 3:
+      return S.Record(S.String, __S(1378, __c43, 2));
     case 4:
-      return S.Array(__S(1379, __c43, 3));
-    case 5:
-      return S.Record(S.String, __S(1380, __c43, 4));
-    case 6:
       return S.suspend(() =>
         S.Struct({
           from: S.Unknown,
           to: S.Unknown,
         }),
       ).annotate({ identifier: "CreateProjectResponseTrustedSourcesProjectsValueCustomAllowItem" });
-    case 7:
-      return S.Array(__S(1382, __c43, 6));
-    case 8:
+    case 5:
+      return S.Array(__S(1380, __c43, 4));
+    case 6:
       return S.suspend(() =>
         S.Struct({
-          customAllow: S.optional(__S(1383, __c43, 7)),
+          customAllow: S.optional(__S(1381, __c43, 5)),
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateProjectResponseTrustedSourcesProjectsValue" });
-    case 9:
-      return S.Record(S.String, __S(1384, __c43, 8));
-    case 10:
+    case 7:
+      return S.Record(S.String, __S(1382, __c43, 6));
+    case 8:
       return S.suspend(() =>
         S.Struct({
           enableVercelCiSameRepository: S.optional(S.Boolean),
-          oidcProviders: S.optional(__S(1381, __c43, 5)),
-          projects: S.optional(__S(1385, __c43, 9)),
+          oidcProviders: S.optional(__S(1379, __c43, 3)),
+          projects: S.optional(__S(1383, __c43, 7)),
         }),
       ).annotate({ identifier: "CreateProjectResponseTrustedSources" });
-    case 11:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           accountId: S.String,
@@ -37764,89 +37666,89 @@ function __c43(j: number): any {
           concurrencyBucketName: S.optional(S.String),
           connectBuildsEnabled: S.optional(S.Boolean),
           connectConfigurationId: S.optional(S.NullOr(S.String)),
-          connectConfigurations: S.optional(S.NullOr(__S(1354, __c42, 10))),
+          connectConfigurations: S.optional(S.NullOr(__S(1485, __c46, 13))),
           createdAt: S.optional(S.Number),
           creator: S.optional(S.Unknown),
-          crons: S.optional(__S(1486, __c46, 14)),
-          customEnvironments: S.optional(__S(1489, __c46, 17)),
+          crons: S.optional(__S(1488, __c46, 16)),
+          customEnvironments: S.optional(__S(1491, __c46, 19)),
           customerSupportCodeVisibility: S.optional(S.Boolean),
-          dataCache: S.optional(__S(1490, __c46, 18)),
-          defaultResourceConfig: __S(1355, __c42, 11),
-          deploymentExpiration: __S(1492, __c46, 20),
-          deploymentPolicy: S.optional(S.NullOr(__S(1363, __c42, 19))),
+          dataCache: S.optional(__S(1492, __c46, 20)),
+          defaultResourceConfig: __S(1353, __c42, 9),
+          deploymentExpiration: __S(1494, __c46, 22),
+          deploymentPolicy: S.optional(S.NullOr(__S(1361, __c42, 17))),
           devCommand: S.optional(S.NullOr(S.String)),
           directoryListing: S.Boolean,
-          dismissedToasts: S.optional(__S(1365, __c42, 21)),
+          dismissedToasts: S.optional(__S(1363, __c42, 19)),
           enableAffectedProjectsDeployments: S.optional(S.Boolean),
           enableExternalRewriteCaching: S.optional(S.Boolean),
           enablePreviewFeedback: S.optional(S.NullOr(S.Boolean)),
           enableProductionFeedback: S.optional(S.NullOr(S.Boolean)),
-          env: S.optional(__S(1367, __c42, 23)),
+          env: S.optional(__S(1365, __c42, 21)),
           expiration: S.optional(S.Unknown),
-          features: S.optional(__S(1493, __c46, 21)),
+          features: S.optional(__S(1495, __c46, 23)),
           framework: S.optional(S.NullOr(S.String)),
-          gitComments: S.optional(__S(1494, __c46, 22)),
+          gitComments: S.optional(__S(1496, __c46, 24)),
           gitForkProtection: S.optional(S.Boolean),
           gitLFS: S.optional(S.Boolean),
-          gitProviderOptions: S.optional(__S(1496, __c46, 24)),
+          gitProviderOptions: S.optional(__S(1498, __c46, 26)),
           hasActiveBranches: S.optional(S.Boolean),
           hasDeployments: S.optional(S.Boolean),
           id: S.String,
           installCommand: S.optional(S.NullOr(S.String)),
-          internalRoutes: S.optional(__S(1368, __c42, 24)),
-          ipBuckets: S.optional(__S(1498, __c46, 26)),
-          jobs: S.optional(__S(1500, __c46, 28)),
-          lastAliasRequest: S.optional(S.NullOr(__S(1501, __c46, 29))),
+          internalRoutes: S.optional(__S(1366, __c42, 22)),
+          ipBuckets: S.optional(__S(1500, __c46, 28)),
+          jobs: S.optional(__S(1502, __c46, 30)),
+          lastAliasRequest: S.optional(S.NullOr(__S(1503, __c46, 31))),
           lastRollbackTarget: S.optional(S.NullOr(S.Unknown)),
-          latestDeployments: S.optional(__S(1370, __c42, 26)),
+          latestDeployments: S.optional(__S(1368, __c42, 24)),
           link: S.optional(S.Unknown),
           live: S.optional(S.Boolean),
           microfrontends: S.optional(S.Unknown),
           name: S.String,
           nodeVersion: S.String,
           oidcTokenConfig: S.optional(__S(1473, __c46, 1)),
-          optionsAllowlist: S.optional(S.NullOr(__S(1504, __c47, 0))),
+          optionsAllowlist: S.optional(S.NullOr(__S(1506, __c47, 2))),
           outputDirectory: S.optional(S.NullOr(S.String)),
           passiveConnectConfigurationId: S.optional(S.NullOr(S.String)),
-          passport: S.optional(S.NullOr(__S(1505, __c47, 1))),
+          passport: S.optional(S.NullOr(__S(1507, __c47, 3))),
           passwordProtection: S.optional(S.NullOr(__S(1472, __c46, 0))),
           paused: S.optional(S.Boolean),
-          permissions: S.optional(__S(1506, __c47, 2)),
+          permissions: S.optional(__S(1508, __c47, 4)),
           productionDeploymentsFastLane: S.optional(S.Boolean),
           protectedSourcemaps: S.optional(S.Boolean),
-          protectionBypass: S.optional(__S(1371, __c42, 27)),
-          protectionConfig: S.optional(__S(1508, __c47, 4)),
-          resourceConfig: __S(1372, __c42, 28),
-          rollbackDescription: S.optional(__S(1373, __c42, 29)),
-          rollingRelease: S.optional(S.NullOr(__S(1511, __c47, 7))),
+          protectionBypass: S.optional(__S(1369, __c42, 25)),
+          protectionConfig: S.optional(__S(1510, __c47, 6)),
+          resourceConfig: __S(1370, __c42, 26),
+          rollbackDescription: S.optional(__S(1371, __c42, 27)),
+          rollingRelease: S.optional(S.NullOr(__S(1513, __c47, 9))),
           rootDirectory: S.optional(S.NullOr(S.String)),
-          sandbox: S.optional(__S(1512, __c47, 8)),
-          security: S.optional(__S(1376, __c43, 0)),
+          sandbox: S.optional(__S(1514, __c47, 10)),
+          security: S.optional(__S(1374, __c42, 30)),
           serverlessFunctionZeroConfigFailover: S.optional(S.Boolean),
-          services: S.optional(__S(1518, __c47, 14)),
+          services: S.optional(__S(1520, __c47, 16)),
           skewProtectionAllowedDomains: S.optional(__S(1216, __c38, 0)),
           skewProtectionBoundaryAt: S.optional(S.Number),
           skewProtectionMaxAge: S.optional(S.Number),
           skipGitConnectDuringLink: S.optional(S.Boolean),
           sourceFilesOutsideRootDirectory: S.optional(S.Boolean),
-          speedInsights: S.optional(__S(1519, __c47, 15)),
-          ssoProtection: S.optional(S.NullOr(__S(1520, __c47, 16))),
-          staticIps: S.optional(__S(1521, __c47, 17)),
-          targets: S.optional(__S(1378, __c43, 2)),
+          speedInsights: S.optional(__S(1521, __c47, 17)),
+          ssoProtection: S.optional(S.NullOr(__S(1522, __c47, 18))),
+          staticIps: S.optional(__S(1523, __c47, 19)),
+          targets: S.optional(__S(1376, __c43, 0)),
           tier: S.optional(S.String),
-          tracing: S.optional(__S(1524, __c47, 20)),
+          tracing: S.optional(__S(1526, __c47, 22)),
           transferCompletedAt: S.optional(S.Number),
           transferredFromAccountId: S.optional(S.String),
           transferStartedAt: S.optional(S.Number),
           transferToAccountId: S.optional(S.String),
           trustedIps: S.optional(S.NullOr(S.Unknown)),
-          trustedSources: S.optional(S.NullOr(__S(1386, __c43, 10))),
+          trustedSources: S.optional(S.NullOr(__S(1384, __c43, 8))),
           updatedAt: S.optional(S.Number),
-          usageStatus: S.optional(__S(1526, __c47, 22)),
+          usageStatus: S.optional(__S(1528, __c47, 24)),
           v0: S.optional(S.Boolean),
           v0Created: S.optional(S.Boolean),
-          vercelFlags: S.optional(__S(1527, __c47, 23)),
-          webAnalytics: S.optional(__S(1528, __c47, 24)),
+          vercelFlags: S.optional(__S(1529, __c47, 25)),
+          webAnalytics: S.optional(__S(1530, __c47, 26)),
         }),
       ).annotate({ identifier: "CreateProjectResponse" });
   }
@@ -37971,6 +37873,21 @@ function __c46(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
+          aws: S.optional(__S(1483, __c46, 11)),
+          buildsEnabled: S.Boolean,
+          connectConfigurationId: S.String,
+          createdAt: S.Number,
+          dc: S.optional(S.String),
+          envId: S.String,
+          passive: S.Boolean,
+          updatedAt: S.Number,
+        }),
+      ).annotate({ identifier: "CreateProjectResponseConnectConfigurationsItem" });
+    case 13:
+      return S.Array(__S(1484, __c46, 12));
+    case 14:
+      return S.suspend(() =>
+        S.Struct({
           description: S.optional(S.String),
           host: S.String,
           hostInferred: S.optional(S.Boolean),
@@ -37979,37 +37896,37 @@ function __c46(j: number): any {
           source: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateProjectResponseCronsDefinitionsItem" });
-    case 13:
-      return S.Array(__S(1484, __c46, 12));
-    case 14:
+    case 15:
+      return S.Array(__S(1486, __c46, 14));
+    case 16:
       return S.suspend(() =>
         S.Struct({
-          definitions: __S(1485, __c46, 13),
+          definitions: __S(1487, __c46, 15),
           deploymentId: S.NullOr(S.String),
           disabledAt: S.NullOr(S.Number),
           enabledAt: S.Number,
           updatedAt: S.Number,
         }),
       ).annotate({ identifier: "CreateProjectResponseCrons" });
-    case 15:
+    case 17:
       return S.Array(__S(1282, __c40, 2));
-    case 16:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           branchMatcher: S.optional(__S(1476, __c46, 4)),
           createdAt: S.Number,
           currentDeploymentAliases: S.optional(__S(1216, __c38, 0)),
           description: S.optional(S.String),
-          domains: S.optional(__S(1487, __c46, 15)),
+          domains: S.optional(__S(1489, __c46, 17)),
           id: S.String,
           slug: S.String,
           type: S.String,
           updatedAt: S.Number,
         }),
       ).annotate({ identifier: "CreateProjectResponseCustomEnvironmentsItem" });
-    case 17:
-      return S.Array(__S(1488, __c46, 16));
-    case 18:
+    case 19:
+      return S.Array(__S(1490, __c46, 18));
+    case 20:
       return S.suspend(() =>
         S.Struct({
           storageSizeBytes: S.optional(S.NullOr(S.Number)),
@@ -38017,7 +37934,7 @@ function __c46(j: number): any {
           userDisabled: S.Boolean,
         }),
       ).annotate({ identifier: "CreateProjectResponseDataCache" });
-    case 19:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           algorithmVersion: S.String,
@@ -38027,7 +37944,7 @@ function __c46(j: number): any {
       ).annotate({
         identifier: "CreateProjectResponseDefaultResourceConfigBuildMachineElasticTransition",
       });
-    case 20:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           deploymentsToKeep: S.optional(S.Number),
@@ -38037,20 +37954,20 @@ function __c46(j: number): any {
           expirationDaysProduction: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CreateProjectResponseDeploymentExpiration" });
-    case 21:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           webAnalytics: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CreateProjectResponseFeatures" });
-    case 22:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           onCommit: S.Boolean,
           onPullRequest: S.Boolean,
         }),
       ).annotate({ identifier: "CreateProjectResponseGitComments" });
-    case 23:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           enabled: S.Boolean,
@@ -38059,17 +37976,17 @@ function __c46(j: number): any {
       ).annotate({
         identifier: "CreateProjectResponseGitProviderOptionsConsolidatedGitCommitStatus",
       });
-    case 24:
+    case 26:
       return S.suspend(() =>
         S.Struct({
-          consolidatedGitCommitStatus: S.optional(__S(1495, __c46, 23)),
+          consolidatedGitCommitStatus: S.optional(__S(1497, __c46, 25)),
           createDeployments: S.String,
           disableRepositoryDispatchEvents: S.optional(S.Boolean),
           gitCommitStatus: S.optional(S.Boolean),
           requireVerifiedCommits: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CreateProjectResponseGitProviderOptions" });
-    case 25:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           bucket: S.String,
@@ -38077,27 +37994,27 @@ function __c46(j: number): any {
           supportUntil: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CreateProjectResponseIpBucketsItem" });
-    case 26:
-      return S.Array(__S(1497, __c46, 25));
-    case 27:
+    case 28:
+      return S.Array(__S(1499, __c46, 27));
+    case 29:
       return S.suspend(() =>
         S.Struct({
           targets: __S(1216, __c38, 0),
         }),
       ).annotate({ identifier: "CreateProjectResponseJobsFlagDefinitionsPresent" });
-    case 28:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           flag_definitions_present: S.optional(
-            __S(1499, __c46, 27).pipe(T.Body("flag-definitions-present")),
+            __S(1501, __c46, 29).pipe(T.Body("flag-definitions-present")),
           ),
-          health_check: S.optional(__S(1499, __c46, 27).pipe(T.Body("health-check"))),
-          lint: S.optional(__S(1499, __c46, 27)),
-          mfe_config_present: S.optional(__S(1499, __c46, 27).pipe(T.Body("mfe-config-present"))),
-          typecheck: S.optional(__S(1499, __c46, 27)),
+          health_check: S.optional(__S(1501, __c46, 29).pipe(T.Body("health-check"))),
+          lint: S.optional(__S(1501, __c46, 29)),
+          mfe_config_present: S.optional(__S(1501, __c46, 29).pipe(T.Body("mfe-config-present"))),
+          typecheck: S.optional(__S(1501, __c46, 29)),
         }),
       ).annotate({ identifier: "CreateProjectResponseJobs" });
-    case 29:
+    case 31:
       return S.suspend(() =>
         S.Struct({
           fromDeploymentId: S.NullOr(S.String),
@@ -38108,14 +38025,6 @@ function __c46(j: number): any {
           type: S.String,
         }),
       ).annotate({ identifier: "CreateProjectResponseLastAliasRequest" });
-    case 30:
-      return S.suspend(() =>
-        S.Struct({
-          value: S.String,
-        }),
-      ).annotate({ identifier: "CreateProjectResponseOptionsAllowlistPathsItem" });
-    case 31:
-      return S.Array(__S(1502, __c46, 30));
   }
 }
 function __c47(j: number): any {
@@ -38123,17 +38032,25 @@ function __c47(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paths: __S(1503, __c46, 31),
+          value: S.String,
+        }),
+      ).annotate({ identifier: "CreateProjectResponseOptionsAllowlistPathsItem" });
+    case 1:
+      return S.Array(__S(1504, __c47, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          paths: __S(1505, __c47, 1),
         }),
       ).annotate({ identifier: "CreateProjectResponseOptionsAllowlist" });
-    case 1:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           connectorId: S.String,
           deploymentType: S.String,
         }),
       ).annotate({ identifier: "CreateProjectResponsePassport" });
-    case 2:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           accessGroup: S.optional(__S(1408, __c44, 0)),
@@ -38446,19 +38363,19 @@ function __c47(j: number): any {
           workflowRunData: S.optional(__S(1408, __c44, 0)),
         }),
       ).annotate({ identifier: "CreateProjectResponsePermissions" });
-    case 3:
+    case 5:
       return S.suspend(() =>
         S.Struct({
           inheritDeploymentProtection: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CreateProjectResponseProtectionConfigSandboxUrls" });
-    case 4:
+    case 6:
       return S.suspend(() =>
         S.Struct({
-          sandboxUrls: S.optional(__S(1507, __c47, 3)),
+          sandboxUrls: S.optional(__S(1509, __c47, 5)),
         }),
       ).annotate({ identifier: "CreateProjectResponseProtectionConfig" });
-    case 5:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           duration: S.optional(S.Number),
@@ -38467,41 +38384,41 @@ function __c47(j: number): any {
           targetPercentage: S.Number,
         }),
       ).annotate({ identifier: "CreateProjectResponseRollingReleaseStagesItem" });
-    case 6:
-      return S.Array(__S(1509, __c47, 5));
-    case 7:
+    case 8:
+      return S.Array(__S(1511, __c47, 7));
+    case 9:
       return S.suspend(() =>
         S.Struct({
           canaryResponseHeader: S.optional(S.Boolean),
-          stages: S.optional(S.NullOr(__S(1510, __c47, 6))),
+          stages: S.optional(S.NullOr(__S(1512, __c47, 8))),
           target: S.String,
         }),
       ).annotate({ identifier: "CreateProjectResponseRollingRelease" });
-    case 8:
+    case 10:
       return S.suspend(() =>
         S.Struct({
           failoverRegions: S.optional(__S(1408, __c44, 0)),
           region: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateProjectResponseSandbox" });
-    case 9:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           action: S.optional(S.String),
           active: S.Boolean,
         }),
       ).annotate({ identifier: "CreateProjectResponseSecurityManagedRulesAiBots" });
-    case 10:
+    case 12:
       return S.suspend(() =>
         S.Struct({
-          ai_bots: __S(1513, __c47, 9),
-          bot_filter: __S(1513, __c47, 9),
-          owasp: __S(1513, __c47, 9),
-          traffic_sources: __S(1513, __c47, 9),
-          vercel_ruleset: __S(1513, __c47, 9),
+          ai_bots: __S(1515, __c47, 11),
+          bot_filter: __S(1515, __c47, 11),
+          owasp: __S(1515, __c47, 11),
+          traffic_sources: __S(1515, __c47, 11),
+          vercel_ruleset: __S(1515, __c47, 11),
         }),
       ).annotate({ identifier: "CreateProjectResponseSecurityManagedRules" });
-    case 11:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           action: S.optional(S.NullOr(S.String)),
@@ -38511,14 +38428,14 @@ function __c47(j: number): any {
           window: S.Number,
         }),
       ).annotate({ identifier: "CreateProjectResponseSecurityRulesetsValueRateLimit" });
-    case 12:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           location: S.String,
           permanent: S.Boolean,
         }),
       ).annotate({ identifier: "CreateProjectResponseSecurityRulesetsValueRedirect" });
-    case 13:
+    case 15:
       return S.suspend(() =>
         S.Struct({
           framework: S.optional(S.String),
@@ -38527,9 +38444,9 @@ function __c47(j: number): any {
           serviceType: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateProjectResponseServicesItem" });
-    case 14:
-      return S.Array(__S(1517, __c47, 13));
-    case 15:
+    case 16:
+      return S.Array(__S(1519, __c47, 15));
+    case 17:
       return S.suspend(() =>
         S.Struct({
           canceledAt: S.optional(S.Number),
@@ -38541,7 +38458,7 @@ function __c47(j: number): any {
           paidAt: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CreateProjectResponseSpeedInsights" });
-    case 16:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           april2026SecurityIncidentMigrationAppliedFrom: S.optional(S.NullOr(S.String)),
@@ -38549,7 +38466,7 @@ function __c47(j: number): any {
           deploymentType: S.String,
         }),
       ).annotate({ identifier: "CreateProjectResponseSsoProtection" });
-    case 17:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           builds: S.Boolean,
@@ -38557,7 +38474,7 @@ function __c47(j: number): any {
           regions: __S(1216, __c38, 0),
         }),
       ).annotate({ identifier: "CreateProjectResponseStaticIps" });
-    case 18:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           destination: S.optional(S.String),
@@ -38566,19 +38483,19 @@ function __c47(j: number): any {
           requestPath: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateProjectResponseTracingSamplingRulesItem" });
-    case 19:
-      return S.Array(__S(1522, __c47, 18));
-    case 20:
+    case 21:
+      return S.Array(__S(1524, __c47, 20));
+    case 22:
       return S.suspend(() =>
         S.Struct({
           domains: S.optional(S.String),
           ignorePaths: S.optional(__S(1216, __c38, 0)),
-          samplingRules: S.optional(__S(1523, __c47, 19)),
+          samplingRules: S.optional(__S(1525, __c47, 21)),
         }),
       ).annotate({ identifier: "CreateProjectResponseTracing" });
-    case 21:
+    case 23:
       return S.Record(S.String, __S(1216, __c38, 0));
-    case 22:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           bypassThrottleUntil: S.optional(S.Number),
@@ -38588,13 +38505,13 @@ function __c47(j: number): any {
           throttled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CreateProjectResponseUsageStatus" });
-    case 23:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           enabledAt: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CreateProjectResponseVercelFlags" });
-    case 24:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           canceledAt: S.optional(S.Number),

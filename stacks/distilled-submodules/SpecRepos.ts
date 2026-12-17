@@ -43,6 +43,7 @@ export const repositoryName = (specRepo: SpecRepo) => `spec-mirror-${mirrorId(sp
 
 export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "acme" },
+  { package: "acp" },
   { package: "adyen" },
   { package: "anthropic" },
   { package: "apache-superset" },
@@ -90,6 +91,7 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "gcp" },
   { package: "github" },
   { package: "grafana" },
+  { package: "grafana-cloud" },
   { package: "growthbook" },
   { package: "gusto" },
   { package: "hashnode" },

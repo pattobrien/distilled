@@ -12,10 +12,10 @@ import * as API from "../src/api.ts";
 import { API_ERRORS } from "../src/errors.ts";
 import { paginateCursor } from "../src/pagination.ts";
 import {
-  decodeMessage,
-  encodeMessage,
+  decodeMessageOrThrow,
+  encodeMessageOrThrow,
   frame,
-  unframe,
+  unframeOrThrow,
   type ProtoDescriptors,
 } from "../src/protobuf.ts";
 import { grpcProtocol } from "../src/protocol-grpc.ts";
@@ -179,7 +179,7 @@ const trailers = (status: number): Uint8Array => {
 
 const grpcWeb = (...messages: Record<string, unknown>[]) => {
   const frames = [
-    ...messages.map((m) => frame(encodeMessage(descriptors, "t.Message", m))),
+    ...messages.map((m) => frame(encodeMessageOrThrow(descriptors, "t.Message", m))),
     trailers(0),
   ];
   const body = new Uint8Array(frames.reduce((n, f) => n + f.length, 0));
@@ -261,8 +261,8 @@ describe("protobuf binary", () => {
       }),
       serve(() => grpcWeb({ data: "aGk=", files: { a: "AQID" }, key: "c2VjcmV0" }), sent),
     );
-    const [payload] = unframe(sentBytes(sent[0]!));
-    expect(decodeMessage(descriptors, "t.Message", payload!)).toEqual({
+    const [payload] = unframeOrThrow(sentBytes(sent[0]!));
+    expect(decodeMessageOrThrow(descriptors, "t.Message", payload!)).toEqual({
       id: "",
       data: "aGk=",
       chunks: ["AP8="],

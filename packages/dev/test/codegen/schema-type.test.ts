@@ -13,19 +13,17 @@
  * that differs (a member's presence, optional vs required, `null`, a scalar's
  * kind, nesting, union cases) fails the test.
  */
-import { spawnSync } from "node:child_process";
-import * as fs from "node:fs";
-import * as path from "node:path";
 import { parseAst } from "rolldown/parseAst";
 import { describe, expect, test } from "vitest";
 import { applyEdits, type Edit } from "../../src/codegen/edits.ts";
 import { SPREAD_TRAIT } from "../../src/codegen/flatten-payload.ts";
 import { generateService, type EmittedMember, type SdkSpec } from "../../src/codegen/generator.ts";
-import { ADDITIONAL_PROPERTIES_TRAIT, DEFAULT_TRAIT } from "../../src/codegen/members.ts";
-
-const repoRoot = path.resolve(import.meta.dirname, "../../../..");
-const devRoot = path.join(repoRoot, "packages/dev");
-const tsrs = path.join(repoRoot, "node_modules/.bin/tsrs");
+import {
+  ADDITIONAL_PROPERTIES_TRAIT,
+  DEFAULT_TRAIT,
+  OPEN_ENUM_TRAIT,
+} from "../../src/codegen/members.ts";
+import { typecheck } from "./typecheck.ts";
 
 const NS = "com.example";
 const NULLABLE = `${NS}#nullable`;
@@ -92,6 +90,7 @@ const fixture = (options: { readonly structureUnion: boolean }) => ({
         labels: member(`${NS}#StringMap`),
         owner: member(`${NS}#Owner`),
         status: member(`${NS}#Status`),
+        tier: member(`${NS}#Tier`),
       },
     },
     [`${NS}#Owner`]: {
@@ -120,6 +119,7 @@ const fixture = (options: { readonly structureUnion: boolean }) => ({
         data: member("smithy.api#Blob"),
         metadata: member("smithy.api#Document"),
         status: member(`${NS}#Status`, required),
+        tier: member(`${NS}#Tier`, required),
         priority: member(`${NS}#Priority`),
         tags: member(`${NS}#TagList`),
         root: member(`${NS}#Node`),
@@ -139,6 +139,7 @@ const fixture = (options: { readonly structureUnion: boolean }) => ({
       },
     },
     [`${NS}#Status`]: enumOf(["active", "deleted"]),
+    [`${NS}#Tier`]: { ...enumOf(["free", "pro"]), traits: { [OPEN_ENUM_TRAIT]: {} } },
     [`${NS}#Priority`]: enumOf([1, 2], "intEnum"),
     [`${NS}#TagList`]: { type: "list", member: member(str) },
     [`${NS}#NullableTagList`]: { type: "list", member: member(str, { [NULLABLE]: {} }) },
@@ -158,6 +159,7 @@ const fixture = (options: { readonly structureUnion: boolean }) => ({
         text: member(str),
         number: member("smithy.api#Integer"),
         status: member(`${NS}#Status`),
+        tier: member(`${NS}#Tier`),
       },
     },
     ...(options.structureUnion
@@ -408,52 +410,6 @@ const uncast = (code: string): { code: string; checked: string[] } => {
   return { code: `${applyEdits(code, edits)}\n${checks.join("\n")}\n`, checked };
 };
 
-/** Type-check the fixtures; the errors, each with its source line. */
-const typecheck = (files: Record<string, string>): string[] => {
-  const cache = path.join(devRoot, "node_modules/.cache");
-  fs.mkdirSync(cache, { recursive: true });
-  const dir = fs.mkdtempSync(path.join(cache, "schema-type-"));
-  try {
-    fs.writeFileSync(path.join(dir, "schema.ts"), LOOSE);
-    for (const [file, code] of Object.entries(files)) {
-      fs.writeFileSync(path.join(dir, file), code);
-    }
-    fs.writeFileSync(
-      path.join(dir, "tsconfig.json"),
-      JSON.stringify({
-        extends: path.join(repoRoot, "tsconfig.base.json"),
-        include: ["*.ts"],
-        compilerOptions: {
-          noCheck: false,
-          noEmit: true,
-          paths: { "@distilled.cloud/core/*": [path.join(repoRoot, "packages/core/src/*")] },
-        },
-      }),
-    );
-    const run = spawnSync(tsrs, ["-p", path.join(dir, "tsconfig.json")], {
-      cwd: dir,
-      encoding: "utf8",
-    });
-    if (run.error) throw run.error;
-    const output = `${run.stdout}${run.stderr}`;
-    if (run.status === 0) return [];
-    // `file.ts(line,col): error …` → the error and the line it points at.
-    const errors = output
-      .split(/\n(?=\S)/)
-      .filter((e) => e.trim())
-      .map((e) => {
-        const m = /^([\w.-]+\.ts)\((\d+),\d+\)/.exec(e.trim());
-        const line = m
-          ? fs.readFileSync(path.join(dir, m[1]!), "utf8").split("\n")[Number(m[2]) - 1]
-          : "";
-        return `${e.trim()}\n  at: ${line?.trim()}`;
-      });
-    return errors.length ? errors : [output || `tsrs exited with ${run.status}`];
-  } finally {
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-};
-
 const generate = (variant: (typeof variants)[number]) =>
   generateService(fixture({ structureUnion: variant.structureUnion }), {
     ...base,
@@ -462,7 +418,7 @@ const generate = (variant: (typeof variants)[number]) =>
 
 describe("emitted schemas match emitted types", () => {
   test("every spec variant", { timeout: 60_000 }, () => {
-    const files: Record<string, string> = {};
+    const files: Record<string, string> = { "schema.ts": LOOSE };
     for (const variant of variants) {
       const code = generate(variant);
       const { code: uncastCode, checked } = uncast(code);
@@ -484,7 +440,7 @@ describe("emitted schemas match emitted types", () => {
       .replace(`"id": S.String,`, `"id": S.optional(S.String),`)
       .replace(`"name": S.optional(S.String),`, `"name": S.String,`);
     expect(drifted).not.toBe(code);
-    const errors = typecheck({ "drift.ts": uncast(drifted).code });
+    const errors = typecheck({ "schema.ts": LOOSE, "drift.ts": uncast(drifted).code });
     expect(errors.some((e) => e.includes("// Thing: type -> schema"))).toBe(true);
     expect(errors.some((e) => e.includes("// Thing: schema -> type"))).toBe(true);
   });

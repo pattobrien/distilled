@@ -17,7 +17,7 @@ import { SingleShotGen } from "effect/Utils";
 import { getAnn, getProps, rawResponseRootSymbol } from "./annotations.ts";
 import { isThrottling } from "./category.ts";
 import * as Pagination from "./pagination.ts";
-import type { Operation, Protocol } from "./protocol.ts";
+import type { CallProtocol, Operation, Protocol } from "./protocol.ts";
 import { takeLastRequest } from "./retry-state.ts";
 import {
   type Backoff,
@@ -159,8 +159,10 @@ export interface OperationSchemas<I, O> {
  * The operation's protocol, kept on `prepared` from its first call on (the
  * warm path reads it there).
  */
-const protocolOf = (prepared: Prepared): Effect.Effect<Protocol<any, any>> =>
+const protocolOf = (prepared: Prepared): Effect.Effect<AnyProtocol> =>
   Effect.succeed((prepared.service = prepared.cfg.protocol));
+
+type AnyProtocol = Protocol<any, any> | CallProtocol<any, any>;
 
 export interface OperationConfig<
   I extends S.Top,
@@ -229,6 +231,25 @@ export interface OperationConfig<
    */
   streamInput?: Readonly<Record<string, unknown>>;
 }
+
+/**
+ * The config of an operation whose protocol runs the whole call and has no
+ * HTTP request (see {@link makeCall}).
+ */
+export interface CallOperationConfig<
+  I extends S.Top,
+  O extends S.Top,
+  PE,
+  PR,
+  E extends readonly ApiErrorClass[] = readonly ApiErrorClass[],
+  SE extends readonly ApiErrorClass[] = readonly ApiErrorClass[],
+> extends Omit<OperationConfig<I, O, PE, PR, E, SE>, "protocol"> {
+  protocol: CallProtocol<PE, PR>;
+}
+
+type AnyOperationConfig =
+  | OperationConfig<any, any, any, any, any>
+  | CallOperationConfig<any, any, any, any, any>;
 
 /**
  * Wrap one operation call with the caller-provided retry policy, if the
@@ -305,7 +326,7 @@ const backoffSleep = (
  */
 const applyRetry = (
   base: Effect.Effect<any, any, any>,
-  cfg: OperationConfig<any, any, any, any, any>,
+  cfg: AnyOperationConfig,
   debug: Telemetry.DebugHooks | undefined,
 ): Effect.Effect<any, any, any> => {
   const retryKey = cfg.retry;
@@ -412,16 +433,16 @@ const retryWith = (
  * operations) whether or not the operation is ever called.
  */
 interface OperationState {
-  readonly configFn: () => OperationConfig<any, any, any, any, any>;
+  readonly configFn: () => AnyOperationConfig;
   prepared?: Prepared;
   /** Paginated operations only. */
   readonly strategy?: Pagination.PaginationStrategy;
 }
 
 interface Prepared extends Operation {
-  readonly cfg: OperationConfig<any, any, any, any, any>;
+  readonly cfg: AnyOperationConfig;
   /** The operation's protocol, from its first call on (see {@link protocolOf}). */
-  service?: Protocol<any, any>;
+  service?: AnyProtocol;
   /** The operation span's facts, from the telemetry traits. */
   readonly info: Telemetry.OperationInfo;
   /** Input members marked `T.IdempotencyToken()`, with their format; read on the first call. */
@@ -442,6 +463,8 @@ const uuidv7 = (): string => {
   b[5] = low & 0xff;
   b[6] = (b[6]! & 0x0f) | 0x70;
   b[8] = (b[8]! & 0x3f) | 0x80;
+  // Not core `crypto`'s `hex`: `crypto` bundles with the AWS group, and this
+  // module is in `base`, which every SDK loads.
   let hex = "";
   for (const x of b) hex += x.toString(16).padStart(2, "0");
   return `${hex.slice(0, 8)}-${hex.slice(8, 12)}-${hex.slice(12, 16)}-${hex.slice(16, 20)}-${hex.slice(20)}`;
@@ -596,14 +619,16 @@ export const encodeRequest = <I, O, E, R>(
     if (state === undefined) return Effect.fail(new SdkError({ message: "not an operation" }));
     const prepared = prepareOr(state);
     if (prepared instanceof SdkError) return Effect.fail(prepared);
-    const encode = (service: Protocol<any, any>) =>
+    const encode = (service: AnyProtocol) =>
       Effect.catchCause(
         Effect.suspend(() =>
-          service.encode({
-            input: withIdempotencyTokens(prepared, input),
-            inputAst: prepared.inputAst,
-            config: prepared.cfg,
-          }),
+          "encode" in service
+            ? service.encode({
+                input: withIdempotencyTokens(prepared, input),
+                inputAst: prepared.inputAst,
+                config: prepared.cfg,
+              })
+            : Effect.fail(new SdkError({ message: `${prepared.info.name} has no HTTP request` })),
         ),
         (cause) => failed(state, cause),
       );
@@ -618,17 +643,19 @@ const defineState = (op: unknown, state: OperationState): OperationState => {
 
 const runWith = (
   p: Prepared,
-  protocol: Protocol<any, any>,
+  protocol: AnyProtocol,
   input: unknown,
 ): Effect.Effect<any, any, any> => {
+  if (!("encode" in protocol)) return protocol.call(p, input);
   if (protocol.call !== undefined) return protocol.call(p, input);
+  const http = protocol;
   const { cfg, inputAst, outputAst, errors } = p;
   return Effect.withFiber((fiber) => {
     const context = fiber.context as Context.Context<any>;
     const client = Context.get(context, HttpClient.HttpClient);
-    return Effect.flatMap(protocol.encode({ input, inputAst, config: cfg }), (request) =>
+    return Effect.flatMap(http.encode({ input, inputAst, config: cfg }), (request) =>
       Effect.flatMap(Send.send(context, client, request), (response) =>
-        protocol.decode({ response, outputAst, errors, config: cfg }),
+        http.decode({ response, outputAst, errors, config: cfg }),
       ),
     );
   });
@@ -791,6 +818,34 @@ export function make<
   MadeError<E, SE, PE>,
   PR | HttpClient.HttpClient
 > {
+  return makeOperation({ configFn }, OperationProto);
+}
+
+/**
+ * What an operation `makeCall` builds can fail with: its own errors, its
+ * service's, its protocol's, and {@link SdkError}.
+ */
+export type CallError<
+  E extends readonly ApiErrorClass[],
+  SE extends readonly ApiErrorClass[],
+  PE,
+> = InstanceType<E[number]> | InstanceType<SE[number]> | PE | SdkError;
+
+/**
+ * {@link make} for a protocol that runs the whole call and has no HTTP
+ * request (core/protocol `CallProtocol`): the operation requires only what
+ * its protocol reads, and fails with no `HttpClientError`.
+ */
+export function makeCall<
+  I extends S.Top,
+  O extends S.Top,
+  PE,
+  PR,
+  const E extends readonly ApiErrorClass[] = readonly [],
+  const SE extends readonly ApiErrorClass[] = readonly [],
+>(
+  configFn: () => CallOperationConfig<I, O, PE, PR, E, SE>,
+): OperationMethod<S.Schema.Type<I>, S.Schema.Type<O>, CallError<E, SE, PE>, PR> {
   return makeOperation({ configFn }, OperationProto);
 }
 
@@ -1010,7 +1065,7 @@ const streamCall =
           if (prepared instanceof SdkError) return Effect.succeed(Stream.fail(prepared));
           const fixed = prepared.cfg.streamInput;
           const sent = fixed === undefined ? input : { ...(input as object), ...fixed };
-          const run = (service: Protocol<any, any>) =>
+          const run = (service: AnyProtocol) =>
             service.stream === undefined ? cannotStream(prepared) : service.stream(prepared, sent);
           return prepared.service !== undefined
             ? Effect.succeed(run(prepared.service))
@@ -1178,6 +1233,7 @@ const evalEntry = (src: Source, j: number): any => {
         do {
           const k = tok(TOKEN);
           p++;
+          // oxlint-disable-next-line distilled/no-unguarded-throwing-builtin -- the text is the SDK's own generated data. A malformed entry is an SDK bug, and it fails the call with `SdkError`: `prepareOr` catches it while the operation loads, the defect boundary (`failed`) after that
           v[k[0] === '"' ? JSON.parse(k) : k] = expr();
         } while (s[p++] !== "}");
     } else if (c === "[") v = list("]");
@@ -1201,11 +1257,13 @@ const evalEntry = (src: Source, j: number): any => {
     } else {
       p--;
       const t = tok(TOKEN);
+      // oxlint-disable-next-line distilled/no-unguarded-throwing-builtin -- the text is the SDK's own generated data. A malformed entry is an SDK bug, and it fails the call with `SdkError`: `prepareOr` catches it while the operation loads, the defect boundary (`failed`) after that
       v = t === "u" ? undefined : JSON.parse(t);
     }
     for (;;) {
       const d = s[p++];
       if (d === "(") v = v(...list(")"));
+      // oxlint-disable-next-line distilled/no-unguarded-throwing-builtin -- the text is the SDK's own generated data. A malformed entry is an SDK bug, and it fails the call with `SdkError`: `prepareOr` catches it while the operation loads, the defect boundary (`failed`) after that
       else if (d === "@") v = v.annotate({ identifier: JSON.parse(tok(TOKEN)) });
       else if (d === ".") {
         const name = tok();
@@ -1399,7 +1457,7 @@ interface LazyService {
 /** The stub letter of each operation kind (see {@link lazyService}). */
 const KIND_LETTERS = ["o", "p", "", "s"] as const;
 
-const define = (svc: LazyService, fn: DataFn, kind: 0 | 1 | 2 | 3): any => {
+const defineOrThrow = (svc: LazyService, fn: DataFn, kind: 0 | 1 | 2 | 3): any => {
   if (kind === 2) {
     const i = svc.ei++;
     if (i >= svc.e.length) throw new Error(`distilled: ${svc.spec}: error ${i} has no stub`);
@@ -1413,13 +1471,13 @@ const define = (svc: LazyService, fn: DataFn, kind: 0 | 1 | 2 | 3): any => {
   return svc.o[i];
 };
 
-const load = (svc: LazyService): void => {
+const loadOrThrow = (svc: LazyService): void => {
   if (svc.od) return;
   svc.od = [];
   svc.ed = [];
   try {
     defining(
-      (fn, kind) => define(svc, fn, kind),
+      (fn, kind) => defineOrThrow(svc, fn, kind),
       () =>
         (globalThis as any).process.getBuiltinModule("node:module").createRequire(svc.url)(
           svc.spec,
@@ -1503,7 +1561,8 @@ const fileOf = (svc: LazyService): string =>
   // A plain POSIX file URL is its path (URL parsing costs ~0.1 ms the first time).
   /^file:\/\/\/[^%?#]*$/.test(svc.url) && (globalThis as any).process.platform !== "win32"
     ? svc.url.slice(7, svc.url.lastIndexOf("/") + 1) + svc.spec
-    : node("node:url").fileURLToPath(new URL(svc.spec, svc.url));
+    : // oxlint-disable-next-line distilled/no-unguarded-throwing-builtin -- the stub's own `import.meta.url` and the path its generator wrote (the SDK's own data); `sliced`, the one caller, calls this in its `try`
+      node("node:url").fileURLToPath(new URL(svc.spec, svc.url));
 
 const sliced = (svc: LazyService): SliceIndex | false => {
   if (svc.ix !== undefined) return svc.ix;
@@ -1707,12 +1766,12 @@ const slot = (svc: LazyService, ix: SliceIndex, k: number, own: boolean): any =>
 const valueOf = (svc: LazyService, ix: SliceIndex, k: number): unknown => slot(svc, ix, k, false);
 
 /** The data function of placeholder `i` (`kind` 0: operation, 1: error class). */
-const dataOf = (svc: LazyService, kind: 0 | 1, i: number): DataFn => {
+const dataOfOrThrow = (svc: LazyService, kind: 0 | 1, i: number): DataFn => {
   const loaded = kind === 0 ? svc.od : svc.ed;
   if (loaded?.[i]) return loaded[i]!;
   const ix = sliced(svc);
   if (!ix) {
-    load(svc);
+    loadOrThrow(svc);
     return (kind === 0 ? svc.od : svc.ed)![i]!;
   }
   return ((kind === 0 ? svc.od : svc.ed)![i] = slot(
@@ -1743,7 +1802,8 @@ export const lazyService = (
     o: () => {
       const kind = kinds[svc.o.length];
       const f: DataFn = function op(x) {
-        return x === D ? dataOf(svc, 0, svc.o.indexOf(op))(D) : call(op, x);
+        // oxlint-disable-next-line distilled/or-throw -- the stub exports this placeholder, so it keeps its name; a load that fails on the operation's first call is caught in `prepareOr`
+        return x === D ? dataOfOrThrow(svc, 0, svc.o.indexOf(op))(D) : call(op, x);
       };
       svc.o.push(kind === "p" ? asOpPaginated(f) : kind === "s" ? asOpStreaming(f) : asOp(f));
       return f;
@@ -1754,7 +1814,8 @@ export const lazyService = (
         [name]: function (this: unknown, x: unknown) {
           return new.target
             ? newError(x, new.target, undefined)
-            : dataOf(svc, 1, svc.e.indexOf(this))(x);
+            : // oxlint-disable-next-line distilled/or-throw -- the stub exports this placeholder under the error's name; it runs in no Effect, and a load that fails under a call reaches the defect boundary
+              dataOfOrThrow(svc, 1, svc.e.indexOf(this))(x);
         },
       }[name]!;
       svc.e.push(asError(f));

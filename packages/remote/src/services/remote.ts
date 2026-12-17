@@ -6670,8 +6670,8 @@ export interface EmployeeFederalTaxesResponse {
 }
 export interface GetEmployeeIncentivesRequest {}
 export interface GetEmployeeLeavePoliciesRequest {}
-/** The type of leave a time off record or leave policy represents. Responses may return any of these values. The set is a superset of the values accepted when creating a time off record (see `TimeoffType`): employments on the newer leave-type model can hold leave types that are not bookable by name. */
-export type LeavePolicyDetailsLeavePolicyVariantIdCase1 =
+/** The ID of the leave policy variant */
+export type LeavePolicyDetailsLeavePolicyVariantId =
   | "time_off"
   | "sick_leave"
   | "public_holiday"
@@ -6719,11 +6719,8 @@ export type LeavePolicyDetailsLeavePolicyVariantIdCase1 =
   | "business_trip_eu"
   | "business_trip_non_eu"
   | "training"
-  | "sustainable_employability";
-/** The ID of the leave policy variant */
-export type LeavePolicyDetailsLeavePolicyVariantId =
-  | string
-  | LeavePolicyDetailsLeavePolicyVariantIdCase1;
+  | "sustainable_employability"
+  | (string & {});
 /** Leave Policy Details */
 export interface LeavePolicyDetails {
   custom: boolean;
@@ -6808,8 +6805,8 @@ export interface LeavePolicySummaryBooked {
 export type LeavePolicySummaryCurrentEntitlement =
   | UnlimitedDaysandHoursResponse
   | LimitedDaysandHoursResponse;
-/** The type of leave a time off record or leave policy represents. Responses may return any of these values. The set is a superset of the values accepted when creating a time off record (see `TimeoffType`): employments on the newer leave-type model can hold leave types that are not bookable by name. */
-export type EmployeeLeavePolicyLeavePolicyVariantIdCase1 =
+/** The ID of the leave policy variant */
+export type EmployeeLeavePolicyLeavePolicyVariantId =
   | "time_off"
   | "sick_leave"
   | "public_holiday"
@@ -6857,11 +6854,8 @@ export type EmployeeLeavePolicyLeavePolicyVariantIdCase1 =
   | "business_trip_eu"
   | "business_trip_non_eu"
   | "training"
-  | "sustainable_employability";
-/** The ID of the leave policy variant */
-export type EmployeeLeavePolicyLeavePolicyVariantId =
-  | string
-  | EmployeeLeavePolicyLeavePolicyVariantIdCase1;
+  | "sustainable_employability"
+  | (string & {});
 export type EmployeeLeavePolicyUnit = "days" | "hours" | "unlimited";
 /** Leave Policy abstraction representation for the employee */
 export interface EmployeeLeavePolicy {
@@ -20568,7 +20562,7 @@ function __c102(j: number): any {
       return S.suspend(() =>
         S.Struct({
           custom: S.Boolean,
-          leave_policy_variant_id: S.Unknown,
+          leave_policy_variant_id: S.String,
           name: S.String,
           uses_accrual_as_balance: S.optional(S.Boolean),
         }),
@@ -20610,7 +20604,7 @@ function __c104(j: number): any {
       return S.suspend(() =>
         S.Struct({
           description: S.NullOr(S.String),
-          leave_policy_variant_id: S.Unknown,
+          leave_policy_variant_id: S.String,
           leave_type: S.String,
           name: S.String,
           unit: S.String,

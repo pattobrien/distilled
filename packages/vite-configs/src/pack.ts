@@ -91,6 +91,7 @@ export const sdkConfig = (
   dir: string,
   options: { readonly generate?: string } = {},
 ): UserConfig => {
+  // oxlint-disable-next-line distilled/no-unguarded-throwing-builtin -- runs while vp loads a package's vite.config.ts, never in an SDK: a package.json that is not JSON stops the task there
   const manifest = JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
   const bundled = manifest.private !== true;
   const test = testTask(dir);
