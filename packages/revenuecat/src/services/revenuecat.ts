@@ -1712,7 +1712,8 @@ export interface CreateAppRequest {
   body: AppCreate;
 }
 export type CreateAppResponse = App;
-export type AudienceRuleConditionFieldCase0 =
+/** The subscriber field evaluated by the condition. Custom subscriber attributes are referenced as `customAttribute:<key>` (e.g. `customAttribute:plan_tier`). */
+export type AudienceRuleConditionField =
   | "country"
   | "customerId"
   | "status"
@@ -1779,9 +1780,8 @@ export type AudienceRuleConditionFieldCase0 =
   | "appConfigId"
   | "lastSeenAppConfigId"
   | "appConfigName"
-  | "appConfigStore";
-/** The subscriber field evaluated by the condition. Custom subscriber attributes are referenced as `customAttribute:<key>` (e.g. `customAttribute:plan_tier`). */
-export type AudienceRuleConditionField = AudienceRuleConditionFieldCase0 | string;
+  | "appConfigStore"
+  | (string & {});
 /** The comparison operator applied to the field. */
 export type AudienceRuleConditionOperator =
   | "is"
@@ -1986,7 +1986,8 @@ export interface ChartAnnotation {
   /** The end date of the annotated period (ISO 8601 date format), or null if the annotation is a single-day event. */
   end_date: string | null;
 }
-export type CustomerAttributeReservedName =
+/** The name of the attribute */
+export type CreateCustomerRequestAttributesItemName =
   | "$ad"
   | "$adGroup"
   | "$adjustId"
@@ -2057,9 +2058,8 @@ export type CustomerAttributeReservedName =
   | "$fbp"
   | "$intercomContactId"
   | "$pageUrl"
-  | "$userAgent";
-/** The name of the attribute */
-export type CreateCustomerRequestAttributesItemName = CustomerAttributeReservedName | string;
+  | "$userAgent"
+  | (string & {});
 export interface CreateCustomerRequestAttributesItem {
   /** The name of the attribute */
   name: CreateCustomerRequestAttributesItemName;
@@ -3359,7 +3359,7 @@ export interface GetAudienceRequest {
   /** Specifies which fields in the response should be expanded. Accepted values are: `stats` (requires `audiences:audiences:read` permission), `customer_sample` (requires `audiences:audiences:read` permission), `used_by` (requires `audiences:audiences:read` permission). */
   expand?: GetAudienceRequestExpandList | undefined;
 }
-export type GetAudienceFilterOptionsRequestFieldsItemCase0 =
+export type GetAudienceFilterOptionsRequestFieldsItem =
   | "mediaSource"
   | "campaign"
   | "adGroup"
@@ -3369,10 +3369,8 @@ export type GetAudienceFilterOptionsRequestFieldsItemCase0 =
   | "priceExperimentId"
   | "latestProduct"
   | "latestSubscriptionGroup"
-  | "customAttribute";
-export type GetAudienceFilterOptionsRequestFieldsItem =
-  | GetAudienceFilterOptionsRequestFieldsItemCase0
-  | string;
+  | "customAttribute"
+  | (string & {});
 export type GetAudienceFilterOptionsRequestFieldsList =
   Array<GetAudienceFilterOptionsRequestFieldsItem>;
 export interface GetAudienceFilterOptionsRequest {
@@ -3384,7 +3382,8 @@ export interface GetAudienceFilterOptionsRequest {
 /** String representing the object's type. Objects of the same type share the same value. Always has the value `list`. */
 export type ListAudienceFilterOptionsObject = "list";
 export type AudienceFilterFieldOptionsObject = "audience_filter_field_options";
-export type AudienceFilterFieldOptionsFieldCase0 =
+/** The Audience rule condition field these options belong to */
+export type AudienceFilterFieldOptionsField =
   | "mediaSource"
   | "campaign"
   | "adGroup"
@@ -3393,9 +3392,8 @@ export type AudienceFilterFieldOptionsFieldCase0 =
   | "creative"
   | "priceExperimentId"
   | "latestProduct"
-  | "latestSubscriptionGroup";
-/** The Audience rule condition field these options belong to */
-export type AudienceFilterFieldOptionsField = AudienceFilterFieldOptionsFieldCase0 | string;
+  | "latestSubscriptionGroup"
+  | (string & {});
 export type AudienceFilterOptionObject = "audience_filter_option";
 export interface AudienceFilterOption {
   object: AudienceFilterOptionObject;
@@ -5411,7 +5409,79 @@ export interface SearchSubscriptionsRequest {
   expand?: SearchSubscriptionsRequestExpandList | undefined;
 }
 /** The name of the attribute */
-export type SetCustomerAttributesRequestAttributesItemName = CustomerAttributeReservedName | string;
+export type SetCustomerAttributesRequestAttributesItemName =
+  | "$ad"
+  | "$adGroup"
+  | "$adjustId"
+  | "$adjustWebUuid"
+  | "$airbridgeDeviceId"
+  | "$airshipChannelId"
+  | "$amazonAdId"
+  | "$amplitudeDeviceId"
+  | "$amplitudeUserId"
+  | "$appleRefundHandlingPreference"
+  | "$appleAdsAdGroupId"
+  | "$appleAdsAdId"
+  | "$appleAdsCampaignId"
+  | "$appleAdsCountryOrRegion"
+  | "$claimType"
+  | "$conversionType"
+  | "$appleAdsKeywordId"
+  | "$appleAdsOrgId"
+  | "$supplyPlacement"
+  | "$apnsTokens"
+  | "$appsflyerId"
+  | "$appsflyerSharingFilter"
+  | "$attConsentStatus"
+  | "$branchId"
+  | "$brazeAliasLabel"
+  | "$brazeAliasName"
+  | "$campaign"
+  | "$clevertapId"
+  | "$cookieConsent"
+  | "$creative"
+  | "$customerioId"
+  | "$displayName"
+  | "$email"
+  | "$fbAnonId"
+  | "$fcmTokens"
+  | "$firebaseAppInstanceId"
+  | "$gpsAdId"
+  | "$idfa"
+  | "$idfv"
+  | "$ip"
+  | "$iterableCampaignId"
+  | "$iterableTemplateId"
+  | "$iterableUserId"
+  | "$keyword"
+  | "$kochavaDeviceId"
+  | "$limitDataSharing"
+  | "$mediaSource"
+  | "$mixpanelDistinctId"
+  | "$mparticleId"
+  | "$onesignalId"
+  | "$onesignalUserId"
+  | "$phoneNumber"
+  | "$posthogUserId"
+  | "$telemetryDeckUserId"
+  | "$telemetryDeckAppId"
+  | "telemetry_deck_user_id"
+  | "telemetry_deck_app_id"
+  | "$segmentId"
+  | "$solarEngineDistinctId"
+  | "$solarEngineAccountId"
+  | "$solarEngineVisitorId"
+  | "$singularDeviceId"
+  | "$tenjinId"
+  | "$deviceVersion"
+  | "$androidId"
+  | "$appstackId"
+  | "$fbc"
+  | "$fbp"
+  | "$intercomContactId"
+  | "$pageUrl"
+  | "$userAgent"
+  | (string & {});
 export interface SetCustomerAttributesRequestAttributesItem {
   /** The name of the attribute */
   name: SetCustomerAttributesRequestAttributesItemName;
@@ -7490,8 +7560,8 @@ export const getAudienceFilterOptions: API.OperationMethod<
   GetAudienceFilterOptionsError,
   RevenueCatOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2305, __c144, 1) as any as S.Schema<GetAudienceFilterOptionsRequest>,
-  output: __S(2310, __c144, 6) as any as S.Schema<ListAudienceFilterOptions>,
+  input: __S(2304, __c144, 0) as any as S.Schema<GetAudienceFilterOptionsRequest>,
+  output: __S(2309, __c144, 5) as any as S.Schema<ListAudienceFilterOptions>,
   errors: [BadRequest, Forbidden, NotFound],
   serviceErrors: RevenueCatServiceErrors,
   protocol: RevenueCatProtocol,
@@ -10571,7 +10641,7 @@ function __c39(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.Unknown,
+          name: S.String,
           value: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "SetCustomerAttributesRequestAttributesItem" });
@@ -11374,7 +11444,7 @@ function __c73(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          field: S.Unknown,
+          field: S.String,
           operator: S.String,
           value: S.optional(S.String),
           currency: S.optional(S.String),
@@ -11476,7 +11546,7 @@ function __c76(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.Unknown,
+          name: S.String,
           value: S.String,
         }),
       ).annotate({ identifier: "CreateCustomerRequestAttributesItem" });
@@ -12716,12 +12786,10 @@ function __c143(j: number): any {
 function __c144(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.Unknown);
-    case 1:
       return S.suspend(() =>
         S.Struct({
           project_id: S.String.pipe(T.Label()),
-          fields: __S(2304, __c144, 0).pipe(T.Query()),
+          fields: __S(1712, __c107, 0).pipe(T.Query()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -12730,7 +12798,7 @@ function __c144(j: number): any {
           }),
         ),
       ).annotate({ identifier: "GetAudienceFilterOptionsRequest" });
-    case 2:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           object: S.String,
@@ -12738,24 +12806,24 @@ function __c144(j: number): any {
           display_name: S.String,
         }),
       ).annotate({ identifier: "AudienceFilterOption" });
+    case 2:
+      return S.Array(__S(2305, __c144, 1));
     case 3:
-      return S.Array(__S(2306, __c144, 2));
-    case 4:
       return S.suspend(() =>
         S.Struct({
           object: S.String,
-          field: S.Unknown,
-          options: __S(2307, __c144, 3),
+          field: S.String,
+          options: __S(2306, __c144, 2),
           cardinality_exceeded: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "AudienceFilterFieldOptions" });
+    case 4:
+      return S.Array(__S(2307, __c144, 3));
     case 5:
-      return S.Array(__S(2308, __c144, 4));
-    case 6:
       return S.suspend(() =>
         S.Struct({
           object: S.String,
-          items: __S(2309, __c144, 5),
+          items: __S(2308, __c144, 4),
           next_page: S.NullOr(S.String),
           url: S.String,
         }),

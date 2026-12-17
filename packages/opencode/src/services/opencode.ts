@@ -843,8 +843,7 @@ export interface ProviderCompactionCase1 {
   type: ProviderCompactionCase1Type;
 }
 export type ProviderCompaction = ProviderCompactionCase0 | ProviderCompactionCase1;
-export type ProviderCacheWarmingCase1IntervalCase0 = "auto";
-export type ProviderCacheWarmingCase1Interval = ProviderCacheWarmingCase1IntervalCase0 | string;
+export type ProviderCacheWarmingCase1Interval = "auto" | (string & {});
 export interface ProviderCacheWarmingCase1 {
   interval?: ProviderCacheWarmingCase1Interval | undefined;
   duration?: string | undefined;
@@ -1105,9 +1104,7 @@ export type ConfigInfoEncodedReferencesValue =
 export type ConfigInfoEncodedReferencesMap = {
   [key: string]: ConfigInfoEncodedReferencesValue | undefined;
 };
-/** Reuse a randomly selected provider until it is rate limited, then switch to another available provider. */
-export type ConfigWebSearchInfoEncodedProviderCase0 = "random";
-export type ConfigWebSearchInfoEncodedProvider = ConfigWebSearchInfoEncodedProviderCase0 | string;
+export type ConfigWebSearchInfoEncodedProvider = "random" | (string & {});
 export interface ConfigWebSearchInfoEncoded {
   provider: ConfigWebSearchInfoEncodedProvider;
 }
@@ -1119,8 +1116,7 @@ export interface ConfigPluginEntryEncoded {
 export type ConfigInfoEncodedPluginsItem = string | ConfigPluginEntryEncoded;
 export type ConfigInfoEncodedPluginsList = Array<ConfigInfoEncodedPluginsItem>;
 export type ConfigWorktree = LocationPublicRef;
-export type ConfigWarmingEncodedIntervalCase0 = "auto";
-export type ConfigWarmingEncodedInterval = ConfigWarmingEncodedIntervalCase0 | string;
+export type ConfigWarmingEncodedInterval = "auto" | (string & {});
 export interface ConfigWarmingEncoded {
   prompt?: string | undefined;
   interval?: ConfigWarmingEncodedInterval | undefined;
@@ -1128,8 +1124,11 @@ export interface ConfigWarmingEncoded {
 }
 export type ConfigInfoEncodedWarming = boolean | ConfigWarmingEncoded;
 export type ConfigProviderEncodedEnvList = Array<string>;
-export type ModelReasoningFieldCase0 = "reasoning" | "reasoning_content" | "reasoning_text";
-export type ModelReasoningField = ModelReasoningFieldCase0 | string;
+export type ModelReasoningField =
+  | "reasoning"
+  | "reasoning_content"
+  | "reasoning_text"
+  | (string & {});
 export type ModelMaxTokensField = "max_completion_tokens" | "max_tokens";
 export type ModelCacheFormat = "anthropic" | "alibaba";
 export type ModelMediaInput = "assets" | "state" | "root";
@@ -1160,15 +1159,15 @@ export interface ConfigProviderSettings {
   [key: string]: unknown;
 }
 export type ConfigProviderEncodedHeadersMap = { [key: string]: string | undefined };
-export type ModelTypeCase0 =
+export type ModelType =
   | "chat"
   | "decision"
   | "image"
   | "video"
   | "realtime"
   | "embedding"
-  | "transcription";
-export type ModelType = ModelTypeCase0 | string;
+  | "transcription"
+  | (string & {});
 export interface ModelCompatibility {
   reasoningField?: ModelReasoningField | undefined;
   requireReasoning?: boolean | undefined;
@@ -2466,8 +2465,7 @@ export interface ListReferenceResponse {
   data: ListReferenceResponseDataList;
 }
 export type ListSessionRequestOrder = "asc" | "desc";
-export type ListSessionRequestParentIDCase1 = "null";
-export type ListSessionRequestParentID = string | ListSessionRequestParentIDCase1;
+export type ListSessionRequestParentID = "null" | (string & {});
 export interface ListSessionRequest {
   /** Maximum number of sessions to return. Defaults to the newest 50 sessions. */
   limit?: string | undefined;
@@ -3066,7 +3064,7 @@ export type SubscribeEventRequestTypesCase0 =
   | "mcp.status.changed"
   | "mcp.resources.changed"
   | "experimental.mcp.event";
-export type SubscribeEventRequestTypesCase2ItemCase0 =
+export type SubscribeEventRequestTypesCase2Item =
   | "location.shutdown"
   | "models-dev.refreshed"
   | "credential.updated"
@@ -3167,8 +3165,8 @@ export type SubscribeEventRequestTypesCase2ItemCase0 =
   | "vcs.branch.updated"
   | "mcp.status.changed"
   | "mcp.resources.changed"
-  | "experimental.mcp.event";
-export type SubscribeEventRequestTypesCase2Item = SubscribeEventRequestTypesCase2ItemCase0 | string;
+  | "experimental.mcp.event"
+  | (string & {});
 export type SubscribeEventRequestTypesCase2List = Array<SubscribeEventRequestTypesCase2Item>;
 export type SubscribeEventRequestTypes =
   | SubscribeEventRequestTypesCase0
@@ -6996,7 +6994,7 @@ function __c77(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          reasoningField: S.optional(S.Unknown),
+          reasoningField: S.optional(S.String),
           requireReasoning: S.optional(S.Boolean),
           maxTokensField: S.optional(S.String),
           requireFinishReason: S.optional(S.Boolean),
@@ -7494,7 +7492,7 @@ function __c104(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          reasoningField: S.optional(S.Unknown),
+          reasoningField: S.optional(S.String),
           requireReasoning: S.optional(S.Boolean),
           maxTokensField: S.optional(S.String),
           requireFinishReason: S.optional(S.Boolean),
@@ -7592,7 +7590,7 @@ function __c104(j: number): any {
           modelID: S.String,
           providerID: S.String,
           canonical: S.optional(S.String),
-          type: S.optional(S.Unknown),
+          type: S.optional(S.String),
           family: S.optional(S.String),
           name: S.String,
           compatibility: S.optional(__S(1664, __c104, 0)),
@@ -7832,7 +7830,7 @@ function __c116(j: number): any {
           limit: S.optional(S.String.pipe(T.Query())),
           order: S.optional(S.String.pipe(T.Query())),
           search: S.optional(S.String.pipe(T.Query())),
-          parentID: S.optional(S.Unknown.pipe(T.Query())),
+          parentID: S.optional(S.String.pipe(T.Query())),
           archived: S.optional(S.Boolean.pipe(T.Query(), T.StringEncoded())),
           directory: S.optional(S.String.pipe(T.Query())),
           project: S.optional(S.String.pipe(T.Query())),

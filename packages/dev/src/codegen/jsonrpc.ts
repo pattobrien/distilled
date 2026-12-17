@@ -206,7 +206,11 @@ const openEmptyObject = (s: Schema): Schema => {
   return shaped.some((k) => k in s) ? s : { ...s, additionalProperties: true };
 };
 
-/** `anyOf: [{const: a}, {const: b}, {type: string}]` → `{type: string, enum: [a, b]}`. */
+/**
+ * `anyOf: [{const: a}, {const: b}]` → `{type: string, enum: [a, b]}`. Beside
+ * a `{type: string}` arm the enum keeps that arm, which the OpenAPI converter
+ * reads as an open enum.
+ */
 const collapseLiteralUnion = (s: Schema, key: "anyOf" | "oneOf"): Schema | undefined => {
   const arms = listOf(s[key]).filter(isSchema);
   const real = arms.filter((a) => !isNullSchema(a));
@@ -214,6 +218,7 @@ const collapseLiteralUnion = (s: Schema, key: "anyOf" | "oneOf"): Schema | undef
   if (literals.every((l) => l === undefined)) return undefined;
   const types = new Set<LiteralType>();
   const values: unknown[] = [];
+  let open = false;
   for (const [i, arm] of real.entries()) {
     const literal = literals[i];
     if (literal !== undefined) {
@@ -221,19 +226,22 @@ const collapseLiteralUnion = (s: Schema, key: "anyOf" | "oneOf"): Schema | undef
       for (const v of literal.values) if (!values.includes(v)) values.push(v);
       continue;
     }
-    const open = openScalarArm(arm);
-    if (open === undefined) return undefined;
-    types.add(open);
+    const scalar = openScalarArm(arm);
+    if (scalar === undefined) return undefined;
+    types.add(scalar);
+    open = true;
   }
   if (types.size !== 1) return undefined;
   const [type] = types;
   const numeric =
     type === "number" && real.every((a) => a.type === undefined || a.type === "integer");
   const { [key]: _arms, ...rest } = s;
-  const collapsed: Schema = { ...rest, type: numeric ? "integer" : type, enum: values };
-  return real.length === arms.length
-    ? collapsed
-    : { ...rest, anyOf: [{ type: collapsed.type, enum: values }, { type: "null" }] };
+  const known: Schema = { type: numeric ? "integer" : type, enum: values };
+  const nullArm = real.length === arms.length ? [] : [{ type: "null" }];
+  if (open && type === "string") {
+    return { ...rest, anyOf: [known, { type: "string" }, ...nullArm] };
+  }
+  return nullArm.length === 0 ? { ...rest, ...known } : { ...rest, anyOf: [known, ...nullArm] };
 };
 
 /**

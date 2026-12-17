@@ -104,24 +104,26 @@ export type SnapshotKind =
   | "SNAPSHOT_KIND_BARE"
   | "SNAPSHOT_KIND_COMPLETE"
   | "SNAPSHOT_KIND_CLONE"
-  | "SNAPSHOT_KIND_CLONE_ORIGIN";
+  | "SNAPSHOT_KIND_CLONE_ORIGIN"
+  | (string & {});
 export type StringList = Array<string>;
 export type RefResolution =
   | "REF_RESOLUTION_UNSPECIFIED"
   | "REF_RESOLUTION_EXACT"
-  | "REF_RESOLUTION_RECENT";
-export type SnapshotKindList = Array<SnapshotKind | (string & {})>;
+  | "REF_RESOLUTION_RECENT"
+  | (string & {});
+export type SnapshotKindList = Array<SnapshotKind>;
 export interface PrepareSnapshotRequest {
   /** Git repository URL accepted by git fetch, e.g. https://github.com/namespacelabs/internal. */
   repositoryUrl?: string | undefined;
   /** Git ref, tag, branch, or commit-ish to check out. */
   ref?: string | undefined;
   /** Desired snapshot representation. Servers use this when supported_kinds is empty, including for clients that predate representation negotiation. */
-  kind?: SnapshotKind | (string & {}) | undefined;
+  kind?: SnapshotKind | undefined;
   /** Additional git refs, tags, branches, or commit-ish values to include in the local git packs. These do not affect the checkout target. */
   additionalRefs?: StringList | undefined;
   /** Controls whether the ref is resolved immediately or may reuse a recent resolution. RECENT is only valid when ref is HEAD. */
-  refResolution?: RefResolution | (string & {}) | undefined;
+  refResolution?: RefResolution | undefined;
   /** Representations the client can materialize. When non-empty, the server selects one and reports it in PrepareSnapshotResponse.kind. */
   supportedKinds?: SnapshotKindList | undefined;
   /** 0 preserves full history; 1 includes only the requested commits and their trees. Nonzero depth requires the BARE or COMPLETE representation. */
@@ -159,7 +161,8 @@ export type PrepareSnapshotResponseChunkStatus =
   | "STATUS_FETCHING_REFERENCE"
   | "STATUS_PREPARING_SNAPSHOT"
   | "STATUS_UPLOADING_SNAPSHOT"
-  | "STATUS_READY";
+  | "STATUS_READY"
+  | (string & {});
 export interface PrepareSnapshotResponseChunk {
   snapshot?: PrepareSnapshotResponse | undefined;
   status: PrepareSnapshotResponseChunkStatus;

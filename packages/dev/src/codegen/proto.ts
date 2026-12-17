@@ -24,6 +24,7 @@
 
 import {
   DEFAULT_TRAIT,
+  OPEN_ENUM_TRAIT,
   PROTO3_BYTES_METADATA,
   PROTO3_PRESENCE_METADATA,
   SERVER_STREAMING_TRAIT,
@@ -964,9 +965,9 @@ const emitEnum = (ctx: EmitCtx, en: ProtoEnum): string => {
     if (v.deprecated) traits["smithy.api#deprecated"] = {};
     members[mn] = { target: "smithy.api#Unit", traits };
   }
-  const def: any = { type: "enum", members };
+  const def: any = { type: "enum", members, traits: { [OPEN_ENUM_TRAIT]: {} } };
   const doc = oneLineDoc(en.documentation);
-  if (doc) def.traits = { "smithy.api#documentation": doc };
+  if (doc) def.traits["smithy.api#documentation"] = doc;
   const id = addShape(ctx.bag, shapeNameFor(en.fullName), def);
   ctx.memo.set(en.fullName, id);
   return id;

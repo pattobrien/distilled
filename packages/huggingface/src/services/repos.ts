@@ -133,6 +133,7 @@ export type CreateRepositoryRequestBodyCase0License =
   | "gemma"
   | "unknown"
   | "other";
+export type CreateRepositoryRequestBodyCase0LicenseLink = "LICENSE" | "LICENSE.md" | (string & {});
 /** Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private. */
 export type CreateRepositoryRequestBodyCase0Visibility = "private" | "public" | "protected";
 export type CreateRepositoryRequestBodyCase0FilesItemEncoding = "utf-8" | "base64";
@@ -151,7 +152,7 @@ export interface CreateRepositoryRequestBodyCase0 {
   /** The license of the repository. You can select 'Other' if your license is not in the list */
   license?: CreateRepositoryRequestBodyCase0License | (string & {}) | undefined;
   license_name?: string | undefined;
-  license_link?: string | undefined;
+  license_link?: CreateRepositoryRequestBodyCase0LicenseLink | undefined;
   /** Repository visibility. Defaults to public. Cannot be specified along with visibility. */
   private?: boolean | null | undefined;
   /** Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private. */
@@ -247,6 +248,7 @@ export type CreateRepositoryRequestBodyCase1License =
   | "gemma"
   | "unknown"
   | "other";
+export type CreateRepositoryRequestBodyCase1LicenseLink = "LICENSE" | "LICENSE.md" | (string & {});
 /** Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private. */
 export type CreateRepositoryRequestBodyCase1Visibility = "private" | "public" | "protected";
 export type CreateRepositoryRequestBodyCase1FilesItemEncoding = "utf-8" | "base64";
@@ -265,7 +267,7 @@ export interface CreateRepositoryRequestBodyCase1 {
   /** The license of the repository. You can select 'Other' if your license is not in the list */
   license?: CreateRepositoryRequestBodyCase1License | (string & {}) | undefined;
   license_name?: string | undefined;
-  license_link?: string | undefined;
+  license_link?: CreateRepositoryRequestBodyCase1LicenseLink | undefined;
   /** Repository visibility. Defaults to public. Cannot be specified along with visibility. */
   private?: boolean | null | undefined;
   /** Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private. */
@@ -361,6 +363,7 @@ export type CreateRepositoryRequestBodyCase2License =
   | "gemma"
   | "unknown"
   | "other";
+export type CreateRepositoryRequestBodyCase2LicenseLink = "LICENSE" | "LICENSE.md" | (string & {});
 /** Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private. */
 export type CreateRepositoryRequestBodyCase2Visibility = "private" | "public" | "protected";
 export type CreateRepositoryRequestBodyCase2FilesItemEncoding = "utf-8" | "base64";
@@ -379,7 +382,7 @@ export interface CreateRepositoryRequestBodyCase2 {
   /** The license of the repository. You can select 'Other' if your license is not in the list */
   license?: CreateRepositoryRequestBodyCase2License | (string & {}) | undefined;
   license_name?: string | undefined;
-  license_link?: string | undefined;
+  license_link?: CreateRepositoryRequestBodyCase2LicenseLink | undefined;
   /** Repository visibility. Defaults to public. Cannot be specified along with visibility. */
   private?: boolean | null | undefined;
   /** Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private. */
@@ -475,6 +478,7 @@ export type CreateRepositoryRequestBodyCase3License =
   | "gemma"
   | "unknown"
   | "other";
+export type CreateRepositoryRequestBodyCase3LicenseLink = "LICENSE" | "LICENSE.md" | (string & {});
 /** Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private. */
 export type CreateRepositoryRequestBodyCase3Visibility = "private" | "public" | "protected";
 export type CreateRepositoryRequestBodyCase3FilesItemEncoding = "utf-8" | "base64";
@@ -563,7 +567,7 @@ export interface CreateRepositoryRequestBodyCase3 {
   /** The license of the repository. You can select 'Other' if your license is not in the list */
   license?: CreateRepositoryRequestBodyCase3License | (string & {}) | undefined;
   license_name?: string | undefined;
-  license_link?: string | undefined;
+  license_link?: CreateRepositoryRequestBodyCase3LicenseLink | undefined;
   /** Repository visibility. Defaults to public. Cannot be specified along with visibility. */
   private?: boolean | null | undefined;
   /** Repository visibility. `protected` is only supported for Spaces. Cannot be specified along with private. */

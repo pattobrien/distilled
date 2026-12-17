@@ -102,7 +102,8 @@ export class Unauthenticated
 export interface EnsureGoProxyRequest {}
 export type CredentialRequirement =
   | "CREDENTIAL_REQUIREMENT_UNSPECIFIED"
-  | "CREDENTIAL_REQUIREMENT_NSC_INGRESS_BEARER_TOKEN";
+  | "CREDENTIAL_REQUIREMENT_NSC_INGRESS_BEARER_TOKEN"
+  | (string & {});
 export interface GoProxyEndpoint {
   /** Module proxy URL to use as a GOPROXY entry. Serves public modules only. */
   proxyUrl: string;
@@ -112,7 +113,8 @@ export type EnsureGoProxyResponseStatus =
   | "STATUS_UNSPECIFIED"
   | "STATUS_CREATING"
   | "STATUS_WAITING_FOR_INSTANCE"
-  | "STATUS_READY";
+  | "STATUS_READY"
+  | (string & {});
 export interface EnsureGoProxyResponse {
   proxy?: GoProxyEndpoint | undefined;
   status: EnsureGoProxyResponseStatus;

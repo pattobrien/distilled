@@ -102,7 +102,8 @@ export class Unauthenticated
 export interface EnsureGitSnapshotServiceRequest {}
 export type CredentialRequirement =
   | "CREDENTIAL_REQUIREMENT_UNSPECIFIED"
-  | "CREDENTIAL_REQUIREMENT_NSC_INGRESS_BEARER_TOKEN";
+  | "CREDENTIAL_REQUIREMENT_NSC_INGRESS_BEARER_TOKEN"
+  | (string & {});
 export interface GitSnapshotServiceEndpoint {
   /** Base URL to use when constructing a GitSnapshotService Connect client. */
   dialUrl: string;
@@ -112,7 +113,8 @@ export type EnsureGitSnapshotServiceResponseStatus =
   | "STATUS_UNSPECIFIED"
   | "STATUS_CREATING"
   | "STATUS_WAITING_FOR_INSTANCE"
-  | "STATUS_READY";
+  | "STATUS_READY"
+  | (string & {});
 export interface EnsureGitSnapshotServiceResponse {
   service?: GitSnapshotServiceEndpoint | undefined;
   status: EnsureGitSnapshotServiceResponseStatus;
@@ -135,7 +137,8 @@ export type EnsureLfsMirrorResponseChunkStatus =
   | "STATUS_UNKNOWN"
   | "STATUS_CREATING"
   | "STATUS_WAITING_FOR_INSTANCE"
-  | "STATUS_READY";
+  | "STATUS_READY"
+  | (string & {});
 export interface EnsureLfsMirrorResponseChunk {
   mirror?: EnsureLfsMirrorResponse | undefined;
   status: EnsureLfsMirrorResponseChunkStatus;
