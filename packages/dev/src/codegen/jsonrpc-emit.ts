@@ -50,7 +50,7 @@ export interface JsonRpcEmitOptions {
    * How the shapes module is compiled. Operations, their declarations and
    * their roots belong to the peer modules, and inbound handlers decode with
    * codecs, so the spec leaves out `operation`, `operationDecl`,
-   * `extraRoots`, `footer` and `schemaType`.
+   * `extraRoots` and `footer`.
    */
   readonly shapes: SdkSpec;
   /** Module path of the shapes module, from a peer module. */
@@ -87,7 +87,7 @@ const fail = (message: string): never => {
   throw new Error(`jsonrpc: ${message}`);
 };
 
-const OWN_SPEC_KEYS = ["operation", "operationDecl", "extraRoots", "footer", "schemaType"] as const;
+const OWN_SPEC_KEYS = ["operation", "operationDecl", "extraRoots", "footer"] as const;
 
 const servicePeers = (shapes: Record<string, any>): readonly [string, string] => {
   const services = Object.entries(shapes).filter(([, d]) => d?.type === "service");
@@ -287,7 +287,6 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
         ? `openTag(${JSON.stringify(known)})`
         : spec.memberSchema?.(m, ref);
     },
-    schemaType: "Codec",
     extraRoots: () => roots,
   });
   if (shapesModule.code === "") fail("the model has no methods");

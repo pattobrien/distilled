@@ -243,8 +243,8 @@ export interface InboundRequest<I, O, E = never> {
   readonly kind: "request";
   readonly method: string;
   readonly schemas: () => {
-    readonly input: S.Codec<I, any>;
-    readonly output: S.Codec<O, any>;
+    readonly input: S.Schema<I>;
+    readonly output: S.Schema<O>;
   };
   readonly [failure]?: E;
 }
@@ -253,7 +253,7 @@ export interface InboundRequest<I, O, E = never> {
 export interface InboundNotification<I> {
   readonly kind: "notification";
   readonly method: string;
-  readonly schemas: () => { readonly input: S.Codec<I, any> };
+  readonly schemas: () => { readonly input: S.Schema<I> };
 }
 
 const once = <A>(make: () => A): (() => A) => {
@@ -263,12 +263,12 @@ const once = <A>(make: () => A): (() => A) => {
 
 export const inboundRequest = <I, O, E = never>(
   method: string,
-  schemas: () => { readonly input: S.Codec<I, any>; readonly output: S.Codec<O, any> },
+  schemas: () => { readonly input: S.Schema<I>; readonly output: S.Schema<O> },
 ): InboundRequest<I, O, E> => ({ kind: "request", method, schemas: once(schemas) });
 
 export const inboundNotification = <I>(
   method: string,
-  schemas: () => { readonly input: S.Codec<I, any> },
+  schemas: () => { readonly input: S.Schema<I> },
 ): InboundNotification<I> => ({ kind: "notification", method, schemas: once(schemas) });
 
 export type InboundMethods = Readonly<

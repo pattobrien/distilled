@@ -126,7 +126,7 @@ describe("peer modules", () => {
       expect(generated.shapes).toContain(`export const ${name} =`);
       for (const p of generated.peers) expect(p.code).not.toContain(`export const ${name} =`);
     }
-    expect(generated.shapes).toContain("S.Codec<PingRequest>");
+    expect(generated.shapes).toContain("S.Schema<PingRequest>");
     expect(peer("client").code).toMatch(
       /import \{[^}]*\bPingRequest\b[^}]*\} from "\.\.\/example\.ts";/,
     );
