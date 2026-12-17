@@ -48,7 +48,7 @@
 
 import { unionizeDiscriminators } from "./discriminators.ts";
 import { ERROR_BODIES_TRAIT, RAW_RESPONSE_TRAIT } from "./generator.ts";
-import { ADDITIONAL_PROPERTIES_TRAIT, OPEN_ENUM_TRAIT } from "./members.ts";
+import { ADDITIONAL_PROPERTIES_TRAIT, CLOSED_ENUM_TRAIT, OPEN_ENUM_TRAIT } from "./members.ts";
 import {
   isMechanicalOperationId,
   isVerbatimRouteId,
@@ -90,6 +90,8 @@ export const CONTENT_TYPE_TRAIT = "com.distilled.openapi#contentType";
  * provider's protocol injects it at request time.
  */
 export const API_VERSION_TRAIT = "com.distilled.openapi#apiVersion";
+/** On an `enum` schema: its shape gets {@link CLOSED_ENUM_TRAIT}. */
+export const CLOSED_ENUM_KEY = "x-distilled-closed-enum";
 
 // ============================================================================
 // Sensitive-field name patterns (distilled v0's SENSITIVE_FIELD_PATTERNS)
@@ -1312,9 +1314,14 @@ const convertSchema = (
     const values = def.enum.filter((v: unknown) => v !== null);
     if (values.some((v: unknown) => v === null)) nullable = true;
     if (values.length === 0) return inline(PRELUDE.Document, true);
+    const enumTraits =
+      def[CLOSED_ENUM_KEY] === true ? { ...docTraits, [CLOSED_ENUM_TRAIT]: {} } : docTraits;
     if (values.every((v: unknown) => typeof v === "string")) {
       return {
-        target: emit({ type: "enum", members: stringEnumMembers(values), traits: docTraits }, hint),
+        target: emit(
+          { type: "enum", members: stringEnumMembers(values), traits: enumTraits },
+          hint,
+        ),
         nullable,
       };
     }
@@ -1334,7 +1341,7 @@ const convertSchema = (
         };
       }
       return {
-        target: emit({ type: "intEnum", members, traits: docTraits }, hint),
+        target: emit({ type: "intEnum", members, traits: enumTraits }, hint),
         nullable,
       };
     }

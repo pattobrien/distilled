@@ -270,6 +270,65 @@ describe("schemas", () => {
     expect(shapes).toContain(`  color: Color;`);
   });
 
+  test("a const is a literal schema, and a union of literals stays open", () => {
+    const model = convert(
+      {
+        ...BASE_DEFINITIONS,
+        Circle: object({ radius: { type: "number" } }, ["radius"]),
+        Square: object({ side: { type: "number" } }, ["side"]),
+        Shape: { anyOf: [tagged("kind", "circle", "Circle"), tagged("kind", "square", "Square")] },
+        Shade: {
+          anyOf: [
+            { type: "string", const: "light" },
+            { type: "string", const: "dark" },
+          ],
+        },
+        DrawRequest: object(
+          {
+            shape: ref("Shape"),
+            version: { type: "string", const: "2.0" },
+            finish: { anyOf: [{ type: "string", const: "matte" }, { type: "null" }] },
+            shade: ref("Shade"),
+          },
+          ["shape", "version"],
+        ),
+      },
+      [
+        {
+          method: "draw",
+          kind: "request",
+          handledBy: "server",
+          params: "DrawRequest",
+          result: "PingResponse",
+        },
+      ],
+    );
+    const { shapes } = generateJsonRpc(model, {
+      shapes: { nullableTrait: NULLABLE_TRAIT, unionStyle: "untagged" },
+      shapesModule: "../example.ts",
+      runtime: {
+        protocolModule: "../../protocol.ts",
+        protocol: "ExampleProtocol",
+        connection: "ExampleConnection",
+        requestError: "ExampleOpError",
+        notificationError: "ExampleNotifyError",
+        handlerError: "ExampleHandlerError",
+        errorsModule: "../../errors.ts",
+        serviceErrors: "ExampleServiceErrors",
+      },
+    });
+    const schemaOf = (name: string) =>
+      new RegExp(`export const ${name} = (?:/\\*@__PURE__\\*/ )?(.+);\\n`).exec(shapes)?.[1];
+    const { kind } = shape(model, "Circle").members;
+    const { version, finish } = shape(model, "DrawRequest").members;
+    expect(schemaOf(local(kind.target))).toBe(`S.Literal("circle")`);
+    expect(schemaOf(local(shape(model, "Square").members.kind.target))).toBe(`S.Literal("square")`);
+    expect(schemaOf(local(version.target))).toBe(`S.Literal("2.0")`);
+    expect(schemaOf(local(finish.target))).toBe(`S.Literal("matte")`);
+    expect(schemaOf("Shade")).toBe("S.String");
+    expect(shapes).toContain(`export type ${local(version.target)} = "2.0";`);
+  });
+
   test("a null arm or a null type makes a member nullable", () => {
     const model = convert(
       {

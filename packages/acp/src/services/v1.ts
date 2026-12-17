@@ -143,10 +143,10 @@ export const CompleteElicitationNotification = /*@__PURE__*/ S.suspend(() =>
 
 /** Type discriminator for elicitation schemas. */
 export type ElicitationSchemaType = "object";
-export const ElicitationSchemaType = S.String;
+export const ElicitationSchemaType = /*@__PURE__*/ S.Literal("object");
 
 export type StringPropertySchemaType = "string";
-export const StringPropertySchemaType = S.String;
+export const StringPropertySchemaType = /*@__PURE__*/ S.Literal("string");
 
 /** String format types for string properties in elicitation schemas. */
 export type StringFormat = "email" | "uri" | "date" | "date-time";
@@ -233,7 +233,7 @@ export const StringPropertySchema = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "StringPropertySchema" }) as any as S.Codec<StringPropertySchema>;
 
 export type NumberPropertySchemaType = "number";
-export const NumberPropertySchemaType = S.String;
+export const NumberPropertySchemaType = /*@__PURE__*/ S.Literal("number");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type NumberPropertySchemaMetaMap = { [key: string]: unknown | undefined };
@@ -268,7 +268,7 @@ export const NumberPropertySchema = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "NumberPropertySchema" }) as any as S.Codec<NumberPropertySchema>;
 
 export type IntegerPropertySchemaType = "integer";
-export const IntegerPropertySchemaType = S.String;
+export const IntegerPropertySchemaType = /*@__PURE__*/ S.Literal("integer");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type IntegerPropertySchemaMetaMap = { [key: string]: unknown | undefined };
@@ -290,10 +290,20 @@ export interface IntegerPropertySchema {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
   _meta?: IntegerPropertySchemaMetaMap | null | undefined;
 }
-export const IntegerPropertySchema = NumberPropertySchema as any as S.Codec<IntegerPropertySchema>;
+export const IntegerPropertySchema = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: IntegerPropertySchemaType,
+    title: S.optional(S.NullOr(S.String)),
+    description: S.optional(S.NullOr(S.String)),
+    minimum: S.optional(S.NullOr(S.Number)),
+    maximum: S.optional(S.NullOr(S.Number)),
+    default: S.optional(S.NullOr(S.Number)),
+    _meta: S.optional(S.NullOr(IntegerPropertySchemaMetaMap)),
+  }),
+).annotate({ identifier: "IntegerPropertySchema" }) as any as S.Codec<IntegerPropertySchema>;
 
 export type BooleanPropertySchemaType = "boolean";
-export const BooleanPropertySchemaType = S.String;
+export const BooleanPropertySchemaType = /*@__PURE__*/ S.Literal("boolean");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type BooleanPropertySchemaMetaMap = { [key: string]: unknown | undefined };
@@ -322,10 +332,10 @@ export const BooleanPropertySchema = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "BooleanPropertySchema" }) as any as S.Codec<BooleanPropertySchema>;
 
 export type MultiSelectPropertySchemaType = "array";
-export const MultiSelectPropertySchemaType = S.String;
+export const MultiSelectPropertySchemaType = /*@__PURE__*/ S.Literal("array");
 
 export type StringMultiSelectItemsType = "string";
-export const StringMultiSelectItemsType = S.String;
+export const StringMultiSelectItemsType = /*@__PURE__*/ S.Literal("string");
 
 /** Allowed enum values. */
 export type StringMultiSelectItemsEnumList = Array<string>;
@@ -524,7 +534,7 @@ export const ElicitationSchema = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "ElicitationSchema" }) as any as S.Codec<ElicitationSchema>;
 
 export type CreateElicitationRequestFormSessionMode = "form";
-export const CreateElicitationRequestFormSessionMode = S.String;
+export const CreateElicitationRequestFormSessionMode = /*@__PURE__*/ S.Literal("form");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type CreateElicitationRequestFormSessionMetaMap = { [key: string]: unknown | undefined };
@@ -558,7 +568,7 @@ export const CreateElicitationRequestFormSession = /*@__PURE__*/ S.suspend(() =>
 }) as any as S.Codec<CreateElicitationRequestFormSession>;
 
 export type CreateElicitationRequestFormRequestMode = "form";
-export const CreateElicitationRequestFormRequestMode = S.String;
+export const CreateElicitationRequestFormRequestMode = /*@__PURE__*/ S.Literal("form");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type CreateElicitationRequestFormRequestMetaMap = { [key: string]: unknown | undefined };
@@ -597,7 +607,7 @@ export const CreateElicitationRequestForm = /*@__PURE__*/ S.Union([
 ]) as any as S.Codec<CreateElicitationRequestForm>;
 
 export type CreateElicitationRequestUrlSessionMode = "url";
-export const CreateElicitationRequestUrlSessionMode = S.String;
+export const CreateElicitationRequestUrlSessionMode = /*@__PURE__*/ S.Literal("url");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type CreateElicitationRequestUrlSessionMetaMap = { [key: string]: unknown | undefined };
@@ -634,7 +644,7 @@ export const CreateElicitationRequestUrlSession = /*@__PURE__*/ S.suspend(() =>
 }) as any as S.Codec<CreateElicitationRequestUrlSession>;
 
 export type CreateElicitationRequestUrlRequestMode = "url";
-export const CreateElicitationRequestUrlRequestMode = S.String;
+export const CreateElicitationRequestUrlRequestMode = /*@__PURE__*/ S.Literal("url");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type CreateElicitationRequestUrlRequestMetaMap = { [key: string]: unknown | undefined };
@@ -773,7 +783,7 @@ export const CreateElicitationResponseAcceptContentMap = /*@__PURE__*/ S.Record(
 ) as any as S.Codec<CreateElicitationResponseAcceptContentMap>;
 
 export type CreateElicitationResponseAcceptAction = "accept";
-export const CreateElicitationResponseAcceptAction = S.String;
+export const CreateElicitationResponseAcceptAction = /*@__PURE__*/ S.Literal("accept");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type CreateElicitationResponseAcceptMetaMap = { [key: string]: unknown | undefined };
@@ -798,7 +808,7 @@ export const CreateElicitationResponseAccept = /*@__PURE__*/ S.suspend(() =>
 }) as any as S.Codec<CreateElicitationResponseAccept>;
 
 export type CreateElicitationResponseDeclineAction = "decline";
-export const CreateElicitationResponseDeclineAction = S.String;
+export const CreateElicitationResponseDeclineAction = /*@__PURE__*/ S.Literal("decline");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type CreateElicitationResponseDeclineMetaMap = { [key: string]: unknown | undefined };
@@ -820,7 +830,7 @@ export const CreateElicitationResponseDecline = /*@__PURE__*/ S.suspend(() =>
 }) as any as S.Codec<CreateElicitationResponseDecline>;
 
 export type CreateElicitationResponseCancelAction = "cancel";
-export const CreateElicitationResponseCancelAction = S.String;
+export const CreateElicitationResponseCancelAction = /*@__PURE__*/ S.Literal("cancel");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type CreateElicitationResponseCancelMetaMap = { [key: string]: unknown | undefined };
@@ -832,8 +842,14 @@ export interface CreateElicitationResponseCancel {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
   _meta?: CreateElicitationResponseCancelMetaMap | null | undefined;
 }
-export const CreateElicitationResponseCancel =
-  CreateElicitationResponseDecline as any as S.Codec<CreateElicitationResponseCancel>;
+export const CreateElicitationResponseCancel = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    action: CreateElicitationResponseCancelAction,
+    _meta: S.optional(S.NullOr(CreateElicitationResponseCancelMetaMap)),
+  }),
+).annotate({
+  identifier: "CreateElicitationResponseCancel",
+}) as any as S.Codec<CreateElicitationResponseCancel>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type CreateElicitationResponseOtherMetaMap = { [key: string]: unknown | undefined };
@@ -1226,7 +1242,7 @@ export const SessionConfigSelectOptions = /*@__PURE__*/ S.Union([
 ]) as any as S.Codec<SessionConfigSelectOptions>;
 
 export type SessionConfigOptionSelectType = "select";
-export const SessionConfigOptionSelectType = S.String;
+export const SessionConfigOptionSelectType = /*@__PURE__*/ S.Literal("select");
 
 /** Semantic category for a session configuration option. This is intended to help Clients distinguish broadly common selectors (e.g. model selector vs session mode selector vs thought/reasoning level) for UX purposes (keyboard shortcuts, icons, placement). It MUST NOT be required for correctness. Clients MUST handle missing or unknown categories gracefully. Category names beginning with `_` are free for custom use, like other ACP extension methods. Category names that do not begin with `_` are reserved for the ACP spec. */
 export type SessionConfigOptionCategory =
@@ -1276,7 +1292,7 @@ export const SessionConfigOptionSelect = /*@__PURE__*/ S.suspend(() =>
 }) as any as S.Codec<SessionConfigOptionSelect>;
 
 export type SessionConfigOptionBooleanType = "boolean";
-export const SessionConfigOptionBooleanType = S.String;
+export const SessionConfigOptionBooleanType = /*@__PURE__*/ S.Literal("boolean");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type SessionConfigOptionBooleanMetaMap = { [key: string]: unknown | undefined };
@@ -2000,7 +2016,7 @@ export const AgentCapabilities = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "AgentCapabilities" }) as any as S.Codec<AgentCapabilities>;
 
 export type AuthMethodTerminalType = "terminal";
-export const AuthMethodTerminalType = S.String;
+export const AuthMethodTerminalType = /*@__PURE__*/ S.Literal("terminal");
 
 /** Additional arguments to append to the configured agent invocation for terminal auth. */
 export type AuthMethodTerminalArgsList = Array<string>;
@@ -2219,7 +2235,7 @@ export const ListSessionsResponse = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "ListSessionsResponse" }) as any as S.Codec<ListSessionsResponse>;
 
 export type McpServerHttpType = "http";
-export const McpServerHttpType = S.String;
+export const McpServerHttpType = /*@__PURE__*/ S.Literal("http");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type HttpHeaderMetaMap = { [key: string]: unknown | undefined };
@@ -2268,7 +2284,7 @@ export const McpServerHttp = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "McpServerHttp" }) as any as S.Codec<McpServerHttp>;
 
 export type McpServerSseType = "sse";
-export const McpServerSseType = S.String;
+export const McpServerSseType = /*@__PURE__*/ S.Literal("sse");
 
 /** HTTP headers to set when making requests to the MCP server. */
 export type McpServerSseHeadersList = Array<HttpHeader>;
@@ -2291,7 +2307,15 @@ export interface McpServerSse {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
   _meta?: McpServerSseMetaMap | null | undefined;
 }
-export const McpServerSse = McpServerHttp as any as S.Codec<McpServerSse>;
+export const McpServerSse = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    type: McpServerSseType,
+    name: S.String,
+    url: S.String,
+    headers: McpServerSseHeadersList,
+    _meta: S.optional(S.NullOr(McpServerSseMetaMap)),
+  }),
+).annotate({ identifier: "McpServerSse" }) as any as S.Codec<McpServerSse>;
 
 /** Command-line arguments to pass to the MCP server. */
 export type McpServerStdioArgsList = Array<string>;
@@ -2355,7 +2379,7 @@ export type SystemPromptMode = "append" | "override" | (string & {});
 export const SystemPromptMode = S.String;
 
 export type TextContentType = "text";
-export const TextContentType = S.String;
+export const TextContentType = /*@__PURE__*/ S.Literal("text");
 
 /** The sender or recipient of messages and data in a conversation. */
 export type Role = "assistant" | "user";
@@ -2414,7 +2438,7 @@ export const TextContent = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "TextContent" }) as any as S.Codec<TextContent>;
 
 export type ImageContentType = "image";
-export const ImageContentType = S.String;
+export const ImageContentType = /*@__PURE__*/ S.Literal("image");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type ImageContentMetaMap = { [key: string]: unknown | undefined };
@@ -2446,7 +2470,7 @@ export const ImageContent = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "ImageContent" }) as any as S.Codec<ImageContent>;
 
 export type AudioContentType = "audio";
-export const AudioContentType = S.String;
+export const AudioContentType = /*@__PURE__*/ S.Literal("audio");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type AudioContentMetaMap = { [key: string]: unknown | undefined };
@@ -2475,7 +2499,7 @@ export const AudioContent = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "AudioContent" }) as any as S.Codec<AudioContent>;
 
 export type ResourceLinkType = "resource_link";
-export const ResourceLinkType = S.String;
+export const ResourceLinkType = /*@__PURE__*/ S.Literal("resource_link");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type ResourceLinkMetaMap = { [key: string]: unknown | undefined };
@@ -2516,7 +2540,7 @@ export const ResourceLink = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "ResourceLink" }) as any as S.Codec<ResourceLink>;
 
 export type EmbeddedResourceType = "resource";
-export const EmbeddedResourceType = S.String;
+export const EmbeddedResourceType = /*@__PURE__*/ S.Literal("resource");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type TextResourceContentsMetaMap = { [key: string]: unknown | undefined };
@@ -2642,7 +2666,7 @@ export const SystemPrompt = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "SystemPrompt" }) as any as S.Codec<SystemPrompt>;
 
 export type InitialSessionConfigOptionBooleanType = "boolean";
-export const InitialSessionConfigOptionBooleanType = S.String;
+export const InitialSessionConfigOptionBooleanType = /*@__PURE__*/ S.Literal("boolean");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type InitialSessionConfigOptionBooleanMetaMap = { [key: string]: unknown | undefined };
@@ -3008,7 +3032,7 @@ export type ToolCallStatus = "pending" | "in_progress" | "completed" | "failed";
 export const ToolCallStatus = S.String;
 
 export type ContentType = "content";
-export const ContentType = S.String;
+export const ContentType = /*@__PURE__*/ S.Literal("content");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type ContentMetaMap = { [key: string]: unknown | undefined };
@@ -3030,7 +3054,7 @@ export const Content = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "Content" }) as any as S.Codec<Content>;
 
 export type DiffType = "diff";
-export const DiffType = S.String;
+export const DiffType = /*@__PURE__*/ S.Literal("diff");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type DiffMetaMap = { [key: string]: unknown | undefined };
@@ -3058,7 +3082,7 @@ export const Diff = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "Diff" }) as any as S.Codec<Diff>;
 
 export type TerminalType = "terminal";
-export const TerminalType = S.String;
+export const TerminalType = /*@__PURE__*/ S.Literal("terminal");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type TerminalMetaMap = { [key: string]: unknown | undefined };
@@ -3080,7 +3104,7 @@ export const Terminal = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "Terminal" }) as any as S.Codec<Terminal>;
 
 export type SessionReferenceType = "session";
-export const SessionReferenceType = S.String;
+export const SessionReferenceType = /*@__PURE__*/ S.Literal("session");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type SessionReferenceMetaMap = { [key: string]: unknown | undefined };
@@ -3249,7 +3273,7 @@ export const RequestPermissionRequest = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "RequestPermissionRequest" }) as any as S.Codec<RequestPermissionRequest>;
 
 export type RequestPermissionOutcomeCancelledOutcome = "cancelled";
-export const RequestPermissionOutcomeCancelledOutcome = S.String;
+export const RequestPermissionOutcomeCancelledOutcome = /*@__PURE__*/ S.Literal("cancelled");
 
 /** The prompt turn was cancelled before the user responded. When a client sends a `session/cancel` notification to cancel an ongoing prompt turn, it MUST respond to all pending `session/request_permission` requests with this `cancelled` outcome. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/prompt-turn#cancellation) */
 export interface RequestPermissionOutcomeCancelled {
@@ -3264,7 +3288,7 @@ export const RequestPermissionOutcomeCancelled = /*@__PURE__*/ S.suspend(() =>
 }) as any as S.Codec<RequestPermissionOutcomeCancelled>;
 
 export type SelectedPermissionOutcomeOutcome = "selected";
-export const SelectedPermissionOutcomeOutcome = S.String;
+export const SelectedPermissionOutcomeOutcome = /*@__PURE__*/ S.Literal("selected");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type SelectedPermissionOutcomeMetaMap = { [key: string]: unknown | undefined };
@@ -3390,7 +3414,7 @@ export const ResumeSessionResponse =
   SessionOptionsResponse as any as S.Codec<ResumeSessionResponse>;
 
 export type SetSessionConfigOptionRequestBooleanType = "boolean";
-export const SetSessionConfigOptionRequestBooleanType = S.String;
+export const SetSessionConfigOptionRequestBooleanType = /*@__PURE__*/ S.Literal("boolean");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type SetSessionConfigOptionRequestBooleanMetaMap = { [key: string]: unknown | undefined };
@@ -3585,7 +3609,8 @@ export const SessionUpdateUserMessageChunkMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<SessionUpdateUserMessageChunkMetaMap>;
 
 export type SessionUpdateUserMessageChunkSessionUpdate = "user_message_chunk";
-export const SessionUpdateUserMessageChunkSessionUpdate = S.String;
+export const SessionUpdateUserMessageChunkSessionUpdate =
+  /*@__PURE__*/ S.Literal("user_message_chunk");
 
 /** A chunk of the user's message being streamed. */
 export interface SessionUpdateUserMessageChunk {
@@ -3614,7 +3639,8 @@ export const SessionUpdateAgentMessageChunkMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<SessionUpdateAgentMessageChunkMetaMap>;
 
 export type SessionUpdateAgentMessageChunkSessionUpdate = "agent_message_chunk";
-export const SessionUpdateAgentMessageChunkSessionUpdate = S.String;
+export const SessionUpdateAgentMessageChunkSessionUpdate =
+  /*@__PURE__*/ S.Literal("agent_message_chunk");
 
 /** A chunk of the agent's response being streamed. */
 export interface SessionUpdateAgentMessageChunk {
@@ -3626,8 +3652,16 @@ export interface SessionUpdateAgentMessageChunk {
   _meta?: SessionUpdateAgentMessageChunkMetaMap | null | undefined;
   sessionUpdate: SessionUpdateAgentMessageChunkSessionUpdate;
 }
-export const SessionUpdateAgentMessageChunk =
-  SessionUpdateUserMessageChunk as any as S.Codec<SessionUpdateAgentMessageChunk>;
+export const SessionUpdateAgentMessageChunk = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    content: ContentBlock,
+    messageId: S.optional(S.NullOr(S.String)),
+    _meta: S.optional(S.NullOr(SessionUpdateAgentMessageChunkMetaMap)),
+    sessionUpdate: SessionUpdateAgentMessageChunkSessionUpdate,
+  }),
+).annotate({
+  identifier: "SessionUpdateAgentMessageChunk",
+}) as any as S.Codec<SessionUpdateAgentMessageChunk>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type SessionUpdateAgentThoughtChunkMetaMap = { [key: string]: unknown | undefined };
@@ -3635,7 +3669,8 @@ export const SessionUpdateAgentThoughtChunkMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<SessionUpdateAgentThoughtChunkMetaMap>;
 
 export type SessionUpdateAgentThoughtChunkSessionUpdate = "agent_thought_chunk";
-export const SessionUpdateAgentThoughtChunkSessionUpdate = S.String;
+export const SessionUpdateAgentThoughtChunkSessionUpdate =
+  /*@__PURE__*/ S.Literal("agent_thought_chunk");
 
 /** A chunk of the agent's internal reasoning being streamed. */
 export interface SessionUpdateAgentThoughtChunk {
@@ -3647,11 +3682,19 @@ export interface SessionUpdateAgentThoughtChunk {
   _meta?: SessionUpdateAgentThoughtChunkMetaMap | null | undefined;
   sessionUpdate: SessionUpdateAgentThoughtChunkSessionUpdate;
 }
-export const SessionUpdateAgentThoughtChunk =
-  SessionUpdateUserMessageChunk as any as S.Codec<SessionUpdateAgentThoughtChunk>;
+export const SessionUpdateAgentThoughtChunk = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    content: ContentBlock,
+    messageId: S.optional(S.NullOr(S.String)),
+    _meta: S.optional(S.NullOr(SessionUpdateAgentThoughtChunkMetaMap)),
+    sessionUpdate: SessionUpdateAgentThoughtChunkSessionUpdate,
+  }),
+).annotate({
+  identifier: "SessionUpdateAgentThoughtChunk",
+}) as any as S.Codec<SessionUpdateAgentThoughtChunk>;
 
 export type ToolCallSessionUpdate = "tool_call";
-export const ToolCallSessionUpdate = S.String;
+export const ToolCallSessionUpdate = /*@__PURE__*/ S.Literal("tool_call");
 
 /** Content produced by the tool call. */
 export type ToolCallContentList = Array<ToolCallContent>;
@@ -3721,7 +3764,7 @@ export const SessionUpdateToolCallUpdateMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<SessionUpdateToolCallUpdateMetaMap>;
 
 export type SessionUpdateToolCallUpdateSessionUpdate = "tool_call_update";
-export const SessionUpdateToolCallUpdateSessionUpdate = S.String;
+export const SessionUpdateToolCallUpdateSessionUpdate = /*@__PURE__*/ S.Literal("tool_call_update");
 
 /** Update on the status or results of a tool call. */
 export interface SessionUpdateToolCallUpdate {
@@ -3766,7 +3809,7 @@ export const SessionUpdateToolCallUpdate = /*@__PURE__*/ S.suspend(() =>
 }) as any as S.Codec<SessionUpdateToolCallUpdate>;
 
 export type PlanSessionUpdate = "plan";
-export const PlanSessionUpdate = S.String;
+export const PlanSessionUpdate = /*@__PURE__*/ S.Literal("plan");
 
 /** Priority levels for plan entries. Used to indicate the relative importance or urgency of different tasks in the execution plan. See protocol docs: [Plan Entries](https://agentclientprotocol.com/protocol/v1/agent-plan#plan-entries) */
 export type PlanEntryPriority = "high" | "medium" | "low";
@@ -3824,10 +3867,10 @@ export const Plan = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "Plan" }) as any as S.Codec<Plan>;
 
 export type PlanUpdateSessionUpdate = "plan_update";
-export const PlanUpdateSessionUpdate = S.String;
+export const PlanUpdateSessionUpdate = /*@__PURE__*/ S.Literal("plan_update");
 
 export type PlanItemsType = "items";
-export const PlanItemsType = S.String;
+export const PlanItemsType = /*@__PURE__*/ S.Literal("items");
 
 /** The list of tasks to be accomplished. The Agent MUST send all entries with their current status. The Client MUST replace the checklist with this `planId` on each update. */
 export type PlanItemsEntriesList = Array<PlanEntry>;
@@ -3856,7 +3899,7 @@ export const PlanItems = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "PlanItems" }) as any as S.Codec<PlanItems>;
 
 export type PlanMarkdownType = "markdown";
-export const PlanMarkdownType = S.String;
+export const PlanMarkdownType = /*@__PURE__*/ S.Literal("markdown");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type PlanMarkdownMetaMap = { [key: string]: unknown | undefined };
@@ -3911,7 +3954,7 @@ export const PlanUpdate = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "PlanUpdate" }) as any as S.Codec<PlanUpdate>;
 
 export type PlanRemovedSessionUpdate = "plan_removed";
-export const PlanRemovedSessionUpdate = S.String;
+export const PlanRemovedSessionUpdate = /*@__PURE__*/ S.Literal("plan_removed");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type PlanRemovedMetaMap = { [key: string]: unknown | undefined };
@@ -3933,7 +3976,9 @@ export const PlanRemoved = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "PlanRemoved" }) as any as S.Codec<PlanRemoved>;
 
 export type AvailableCommandsUpdateSessionUpdate = "available_commands_update";
-export const AvailableCommandsUpdateSessionUpdate = S.String;
+export const AvailableCommandsUpdateSessionUpdate = /*@__PURE__*/ S.Literal(
+  "available_commands_update",
+);
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type UnstructuredCommandInputMetaMap = { [key: string]: unknown | undefined };
@@ -4006,7 +4051,7 @@ export const AvailableCommandsUpdate = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "AvailableCommandsUpdate" }) as any as S.Codec<AvailableCommandsUpdate>;
 
 export type CurrentModeUpdateSessionUpdate = "current_mode_update";
-export const CurrentModeUpdateSessionUpdate = S.String;
+export const CurrentModeUpdateSessionUpdate = /*@__PURE__*/ S.Literal("current_mode_update");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type CurrentModeUpdateMetaMap = { [key: string]: unknown | undefined };
@@ -4029,7 +4074,7 @@ export const CurrentModeUpdate = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "CurrentModeUpdate" }) as any as S.Codec<CurrentModeUpdate>;
 
 export type ConfigOptionUpdateSessionUpdate = "config_option_update";
-export const ConfigOptionUpdateSessionUpdate = S.String;
+export const ConfigOptionUpdateSessionUpdate = /*@__PURE__*/ S.Literal("config_option_update");
 
 /** The full set of configuration options and their current values. */
 export type ConfigOptionUpdateConfigOptionsList = Array<SessionConfigOption>;
@@ -4057,7 +4102,7 @@ export const ConfigOptionUpdate = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "ConfigOptionUpdate" }) as any as S.Codec<ConfigOptionUpdate>;
 
 export type SessionInfoUpdateSessionUpdate = "session_info_update";
-export const SessionInfoUpdateSessionUpdate = S.String;
+export const SessionInfoUpdateSessionUpdate = /*@__PURE__*/ S.Literal("session_info_update");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type SessionInfoUpdateMetaMap = { [key: string]: unknown | undefined };
@@ -4083,7 +4128,7 @@ export const SessionInfoUpdate = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "SessionInfoUpdate" }) as any as S.Codec<SessionInfoUpdate>;
 
 export type UsageUpdateSessionUpdate = "usage_update";
-export const UsageUpdateSessionUpdate = S.String;
+export const UsageUpdateSessionUpdate = /*@__PURE__*/ S.Literal("usage_update");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type CostMetaMap = { [key: string]: unknown | undefined };
@@ -4132,7 +4177,7 @@ export const UsageUpdate = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "UsageUpdate" }) as any as S.Codec<UsageUpdate>;
 
 export type NoticeSessionUpdate = "notice";
-export const NoticeSessionUpdate = S.String;
+export const NoticeSessionUpdate = /*@__PURE__*/ S.Literal("notice");
 
 /** Severity hint for a session notice. */
 export type NoticeSeverity = "info" | "warning" | "error" | (string & {});
@@ -4164,7 +4209,7 @@ export const Notice = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "Notice" }) as any as S.Codec<Notice>;
 
 export type CompactionUpdateSessionUpdate = "compaction_update";
-export const CompactionUpdateSessionUpdate = S.String;
+export const CompactionUpdateSessionUpdate = /*@__PURE__*/ S.Literal("compaction_update");
 
 /** Lifecycle state of a context compaction. */
 export type CompactionStatus = "in_progress" | "completed" | "failed" | "cancelled" | (string & {});
@@ -4205,7 +4250,9 @@ export const CompactionUpdate = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "CompactionUpdate" }) as any as S.Codec<CompactionUpdate>;
 
 export type CompactionSummaryChunkSessionUpdate = "compaction_summary_chunk";
-export const CompactionSummaryChunkSessionUpdate = S.String;
+export const CompactionSummaryChunkSessionUpdate = /*@__PURE__*/ S.Literal(
+  "compaction_summary_chunk",
+);
 
 /** Metadata scoped to this chunk. Omission and `null` both mean absent. */
 export type CompactionSummaryChunkMetaMap = { [key: string]: unknown | undefined };
@@ -4231,7 +4278,7 @@ export const CompactionSummaryChunk = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "CompactionSummaryChunk" }) as any as S.Codec<CompactionSummaryChunk>;
 
 export type SubagentUpdateSessionUpdate = "subagent_update";
-export const SubagentUpdateSessionUpdate = S.String;
+export const SubagentUpdateSessionUpdate = /*@__PURE__*/ S.Literal("subagent_update");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
 export type SessionCancelCapabilitiesMetaMap = { [key: string]: unknown | undefined };
@@ -4268,7 +4315,7 @@ export const SubagentSessionCapabilities = /*@__PURE__*/ S.suspend(() =>
 }) as any as S.Codec<SubagentSessionCapabilities>;
 
 export type RunningStateUpdateState = "running";
-export const RunningStateUpdateState = S.String;
+export const RunningStateUpdateState = /*@__PURE__*/ S.Literal("running");
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type RunningStateUpdateMetaMap = { [key: string]: unknown | undefined };
@@ -4288,7 +4335,7 @@ export const RunningStateUpdate = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "RunningStateUpdate" }) as any as S.Codec<RunningStateUpdate>;
 
 export type StateUpdateIdleEndTurnStopReason = "end_turn";
-export const StateUpdateIdleEndTurnStopReason = S.String;
+export const StateUpdateIdleEndTurnStopReason = /*@__PURE__*/ S.Literal("end_turn");
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleEndTurnMetaMap = { [key: string]: unknown | undefined };
@@ -4296,7 +4343,7 @@ export const StateUpdateIdleEndTurnMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<StateUpdateIdleEndTurnMetaMap>;
 
 export type StateUpdateIdleEndTurnState = "idle";
-export const StateUpdateIdleEndTurnState = S.String;
+export const StateUpdateIdleEndTurnState = /*@__PURE__*/ S.Literal("idle");
 
 export interface StateUpdateIdleEndTurn {
   stopReason: StateUpdateIdleEndTurnStopReason;
@@ -4313,7 +4360,7 @@ export const StateUpdateIdleEndTurn = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "StateUpdateIdleEndTurn" }) as any as S.Codec<StateUpdateIdleEndTurn>;
 
 export type StateUpdateIdleMaxTokensStopReason = "max_tokens";
-export const StateUpdateIdleMaxTokensStopReason = S.String;
+export const StateUpdateIdleMaxTokensStopReason = /*@__PURE__*/ S.Literal("max_tokens");
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleMaxTokensMetaMap = { [key: string]: unknown | undefined };
@@ -4321,7 +4368,7 @@ export const StateUpdateIdleMaxTokensMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<StateUpdateIdleMaxTokensMetaMap>;
 
 export type StateUpdateIdleMaxTokensState = "idle";
-export const StateUpdateIdleMaxTokensState = S.String;
+export const StateUpdateIdleMaxTokensState = /*@__PURE__*/ S.Literal("idle");
 
 export interface StateUpdateIdleMaxTokens {
   stopReason: StateUpdateIdleMaxTokensStopReason;
@@ -4329,11 +4376,17 @@ export interface StateUpdateIdleMaxTokens {
   _meta?: StateUpdateIdleMaxTokensMetaMap | null | undefined;
   state: StateUpdateIdleMaxTokensState;
 }
-export const StateUpdateIdleMaxTokens =
-  StateUpdateIdleEndTurn as any as S.Codec<StateUpdateIdleMaxTokens>;
+export const StateUpdateIdleMaxTokens = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    stopReason: StateUpdateIdleMaxTokensStopReason,
+    _meta: S.optional(S.NullOr(StateUpdateIdleMaxTokensMetaMap)),
+    state: StateUpdateIdleMaxTokensState,
+  }),
+).annotate({ identifier: "StateUpdateIdleMaxTokens" }) as any as S.Codec<StateUpdateIdleMaxTokens>;
 
 export type StateUpdateIdleMaxTurnRequestsStopReason = "max_turn_requests";
-export const StateUpdateIdleMaxTurnRequestsStopReason = S.String;
+export const StateUpdateIdleMaxTurnRequestsStopReason =
+  /*@__PURE__*/ S.Literal("max_turn_requests");
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleMaxTurnRequestsMetaMap = { [key: string]: unknown | undefined };
@@ -4341,7 +4394,7 @@ export const StateUpdateIdleMaxTurnRequestsMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<StateUpdateIdleMaxTurnRequestsMetaMap>;
 
 export type StateUpdateIdleMaxTurnRequestsState = "idle";
-export const StateUpdateIdleMaxTurnRequestsState = S.String;
+export const StateUpdateIdleMaxTurnRequestsState = /*@__PURE__*/ S.Literal("idle");
 
 export interface StateUpdateIdleMaxTurnRequests {
   stopReason: StateUpdateIdleMaxTurnRequestsStopReason;
@@ -4349,11 +4402,18 @@ export interface StateUpdateIdleMaxTurnRequests {
   _meta?: StateUpdateIdleMaxTurnRequestsMetaMap | null | undefined;
   state: StateUpdateIdleMaxTurnRequestsState;
 }
-export const StateUpdateIdleMaxTurnRequests =
-  StateUpdateIdleEndTurn as any as S.Codec<StateUpdateIdleMaxTurnRequests>;
+export const StateUpdateIdleMaxTurnRequests = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    stopReason: StateUpdateIdleMaxTurnRequestsStopReason,
+    _meta: S.optional(S.NullOr(StateUpdateIdleMaxTurnRequestsMetaMap)),
+    state: StateUpdateIdleMaxTurnRequestsState,
+  }),
+).annotate({
+  identifier: "StateUpdateIdleMaxTurnRequests",
+}) as any as S.Codec<StateUpdateIdleMaxTurnRequests>;
 
 export type StateUpdateIdleRefusalStopReason = "refusal";
-export const StateUpdateIdleRefusalStopReason = S.String;
+export const StateUpdateIdleRefusalStopReason = /*@__PURE__*/ S.Literal("refusal");
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleRefusalMetaMap = { [key: string]: unknown | undefined };
@@ -4361,7 +4421,7 @@ export const StateUpdateIdleRefusalMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<StateUpdateIdleRefusalMetaMap>;
 
 export type StateUpdateIdleRefusalState = "idle";
-export const StateUpdateIdleRefusalState = S.String;
+export const StateUpdateIdleRefusalState = /*@__PURE__*/ S.Literal("idle");
 
 export interface StateUpdateIdleRefusal {
   stopReason: StateUpdateIdleRefusalStopReason;
@@ -4369,11 +4429,16 @@ export interface StateUpdateIdleRefusal {
   _meta?: StateUpdateIdleRefusalMetaMap | null | undefined;
   state: StateUpdateIdleRefusalState;
 }
-export const StateUpdateIdleRefusal =
-  StateUpdateIdleEndTurn as any as S.Codec<StateUpdateIdleRefusal>;
+export const StateUpdateIdleRefusal = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    stopReason: StateUpdateIdleRefusalStopReason,
+    _meta: S.optional(S.NullOr(StateUpdateIdleRefusalMetaMap)),
+    state: StateUpdateIdleRefusalState,
+  }),
+).annotate({ identifier: "StateUpdateIdleRefusal" }) as any as S.Codec<StateUpdateIdleRefusal>;
 
 export type StateUpdateIdleCancelledStopReason = "cancelled";
-export const StateUpdateIdleCancelledStopReason = S.String;
+export const StateUpdateIdleCancelledStopReason = /*@__PURE__*/ S.Literal("cancelled");
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleCancelledMetaMap = { [key: string]: unknown | undefined };
@@ -4381,7 +4446,7 @@ export const StateUpdateIdleCancelledMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<StateUpdateIdleCancelledMetaMap>;
 
 export type StateUpdateIdleCancelledState = "idle";
-export const StateUpdateIdleCancelledState = S.String;
+export const StateUpdateIdleCancelledState = /*@__PURE__*/ S.Literal("idle");
 
 export interface StateUpdateIdleCancelled {
   stopReason: StateUpdateIdleCancelledStopReason;
@@ -4389,8 +4454,13 @@ export interface StateUpdateIdleCancelled {
   _meta?: StateUpdateIdleCancelledMetaMap | null | undefined;
   state: StateUpdateIdleCancelledState;
 }
-export const StateUpdateIdleCancelled =
-  StateUpdateIdleEndTurn as any as S.Codec<StateUpdateIdleCancelled>;
+export const StateUpdateIdleCancelled = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    stopReason: StateUpdateIdleCancelledStopReason,
+    _meta: S.optional(S.NullOr(StateUpdateIdleCancelledMetaMap)),
+    state: StateUpdateIdleCancelledState,
+  }),
+).annotate({ identifier: "StateUpdateIdleCancelled" }) as any as S.Codec<StateUpdateIdleCancelled>;
 
 /** Predefined error codes for common JSON-RPC and ACP-specific errors. Standard errors use the JSON-RPC 2.0 codes. ACP-specific errors use the JSON-RPC server-error range (-32000 to -32099), and request cancellation uses -32800 from the range LSP reserves (-32899 to -32800). */
 export type ErrorCode = -32700 | -32600 | -32601 | -32602 | -32603 | -32800 | -32000 | -32002;
@@ -4414,7 +4484,7 @@ export const Error = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "Error" }) as any as S.Codec<Error>;
 
 export type StateUpdateIdleErrorStopReason = "error";
-export const StateUpdateIdleErrorStopReason = S.String;
+export const StateUpdateIdleErrorStopReason = /*@__PURE__*/ S.Literal("error");
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleErrorMetaMap = { [key: string]: unknown | undefined };
@@ -4422,7 +4492,7 @@ export const StateUpdateIdleErrorMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<StateUpdateIdleErrorMetaMap>;
 
 export type StateUpdateIdleErrorState = "idle";
-export const StateUpdateIdleErrorState = S.String;
+export const StateUpdateIdleErrorState = /*@__PURE__*/ S.Literal("idle");
 
 export interface StateUpdateIdleError {
   /** The failure, as a JSON-RPC error object. Optional. Omitted or `null` both mean the agent is not reporting failure details. Agents SHOULD include it. */
@@ -4447,7 +4517,7 @@ export const StateUpdateIdleOtherMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<StateUpdateIdleOtherMetaMap>;
 
 export type StateUpdateIdleOtherState = "idle";
-export const StateUpdateIdleOtherState = S.String;
+export const StateUpdateIdleOtherState = /*@__PURE__*/ S.Literal("idle");
 
 export interface StateUpdateIdleOther {
   /** Unrecognized stop reason. */
@@ -4481,7 +4551,7 @@ export const StateUpdateIdleNoneMetaMap =
   AuthenticateRequestMetaMap as any as S.Codec<StateUpdateIdleNoneMetaMap>;
 
 export type StateUpdateIdleNoneState = "idle";
-export const StateUpdateIdleNoneState = S.String;
+export const StateUpdateIdleNoneState = /*@__PURE__*/ S.Literal("idle");
 
 export interface StateUpdateIdleNone {
   stopReason?: unknown | null | undefined;
@@ -4519,7 +4589,7 @@ export const StateUpdateIdle = /*@__PURE__*/ S.Union([
 ]) as any as S.Codec<StateUpdateIdle>;
 
 export type RequiresActionStateUpdateState = "requires_action";
-export const RequiresActionStateUpdateState = S.String;
+export const RequiresActionStateUpdateState = /*@__PURE__*/ S.Literal("requires_action");
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type RequiresActionStateUpdateMetaMap = { [key: string]: unknown | undefined };
@@ -4531,11 +4601,17 @@ export interface RequiresActionStateUpdate {
   /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
   _meta?: RequiresActionStateUpdateMetaMap | null | undefined;
 }
-export const RequiresActionStateUpdate =
-  RunningStateUpdate as any as S.Codec<RequiresActionStateUpdate>;
+export const RequiresActionStateUpdate = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    state: RequiresActionStateUpdateState,
+    _meta: S.optional(S.NullOr(RequiresActionStateUpdateMetaMap)),
+  }),
+).annotate({
+  identifier: "RequiresActionStateUpdate",
+}) as any as S.Codec<RequiresActionStateUpdate>;
 
 export type UnknownStateUpdateState = "unknown";
-export const UnknownStateUpdateState = S.String;
+export const UnknownStateUpdateState = /*@__PURE__*/ S.Literal("unknown");
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type UnknownStateUpdateMetaMap = { [key: string]: unknown | undefined };
@@ -4547,7 +4623,12 @@ export interface UnknownStateUpdate {
   /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
   _meta?: UnknownStateUpdateMetaMap | null | undefined;
 }
-export const UnknownStateUpdate = RunningStateUpdate as any as S.Codec<UnknownStateUpdate>;
+export const UnknownStateUpdate = /*@__PURE__*/ S.suspend(() =>
+  S.Struct({
+    state: UnknownStateUpdateState,
+    _meta: S.optional(S.NullOr(UnknownStateUpdateMetaMap)),
+  }),
+).annotate({ identifier: "UnknownStateUpdate" }) as any as S.Codec<UnknownStateUpdate>;
 
 /** Custom or future state. Values beginning with `_` are reserved for implementation-specific extensions. Other unknown values are reserved for future ACP variants. */
 export interface StateUpdateOther {
@@ -4623,7 +4704,7 @@ export const SubagentUpdate = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "SubagentUpdate" }) as any as S.Codec<SubagentUpdate>;
 
 export type SessionMessageSessionUpdate = "session_message";
-export const SessionMessageSessionUpdate = S.String;
+export const SessionMessageSessionUpdate = /*@__PURE__*/ S.Literal("session_message");
 
 /** Omitted leaves content unchanged. `null` or `[]` clears it. A non-empty array replaces all content. */
 export type SessionMessageContentList = Array<ContentBlock>;
@@ -4666,7 +4747,7 @@ export const SessionMessage = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "SessionMessage" }) as any as S.Codec<SessionMessage>;
 
 export type SessionMessageChunkSessionUpdate = "session_message_chunk";
-export const SessionMessageChunkSessionUpdate = S.String;
+export const SessionMessageChunkSessionUpdate = /*@__PURE__*/ S.Literal("session_message_chunk");
 
 /** Optional and nullable chunk-scoped metadata. Omitted or `null` means none. Implementations MUST NOT make assumptions about values in `_meta`. */
 export type SessionMessageChunkMetaMap = { [key: string]: unknown | undefined };
