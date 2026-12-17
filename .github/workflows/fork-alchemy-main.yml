@@ -1,0 +1,71 @@
+name: Refresh alchemy main (fork)
+
+on:
+  schedule:
+    - cron: "47 5 * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: fork-alchemy-main
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+  pull-requests: write
+  actions: write
+
+jobs:
+  update:
+    if: github.repository == 'pattobrien/distilled'
+    runs-on: namespace-profile-linux-default;overrides.cache-tag=distilled
+    timeout-minutes: 90
+    steps:
+      - name: Checkout repository
+        uses: namespacelabs/nscloud-checkout-action@c79409f8642d7fca9c1169a97f84d7ada5de1f9e # v9.0.2
+        with:
+          token: ${{ github.token }}
+
+      - name: Setup vp, Node.js and pnpm
+        uses: ./.github/actions/setup
+        with:
+          install: false
+
+      - name: Use the latest alchemy main
+        run: pnpm run alchemy:main
+
+      - name: Open the PR and merge it when CI is green
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BRANCH: chore/alchemy-main-refresh
+          TITLE: "chore(deps): update alchemy to main"
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- pnpm-lock.yaml; then
+            echo "The lockfile already has the current alchemy main."
+            exit 0
+          fi
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git config user.name "github-actions[bot]"
+          git switch -C "$BRANCH"
+          git add pnpm-lock.yaml
+          git commit -m "$TITLE"
+          git push --force origin "$BRANCH"
+          pr="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number // empty')"
+          if [ -z "$pr" ]; then
+            gh pr create --base main --head "$BRANCH" --title "$TITLE" --body "Refreshes the alchemy main preview builds pinned in pnpm-lock.yaml."
+            pr="$(gh pr list --head "$BRANCH" --state open --json number --jq '.[0].number')"
+          fi
+          head="$(git rev-parse HEAD)"
+          gh workflow run ci.yml --ref "$BRANCH"
+          run_id=""
+          for _ in $(seq 30); do
+            run_id="$(gh run list --workflow ci.yml --branch "$BRANCH" --event workflow_dispatch --limit 20 --json databaseId,headSha --jq ".[] | select(.headSha == \"$head\") | .databaseId" | head -1)"
+            [ -n "$run_id" ] && break
+            sleep 5
+          done
+          if [ -z "$run_id" ]; then
+            echo "CI did not start for $head"
+            exit 1
+          fi
+          gh run watch "$run_id" --exit-status
+          gh pr merge "$pr" --squash --match-head-commit "$head"
