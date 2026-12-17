@@ -929,7 +929,7 @@ export interface EnvVariable {
   /** The name of the environment variable. */
   name: string;
   /** The value to set for the environment variable. */
-  value: string | Redacted.Redacted<string>;
+  value: Redacted.Redacted<string>;
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: EnvVariableMetaMap | null | undefined;
 }
@@ -1076,7 +1076,7 @@ export interface HttpHeader {
   /** The name of the HTTP header. */
   name: string;
   /** The value to set for the HTTP header. */
-  value: string | Redacted.Redacted<string>;
+  value: Redacted.Redacted<string>;
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: HttpHeaderMetaMap | null | undefined;
 }
@@ -4161,9 +4161,7 @@ export const MessageMcpResponse = /*@__PURE__*/ S.Union([
 ]) as any as S.Codec<MessageMcpResponse>;
 
 /** Full headers map for this provider. May include authorization, routing, or other integration-specific headers. */
-export type SetProviderRequestHeadersMap = {
-  [key: string]: string | Redacted.Redacted<string> | undefined;
-};
+export type SetProviderRequestHeadersMap = { [key: string]: Redacted.Redacted<string> | undefined };
 export const SetProviderRequestHeadersMap = /*@__PURE__*/ S.Record(
   S.String,
   /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ SensitiveValue({})),

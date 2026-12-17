@@ -4,7 +4,7 @@ import { describe, expect, test } from "vitest";
 import {
   createAccessApplicationForAccount,
   getAccessApplicationForAccount,
-} from "../src/services/zero_trust.ts";
+} from "../src/unstable-services/zero_trust.ts";
 
 describe("Access destination overrides", () => {
   test("the create request sends path_pattern", () => {

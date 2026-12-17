@@ -1,18 +1,20 @@
 #!/usr/bin/env -S node --conditions=bun
 /**
  * generate — compile the Agent37 Smithy models (converted in-process by
- * scripts/convert.ts) into the Agent37 Effect SDK.
+ * scripts/convert.ts from the mirrored documentation pages) into the Agent37
+ * Effect SDK.
  *
  * Output: src/services/sandbox.ts  +  src/services/agent.ts  +  src/services/index.ts
  *
  * The Sandbox API takes the workspace key as a bearer token, except `signup`,
- * which mints it: patches/sandbox/signup-auth.json gives it an empty
+ * which mints it: patches/sandbox/signup.json gives it an empty
  * `smithy.api#auth` trait, and such operations go through
  * `Agent37PublicProtocol`. The Agent API runs on each instance's own host:
  * every operation takes an optional `instanceId` member that is not sent
  * (AGENTS.md rule 15). The RFC-6902 patches in patches/<model>/*.json apply
  * to the Smithy models via finalizeConvert in scripts/convert.ts — never here.
  */
+
 import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
 import { type SdkSpec } from "@distilled.cloud/dev/codegen/generator";
 import { streamsOutput } from "@distilled.cloud/dev/codegen/members";
@@ -57,14 +59,11 @@ const base: SdkSpec = {
   ],
 
   // Sensitive strings (the signup key, webhook secrets, registry passwords):
-  // Redacted on the way out, `string | Redacted` accepted on the way in.
+  // Redacted both ways: decoded values arrive Redacted, and a caller sends
+  // Redacted.
   memberTraitPipes: {
     [SENSITIVE_TRAIT]: "T.SensitiveValue",
   },
-  memberTsType: (m) =>
-    SENSITIVE_TRAIT in m.traits
-      ? `string | Redacted.Redacted<string>${m.nullable ? " | null" : ""}`
-      : undefined,
 
   // `oneOf` unions (a turn's stream events, an instance's network) get a
   // schema per arm, validated as written.
@@ -77,7 +76,7 @@ const base: SdkSpec = {
     },
   },
 
-  sourceNote: ".generated-specs (manual-specs)",
+  sourceNote: ".generated-specs (specs/spec-mirror-agent37/specs)",
 
   postProcess: (code) => importRedacted(code),
 };
@@ -111,8 +110,8 @@ const sandbox: SdkSpec = {
 const agent: SdkSpec = {
   ...base,
   // A turn streams as Server-Sent Events: createResponse with `stream: true`
-  // and streamResponse (patches/agent/stream-events.json) generate as
-  // API.makeStreaming with src/sse.ts's framing in their config.
+  // and streamResponse (patches/agent/streaming.json) generate as
+  // API.makeStreaming with core/sse's framing (src/traits.ts) in their config.
   streams: true,
   operationDecl: {
     extraConfig: (ctx) => (streamsOutput(ctx.op.def.traits) ? ["framing: T.sse"] : []),

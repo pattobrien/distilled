@@ -72,7 +72,7 @@ export interface MysqlConnection {
 }
 export interface Secret {
   /** Raw secret value */
-  raw?: string | Redacted.Redacted<string> | undefined;
+  raw?: Redacted.Redacted<string> | undefined;
 }
 export type ObjectTransferStage =
   | "OBJECT_TRANSFER_STAGE_UNSPECIFIED"
@@ -98,7 +98,7 @@ export interface MysqlSource {
   /** User for database access. Required unless connection manager connection is used */
   user?: string | undefined;
   /** Password for database access. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Secret | undefined;
   /** Database timezone Is used for parsing timestamps for saving source timezones. Accepts values from IANA timezone database. Default: local timezone. */
   timezone?: string | undefined;
   /** Schema migration Defines which database schema objects should be transferred, e.g. views, routines, etc. All of the attrubutes in the block are optional and should be either `BEFORE_DATA`, `AFTER_DATA` or `NEVER`." */
@@ -176,7 +176,7 @@ export interface PostgresSource {
   /** User for database access. Required unless Connection Manager connection is used. */
   user?: string | undefined;
   /** Password for database access. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Secret | undefined;
   /** List of tables to transfer, formatted as `schemaname.tablename`. If omitted or an empty list is specified, all tables will be transferred. Can contain schema_name.* patterns. */
   includeTables?: StringList | undefined;
   /** List of tables which will not be transfered, formatted as `schemaname.tablename` If omitted or empty list is specified, all tables are replicated. Can contain schema_name.* patterns. */
@@ -302,7 +302,7 @@ export interface BasicAuthSR {
   /** User */
   user?: string | undefined;
   /** Password for user. Write-only: it is never returned, and an empty value on update keeps the stored one */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Secret | undefined;
 }
 export interface ConfluentSchemaRegistryAuth {
   /** Connect to the schema registry without authentication */
@@ -447,7 +447,7 @@ export interface KafkaSaslSecurity {
   /** SASL mechanism for authentication, use one of: KAFKA_MECHANISM_SHA256, KAFKA_MECHANISM_SHA512 */
   mechanism?: KafkaMechanism | undefined;
   /** Password for user */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Secret | undefined;
 }
 export interface KafkaAuth {
   /** Authentication with SASL */
@@ -512,7 +512,7 @@ export interface MongoConnectionOptions {
   /** User name, required unless connection_manager_connection is used */
   user?: string | undefined;
   /** Password for user */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Secret | undefined;
   /** Database name associated with the credentials */
   authSource?: string | undefined;
 }
@@ -561,7 +561,7 @@ export interface ClickhouseConnectionOptions {
   /** User for database access. Required unless connection_manager_connection is used */
   user?: string | undefined;
   /** Password for the database access */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Secret | undefined;
   /** Database name */
   database?: string | undefined;
 }
@@ -598,7 +598,7 @@ export interface MysqlTarget {
   /** User for database access. Required unless connection manager connection is used */
   user?: string | undefined;
   /** Password for database access. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Secret | undefined;
   /** [sql_mode](https://dev.mysql.com/doc/refman/5.7/en/sql-mode.html) to use when interacting with the server. Defaults to `NO_AUTO_VALUE_ON_ZERO,NO_DIR_IN_CREATE,NO_ENGINE_SUBSTITUTION` */
   sqlMode?: string | undefined;
   /** Disable constraints checks When `true`, disables foreign key checks and unique checks. `False` by default. See [foreign_key_checks](https://dev.mysql.com/doc/refman/5.7/en/server-system-variables.html#sysvar_foreign_key_checks). Recommend to disable for increase replication speed unless schema contains cascading operations */
@@ -623,7 +623,7 @@ export interface PostgresTarget {
   /** User for database access. Required unless Connection Manager connection is used */
   user?: string | undefined;
   /** Password for database access. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Secret | undefined;
   /** Cleanup policy for activate, reactivate and reupload processes. One of: DISABLED, DROP, TRUNCATE. Default is TRUNCATE */
   cleanupPolicy?: CleanupPolicy | undefined;
   /** List of security groups that the transfer associated with this endpoint should use */

@@ -1896,7 +1896,7 @@ export interface EnvVariable {
   /** The name of the environment variable. */
   name: string;
   /** The value to set for the environment variable. */
-  value: string | Redacted.Redacted<string>;
+  value: Redacted.Redacted<string>;
   /** The _meta property is reserved by ACP to allow Clients and Agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility) */
   _meta?: EnvVariableMetaMap | null | undefined;
 }
@@ -2197,7 +2197,7 @@ export interface HttpHeader {
   /** The name of the HTTP header. */
   name: string;
   /** The value to set for the HTTP header. */
-  value: string | Redacted.Redacted<string>;
+  value: Redacted.Redacted<string>;
   /** The _meta property is reserved by ACP to allow Clients and Agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility) */
   _meta?: HttpHeaderMetaMap | null | undefined;
 }

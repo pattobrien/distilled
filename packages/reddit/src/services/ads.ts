@@ -39,7 +39,10 @@ export class BadRequest
     [{ status: 400 }],
   )
 {
+  declare readonly code: number;
+  declare readonly message: string;
   declare readonly body?: ComponentsErrors400 | string;
+  declare readonly headers?: { readonly [key: string]: string };
 }
 
 export class Forbidden
@@ -55,7 +58,10 @@ export class Forbidden
     [{ status: 403 }],
   )
 {
+  declare readonly code: number;
+  declare readonly message: string;
   declare readonly body?: ComponentsErrors403 | string;
+  declare readonly headers?: { readonly [key: string]: string };
 }
 
 export class NotFound
@@ -71,7 +77,10 @@ export class NotFound
     [{ status: 404 }],
   )
 {
+  declare readonly code: number;
+  declare readonly message: string;
   declare readonly body?: ComponentsErrors404 | string;
+  declare readonly headers?: { readonly [key: string]: string };
 }
 
 /** The [campaign objective](https://business.reddithelp.com/s/article/Ad-campaign-objectives). */
@@ -3285,7 +3294,7 @@ export interface ComponentsSchemaProductFeedInput {
   /** The username needed to access the URL. */
   username?: string | null | undefined;
   /** The password needed to access the URL. */
-  password?: string | Redacted.Redacted<string> | null | undefined;
+  password?: Redacted.Redacted<string> | null | undefined;
   /** The feed's update mode. */
   mode?: ComponentsSchemaProductFeedInputMode | (string & {}) | undefined;
   /** When to update the feed. */
@@ -3341,7 +3350,7 @@ export interface ComponentsSchemaProductFeed {
   /** The username needed to access the URL. */
   username?: string | null | undefined;
   /** The password needed to access the URL. */
-  password?: string | Redacted.Redacted<string> | null | undefined;
+  password?: Redacted.Redacted<string> | null | undefined;
   /** The feed's update mode. */
   mode?: ComponentsSchemaProductFeedMode | undefined;
   /** When to update the feed. */
@@ -9712,7 +9721,7 @@ export interface ComponentsSchemaProductFeedUpdateInput {
   name?: string | null | undefined;
   url?: string | undefined;
   username?: string | null | undefined;
-  password?: string | Redacted.Redacted<string> | null | undefined;
+  password?: Redacted.Redacted<string> | null | undefined;
   mode?: Mode | (string & {}) | undefined;
   schedule?: Schedule3Input | null | undefined;
 }
@@ -14758,8 +14767,10 @@ function __c87(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ad_account_id: S.String.pipe(T.Label()),
-          funding_instrument_ids: S.optional(__S(2016, __c63, 0).pipe(T.Query())),
-          types: S.optional(__S(2016, __c63, 0).pipe(T.Query())),
+          funding_instrument_ids: S.optional(
+            __S(2016, __c63, 0).pipe(T.Query(), T.CommaDelimited()),
+          ),
+          types: S.optional(__S(2016, __c63, 0).pipe(T.Query(), T.CommaDelimited())),
           start_time: S.optional(S.String.pipe(T.Query())),
           end_time: S.optional(S.String.pipe(T.Query())),
           search: S.optional(S.String.pipe(T.Query())),
@@ -14950,7 +14961,7 @@ function __c95(j: number): any {
         S.Struct({
           catalog_id: S.String.pipe(T.Label()),
           feed_ids: S.optional(__S(2016, __c63, 0).pipe(T.Query())),
-          statuses: S.optional(__S(2048, __c64, 0).pipe(T.Query())),
+          statuses: S.optional(__S(2048, __c64, 0).pipe(T.Query(), T.CommaDelimited())),
           page_token: S.optional(S.String.pipe(T.Query("page.token"))),
           page_size: S.optional(S.Number.pipe(T.Query("page.size"))),
         }).pipe(
@@ -15074,7 +15085,7 @@ function __c100(j: number): any {
           page_size: S.optional(S.Number.pipe(T.Query("page.size"))),
           mime_type: S.optional(__S(2048, __c64, 0).pipe(T.Query())),
           creative_asset_ids: S.optional(__S(2016, __c63, 0).pipe(T.Query())),
-          aspect_ratios: S.optional(__S(2048, __c64, 0).pipe(T.Query())),
+          aspect_ratios: S.optional(__S(2048, __c64, 0).pipe(T.Query(), T.CommaDelimited())),
           types: S.optional(__S(2048, __c64, 0).pipe(T.Query())),
           name: S.optional(S.String.pipe(T.Query())),
         }).pipe(
@@ -15104,7 +15115,7 @@ function __c101(j: number): any {
       return S.suspend(() =>
         S.Struct({
           profile_id: S.String.pipe(T.Label()),
-          id: __S(2016, __c63, 0).pipe(T.Query()),
+          id: __S(2016, __c63, 0).pipe(T.Query(), T.CommaDelimited()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -15677,7 +15688,7 @@ function __c126(j: number): any {
       return S.suspend(() =>
         S.Struct({
           profile_id: S.String.pipe(T.Label()),
-          id: S.optional(__S(2016, __c63, 0).pipe(T.Query())),
+          id: S.optional(__S(2016, __c63, 0).pipe(T.Query(), T.CommaDelimited())),
           type: S.optional(S.String.pipe(T.Query())),
           page_token: S.optional(S.String.pipe(T.Query("page.token"))),
           page_size: S.optional(S.Number.pipe(T.Query("page.size"))),
@@ -15792,7 +15803,7 @@ function __c130(j: number): any {
         S.Struct({
           ad_account_id: S.String.pipe(T.Label()),
           campaign_id: S.optional(S.String.pipe(T.Query())),
-          id: S.optional(__S(2016, __c63, 0).pipe(T.Query())),
+          id: S.optional(__S(2016, __c63, 0).pipe(T.Query(), T.CommaDelimited())),
           page_token: S.optional(S.String.pipe(T.Query("page.token"))),
           page_size: S.optional(S.Number.pipe(T.Query("page.size"))),
         }).pipe(
@@ -15816,11 +15827,11 @@ function __c131(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ad_account_id: S.String.pipe(T.Label()),
-          id: S.optional(__S(2016, __c63, 0).pipe(T.Query())),
-          ad_group_id: S.optional(__S(2016, __c63, 0).pipe(T.Query())),
-          campaign_id: S.optional(__S(2016, __c63, 0).pipe(T.Query())),
-          configured_status: S.optional(__S(2048, __c64, 0).pipe(T.Query())),
-          effective_status: S.optional(__S(2048, __c64, 0).pipe(T.Query())),
+          id: S.optional(__S(2016, __c63, 0).pipe(T.Query(), T.CommaDelimited())),
+          ad_group_id: S.optional(__S(2016, __c63, 0).pipe(T.Query(), T.CommaDelimited())),
+          campaign_id: S.optional(__S(2016, __c63, 0).pipe(T.Query(), T.CommaDelimited())),
+          configured_status: S.optional(__S(2048, __c64, 0).pipe(T.Query(), T.CommaDelimited())),
+          effective_status: S.optional(__S(2048, __c64, 0).pipe(T.Query(), T.CommaDelimited())),
           page_token: S.optional(S.String.pipe(T.Query("page.token"))),
           page_size: S.optional(S.Number.pipe(T.Query("page.size"))),
         }).pipe(T.Http({ method: "GET", uri: "/ad_accounts/{ad_account_id}/ads", code: 200 })),
@@ -15842,7 +15853,7 @@ function __c132(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ad_account_id: S.String.pipe(T.Label()),
-          id: S.optional(__S(2016, __c63, 0).pipe(T.Query())),
+          id: S.optional(__S(2016, __c63, 0).pipe(T.Query(), T.CommaDelimited())),
           page_token: S.optional(S.String.pipe(T.Query("page.token"))),
           page_size: S.optional(S.Number.pipe(T.Query("page.size"))),
         }).pipe(

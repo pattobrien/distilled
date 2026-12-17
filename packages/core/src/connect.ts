@@ -148,7 +148,7 @@ const messages = <Failure>(framed: FramedBody<Failure>): Stream.Stream<unknown, 
     const error = errorOf(parsed.json);
     return error === undefined
       ? Effect.succeed([])
-      : Effect.fail(framed.error(statusOf(error), error));
+      : Effect.fail(framed.statusError(statusOf(error), error));
   };
   const items = Stream.flatMap(framed.body, (chunk) =>
     Stream.fromIterableEffect(

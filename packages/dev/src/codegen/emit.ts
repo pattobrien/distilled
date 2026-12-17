@@ -16,6 +16,7 @@
  * so helpers emit canonical token streams rather than matching historical
  * whitespace.
  */
+
 import { q } from "./naming.ts";
 
 /** PURE annotates calls, never property reads. Both @ and # forms are supported. */
@@ -161,7 +162,7 @@ export interface OperationConstOptions {
   readonly exportName: string;
   /** Full type annotation (e.g. `API.OperationMethod<A, B, E, R>`). */
   readonly typeAnnotation: string;
-  /** `API.make`, `API.makePaginated` or `API.makeStreaming` (with namespace prefix). */
+  /** `API.make`, `API.makePaginated`, `API.makeStreaming` or `API.makeStreamable` (with namespace prefix). */
   readonly factory: string;
   /** The config object source (including braces). */
   readonly config: string;

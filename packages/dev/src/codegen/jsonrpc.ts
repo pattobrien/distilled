@@ -22,6 +22,7 @@
  * `not: {anyOf: [the other arms' tags]}`) gets {@link JSONRPC_OPEN_TAG_TRAIT}
  * on that discriminator.
  */
+
 import {
   CLOSED_ENUM_KEY,
   convertOpenApiToSmithy,

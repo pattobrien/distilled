@@ -27,8 +27,8 @@ const spec: SdkSpec = {
     [SENSITIVE_TRAIT]: "T.SensitiveValue",
   },
   memberTsType: (m, tsRef) => {
-    if (!(SENSITIVE_TRAIT in m.traits)) return undefined;
-    const value = m.target === "smithy.api#Blob" ? tsRef(m.target) : "string";
+    if (!(SENSITIVE_TRAIT in m.traits) || m.target !== "smithy.api#Blob") return undefined;
+    const value = tsRef(m.target);
     return `${value} | Redacted.Redacted<${value}>${m.nullable ? " | null" : ""}`;
   },
 

@@ -17,10 +17,6 @@ const shapes: SdkSpec = {
   nullableTrait: NULLABLE_TRAIT,
   unionStyle: "untagged",
   memberTraitPipes: { [SENSITIVE_TRAIT]: "SensitiveValue" },
-  memberTsType: (m) =>
-    SENSITIVE_TRAIT in m.traits
-      ? `string | Redacted.Redacted<string>${m.nullable ? " | null" : ""}`
-      : undefined,
   postProcess: (code) =>
     code.includes("SensitiveValue(")
       ? code.replace(

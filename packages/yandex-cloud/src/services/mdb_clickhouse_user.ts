@@ -581,9 +581,9 @@ export interface UserSpec {
   /** User name. */
   name?: string | undefined;
   /** User password. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Redacted.Redacted<string> | undefined;
   /** Enable or disable password generation using Connection Manager. Default value: **false**. */
-  generatePassword?: string | Redacted.Redacted<string> | undefined;
+  generatePassword?: boolean | undefined;
   /** Set of permissions to grant to the user. If not set, it's granted permissions to access all databases. */
   permissions?: PermissionList | undefined;
   /** User settings */
@@ -790,7 +790,7 @@ export interface UpdateUserRequest {
   /** Field mask that specifies which attributes of the ClickHouse user should be updated. */
   updateMask?: string | undefined;
   /** New password for the user. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Redacted.Redacted<string> | undefined;
   /** New set of permissions for the user. */
   permissions?: PermissionList | undefined;
   /** New user settings. */
@@ -798,7 +798,7 @@ export interface UpdateUserRequest {
   /** New user quotas. */
   quotas?: UserQuotaList | undefined;
   /** Generate password using Connection Manager. */
-  generatePassword?: string | Redacted.Redacted<string> | undefined;
+  generatePassword?: boolean | undefined;
   /** User authentication method. */
   authMethod?: AuthMethod | undefined;
   /** Connection Manager connection and settings associated with the user. */

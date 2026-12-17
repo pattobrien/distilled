@@ -1,4 +1,3 @@
-import * as EffectConfig from "@distilled.cloud/core/config";
 /**
  * Linear credentials -- hand-written.
  *
@@ -8,6 +7,8 @@ import * as EffectConfig from "@distilled.cloud/core/config";
  *   * personal API keys  -> `Authorization: <key>`
  *   * OAuth access tokens -> `Authorization: Bearer <token>`
  */
+
+import * as EffectConfig from "@distilled.cloud/core/config";
 import { ConfigError } from "@distilled.cloud/core/errors";
 import { GraphQLTransportError } from "@distilled.cloud/core/graphql";
 import * as Clock from "effect/Clock";

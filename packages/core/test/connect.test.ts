@@ -136,11 +136,11 @@ describe("connect framing", () => {
     expect(Array.from(await collect(ok))).toEqual([{ data: "1" }, { data: "2", exitCode: 0 }]);
   });
 
-  test("a plain call collects the messages as { items }", async () => {
+  test("calling the operation returns its stream", async () => {
     const result = await Effect.runPromise(
-      runCommand({ instanceId: "i-1" }).pipe(Effect.provide(env(ok))),
+      Stream.runCollect(runCommand({ instanceId: "i-1" })).pipe(Effect.provide(env(ok))),
     );
-    expect(result).toEqual({ items: [{ data: "1" }, { data: "2", exitCode: 0 }] });
+    expect(Array.from(result)).toEqual([{ data: "1" }, { data: "2", exitCode: 0 }]);
   });
 
   test("an end-of-stream error fails with the operation's typed error", async () => {
@@ -155,7 +155,7 @@ describe("connect framing", () => {
   });
 
   test("an end-of-stream error with no declared class falls back by its code's status", async () => {
-    const error = await failure(runCommand({ instanceId: "i-1" }), () =>
+    const error = await failure(Stream.runCollect(runCommand({ instanceId: "i-1" })), () =>
       body(frame(2, { error: { code: "internal", message: "boom" } })),
     );
     expect(error).toBeInstanceOf(InternalServerError);
@@ -191,7 +191,7 @@ describe("connect framing", () => {
     const sent: HttpClientRequest.HttpClientRequest[] = [];
     const input = { instanceId: "i-1", maxMessageBytes: 0 };
     const error = await Effect.runPromise(
-      Effect.flip(runCommand(input)).pipe(Effect.provide(layers(ok, sent))),
+      Effect.flip(Stream.runCollect(runCommand(input))).pipe(Effect.provide(layers(ok, sent))),
     );
     expect(error).toBeInstanceOf(InvalidInput);
     expect(sent).toHaveLength(0);

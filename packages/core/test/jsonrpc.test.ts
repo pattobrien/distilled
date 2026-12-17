@@ -4,6 +4,7 @@
  * an outbound operation and an inbound definition, so both ends of a
  * connection run the same module.
  */
+
 import { PassThrough } from "node:stream";
 import * as NodeSink from "@effect/platform-node/NodeSink";
 import * as NodeStream from "@effect/platform-node/NodeStream";

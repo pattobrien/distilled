@@ -8,6 +8,7 @@
  * answers: the inbound table, its `<Peer>Handlers<R>` type and `handlers`.
  * A method either peer handles is in both halves of both modules.
  */
+
 import { generateService, type EmittedMember, type SdkSpec } from "./generator.ts";
 import {
   JSONRPC_HANDLED_BY_TRAIT,
