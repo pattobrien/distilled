@@ -17,6 +17,9 @@ export const ADDITIONAL_PROPERTIES_TRAIT = "com.distilled.openapi#additionalProp
 
 export const OPEN_ENUM_TRAIT = "com.distilled.codegen#openEnum";
 
+/** The enum's schema takes only its values (`S.Literal`), where other enums take any. */
+export const CLOSED_ENUM_TRAIT = "com.distilled.codegen#closedEnum";
+
 /**
  * Smithy 2.0 `@default`: the value a member has when the wire leaves it out.
  * A response always carries such a member (proto3 fields without presence).

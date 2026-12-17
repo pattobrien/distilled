@@ -370,6 +370,24 @@ describe("the catch-all arm at run time", () => {
       expect(validate(Example.AuthMethod, { type: "_vendor/sso" }, exact)).toBeDefined();
     });
 
+    test(`${mode}: a known arm takes only its own tag`, () => {
+      expect(validate(Example.TextContent, { type: "image", text: "hi" }, exact)).toBeDefined();
+      expect(validate(Example.ContentBlock, { type: "image", text: "hi" }, exact)).toBe(
+        "Expected a union member, got an object",
+      );
+      expect(
+        validate(
+          Example.SessionUpdate,
+          {
+            sessionUpdate: "plan_removed",
+            messageId: "m-1",
+            content: { type: "text", text: "hi" },
+          },
+          exact,
+        ),
+      ).toBe("Expected a union member, got an object");
+    });
+
     test(`${mode}: unknown and \`_\`-prefixed tags pass with any members`, () => {
       for (const value of [
         { type: "future_variant", anything: 1 },
