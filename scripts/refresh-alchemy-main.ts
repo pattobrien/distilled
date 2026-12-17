@@ -52,13 +52,11 @@ const withoutPreviewEntries = (source: string) => {
 };
 
 const cacheDir = mkdtempSync(join(tmpdir(), "alchemy-main-"));
+const installArgs = ["install", "--no-frozen-lockfile", `--config.cacheDir=${cacheDir}`];
+if (process.argv.includes("--ignore-scripts")) installArgs.push("--ignore-scripts");
 try {
   writeFileSync(lockfile, withoutPreviewEntries(readFileSync(lockfile, "utf8")));
-  const result = spawnSync(
-    "pnpm",
-    ["install", "--no-frozen-lockfile", `--config.cacheDir=${cacheDir}`],
-    { cwd: root, stdio: "inherit" },
-  );
+  const result = spawnSync("pnpm", installArgs, { cwd: root, stdio: "inherit" });
   if (result.status !== 0) process.exit(result.status ?? 1);
 } finally {
   rmSync(cacheDir, { recursive: true, force: true });
