@@ -275,11 +275,11 @@ describe("protobuf binary", () => {
   });
 
   test("each streamed message decodes its bytes", async () => {
-    const reply = await run(
-      grpcWatch({}),
+    const items = await run(
+      Stream.runCollect(grpcWatch({})),
       serve(() => grpcWeb({ data: "AQ==" }, { data: "Ag==" })),
     );
-    expect(reply.items.map((item) => item.data)).toEqual([bytes(1), bytes(2)]);
+    expect(Array.from(items, (item) => item.data)).toEqual([bytes(1), bytes(2)]);
   });
 
   test("each item of .stream() decodes its bytes", async () => {

@@ -362,7 +362,7 @@ export interface CreateApiKeyRequest {
 export interface CreateApiKeyResponse {
   id: string;
   /** raw key, shown once -- never stored */
-  apiKey: string | Redacted.Redacted<string>;
+  apiKey: Redacted.Redacted<string>;
   /** 0 = no expiry */
   expiresAt: string;
 }
@@ -414,7 +414,7 @@ export interface CreateMachineTokenRequest {
 }
 export interface CreateMachineTokenResponse {
   /** starts with "bxdm_"; use it as a bearer token, shown once */
-  token: string | Redacted.Redacted<string>;
+  token: Redacted.Redacted<string>;
   /** unix seconds */
   expiresAt: string;
   /** the token's id, for RevokeToken */
@@ -514,7 +514,7 @@ export interface CreateTokenRequest {
   expiresInSecs?: string | undefined;
 }
 export interface CreateTokenResponse {
-  token: string | Redacted.Redacted<string>;
+  token: Redacted.Redacted<string>;
   expiresAt: string;
 }
 export interface EnvVar {
@@ -1307,7 +1307,7 @@ export interface OrgMemberInfo {
 }
 export type OrgMemberInfoList = Array<OrgMemberInfo>;
 export interface OrgInviteInfo {
-  token: string | Redacted.Redacted<string>;
+  token: Redacted.Redacted<string>;
   email: string;
   acceptUrl: string;
   /** unix epoch seconds */
@@ -1598,7 +1598,7 @@ export interface InviteOrgMemberRequest {
   role?: string | undefined;
 }
 export interface InviteOrgMemberResponse {
-  token: string | Redacted.Redacted<string>;
+  token: Redacted.Redacted<string>;
   acceptUrl: string;
   /** unix epoch seconds */
   expiresAt: string;
@@ -2193,7 +2193,7 @@ export interface ResetRdpPasswordRequest {
   vmId?: string | undefined;
 }
 export interface ResetRdpPasswordResponse {
-  password: string | Redacted.Redacted<string>;
+  password: Redacted.Redacted<string>;
   /** "Administrator" */
   user: string;
 }
@@ -2231,7 +2231,7 @@ export interface ResumeVmResponse {
   resumeUs: string;
 }
 export interface RevokeOrgInviteRequest {
-  token?: string | Redacted.Redacted<string> | undefined;
+  token?: Redacted.Redacted<string> | undefined;
 }
 export interface RevokeOrgInviteResponse {}
 export interface RevokeTokenRequest {
@@ -2485,7 +2485,7 @@ export interface SetVarRequest {
   org?: string | undefined;
   kind?: string | undefined;
   name?: string | undefined;
-  value?: string | Redacted.Redacted<string> | undefined;
+  value?: Redacted.Redacted<string> | undefined;
   scope?: string | undefined;
   domains?: StringList | undefined;
   replaceIn?: StringList | undefined;

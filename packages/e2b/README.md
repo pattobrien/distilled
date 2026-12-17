@@ -53,8 +53,7 @@ program.pipe(Effect.provide(Live), Effect.runPromise).then(console.log);
 | `volumeContent` | `https://api.e2b.app/volumecontent` | the volume's token — `volumeConnection(...)` |
 
 `process.startProcess`, `process.connectProcess` and `filesystem.watchDir`
-are envd's server-streaming RPCs. A plain call collects the messages as
-`{ items }`, and `.stream(input)` returns them as a `Stream`.
+are envd's server-streaming RPCs, returned as `Stream`s.
 `process.processEvents` and `filesystem.watchDirEvents` turn that stream into
 tagged events (`Stdout`, `End`, `Filesystem`, …). Every other envd RPC
 is a generated unary operation (`process.sendProcessInput`,

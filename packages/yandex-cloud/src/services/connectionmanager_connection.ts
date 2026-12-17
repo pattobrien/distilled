@@ -88,24 +88,24 @@ export interface LockboxPasswordGenerationOptions {
   excludedPunctuation?: string | undefined;
 }
 export interface PasswordGenerationOptions {
-  lockboxPasswordGenerationOptions?: string | Redacted.Redacted<string> | undefined;
+  lockboxPasswordGenerationOptions?: LockboxPasswordGenerationOptions | undefined;
   /** Cookie is an arbitrary non-sensitive string that is saved with the password. When updating PasswordGenerationOptions, if the cookie passed in the update request differs from the cookie in the current PasswordGenerationOptions, the password will be re-generated. If the same cookie is passed, the password will not change. */
   cookie?: string | undefined;
 }
 export interface Password {
   /** Read-only. Do not fill this field in create/update requests. */
-  lockboxSecretKey?: string | Redacted.Redacted<string> | undefined;
+  lockboxSecretKey?: Redacted.Redacted<string> | undefined;
   /** When creating/updating Password, the field "raw" is mutually exclusive with "password_generation_options". In order to switch to the "raw" password you have to explicitly clear the "password_generation_options" field. */
-  raw?: string | Redacted.Redacted<string> | undefined;
+  raw?: Redacted.Redacted<string> | undefined;
   /** When creating/updating Password, the field "password_generation_options" is mutually exclusive with "raw". In order to switch to the "password_generation_options" you have to explicitly clear the "raw" field. */
-  passwordGenerationOptions?: string | Redacted.Redacted<string> | undefined;
+  passwordGenerationOptions?: PasswordGenerationOptions | undefined;
 }
 export interface UserPasswordAuth {
   user?: string | undefined;
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Password | undefined;
 }
 export interface PostgreSQLAuth {
-  userPassword?: string | Redacted.Redacted<string> | undefined;
+  userPassword?: UserPasswordAuth | undefined;
 }
 export type StringList = Array<string>;
 export interface PostgreSQLConnection {
@@ -170,7 +170,7 @@ export interface MongoDBCluster {
   tlsParams?: TLSParams | undefined;
 }
 export interface MongoDBAuth {
-  userPassword?: string | Redacted.Redacted<string> | undefined;
+  userPassword?: UserPasswordAuth | undefined;
   authSource?: string | undefined;
 }
 export interface MongoDBConnection {
@@ -240,7 +240,7 @@ export type KafkaSaslSecurityMechanism =
 export type KafkaSaslSecurityMechanismList = Array<KafkaSaslSecurityMechanism>;
 export interface KafkaSaslSecurity {
   user?: string | undefined;
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Password | undefined;
   supportedMechanisms?: KafkaSaslSecurityMechanismList | undefined;
 }
 export interface KafkaAuth {
@@ -526,7 +526,7 @@ export interface LockboxSecret {
 }
 export interface GetConnectionResponse {
   /** Reference to the Lockbox secret containing connection credentials. */
-  lockboxSecret?: string | Redacted.Redacted<string> | undefined;
+  lockboxSecret?: LockboxSecret | undefined;
   /** Specification for creating a new Lockbox secret. */
   lockboxSecretSpec?: LockboxSecretSpec | undefined;
   /** ID of the connection. Generated at creation time. */
@@ -592,7 +592,7 @@ export interface ListConnectionRequest {
 /** A Connection resource represents a configured connection to a database or service. */
 export interface Connection {
   /** Reference to the Lockbox secret containing connection credentials. */
-  lockboxSecret?: string | Redacted.Redacted<string> | undefined;
+  lockboxSecret?: LockboxSecret | undefined;
   /** Specification for creating a new Lockbox secret. */
   lockboxSecretSpec?: LockboxSecretSpec | undefined;
   /** ID of the connection. Generated at creation time. */
@@ -667,7 +667,7 @@ export interface ResolveClusterRequest {
 }
 export interface ResolveClusterResponse {
   /** Reference to the Lockbox secret containing connection credentials. */
-  lockboxSecret?: string | Redacted.Redacted<string> | undefined;
+  lockboxSecret?: LockboxSecret | undefined;
   /** Specification for creating a new Lockbox secret. */
   lockboxSecretSpec?: LockboxSecretSpec | undefined;
   /** ID of the connection. Generated at creation time. */

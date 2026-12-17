@@ -2,6 +2,7 @@
 /**
  * Runs after `vite build`: prints what the build was made of.
  */
+
 import { readdir, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";

@@ -1,9 +1,9 @@
 import { mapKeys } from "@distilled.cloud/core/protocol-http";
 import { describe, expect, test } from "vitest";
-import { summaryCt } from "../src/services/radar.ts";
+import { getCtSummary } from "../src/services/radar.ts";
 
 const decodeSummary = (summary: Record<string, string>) =>
-  mapKeys(summaryCt.output.ast, { summary_0: summary }, "decode");
+  mapKeys(getCtSummary.output.ast, { summary_0: summary }, "decode");
 
 describe("Radar CT summary", () => {
   test("a public key algorithm summary keeps dSA, eCDSA and rSA", () => {

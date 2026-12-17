@@ -12,6 +12,7 @@
  * Usage: pnpm generate            # all packages
  *        pnpm generate neon aws   # just these packages
  */
+
 import { spawn, spawnSync } from "node:child_process";
 import { join } from "node:path";
 import { generatedPackages } from "./generated-packages.ts";

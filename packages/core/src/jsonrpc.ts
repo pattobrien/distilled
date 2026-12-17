@@ -5,6 +5,7 @@
  * handler for the side that receives it. An error class maps to a wire error
  * by the `code` of its matcher, in both directions.
  */
+
 import type * as Cause from "effect/Cause";
 import type * as Context from "effect/Context";
 import * as Effect from "effect/Effect";

@@ -35,7 +35,13 @@ export class SxSandboxAlreadyExists
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }),
     [{ code: 6 }],
-  ) {}
+  )
+{
+  declare readonly code: number;
+  declare readonly message: string;
+  declare readonly body?: unknown;
+  declare readonly headers?: { readonly [key: string]: string };
+}
 
 /** The previous session is still pausing, or another resume is in progress (gRPC UNAVAILABLE). Retry shortly. */
 export class SxSandboxBusy
@@ -47,7 +53,13 @@ export class SxSandboxBusy
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }),
     [{ code: 14 }],
-  ) {}
+  )
+{
+  declare readonly code: number;
+  declare readonly message: string;
+  declare readonly body?: unknown;
+  declare readonly headers?: { readonly [key: string]: string };
+}
 
 /** The workspace isn't in Modal's SX (persistent) sandboxes beta (gRPC PERMISSION_DENIED). */
 export class SxSandboxesNotAvailable
@@ -59,7 +71,13 @@ export class SxSandboxesNotAvailable
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }),
     [{ code: 7, message: { includes: "are not available for this workspace" } }],
-  ) {}
+  )
+{
+  declare readonly code: number;
+  declare readonly message: string;
+  declare readonly body?: unknown;
+  declare readonly headers?: { readonly [key: string]: string };
+}
 
 /** The SX sandbox doesn't exist (gRPC NOT_FOUND). */
 export class SxSandboxNotFound
@@ -71,7 +89,13 @@ export class SxSandboxNotFound
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }),
     [{ code: 5 }],
-  ) {}
+  )
+{
+  declare readonly code: number;
+  declare readonly message: string;
+  declare readonly body?: unknown;
+  declare readonly headers?: { readonly [key: string]: string };
+}
 
 export type StringList = Array<string>;
 export type GPUType =
@@ -406,9 +430,16 @@ export interface Sandbox {
   /** Lifetime in seconds of the Sandbox's identity token, counted from when the token is minted, as the Sandbox's container starts. This is the token exposed as MODAL_IDENTITY_TOKEN when `include_oidc_identity_token` is set, and the one the Sandbox's cloud bucket mounts authenticate with. Must be at least the Sandbox's timeout and at most 2 days (the default). */
   oidcIdentityTokenTtlSecs?: number | undefined;
 }
+export interface SandboxTag {
+  tagName?: string | undefined;
+  tagValue?: string | undefined;
+}
+export type SandboxTagList = Array<SandboxTag>;
 export interface CreateSxSandboxRequest {
   appId?: string | undefined;
   definition?: Sandbox | undefined;
+  /** Fixed at create: every session of the SX Sandbox carries them, so usage is attributed to them for the SX Sandbox's whole lifetime. Same limits as SandboxCreateV2Request.tags. */
+  tags?: SandboxTagList | undefined;
 }
 export interface ResourceInfoResourceValue {
   value: number;
@@ -440,6 +471,13 @@ export interface SxSandboxInfo {
   resourceInfo?: ResourceInfo | undefined;
   regions: StringList;
   timeoutSecs: number;
+  /** True once current_sandbox_id's session should not be sent new work: it has ended, or the Sandbox is pausing or terminated. False doesn't mean that it accepts work: the session itself rejects work it can't take. */
+  currentSessionExpired: boolean;
+  /** The tags the SX Sandbox was created with. */
+  tags: SandboxTagList;
+  createdAt?: string | undefined;
+  /** Empty if the SX Sandbox has no name. */
+  name: string;
 }
 export interface CreateSxSandboxResponse {
   sxId: string;
@@ -448,14 +486,8 @@ export interface CreateSxSandboxResponse {
   /** The SX Sandbox as SxSandboxGet reports it once this call is done. */
   sandbox?: SxSandboxInfo | undefined;
 }
-export interface SxSandboxNameLookup {
-  appName?: string | undefined;
-  environmentName?: string | undefined;
-  name?: string | undefined;
-}
 export interface GetSxSandboxRequest {
   sxId?: string | undefined;
-  name?: SxSandboxNameLookup | undefined;
 }
 export interface GetSxSandboxResponse {
   /** Fields 1-3 repeat the same fields of sandbox, for clients that read them here. */
@@ -507,7 +539,7 @@ export interface SxSandboxCreateConnectTokenRequest {
 export interface SxSandboxCreateConnectTokenResponse {
   /** Stays the same across the SX Sandbox's sessions for a given port and user metadata. */
   url: string;
-  token: string | Redacted.Redacted<string>;
+  token: Redacted.Redacted<string>;
 }
 export interface TerminateSxSandboxRequest {
   sxId?: string | undefined;
@@ -515,7 +547,7 @@ export interface TerminateSxSandboxRequest {
 export interface TerminateSxSandboxResponse {
   /** The Sandbox of the last session that started. Unset if no session started. */
   lastSessionSandboxId?: string | undefined;
-  /** The SX Sandbox as SxSandboxGet reports it once this call is done. Unset if the last session could not be looked up; SxSandboxGet then returns it. */
+  /** The SX Sandbox as SxSandboxGet reports it once this call is done. */
   sandbox?: SxSandboxInfo | undefined;
 }
 export type CreateSxSandboxError = SxSandboxAlreadyExists | SxSandboxesNotAvailable | ModalOpError;
@@ -543,8 +575,8 @@ export const getSxSandbox: API.OperationMethod<
   GetSxSandboxError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(129, __c4, 1) as any as S.Schema<GetSxSandboxRequest>,
-  output: __S(130, __c4, 2) as any as S.Schema<GetSxSandboxResponse>,
+  input: __S(128, __c4, 0) as any as S.Schema<GetSxSandboxRequest>,
+  output: __S(129, __c4, 1) as any as S.Schema<GetSxSandboxResponse>,
   errors: [SxSandboxNotFound],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
@@ -657,7 +689,7 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           lastSessionSandboxId: S.optional(S.String),
-          sandbox: S.optional(__S(99, __c3, 3)),
+          sandbox: S.optional(__S(101, __c3, 5)),
         }),
       ).annotate({ identifier: "TerminateSxSandboxResponse" });
   }
@@ -992,6 +1024,7 @@ function __c2(j: number): any {
         S.Struct({
           appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           definition: S.optional(__S(73, __c2, 9)),
+          tags: S.optional(__S(98, __c3, 2)).pipe(S.withDecodingDefaultKey([])),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SxSandboxCreate", code: 200 }),
         ),
@@ -1001,7 +1034,7 @@ function __c2(j: number): any {
         S.Struct({
           sxId: S.String.pipe(S.withDecodingDefaultKey("")),
           sandboxId: S.String.pipe(S.withDecodingDefaultKey("")),
-          sandbox: S.optional(__S(99, __c3, 3)),
+          sandbox: S.optional(__S(101, __c3, 5)),
         }),
       ).annotate({ identifier: "CreateSxSandboxResponse" });
   }
@@ -1013,22 +1046,31 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
+          tagName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tagValue: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "SandboxTag" });
+    case 2:
+      return S.Array(__S(97, __c3, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
           value: S.Number.pipe(S.withDecodingDefaultKey(0)),
           isDefault: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "ResourceInfoResourceValue" });
-    case 2:
+    case 4:
       return S.suspend(() =>
         S.Struct({
-          memoryMb: S.optional(__S(97, __c3, 1)),
-          milliCpu: S.optional(__S(97, __c3, 1)),
+          memoryMb: S.optional(__S(99, __c3, 3)),
+          milliCpu: S.optional(__S(99, __c3, 3)),
           gpuType: S.String.pipe(S.withDecodingDefaultKey("")),
           memoryMbMax: S.Number.pipe(S.withDecodingDefaultKey(0)),
           ephemeralDiskMb: S.Number.pipe(S.withDecodingDefaultKey(0)),
           milliCpuMax: S.Number.pipe(S.withDecodingDefaultKey(0)),
         }),
       ).annotate({ identifier: "ResourceInfo" });
-    case 3:
+    case 5:
       return S.suspend(() =>
         S.Struct({
           sxId: S.String.pipe(S.withDecodingDefaultKey("")),
@@ -1036,9 +1078,13 @@ function __c3(j: number): any {
           terminatedAt: S.optional(S.String),
           appId: S.String.pipe(S.withDecodingDefaultKey("")),
           imageId: S.String.pipe(S.withDecodingDefaultKey("")),
-          resourceInfo: S.optional(__S(98, __c3, 2)),
+          resourceInfo: S.optional(__S(100, __c3, 4)),
           regions: __S(96, __c3, 0).pipe(S.withDecodingDefaultKey([])),
           timeoutSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          currentSessionExpired: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          tags: __S(98, __c3, 2).pipe(S.withDecodingDefaultKey([])),
+          createdAt: S.optional(S.String),
+          name: S.String.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "SxSandboxInfo" });
   }
@@ -1048,27 +1094,18 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-        }),
-      ).annotate({ identifier: "SxSandboxNameLookup" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          sxId: S.optional(S.String),
-          name: S.optional(__S(128, __c4, 0)),
+          sxId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SxSandboxGet", code: 200 }),
         ),
       ).annotate({ identifier: "GetSxSandboxRequest" });
-    case 2:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           sxId: S.String.pipe(S.withDecodingDefaultKey("")),
           currentSandboxId: S.optional(S.String),
           terminatedAt: S.optional(S.String),
-          sandbox: S.optional(__S(99, __c3, 3)),
+          sandbox: S.optional(__S(101, __c3, 5)),
         }),
       ).annotate({ identifier: "GetSxSandboxResponse" });
   }
@@ -1122,7 +1159,7 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           sandboxId: S.optional(S.String),
-          sandbox: S.optional(__S(99, __c3, 3)),
+          sandbox: S.optional(__S(101, __c3, 5)),
         }),
       ).annotate({ identifier: "PauseSxSandboxResponse" });
   }
@@ -1141,7 +1178,7 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           sandboxId: S.String.pipe(S.withDecodingDefaultKey("")),
-          sandbox: S.optional(__S(99, __c3, 3)),
+          sandbox: S.optional(__S(101, __c3, 5)),
         }),
       ).annotate({ identifier: "ResumeSxSandboxResponse" });
   }

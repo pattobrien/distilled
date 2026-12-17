@@ -133,11 +133,13 @@ jobs:
       # No dependency cache: other workflows write it, and this job runs the
       # installed packages while it holds the publish identity. Release
       # scripts import changelogithub and effect, but publishing does not
-      # need package lifecycle scripts.
+      # need package lifecycle scripts. Only the root's dependencies: the
+      # stacks pin alchemy main tarballs that pkg.alchemy.run stops serving
+      # after main moves on, and without a cache a full install would fetch them.
       - name: Setup vp, Node.js and install dependencies
         uses: ./.github/actions/setup
         with:
-          install-args: --frozen-lockfile --ignore-scripts
+          install-args: --frozen-lockfile --ignore-scripts --filter distilled-v1
           pnpm-store: none
 
       - name: Remove token-based npm authentication

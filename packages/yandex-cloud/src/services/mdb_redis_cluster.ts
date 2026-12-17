@@ -164,7 +164,7 @@ export interface RedisConfig5_0 {
   /** Time that Valkey keeps the connection open while the client is idle. If no new command is sent during that time, the connection is closed. */
   timeout?: string | undefined;
   /** Authentication password. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Redacted.Redacted<string> | undefined;
   /** Number of database buckets on a single redis-server process. */
   databases?: string | undefined;
   /** Threshold for logging slow requests to server in microseconds (log only slower than it). */
@@ -197,7 +197,7 @@ export interface RedisConfig6_0 {
   /** Time that Valkey keeps the connection open while the client is idle. If no new command is sent during that time, the connection is closed. */
   timeout?: string | undefined;
   /** Authentication password. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Redacted.Redacted<string> | undefined;
   /** Number of database buckets on a single redis-server process. */
   databases?: string | undefined;
   /** Threshold for logging slow requests to server in microseconds (log only slower than it). */
@@ -230,7 +230,7 @@ export interface RedisConfig6_2 {
   /** Time that Valkey keeps the connection open while the client is idle. If no new command is sent during that time, the connection is closed. */
   timeout?: string | undefined;
   /** Authentication password. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Redacted.Redacted<string> | undefined;
   /** Number of database buckets on a single redis-server process. */
   databases?: string | undefined;
   /** Threshold for logging slow requests to server in microseconds (log only slower than it). */
@@ -265,7 +265,7 @@ export interface RedisConfig7_0 {
   /** Time that Valkey keeps the connection open while the client is idle. If no new command is sent during that time, the connection is closed. */
   timeout?: string | undefined;
   /** Authentication password. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Redacted.Redacted<string> | undefined;
   /** Number of database buckets on a single redis-server process. */
   databases?: string | undefined;
   /** Threshold for logging slow requests to server in microseconds (log only slower than it). */
@@ -325,7 +325,7 @@ export interface RedisConfig {
   /** Time that Valkey keeps the connection open while the client is idle. If no new command is sent during that time, the connection is closed. */
   timeout?: string | undefined;
   /** Authentication password. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Redacted.Redacted<string> | undefined;
   /** Number of database buckets on a single redis-server process. */
   databases?: string | undefined;
   /** Threshold for logging slow requests to server in microseconds (log only slower than it). */
@@ -533,13 +533,13 @@ export interface UserSpec {
   /** Name of the Valkey user. */
   name?: string | undefined;
   /** Password of the Valkey user. */
-  passwords?: string | Redacted.Redacted<string> | undefined;
+  passwords?: StringList | undefined;
   /** Set of permissions to grant to the user. */
   permissions?: Permissions | undefined;
   /** Is Valkey user enabled */
   enabled?: boolean | undefined;
   /** Generate password using Connection Manager */
-  generatePassword?: string | Redacted.Redacted<string> | undefined;
+  generatePassword?: boolean | undefined;
   /** Authentication type for the user */
   authType?: AuthType | undefined;
 }

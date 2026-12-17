@@ -3802,7 +3802,7 @@ export interface PostgresqlConfig11 {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_MD5 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig11PasswordEncryption> | undefined;
 }
 export type PostgresqlConfig12WalLevel =
   | "WAL_LEVEL_UNSPECIFIED"
@@ -4201,7 +4201,7 @@ export interface PostgresqlConfig12 {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_MD5 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig12PasswordEncryption> | undefined;
 }
 export type PostgresqlConfig13WalLevel =
   | "WAL_LEVEL_UNSPECIFIED"
@@ -4624,7 +4624,7 @@ export interface PostgresqlConfig13 {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_MD5 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig13PasswordEncryption> | undefined;
 }
 export type PostgresqlConfig13_1CWalLevel =
   | "WAL_LEVEL_UNSPECIFIED"
@@ -5049,7 +5049,7 @@ export interface PostgresqlConfig13_1C {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_MD5 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig13_1CPasswordEncryption> | undefined;
 }
 export type PostgresqlConfig14WalLevel =
   | "WAL_LEVEL_UNSPECIFIED"
@@ -5490,7 +5490,7 @@ export interface PostgresqlConfig14 {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_MD5 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig14PasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig14AutoExplainLogFormat | undefined;
   /** Sets the maximum allowed idle time between queries, when not in a transaction. In milliseconds. */
@@ -5943,7 +5943,7 @@ export interface PostgresqlConfig14_1C {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_MD5 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig14_1CPasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig14_1CAutoExplainLogFormat | undefined;
   /** Sets the maximum allowed idle time between queries, when not in a transaction. In milliseconds. */
@@ -6397,7 +6397,7 @@ export interface PostgresqlConfig15 {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_MD5 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig15PasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig15AutoExplainLogFormat | undefined;
   /** Sets the maximum allowed idle time between queries, when not in a transaction. In milliseconds. */
@@ -6857,7 +6857,7 @@ export interface PostgresqlConfig15_1C {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_MD5 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig15_1CPasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig15_1CAutoExplainLogFormat | undefined;
   /** Sets the maximum allowed idle time between queries, when not in a transaction. In milliseconds. */
@@ -7315,7 +7315,7 @@ export interface PostgresqlConfig16 {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_MD5 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig16PasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig16AutoExplainLogFormat | undefined;
   /** Sets the maximum allowed idle time between queries, when not in a transaction. In milliseconds. */
@@ -7777,7 +7777,7 @@ export interface PostgresqlConfig16_1C {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_MD5 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig16_1CPasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig16_1CAutoExplainLogFormat | undefined;
   /** Sets the maximum allowed idle time between queries, when not in a transaction. In milliseconds. */
@@ -8233,7 +8233,7 @@ export interface PostgresqlConfig17 {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig17PasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig17AutoExplainLogFormat | undefined;
   /** Collects transaction commit time. */
@@ -8701,7 +8701,7 @@ export interface PostgresqlConfig17_1C {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig17_1CPasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig17_1CAutoExplainLogFormat | undefined;
   /** Collects transaction commit time. */
@@ -9165,7 +9165,7 @@ export interface PostgresqlConfig18 {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig18PasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig18AutoExplainLogFormat | undefined;
   /** Collects transaction commit time. */
@@ -9637,7 +9637,7 @@ export interface PostgresqlConfig18_1C {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig18_1CPasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig18_1CAutoExplainLogFormat | undefined;
   /** Collects transaction commit time. */
@@ -10101,7 +10101,7 @@ export interface PostgresqlConfig19 {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig19PasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig19AutoExplainLogFormat | undefined;
   /** Collects transaction commit time. */
@@ -10577,7 +10577,7 @@ export interface PostgresqlConfig19_1C {
   /** Sets the minimum execution time above which autovacuum actions will be logged. Zero prints all actions. -1 turns autovacuum logging off. In milliseconds. The default is 1000 (1 sec). (-- api-linter: yc::1701::duration-required=disabled --) */
   logAutovacuumMinDuration?: string | undefined;
   /** A default value for `` user_password_encryption `` user-level setting, if it not specified for new users. Possible values are `` PASSWORD_ENCRYPTION_MD5 `` or `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. */
-  passwordEncryption?: string | Redacted.Redacted<string> | undefined;
+  passwordEncryption?: Redacted.Redacted<PostgresqlConfig19_1CPasswordEncryption> | undefined;
   /** Selects the `` EXPLAIN `` output format to be used. The allowed values are `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``, `` AUTO_EXPLAIN_LOG_FORMAT_XML ``, `` AUTO_EXPLAIN_LOG_FORMAT_JSON ``, and `` AUTO_EXPLAIN_LOG_FORMAT_YAML ``. The default is `` AUTO_EXPLAIN_LOG_FORMAT_TEXT ``. */
   autoExplainLogFormat?: PostgresqlConfig19_1CAutoExplainLogFormat | undefined;
   /** Collects transaction commit time. */
@@ -10875,7 +10875,7 @@ export interface UserSpec {
   /** Name of the PostgreSQL user. */
   name?: string | undefined;
   /** Password of the PostgreSQL user. */
-  password?: string | Redacted.Redacted<string> | undefined;
+  password?: Redacted.Redacted<string> | undefined;
   /** Set of permissions to grant to the user to access specific databases. */
   permissions?: PermissionList | undefined;
   /** Maximum number of database connections that should be available to the user. When used in session pooling, this setting limits the number of connections to every single host in PostgreSQL cluster. In this case, the setting's value must be greater than the total number of connections that backend services can open to access the PostgreSQL cluster. The setting's value should not exceed the value of the [Cluster.config.postgresql_config_12.effective_config.max_connections] setting. When used in transaction pooling, this setting limits the number of user's active transactions; therefore, in this mode user can open thousands of connections, but only `N` concurrent connections will be opened, where `N` is the value of the setting. Minimum value: `10` (default: `50`), when used in session pooling. */
@@ -10889,9 +10889,9 @@ export interface UserSpec {
   /** Deletion Protection inhibits deletion of the user Default value: `unspecified` (inherits cluster's deletion_protection) */
   deletionProtection?: boolean | undefined;
   /** Password-based authentication method for user. Possible values are `` USER_PASSWORD_ENCRYPTION_MD5 `` or `` USER_PASSWORD_ENCRYPTION_SCRAM_SHA_256 ``. The default is `` password_encryption `` setting for cluster. */
-  userPasswordEncryption?: string | Redacted.Redacted<string> | undefined;
+  userPasswordEncryption?: Redacted.Redacted<UserPasswordEncryption> | undefined;
   /** Generate password using Connection Manager. */
-  generatePassword?: string | Redacted.Redacted<string> | undefined;
+  generatePassword?: boolean | undefined;
   /** Auth method for user */
   authMethod?: AuthMethod | undefined;
   /** Connection Manager Connection and settings associated with user */

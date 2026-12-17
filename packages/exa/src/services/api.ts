@@ -44,7 +44,10 @@ export class BadRequest
     [{ status: 400 }],
   )
 {
+  declare readonly code: number;
+  declare readonly message: string;
   declare readonly body?: ErrorResponse | AgentErrorResponse | string;
+  declare readonly headers?: { readonly [key: string]: string };
 }
 
 export class Conflict
@@ -56,7 +59,13 @@ export class Conflict
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withConflictError),
     [{ status: 409 }],
-  ) {}
+  )
+{
+  declare readonly code: number;
+  declare readonly message: string;
+  declare readonly body?: unknown;
+  declare readonly headers?: { readonly [key: string]: string };
+}
 
 export class Forbidden
   extends /*@__PURE__*/ T.applyErrorMatchers(
@@ -71,7 +80,10 @@ export class Forbidden
     [{ status: 403 }],
   )
 {
+  declare readonly code: number;
+  declare readonly message: string;
   declare readonly body?: ErrorResponse | string;
+  declare readonly headers?: { readonly [key: string]: string };
 }
 
 export class NotFound
@@ -91,7 +103,10 @@ export class NotFound
     [{ status: 404 }],
   )
 {
+  declare readonly code: number;
+  declare readonly message: string;
   declare readonly body?: AgentErrorResponse | ErrorResponse | string;
+  declare readonly headers?: { readonly [key: string]: string };
 }
 
 export class PaymentRequired
@@ -112,7 +127,10 @@ export class PaymentRequired
     [{ status: 402 }],
   )
 {
+  declare readonly code: number;
+  declare readonly message: string;
   declare readonly body?: ErrorResponse | Error402Body2 | Error402Body | string;
+  declare readonly headers?: { readonly [key: string]: string };
 }
 
 export class UnprocessableEntity
@@ -124,7 +142,13 @@ export class UnprocessableEntity
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
     }).pipe(C.withBadRequestError),
     [{ status: 422 }],
-  ) {}
+  )
+{
+  declare readonly code: number;
+  declare readonly message: string;
+  declare readonly body?: unknown;
+  declare readonly headers?: { readonly [key: string]: string };
+}
 
 /** The model used to generate the answer. */
 export type AnswerRequestModel = "exa" | "exa-pro" | "exa-research" | "exa-fast";
@@ -368,6 +392,7 @@ export type AgentErrorCode =
   | "CONCURRENCY_LIMIT_REACHED"
   | "INVALID_OUTPUT_SCHEMA"
   | "INVALID_DATA_SOURCE"
+  | "FEATURE_UNAVAILABLE_IN_REGION"
   | "TIMEOUT"
   | "SERVER_ERROR";
 export interface AgentError {
@@ -1032,7 +1057,7 @@ export interface SearchMonitorContents {
   extras?: SearchMonitorContentsExtras | undefined;
   /** The timeout for livecrawling in milliseconds. */
   livecrawlTimeout?: number | undefined;
-  /** Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. If that fetch fails, the latest cached copy, when there is one, is returned instead, whatever its age. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. When omitted, only cached content of any age is used unless `livecrawl` is set. */
+  /** Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. If that fetch fails, the latest cached copy, when there is one, is returned instead, whatever its age. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. By default, only cached content of any age is used. */
   maxAgeHours?: number | undefined;
   /** Filter out results with no content */
   filterEmptyResults?: boolean | undefined;
@@ -1194,7 +1219,7 @@ export interface SearchMonitorContentsOutput {
   extras?: SearchMonitorContentsExtras | undefined;
   /** The timeout for livecrawling in milliseconds. */
   livecrawlTimeout?: number | undefined;
-  /** Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. If that fetch fails, the latest cached copy, when there is one, is returned instead, whatever its age. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. When omitted, only cached content of any age is used unless `livecrawl` is set. */
+  /** Maximum age of cached content, in hours, up to 720. Cached content younger than this is used, and older pages are fetched fresh. If that fetch fails, the latest cached copy, when there is one, is returned instead, whatever its age. `0` returns live content, fetched within the last 60 seconds. `-1` always uses the cache. By default, only cached content of any age is used. */
   maxAgeHours?: number | undefined;
   /** Filter out results with no content */
   filterEmptyResults?: boolean | undefined;
@@ -1259,7 +1284,7 @@ export interface CreateSearchMonitorResponse {
   /** When the monitor was last updated */
   updatedAt: string;
   /** The secret used to verify webhook signatures. This is only returned once at creation time. Store it securely. */
-  webhookSecret: string | Redacted.Redacted<string>;
+  webhookSecret: Redacted.Redacted<string>;
 }
 export type EventType =
   | "webset.created"
@@ -1311,7 +1336,7 @@ export interface Webhook {
   /** The URL to send the webhook to */
   url: string;
   /** The secret to verify the webhook signature. Only returned on Webhook creation. */
-  secret: string | Redacted.Redacted<string> | null;
+  secret: Redacted.Redacted<string> | null;
   /** The metadata of the webhook */
   metadata?: WebhookMetadataMap | undefined;
   /** The date and time the webhook was created */
@@ -5806,7 +5831,7 @@ function __c48(j: number): any {
           cursor: S.optional(S.String.pipe(T.Query())),
           limit: S.optional(S.Number.pipe(T.Query())),
           name: S.optional(S.String.pipe(T.Query())),
-          metadata: S.optional(__S(2272, __c71, 0).pipe(T.Query())),
+          metadata: S.optional(__S(2272, __c71, 0).pipe(T.Query(), T.DeepObject())),
         }).pipe(T.Http({ method: "GET", uri: "/monitors", code: 200 })),
       ).annotate({ identifier: "ListMonitorsRequest" });
     case 1:

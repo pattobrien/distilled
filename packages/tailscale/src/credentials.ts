@@ -74,38 +74,45 @@ interface CachedToken {
   readonly refreshAt: number;
 }
 
-const requestToken = (
-  client: HttpClient.HttpClient,
-  request: HttpClientRequest.HttpClientRequest,
-) =>
-  client.execute(request).pipe(
-    Effect.flatMap(HttpClientResponse.filterStatusOk),
-    Effect.mapError((cause) => exchangeFailed(cause.message, cause.response?.status)),
-    Effect.flatMap((response) =>
-      HttpClientResponse.schemaBodyJson(TokenResponse)(response).pipe(
-        Effect.mapError((cause) => exchangeFailed(cause.message, response.status)),
+const makeTokenExchangeCredentials = (options: {
+  readonly apiBaseUrl: string;
+  readonly request: Effect.Effect<
+    HttpClientRequest.HttpClientRequest,
+    TokenRequestFailed,
+    HttpClient.HttpClient
+  >;
+  readonly onError: (reason: string, status: number | undefined) => TokenRequestFailed;
+  readonly timeoutLabel: string;
+}): Effect.Effect<Effect.Effect<Config, TokenRequestFailed>, never, HttpClient.HttpClient> =>
+  Effect.gen(function* () {
+    const client = yield* HttpClient.HttpClient;
+    const exchange = Effect.provideService(options.request, HttpClient.HttpClient, client).pipe(
+      Effect.flatMap((request) =>
+        client.execute(request).pipe(
+          Effect.flatMap(HttpClientResponse.filterStatusOk),
+          Effect.mapError((cause) => options.onError(cause.message, cause.response?.status)),
+          Effect.flatMap((response) =>
+            HttpClientResponse.schemaBodyJson(TokenResponse)(response).pipe(
+              Effect.mapError((cause) => options.onError(cause.message, response.status)),
+            ),
+          ),
+        ),
       ),
-    ),
-  );
-
-const cacheToken = (
-  apiBaseUrl: string,
-  exchange: Effect.Effect<typeof TokenResponse.Type, TokenRequestFailed>,
-): Effect.Effect<Config, TokenRequestFailed> => {
-  const mint = Effect.map(exchange, (token): CachedToken => ({
-    config: {
-      token: token.access_token,
-      apiBaseUrl,
-    },
-    refreshAt: Date.now() + token.expires_in * 1000 - TOKEN_REFRESH_WINDOW_MS,
-  }));
-  return refreshing(mint, (cached) => cached.refreshAt, {
-    onTimeout: (timeoutMs) =>
-      new TokenRequestFailed({
-        message: `Tailscale OAuth token exchange timed out after ${timeoutMs / 1000} s`,
-      }),
-  }).pipe(Effect.map((cached) => cached.config));
-};
+    );
+    const mint = Effect.map(exchange, (token): CachedToken => ({
+      config: {
+        token: token.access_token,
+        apiBaseUrl: options.apiBaseUrl,
+      },
+      refreshAt: Date.now() + token.expires_in * 1000 - TOKEN_REFRESH_WINDOW_MS,
+    }));
+    return refreshing(mint, (cached) => cached.refreshAt, {
+      onTimeout: (timeoutMs) =>
+        new TokenRequestFailed({
+          message: `${options.timeoutLabel} timed out after ${timeoutMs / 1000} s`,
+        }),
+    }).pipe(Effect.map((cached) => cached.config));
+  });
 
 /**
  * Builds the OAuth client-credentials token cache. The returned effect posts
@@ -116,31 +123,87 @@ const cacheToken = (
  */
 export const makeClientCredentials = (
   config: ClientCredentialsConfig,
-): Effect.Effect<Effect.Effect<Config, TokenRequestFailed>, never, HttpClient.HttpClient> =>
-  Effect.gen(function* () {
-    const client = yield* HttpClient.HttpClient;
-    const apiBaseUrl = config.apiBaseUrl ?? DEFAULT_API_BASE_URL;
-    return cacheToken(
-      apiBaseUrl,
-      requestToken(
-        client,
-        HttpClientRequest.post(`${apiBaseUrl}/oauth/token`).pipe(
-          HttpClientRequest.bodyUrlParams({
-            grant_type: "client_credentials",
-            client_id: config.clientId,
-            client_secret: Redacted.value(config.clientSecret),
-            ...(config.scope ? { scope: config.scope } : {}),
-            ...(config.tokenTailnet ? { tailnet: config.tokenTailnet } : {}),
-          }),
-        ),
+): Effect.Effect<Effect.Effect<Config, TokenRequestFailed>, never, HttpClient.HttpClient> => {
+  const apiBaseUrl = config.apiBaseUrl ?? DEFAULT_API_BASE_URL;
+  return makeTokenExchangeCredentials({
+    apiBaseUrl,
+    request: Effect.succeed(
+      HttpClientRequest.post(`${apiBaseUrl}/oauth/token`).pipe(
+        HttpClientRequest.bodyUrlParams({
+          grant_type: "client_credentials",
+          client_id: config.clientId,
+          client_secret: Redacted.value(config.clientSecret),
+          ...(config.scope ? { scope: config.scope } : {}),
+          ...(config.tokenTailnet ? { tailnet: config.tokenTailnet } : {}),
+        }),
       ),
-    );
+    ),
+    onError: exchangeFailed,
+    timeoutLabel: "Tailscale OAuth token exchange",
   });
+};
 
 export const fromClientCredentials = (
   config: ClientCredentialsConfig,
 ): Layer.Layer<Credentials, never, HttpClient.HttpClient> =>
   Layer.effect(Credentials, makeClientCredentials(config));
+
+export interface WorkloadIdentityCredentialsConfig {
+  readonly clientId: string;
+  /**
+   * Supplies a fresh OIDC identity token (JWT) whenever the cached Tailscale
+   * token is minted or refreshed. Can use the layer's `HttpClient` to fetch
+   * tokens from a host metadata or OIDC endpoint.
+   */
+  readonly getJwt: Effect.Effect<
+    Redacted.Redacted<string>,
+    TokenRequestFailed,
+    HttpClient.HttpClient
+  >;
+  /**
+   * The API root, including `/api/v2`, used as given. Default
+   * `DEFAULT_API_BASE_URL`. Unlike `TAILSCALE_BASE_URL`, it is not an origin.
+   */
+  readonly apiBaseUrl?: string;
+}
+
+const workloadExchangeFailed = (reason: string, status: number | undefined) =>
+  new TokenRequestFailed({
+    message: `Tailscale workload identity token exchange failed: ${reason}`,
+    status,
+  });
+
+/**
+ * Builds the workload identity federation token cache. Each cold or stale
+ * resolution obtains a fresh OIDC JWT from `getJwt` (with the captured
+ * `HttpClient` provided), exchanges it at `/oauth/token-exchange` through
+ * that `HttpClient`, reuses the token until 60 seconds before `expires_in`,
+ * and coalesces concurrent resolutions onto one exchange (core `refreshing`).
+ * A failed exchange fails the returned effect with {@link TokenRequestFailed}.
+ */
+export const makeWorkloadIdentityCredentials = (
+  config: WorkloadIdentityCredentialsConfig,
+): Effect.Effect<Effect.Effect<Config, TokenRequestFailed>, never, HttpClient.HttpClient> => {
+  const apiBaseUrl = config.apiBaseUrl ?? DEFAULT_API_BASE_URL;
+  return makeTokenExchangeCredentials({
+    apiBaseUrl,
+    request: Effect.map(config.getJwt, (jwt) =>
+      HttpClientRequest.post(`${apiBaseUrl}/oauth/token-exchange`).pipe(
+        HttpClientRequest.bodyUrlParams({
+          client_id: config.clientId,
+          jwt: Redacted.value(jwt),
+        }),
+      ),
+    ),
+    onError: workloadExchangeFailed,
+    timeoutLabel: "Tailscale workload identity token exchange",
+  });
+};
+
+export const fromWorkloadIdentity = (
+  config: WorkloadIdentityCredentialsConfig,
+): Layer.Layer<Credentials, never, HttpClient.HttpClient> =>
+  Layer.effect(Credentials, makeWorkloadIdentityCredentials(config));
 
 export interface IdentityFederationConfig<R = never> {
   /** The ID of the Tailscale federated identity. */
@@ -189,26 +252,26 @@ export const makeIdentityFederation = <R = never>(
   config: IdentityFederationConfig<R>,
 ): Effect.Effect<Effect.Effect<Config, TokenRequestFailed>, never, HttpClient.HttpClient | R> =>
   Effect.gen(function* () {
-    const client = yield* HttpClient.HttpClient;
     const context = yield* Effect.context<R>();
     const apiBaseUrl = config.apiBaseUrl ?? DEFAULT_API_BASE_URL;
-    const exchange = Effect.gen(function* () {
-      const idToken = yield* Effect.provideContext(config.idToken, context);
-      const problem = idTokenProblem(idToken, Date.now());
-      if (problem !== undefined) {
-        return yield* exchangeFailed(`the ID token ${problem}`, undefined);
-      }
-      return yield* requestToken(
-        client,
-        HttpClientRequest.post(`${apiBaseUrl}/oauth/token-exchange`).pipe(
+    return yield* makeTokenExchangeCredentials({
+      apiBaseUrl,
+      request: Effect.gen(function* () {
+        const idToken = yield* Effect.provideContext(config.idToken, context);
+        const problem = idTokenProblem(idToken, Date.now());
+        if (problem !== undefined) {
+          return yield* exchangeFailed(`the ID token ${problem}`, undefined);
+        }
+        return HttpClientRequest.post(`${apiBaseUrl}/oauth/token-exchange`).pipe(
           HttpClientRequest.bodyUrlParams({
             client_id: config.clientId,
             jwt: Redacted.value(idToken),
           }),
-        ),
-      );
+        );
+      }),
+      onError: exchangeFailed,
+      timeoutLabel: "Tailscale OAuth token exchange",
     });
-    return cacheToken(apiBaseUrl, exchange);
   });
 
 export const fromIdentityFederation = <R = never>(
