@@ -15,6 +15,7 @@ import { orderIndex, reachableFrom, shapeDeps, topoOrder, type ShapeMap } from "
 import {
   ADDITIONAL_PROPERTIES_TRAIT,
   DEFAULT_TRAIT,
+  OPEN_ENUM_TRAIT,
   memberBases,
   PROTO3_BYTES_METADATA,
   PROTO3_PRESENCE_METADATA,
@@ -825,19 +826,21 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       }
     }
   }
+  const isOpenAlias = (id: string): boolean =>
+    OPEN_ENUM_TRAIT in (shapes[id]?.traits ?? {}) && !discriminantEnums.has(id);
   /**
    * TS reference with direction-aware enum openness. Any reference inside a
    * request-reachable shape re-opens the enum inline — including shapes
    * shared with responses (a value you can SEND must accept undocumented
    * members, and response runtime is open regardless). References inside
-   * pure response/error shapes stay the plain closed alias, and so do
-   * union-arm discriminant literals.
+   * pure response/error shapes stay the plain alias, and so do union-arm
+   * discriminant literals and enums whose alias is already open.
    */
   const tsRefAt = (rawTarget: string, ownerId: string): string => {
     const target = canon(rawTarget);
     const base = tsRef(target);
     if (!requestReachable.has(ownerId)) return base;
-    if (discriminantEnums.has(target)) return base;
+    if (discriminantEnums.has(target) || isOpenAlias(target)) return base;
     const d = shapes[target];
     if (d?.type === "enum") return `${base} | (string & {})`;
     if (d?.type === "intEnum") return `${base} | (number & {})`;
@@ -1448,6 +1451,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         // Primitive unions keep response enums open to match S.String/S.Number.
         const primitiveType = (target: string) => {
           const type = tsRef(target);
+          if (isOpenAlias(target)) return type;
           if (shapes[target]?.type === "enum") return `${type} | (string & {})`;
           if (shapes[target]?.type === "intEnum") return `${type} | (number & {})`;
           return type;
@@ -1491,7 +1495,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       const values = Object.values(d.members ?? {})
         .map((m: any) => m.traits?.["smithy.api#enumValue"])
         .filter((v: unknown): v is string => typeof v === "string");
-      out.push(...enumDecl({ name, values, pure }));
+      out.push(...enumDecl({ name, values, pure, open: isOpenAlias(id) }));
     } else if (d.type === "intEnum") {
       // CLOSED numeric literal union alias (`type Y = 1 | 30`); INPUT
       // references re-open it inline (`Y | (number & {})`). Schema stays
@@ -1499,7 +1503,9 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       const values = Object.values(d.members ?? {})
         .map((m: any) => m.traits?.["smithy.api#enumValue"])
         .filter((v: unknown): v is number => typeof v === "number");
-      const union = values.length ? values.join(" | ") : "number";
+      const union = values.length
+        ? [...values, ...(isOpenAlias(id) ? ["(number & {})"] : [])].join(" | ")
+        : "number";
       out.push(`export type ${name} = ${union};`, `export const ${name} = S.Number;\n`);
     }
   });
