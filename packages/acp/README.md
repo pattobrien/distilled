@@ -73,3 +73,46 @@ v1 is the stable protocol. v2 is in Preview: its schema may still change between
 An agent is the mirror image of the client above: it connects with `Agent.handlers({ initialize, newSession, prompt, ... })` and, inside a handler, calls `Agent.updateSession` and `Agent.requestPermission` on the same connection. A method without a handler is answered `-32601` (`MethodNotFound`).
 
 Interrupting a call sends `$/cancel_request`, which interrupts the handler on the other end. A request fails with the class of its wire error: `ResourceNotFound` (`-32002`), `AuthenticationRequired` (`-32000`), `RequestCancelled` (`-32800`), the JSON-RPC errors, and `UnsupportedProtocolVersion` (`-32022`) in v2. A handler fails with one of these classes to answer with its code. A call a handler makes can fail it directly: an error with a wire code is answered with that code, and any other error with `-32603`.
+
+## Unknown variants
+
+Most v2 unions are open: next to the variants the schema names, they take any variant whose tag is new. A known tag is checked against its variant, so `{ type: "image" }` without `data` and `mimeType` fails to compile and fails validation. Every other tag falls into the union's `...Other` variant, which keeps all its members.
+
+Send your own variant with a tag that starts with `_`, the prefix ACP reserves for extensions:
+
+```typescript
+import type { ContentBlock } from "@distilled.cloud/acp/v2";
+
+const block: ContentBlock = { type: "_acme/diagram", source: "graph TD; A-->B" };
+```
+
+When you read one, handle the variants you know and leave the rest to `default`. There `block` is `ContentBlockOther`, with its tag and the rest of its members:
+
+```typescript
+const describe = (block: ContentBlock): string => {
+  switch (block.type) {
+    case "text":
+      return block.text;
+    case "image":
+    case "audio":
+      return block.mimeType;
+    case "resource_link":
+    case "resource":
+      return "a resource";
+    default:
+      return `unsupported content: ${block.type}`;
+  }
+};
+```
+
+A tag that is any `string`, or a literal without the `_` prefix, does not compile as an unknown variant. Guard it first:
+
+```typescript
+import type { ContentBlockOther } from "@distilled.cloud/acp/v2";
+
+const KNOWN: ReadonlyArray<string> = ["text", "image", "audio", "resource_link", "resource"];
+const isUnknown = (tag: string): tag is ContentBlockOther["type"] => !KNOWN.includes(tag);
+
+const fromWire = (tag: string, fields: Record<string, unknown>): ContentBlock | undefined =>
+  isUnknown(tag) ? { ...fields, type: tag } : undefined;
+```
