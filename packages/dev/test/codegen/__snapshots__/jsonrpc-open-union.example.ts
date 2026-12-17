@@ -22,10 +22,10 @@ export const Annotations = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "priority": S.optional(S.NullOr(S.Number)),
 }),
-).annotate({ identifier: "Annotations" }) as any as S.Codec<Annotations>;
+).annotate({ identifier: "Annotations" }) as any as S.Schema<Annotations>;
 
 export type TextContentMetaMap = { [key: string]: unknown | undefined };
-export const TextContentMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Codec<TextContentMetaMap>;
+export const TextContentMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<TextContentMetaMap>;
 
 export interface TextContent {
   type: TextContentType;
@@ -40,13 +40,13 @@ S.Struct({
   "annotations": S.optional(S.NullOr(Annotations)),
   "_meta": S.optional(S.NullOr(TextContentMetaMap)),
 }),
-).annotate({ identifier: "TextContent" }) as any as S.Codec<TextContent>;
+).annotate({ identifier: "TextContent" }) as any as S.Schema<TextContent>;
 
 export type ImageContentType = "image";
 export const ImageContentType = /*@__PURE__*/ S.Literal("image");
 
 export type ImageContentMetaMap = { [key: string]: unknown | undefined };
-export const ImageContentMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Codec<ImageContentMetaMap>;
+export const ImageContentMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<ImageContentMetaMap>;
 
 export interface ImageContent {
   type: ImageContentType;
@@ -63,13 +63,13 @@ S.Struct({
   "uri": S.optional(S.NullOr(S.String)),
   "_meta": S.optional(S.NullOr(ImageContentMetaMap)),
 }),
-).annotate({ identifier: "ImageContent" }) as any as S.Codec<ImageContent>;
+).annotate({ identifier: "ImageContent" }) as any as S.Schema<ImageContent>;
 
 export type AudioContentType = "audio";
 export const AudioContentType = /*@__PURE__*/ S.Literal("audio");
 
 export type AudioContentMetaMap = { [key: string]: unknown | undefined };
-export const AudioContentMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Codec<AudioContentMetaMap>;
+export const AudioContentMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<AudioContentMetaMap>;
 
 export interface AudioContent {
   type: AudioContentType;
@@ -84,13 +84,13 @@ S.Struct({
   "mimeType": S.String,
   "_meta": S.optional(S.NullOr(AudioContentMetaMap)),
 }),
-).annotate({ identifier: "AudioContent" }) as any as S.Codec<AudioContent>;
+).annotate({ identifier: "AudioContent" }) as any as S.Schema<AudioContent>;
 
 export type ResourceLinkType = "resource_link";
 export const ResourceLinkType = /*@__PURE__*/ S.Literal("resource_link");
 
 export type ResourceLinkMetaMap = { [key: string]: unknown | undefined };
-export const ResourceLinkMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Codec<ResourceLinkMetaMap>;
+export const ResourceLinkMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<ResourceLinkMetaMap>;
 
 export interface ResourceLink {
   type: ResourceLinkType;
@@ -105,7 +105,7 @@ S.Struct({
   "uri": S.String,
   "_meta": S.optional(S.NullOr(ResourceLinkMetaMap)),
 }),
-).annotate({ identifier: "ResourceLink" }) as any as S.Codec<ResourceLink>;
+).annotate({ identifier: "ResourceLink" }) as any as S.Schema<ResourceLink>;
 
 export type EmbeddedResourceType = "resource";
 export const EmbeddedResourceType = /*@__PURE__*/ S.Literal("resource");
@@ -119,10 +119,10 @@ S.Struct({
   "uri": S.String,
   "text": S.optional(S.String),
 }),
-).annotate({ identifier: "EmbeddedResourceResource" }) as any as S.Codec<EmbeddedResourceResource>;
+).annotate({ identifier: "EmbeddedResourceResource" }) as any as S.Schema<EmbeddedResourceResource>;
 
 export type EmbeddedResourceMetaMap = { [key: string]: unknown | undefined };
-export const EmbeddedResourceMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Codec<EmbeddedResourceMetaMap>;
+export const EmbeddedResourceMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<EmbeddedResourceMetaMap>;
 
 export interface EmbeddedResource {
   type: EmbeddedResourceType;
@@ -135,7 +135,7 @@ S.Struct({
   "resource": EmbeddedResourceResource,
   "_meta": S.optional(S.NullOr(EmbeddedResourceMetaMap)),
 }),
-).annotate({ identifier: "EmbeddedResource" }) as any as S.Codec<EmbeddedResource>;
+).annotate({ identifier: "EmbeddedResource" }) as any as S.Schema<EmbeddedResource>;
 
 export interface ContentBlockOther {
   /** Custom or future variant. */
@@ -146,16 +146,16 @@ export const ContentBlockOther = /*@__PURE__*/ S.suspend(() =>
 S.StructWithRest(S.Struct({
   "type": openTag(["text","image","audio","resource_link","resource"]),
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "ContentBlockOther" }) as any as S.Codec<ContentBlockOther>;
+).annotate({ identifier: "ContentBlockOther" }) as any as S.Schema<ContentBlockOther>;
 
 export type ContentBlock = TextContent | ImageContent | AudioContent | ResourceLink | EmbeddedResource | ContentBlockOther;
-export const ContentBlock = /*@__PURE__*/ S.Union([TextContent, ImageContent, AudioContent, ResourceLink, EmbeddedResource, ContentBlockOther]) as any as S.Codec<ContentBlock>;
+export const ContentBlock = /*@__PURE__*/ S.Union([TextContent, ImageContent, AudioContent, ResourceLink, EmbeddedResource, ContentBlockOther]) as any as S.Schema<ContentBlock>;
 
 export type ReplayFromStartType = "start";
 export const ReplayFromStartType = /*@__PURE__*/ S.Literal("start");
 
 export type ReplayFromStartMetaMap = { [key: string]: unknown | undefined };
-export const ReplayFromStartMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Codec<ReplayFromStartMetaMap>;
+export const ReplayFromStartMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<ReplayFromStartMetaMap>;
 
 export interface ReplayFromStart {
   type: ReplayFromStartType;
@@ -166,7 +166,7 @@ S.Struct({
   "type": ReplayFromStartType,
   "_meta": S.optional(S.NullOr(ReplayFromStartMetaMap)),
 }),
-).annotate({ identifier: "ReplayFromStart" }) as any as S.Codec<ReplayFromStart>;
+).annotate({ identifier: "ReplayFromStart" }) as any as S.Schema<ReplayFromStart>;
 
 export interface ReplayFromOther {
   /** Custom or future variant. */
@@ -177,10 +177,10 @@ export const ReplayFromOther = /*@__PURE__*/ S.suspend(() =>
 S.StructWithRest(S.Struct({
   "type": openTag(["start"]),
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "ReplayFromOther" }) as any as S.Codec<ReplayFromOther>;
+).annotate({ identifier: "ReplayFromOther" }) as any as S.Schema<ReplayFromOther>;
 
 export type ReplayFrom = ReplayFromStart | ReplayFromOther;
-export const ReplayFrom = /*@__PURE__*/ S.Union([ReplayFromStart, ReplayFromOther]) as any as S.Codec<ReplayFrom>;
+export const ReplayFrom = /*@__PURE__*/ S.Union([ReplayFromStart, ReplayFromOther]) as any as S.Schema<ReplayFrom>;
 
 export type CommandAvailableCommandType = "command";
 export const CommandAvailableCommandType = /*@__PURE__*/ S.Literal("command");
@@ -196,7 +196,7 @@ S.Struct({
   "name": S.String,
   "description": S.String,
 }),
-).annotate({ identifier: "CommandAvailableCommand" }) as any as S.Codec<CommandAvailableCommand>;
+).annotate({ identifier: "CommandAvailableCommand" }) as any as S.Schema<CommandAvailableCommand>;
 
 export interface AvailableCommandOther {
   /** Custom or future variant. */
@@ -211,16 +211,16 @@ S.StructWithRest(S.Struct({
   "name": S.String,
   "description": S.String,
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "AvailableCommandOther" }) as any as S.Codec<AvailableCommandOther>;
+).annotate({ identifier: "AvailableCommandOther" }) as any as S.Schema<AvailableCommandOther>;
 
 export type AvailableCommand = CommandAvailableCommand | AvailableCommandOther;
-export const AvailableCommand = /*@__PURE__*/ S.Union([CommandAvailableCommand, AvailableCommandOther]) as any as S.Codec<AvailableCommand>;
+export const AvailableCommand = /*@__PURE__*/ S.Union([CommandAvailableCommand, AvailableCommandOther]) as any as S.Schema<AvailableCommand>;
 
 export type StringMultiSelectItemsType = "string";
 export const StringMultiSelectItemsType = /*@__PURE__*/ S.Literal("string");
 
 export type StringMultiSelectItemsEnumList = Array<string>;
-export const StringMultiSelectItemsEnumList = /*@__PURE__*/ S.Array(S.String) as any as S.Codec<StringMultiSelectItemsEnumList>;
+export const StringMultiSelectItemsEnumList = /*@__PURE__*/ S.Array(S.String) as any as S.Schema<StringMultiSelectItemsEnumList>;
 
 export interface StringMultiSelectItems {
   type: StringMultiSelectItemsType;
@@ -231,7 +231,7 @@ S.Struct({
   "type": StringMultiSelectItemsType,
   "enum": StringMultiSelectItemsEnumList,
 }),
-).annotate({ identifier: "StringMultiSelectItems" }) as any as S.Codec<StringMultiSelectItems>;
+).annotate({ identifier: "StringMultiSelectItems" }) as any as S.Schema<StringMultiSelectItems>;
 
 export interface MultiSelectItemsOther {
   /** Custom or future variant. */
@@ -242,7 +242,7 @@ export const MultiSelectItemsOther = /*@__PURE__*/ S.suspend(() =>
 S.StructWithRest(S.Struct({
   "type": openTag(["string"]),
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "MultiSelectItemsOther" }) as any as S.Codec<MultiSelectItemsOther>;
+).annotate({ identifier: "MultiSelectItemsOther" }) as any as S.Schema<MultiSelectItemsOther>;
 
 export interface TitledMultiSelectItemsAnyOfItem {
   const: string;
@@ -253,10 +253,10 @@ S.Struct({
   "const": S.String,
   "title": S.String,
 }),
-).annotate({ identifier: "TitledMultiSelectItemsAnyOfItem" }) as any as S.Codec<TitledMultiSelectItemsAnyOfItem>;
+).annotate({ identifier: "TitledMultiSelectItemsAnyOfItem" }) as any as S.Schema<TitledMultiSelectItemsAnyOfItem>;
 
 export type TitledMultiSelectItemsAnyOfList = Array<TitledMultiSelectItemsAnyOfItem>;
-export const TitledMultiSelectItemsAnyOfList = /*@__PURE__*/ S.Array(TitledMultiSelectItemsAnyOfItem) as any as S.Codec<TitledMultiSelectItemsAnyOfList>;
+export const TitledMultiSelectItemsAnyOfList = /*@__PURE__*/ S.Array(TitledMultiSelectItemsAnyOfItem) as any as S.Schema<TitledMultiSelectItemsAnyOfList>;
 
 export interface TitledMultiSelectItems {
   anyOf: TitledMultiSelectItemsAnyOfList;
@@ -265,10 +265,10 @@ export const TitledMultiSelectItems = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "anyOf": TitledMultiSelectItemsAnyOfList,
 }),
-).annotate({ identifier: "TitledMultiSelectItems" }) as any as S.Codec<TitledMultiSelectItems>;
+).annotate({ identifier: "TitledMultiSelectItems" }) as any as S.Schema<TitledMultiSelectItems>;
 
 export type MultiSelectItems = StringMultiSelectItems | MultiSelectItemsOther | TitledMultiSelectItems;
-export const MultiSelectItems = /*@__PURE__*/ S.Union([StringMultiSelectItems, MultiSelectItemsOther, TitledMultiSelectItems]) as any as S.Codec<MultiSelectItems>;
+export const MultiSelectItems = /*@__PURE__*/ S.Union([StringMultiSelectItems, MultiSelectItemsOther, TitledMultiSelectItems]) as any as S.Schema<MultiSelectItems>;
 
 export type AuthMethodAgentType = "agent";
 export const AuthMethodAgentType = /*@__PURE__*/ S.Literal("agent");
@@ -286,13 +286,13 @@ S.Struct({
   "name": S.String,
   "description": S.optional(S.NullOr(S.String)),
 }),
-).annotate({ identifier: "AuthMethodAgent" }) as any as S.Codec<AuthMethodAgent>;
+).annotate({ identifier: "AuthMethodAgent" }) as any as S.Schema<AuthMethodAgent>;
 
 export type AuthMethodTerminalType = "terminal";
 export const AuthMethodTerminalType = /*@__PURE__*/ S.Literal("terminal");
 
 export type AuthMethodTerminalArgsList = Array<string>;
-export const AuthMethodTerminalArgsList = /*@__PURE__*/ S.Array(S.String) as any as S.Codec<AuthMethodTerminalArgsList>;
+export const AuthMethodTerminalArgsList = /*@__PURE__*/ S.Array(S.String) as any as S.Schema<AuthMethodTerminalArgsList>;
 
 export interface AuthMethodTerminal {
   type: AuthMethodTerminalType;
@@ -307,7 +307,7 @@ S.Struct({
   "name": S.String,
   "args": S.optional(AuthMethodTerminalArgsList),
 }),
-).annotate({ identifier: "AuthMethodTerminal" }) as any as S.Codec<AuthMethodTerminal>;
+).annotate({ identifier: "AuthMethodTerminal" }) as any as S.Schema<AuthMethodTerminal>;
 
 export interface AuthMethodOther {
   /** Custom or future variant. */
@@ -322,13 +322,13 @@ S.StructWithRest(S.Struct({
   "methodId": S.String,
   "name": S.String,
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "AuthMethodOther" }) as any as S.Codec<AuthMethodOther>;
+).annotate({ identifier: "AuthMethodOther" }) as any as S.Schema<AuthMethodOther>;
 
 export type AuthMethod = AuthMethodAgent | AuthMethodTerminal | AuthMethodOther;
-export const AuthMethod = /*@__PURE__*/ S.Union([AuthMethodAgent, AuthMethodTerminal, AuthMethodOther]) as any as S.Codec<AuthMethod>;
+export const AuthMethod = /*@__PURE__*/ S.Union([AuthMethodAgent, AuthMethodTerminal, AuthMethodOther]) as any as S.Schema<AuthMethod>;
 
 export type StateUpdateRunningBackgroundList = Array<string>;
-export const StateUpdateRunningBackgroundList = /*@__PURE__*/ S.Array(S.String) as any as S.Codec<StateUpdateRunningBackgroundList>;
+export const StateUpdateRunningBackgroundList = /*@__PURE__*/ S.Array(S.String) as any as S.Schema<StateUpdateRunningBackgroundList>;
 
 export type StateUpdateRunningState = "running";
 export const StateUpdateRunningState = /*@__PURE__*/ S.Literal("running");
@@ -342,7 +342,7 @@ S.Struct({
   "background": S.optional(StateUpdateRunningBackgroundList),
   "state": StateUpdateRunningState,
 }),
-).annotate({ identifier: "StateUpdateRunning" }) as any as S.Codec<StateUpdateRunning>;
+).annotate({ identifier: "StateUpdateRunning" }) as any as S.Schema<StateUpdateRunning>;
 
 export type StateUpdateIdleState = "idle";
 export const StateUpdateIdleState = /*@__PURE__*/ S.Literal("idle");
@@ -355,7 +355,7 @@ export const StateUpdateIdle = /*@__PURE__*/ S.suspend(() =>
 S.StructWithRest(S.Struct({
   "state": StateUpdateIdleState,
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "StateUpdateIdle" }) as any as S.Codec<StateUpdateIdle>;
+).annotate({ identifier: "StateUpdateIdle" }) as any as S.Schema<StateUpdateIdle>;
 
 export interface StateUpdateOther {
   /** Custom or future variant. */
@@ -366,10 +366,10 @@ export const StateUpdateOther = /*@__PURE__*/ S.suspend(() =>
 S.StructWithRest(S.Struct({
   "state": openTag(["running","idle"]),
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "StateUpdateOther" }) as any as S.Codec<StateUpdateOther>;
+).annotate({ identifier: "StateUpdateOther" }) as any as S.Schema<StateUpdateOther>;
 
 export type StateUpdate = StateUpdateRunning | StateUpdateIdle | StateUpdateOther;
-export const StateUpdate = /*@__PURE__*/ S.Union([StateUpdateRunning, StateUpdateIdle, StateUpdateOther]) as any as S.Codec<StateUpdate>;
+export const StateUpdate = /*@__PURE__*/ S.Union([StateUpdateRunning, StateUpdateIdle, StateUpdateOther]) as any as S.Schema<StateUpdate>;
 
 export type StringPropertySchemaType = "string";
 export const StringPropertySchemaType = /*@__PURE__*/ S.Literal("string");
@@ -383,7 +383,7 @@ S.Struct({
   "type": StringPropertySchemaType,
   "minLength": S.optional(S.NullOr(S.Number)),
 }),
-).annotate({ identifier: "StringPropertySchema" }) as any as S.Codec<StringPropertySchema>;
+).annotate({ identifier: "StringPropertySchema" }) as any as S.Schema<StringPropertySchema>;
 
 export type NumberPropertySchemaType = "number";
 export const NumberPropertySchemaType = /*@__PURE__*/ S.Literal("number");
@@ -397,7 +397,7 @@ S.Struct({
   "type": NumberPropertySchemaType,
   "minimum": S.optional(S.NullOr(S.Number)),
 }),
-).annotate({ identifier: "NumberPropertySchema" }) as any as S.Codec<NumberPropertySchema>;
+).annotate({ identifier: "NumberPropertySchema" }) as any as S.Schema<NumberPropertySchema>;
 
 export type MultiSelectPropertySchemaType = "array";
 export const MultiSelectPropertySchemaType = /*@__PURE__*/ S.Literal("array");
@@ -411,7 +411,7 @@ S.Struct({
   "type": MultiSelectPropertySchemaType,
   "items": MultiSelectItems,
 }),
-).annotate({ identifier: "MultiSelectPropertySchema" }) as any as S.Codec<MultiSelectPropertySchema>;
+).annotate({ identifier: "MultiSelectPropertySchema" }) as any as S.Schema<MultiSelectPropertySchema>;
 
 export interface ElicitationPropertySchemaOther {
   /** Custom or future variant. */
@@ -422,10 +422,10 @@ export const ElicitationPropertySchemaOther = /*@__PURE__*/ S.suspend(() =>
 S.StructWithRest(S.Struct({
   "type": openTag(["string","number","array"]),
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "ElicitationPropertySchemaOther" }) as any as S.Codec<ElicitationPropertySchemaOther>;
+).annotate({ identifier: "ElicitationPropertySchemaOther" }) as any as S.Schema<ElicitationPropertySchemaOther>;
 
 export type ElicitationPropertySchema = StringPropertySchema | NumberPropertySchema | MultiSelectPropertySchema | ElicitationPropertySchemaOther;
-export const ElicitationPropertySchema = /*@__PURE__*/ S.Union([StringPropertySchema, NumberPropertySchema, MultiSelectPropertySchema, ElicitationPropertySchemaOther]) as any as S.Codec<ElicitationPropertySchema>;
+export const ElicitationPropertySchema = /*@__PURE__*/ S.Union([StringPropertySchema, NumberPropertySchema, MultiSelectPropertySchema, ElicitationPropertySchemaOther]) as any as S.Schema<ElicitationPropertySchema>;
 
 export type SelectedPermissionOutcomeOutcome = "selected";
 export const SelectedPermissionOutcomeOutcome = /*@__PURE__*/ S.Literal("selected");
@@ -439,13 +439,13 @@ S.Struct({
   "outcome": SelectedPermissionOutcomeOutcome,
   "optionId": S.String,
 }),
-).annotate({ identifier: "SelectedPermissionOutcome" }) as any as S.Codec<SelectedPermissionOutcome>;
+).annotate({ identifier: "SelectedPermissionOutcome" }) as any as S.Schema<SelectedPermissionOutcome>;
 
 export type CancelledPermissionOutcomeOutcome = "cancelled";
 export const CancelledPermissionOutcomeOutcome = /*@__PURE__*/ S.Literal("cancelled");
 
 export type CancelledPermissionOutcomeMetaMap = { [key: string]: unknown | undefined };
-export const CancelledPermissionOutcomeMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Codec<CancelledPermissionOutcomeMetaMap>;
+export const CancelledPermissionOutcomeMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<CancelledPermissionOutcomeMetaMap>;
 
 export interface CancelledPermissionOutcome {
   outcome: CancelledPermissionOutcomeOutcome;
@@ -456,7 +456,7 @@ S.Struct({
   "outcome": CancelledPermissionOutcomeOutcome,
   "_meta": S.optional(S.NullOr(CancelledPermissionOutcomeMetaMap)),
 }),
-).annotate({ identifier: "CancelledPermissionOutcome" }) as any as S.Codec<CancelledPermissionOutcome>;
+).annotate({ identifier: "CancelledPermissionOutcome" }) as any as S.Schema<CancelledPermissionOutcome>;
 
 export interface RequestPermissionOutcomeOther {
   /** Custom or future variant. */
@@ -467,10 +467,10 @@ export const RequestPermissionOutcomeOther = /*@__PURE__*/ S.suspend(() =>
 S.StructWithRest(S.Struct({
   "outcome": openTag(["selected","cancelled"]),
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "RequestPermissionOutcomeOther" }) as any as S.Codec<RequestPermissionOutcomeOther>;
+).annotate({ identifier: "RequestPermissionOutcomeOther" }) as any as S.Schema<RequestPermissionOutcomeOther>;
 
 export type RequestPermissionOutcome = SelectedPermissionOutcome | CancelledPermissionOutcome | RequestPermissionOutcomeOther;
-export const RequestPermissionOutcome = /*@__PURE__*/ S.Union([SelectedPermissionOutcome, CancelledPermissionOutcome, RequestPermissionOutcomeOther]) as any as S.Codec<RequestPermissionOutcome>;
+export const RequestPermissionOutcome = /*@__PURE__*/ S.Union([SelectedPermissionOutcome, CancelledPermissionOutcome, RequestPermissionOutcomeOther]) as any as S.Schema<RequestPermissionOutcome>;
 
 export interface Probe {
   block?: ContentBlock | undefined;
@@ -493,10 +493,10 @@ S.Struct({
   "schema": S.optional(ElicitationPropertySchema),
   "outcome": S.optional(RequestPermissionOutcome),
 }),
-).annotate({ identifier: "Probe" }) as any as S.Codec<Probe>;
+).annotate({ identifier: "Probe" }) as any as S.Schema<Probe>;
 
 export type PromptRequestPromptList = Array<ContentBlock>;
-export const PromptRequestPromptList = /*@__PURE__*/ S.Array(ContentBlock) as any as S.Codec<PromptRequestPromptList>;
+export const PromptRequestPromptList = /*@__PURE__*/ S.Array(ContentBlock) as any as S.Schema<PromptRequestPromptList>;
 
 export interface PromptRequest {
   sessionId: string;
@@ -507,7 +507,7 @@ S.Struct({
   "sessionId": S.String,
   "prompt": PromptRequestPromptList,
 }),
-).annotate({ identifier: "PromptRequest" }) as any as S.Codec<PromptRequest>;
+).annotate({ identifier: "PromptRequest" }) as any as S.Schema<PromptRequest>;
 
 export interface PromptResponse {
   stopReason: string;
@@ -516,7 +516,7 @@ export const PromptResponse = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "stopReason": S.String,
 }),
-).annotate({ identifier: "PromptResponse" }) as any as S.Codec<PromptResponse>;
+).annotate({ identifier: "PromptResponse" }) as any as S.Schema<PromptResponse>;
 
 export type ContentChunkSessionUpdate = "agent_message_chunk";
 export const ContentChunkSessionUpdate = /*@__PURE__*/ S.Literal("agent_message_chunk");
@@ -532,7 +532,7 @@ S.Struct({
   "messageId": S.String,
   "content": ContentBlock,
 }),
-).annotate({ identifier: "ContentChunk" }) as any as S.Codec<ContentChunk>;
+).annotate({ identifier: "ContentChunk" }) as any as S.Schema<ContentChunk>;
 
 export type PlanRemovedSessionUpdate = "plan_removed";
 export const PlanRemovedSessionUpdate = /*@__PURE__*/ S.Literal("plan_removed");
@@ -546,7 +546,7 @@ S.Struct({
   "sessionUpdate": PlanRemovedSessionUpdate,
   "planId": S.String,
 }),
-).annotate({ identifier: "PlanRemoved" }) as any as S.Codec<PlanRemoved>;
+).annotate({ identifier: "PlanRemoved" }) as any as S.Schema<PlanRemoved>;
 
 export type TerminalOutputChunkSessionUpdate = "terminal_output_chunk";
 export const TerminalOutputChunkSessionUpdate = /*@__PURE__*/ S.Literal("terminal_output_chunk");
@@ -560,10 +560,10 @@ S.Struct({
   "sessionUpdate": TerminalOutputChunkSessionUpdate,
   "data": S.String,
 }),
-).annotate({ identifier: "TerminalOutputChunk" }) as any as S.Codec<TerminalOutputChunk>;
+).annotate({ identifier: "TerminalOutputChunk" }) as any as S.Schema<TerminalOutputChunk>;
 
 export type SessionUpdateStateUpdateRunningBackgroundList = Array<string>;
-export const SessionUpdateStateUpdateRunningBackgroundList = /*@__PURE__*/ S.Array(S.String) as any as S.Codec<SessionUpdateStateUpdateRunningBackgroundList>;
+export const SessionUpdateStateUpdateRunningBackgroundList = /*@__PURE__*/ S.Array(S.String) as any as S.Schema<SessionUpdateStateUpdateRunningBackgroundList>;
 
 export type SessionUpdateStateUpdateRunningState = "running";
 export const SessionUpdateStateUpdateRunningState = /*@__PURE__*/ S.Literal("running");
@@ -582,7 +582,7 @@ S.Struct({
   "state": SessionUpdateStateUpdateRunningState,
   "sessionUpdate": SessionUpdateStateUpdateRunningSessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateStateUpdateRunning" }) as any as S.Codec<SessionUpdateStateUpdateRunning>;
+).annotate({ identifier: "SessionUpdateStateUpdateRunning" }) as any as S.Schema<SessionUpdateStateUpdateRunning>;
 
 export type SessionUpdateStateUpdateIdleState = "idle";
 export const SessionUpdateStateUpdateIdleState = /*@__PURE__*/ S.Literal("idle");
@@ -600,7 +600,7 @@ S.StructWithRest(S.Struct({
   "state": SessionUpdateStateUpdateIdleState,
   "sessionUpdate": SessionUpdateStateUpdateIdleSessionUpdate,
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "SessionUpdateStateUpdateIdle" }) as any as S.Codec<SessionUpdateStateUpdateIdle>;
+).annotate({ identifier: "SessionUpdateStateUpdateIdle" }) as any as S.Schema<SessionUpdateStateUpdateIdle>;
 
 export type SessionUpdateStateUpdateOtherSessionUpdate = "state_update";
 export const SessionUpdateStateUpdateOtherSessionUpdate = /*@__PURE__*/ S.Literal("state_update");
@@ -616,10 +616,10 @@ S.StructWithRest(S.Struct({
   "state": openTag(["running","idle"]),
   "sessionUpdate": SessionUpdateStateUpdateOtherSessionUpdate,
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "SessionUpdateStateUpdateOther" }) as any as S.Codec<SessionUpdateStateUpdateOther>;
+).annotate({ identifier: "SessionUpdateStateUpdateOther" }) as any as S.Schema<SessionUpdateStateUpdateOther>;
 
 export type SessionUpdateStateUpdate = SessionUpdateStateUpdateRunning | SessionUpdateStateUpdateIdle | SessionUpdateStateUpdateOther;
-export const SessionUpdateStateUpdate = /*@__PURE__*/ S.Union([SessionUpdateStateUpdateRunning, SessionUpdateStateUpdateIdle, SessionUpdateStateUpdateOther]) as any as S.Codec<SessionUpdateStateUpdate>;
+export const SessionUpdateStateUpdate = /*@__PURE__*/ S.Union([SessionUpdateStateUpdateRunning, SessionUpdateStateUpdateIdle, SessionUpdateStateUpdateOther]) as any as S.Schema<SessionUpdateStateUpdate>;
 
 export type SessionUpdateFiller0SessionUpdate = "filler_0";
 export const SessionUpdateFiller0SessionUpdate = /*@__PURE__*/ S.Literal("filler_0");
@@ -631,7 +631,7 @@ export const SessionUpdateFiller0 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller0SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller0" }) as any as S.Codec<SessionUpdateFiller0>;
+).annotate({ identifier: "SessionUpdateFiller0" }) as any as S.Schema<SessionUpdateFiller0>;
 
 export type SessionUpdateFiller1SessionUpdate = "filler_1";
 export const SessionUpdateFiller1SessionUpdate = /*@__PURE__*/ S.Literal("filler_1");
@@ -643,7 +643,7 @@ export const SessionUpdateFiller1 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller1SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller1" }) as any as S.Codec<SessionUpdateFiller1>;
+).annotate({ identifier: "SessionUpdateFiller1" }) as any as S.Schema<SessionUpdateFiller1>;
 
 export type SessionUpdateFiller2SessionUpdate = "filler_2";
 export const SessionUpdateFiller2SessionUpdate = /*@__PURE__*/ S.Literal("filler_2");
@@ -655,7 +655,7 @@ export const SessionUpdateFiller2 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller2SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller2" }) as any as S.Codec<SessionUpdateFiller2>;
+).annotate({ identifier: "SessionUpdateFiller2" }) as any as S.Schema<SessionUpdateFiller2>;
 
 export type SessionUpdateFiller3SessionUpdate = "filler_3";
 export const SessionUpdateFiller3SessionUpdate = /*@__PURE__*/ S.Literal("filler_3");
@@ -667,7 +667,7 @@ export const SessionUpdateFiller3 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller3SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller3" }) as any as S.Codec<SessionUpdateFiller3>;
+).annotate({ identifier: "SessionUpdateFiller3" }) as any as S.Schema<SessionUpdateFiller3>;
 
 export type SessionUpdateFiller4SessionUpdate = "filler_4";
 export const SessionUpdateFiller4SessionUpdate = /*@__PURE__*/ S.Literal("filler_4");
@@ -679,7 +679,7 @@ export const SessionUpdateFiller4 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller4SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller4" }) as any as S.Codec<SessionUpdateFiller4>;
+).annotate({ identifier: "SessionUpdateFiller4" }) as any as S.Schema<SessionUpdateFiller4>;
 
 export type SessionUpdateFiller5SessionUpdate = "filler_5";
 export const SessionUpdateFiller5SessionUpdate = /*@__PURE__*/ S.Literal("filler_5");
@@ -691,7 +691,7 @@ export const SessionUpdateFiller5 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller5SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller5" }) as any as S.Codec<SessionUpdateFiller5>;
+).annotate({ identifier: "SessionUpdateFiller5" }) as any as S.Schema<SessionUpdateFiller5>;
 
 export type SessionUpdateFiller6SessionUpdate = "filler_6";
 export const SessionUpdateFiller6SessionUpdate = /*@__PURE__*/ S.Literal("filler_6");
@@ -703,7 +703,7 @@ export const SessionUpdateFiller6 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller6SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller6" }) as any as S.Codec<SessionUpdateFiller6>;
+).annotate({ identifier: "SessionUpdateFiller6" }) as any as S.Schema<SessionUpdateFiller6>;
 
 export type SessionUpdateFiller7SessionUpdate = "filler_7";
 export const SessionUpdateFiller7SessionUpdate = /*@__PURE__*/ S.Literal("filler_7");
@@ -715,7 +715,7 @@ export const SessionUpdateFiller7 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller7SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller7" }) as any as S.Codec<SessionUpdateFiller7>;
+).annotate({ identifier: "SessionUpdateFiller7" }) as any as S.Schema<SessionUpdateFiller7>;
 
 export type SessionUpdateFiller8SessionUpdate = "filler_8";
 export const SessionUpdateFiller8SessionUpdate = /*@__PURE__*/ S.Literal("filler_8");
@@ -727,7 +727,7 @@ export const SessionUpdateFiller8 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller8SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller8" }) as any as S.Codec<SessionUpdateFiller8>;
+).annotate({ identifier: "SessionUpdateFiller8" }) as any as S.Schema<SessionUpdateFiller8>;
 
 export type SessionUpdateFiller9SessionUpdate = "filler_9";
 export const SessionUpdateFiller9SessionUpdate = /*@__PURE__*/ S.Literal("filler_9");
@@ -739,7 +739,7 @@ export const SessionUpdateFiller9 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller9SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller9" }) as any as S.Codec<SessionUpdateFiller9>;
+).annotate({ identifier: "SessionUpdateFiller9" }) as any as S.Schema<SessionUpdateFiller9>;
 
 export type SessionUpdateFiller10SessionUpdate = "filler_10";
 export const SessionUpdateFiller10SessionUpdate = /*@__PURE__*/ S.Literal("filler_10");
@@ -751,7 +751,7 @@ export const SessionUpdateFiller10 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller10SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller10" }) as any as S.Codec<SessionUpdateFiller10>;
+).annotate({ identifier: "SessionUpdateFiller10" }) as any as S.Schema<SessionUpdateFiller10>;
 
 export type SessionUpdateFiller11SessionUpdate = "filler_11";
 export const SessionUpdateFiller11SessionUpdate = /*@__PURE__*/ S.Literal("filler_11");
@@ -763,7 +763,7 @@ export const SessionUpdateFiller11 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller11SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller11" }) as any as S.Codec<SessionUpdateFiller11>;
+).annotate({ identifier: "SessionUpdateFiller11" }) as any as S.Schema<SessionUpdateFiller11>;
 
 export type SessionUpdateFiller12SessionUpdate = "filler_12";
 export const SessionUpdateFiller12SessionUpdate = /*@__PURE__*/ S.Literal("filler_12");
@@ -775,7 +775,7 @@ export const SessionUpdateFiller12 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller12SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller12" }) as any as S.Codec<SessionUpdateFiller12>;
+).annotate({ identifier: "SessionUpdateFiller12" }) as any as S.Schema<SessionUpdateFiller12>;
 
 export type SessionUpdateFiller13SessionUpdate = "filler_13";
 export const SessionUpdateFiller13SessionUpdate = /*@__PURE__*/ S.Literal("filler_13");
@@ -787,7 +787,7 @@ export const SessionUpdateFiller13 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller13SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller13" }) as any as S.Codec<SessionUpdateFiller13>;
+).annotate({ identifier: "SessionUpdateFiller13" }) as any as S.Schema<SessionUpdateFiller13>;
 
 export type SessionUpdateFiller14SessionUpdate = "filler_14";
 export const SessionUpdateFiller14SessionUpdate = /*@__PURE__*/ S.Literal("filler_14");
@@ -799,7 +799,7 @@ export const SessionUpdateFiller14 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller14SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller14" }) as any as S.Codec<SessionUpdateFiller14>;
+).annotate({ identifier: "SessionUpdateFiller14" }) as any as S.Schema<SessionUpdateFiller14>;
 
 export type SessionUpdateFiller15SessionUpdate = "filler_15";
 export const SessionUpdateFiller15SessionUpdate = /*@__PURE__*/ S.Literal("filler_15");
@@ -811,7 +811,7 @@ export const SessionUpdateFiller15 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller15SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller15" }) as any as S.Codec<SessionUpdateFiller15>;
+).annotate({ identifier: "SessionUpdateFiller15" }) as any as S.Schema<SessionUpdateFiller15>;
 
 export type SessionUpdateFiller16SessionUpdate = "filler_16";
 export const SessionUpdateFiller16SessionUpdate = /*@__PURE__*/ S.Literal("filler_16");
@@ -823,7 +823,7 @@ export const SessionUpdateFiller16 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller16SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller16" }) as any as S.Codec<SessionUpdateFiller16>;
+).annotate({ identifier: "SessionUpdateFiller16" }) as any as S.Schema<SessionUpdateFiller16>;
 
 export type SessionUpdateFiller17SessionUpdate = "filler_17";
 export const SessionUpdateFiller17SessionUpdate = /*@__PURE__*/ S.Literal("filler_17");
@@ -835,7 +835,7 @@ export const SessionUpdateFiller17 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller17SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller17" }) as any as S.Codec<SessionUpdateFiller17>;
+).annotate({ identifier: "SessionUpdateFiller17" }) as any as S.Schema<SessionUpdateFiller17>;
 
 export type SessionUpdateFiller18SessionUpdate = "filler_18";
 export const SessionUpdateFiller18SessionUpdate = /*@__PURE__*/ S.Literal("filler_18");
@@ -847,7 +847,7 @@ export const SessionUpdateFiller18 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller18SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller18" }) as any as S.Codec<SessionUpdateFiller18>;
+).annotate({ identifier: "SessionUpdateFiller18" }) as any as S.Schema<SessionUpdateFiller18>;
 
 export type SessionUpdateFiller19SessionUpdate = "filler_19";
 export const SessionUpdateFiller19SessionUpdate = /*@__PURE__*/ S.Literal("filler_19");
@@ -859,7 +859,7 @@ export const SessionUpdateFiller19 = /*@__PURE__*/ S.suspend(() =>
 S.Struct({
   "sessionUpdate": SessionUpdateFiller19SessionUpdate,
 }),
-).annotate({ identifier: "SessionUpdateFiller19" }) as any as S.Codec<SessionUpdateFiller19>;
+).annotate({ identifier: "SessionUpdateFiller19" }) as any as S.Schema<SessionUpdateFiller19>;
 
 export interface SessionUpdateOther {
   /** Custom or future variant. */
@@ -870,10 +870,10 @@ export const SessionUpdateOther = /*@__PURE__*/ S.suspend(() =>
 S.StructWithRest(S.Struct({
   "sessionUpdate": openTag(["agent_message_chunk","plan_removed","terminal_output_chunk","state_update","filler_0","filler_1","filler_2","filler_3","filler_4","filler_5","filler_6","filler_7","filler_8","filler_9","filler_10","filler_11","filler_12","filler_13","filler_14","filler_15","filler_16","filler_17","filler_18","filler_19"]),
 }), [S.Record(S.String, S.Unknown)]),
-).annotate({ identifier: "SessionUpdateOther" }) as any as S.Codec<SessionUpdateOther>;
+).annotate({ identifier: "SessionUpdateOther" }) as any as S.Schema<SessionUpdateOther>;
 
 export type SessionUpdate = ContentChunk | PlanRemoved | TerminalOutputChunk | SessionUpdateStateUpdate | SessionUpdateFiller0 | SessionUpdateFiller1 | SessionUpdateFiller2 | SessionUpdateFiller3 | SessionUpdateFiller4 | SessionUpdateFiller5 | SessionUpdateFiller6 | SessionUpdateFiller7 | SessionUpdateFiller8 | SessionUpdateFiller9 | SessionUpdateFiller10 | SessionUpdateFiller11 | SessionUpdateFiller12 | SessionUpdateFiller13 | SessionUpdateFiller14 | SessionUpdateFiller15 | SessionUpdateFiller16 | SessionUpdateFiller17 | SessionUpdateFiller18 | SessionUpdateFiller19 | SessionUpdateOther;
-export const SessionUpdate = /*@__PURE__*/ S.Union([ContentChunk, PlanRemoved, TerminalOutputChunk, SessionUpdateStateUpdate, SessionUpdateFiller0, SessionUpdateFiller1, SessionUpdateFiller2, SessionUpdateFiller3, SessionUpdateFiller4, SessionUpdateFiller5, SessionUpdateFiller6, SessionUpdateFiller7, SessionUpdateFiller8, SessionUpdateFiller9, SessionUpdateFiller10, SessionUpdateFiller11, SessionUpdateFiller12, SessionUpdateFiller13, SessionUpdateFiller14, SessionUpdateFiller15, SessionUpdateFiller16, SessionUpdateFiller17, SessionUpdateFiller18, SessionUpdateFiller19, SessionUpdateOther]) as any as S.Codec<SessionUpdate>;
+export const SessionUpdate = /*@__PURE__*/ S.Union([ContentChunk, PlanRemoved, TerminalOutputChunk, SessionUpdateStateUpdate, SessionUpdateFiller0, SessionUpdateFiller1, SessionUpdateFiller2, SessionUpdateFiller3, SessionUpdateFiller4, SessionUpdateFiller5, SessionUpdateFiller6, SessionUpdateFiller7, SessionUpdateFiller8, SessionUpdateFiller9, SessionUpdateFiller10, SessionUpdateFiller11, SessionUpdateFiller12, SessionUpdateFiller13, SessionUpdateFiller14, SessionUpdateFiller15, SessionUpdateFiller16, SessionUpdateFiller17, SessionUpdateFiller18, SessionUpdateFiller19, SessionUpdateOther]) as any as S.Schema<SessionUpdate>;
 
 export interface SessionNotification {
   sessionId: string;
@@ -884,5 +884,5 @@ S.Struct({
   "sessionId": S.String,
   "update": SessionUpdate,
 }),
-).annotate({ identifier: "SessionNotification" }) as any as S.Codec<SessionNotification>;
+).annotate({ identifier: "SessionNotification" }) as any as S.Schema<SessionNotification>;
 

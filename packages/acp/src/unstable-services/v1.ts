@@ -18,7 +18,7 @@ export type ArchiveSessionRequestMetaMap = { [key: string]: unknown | undefined 
 export const ArchiveSessionRequestMetaMap = /*@__PURE__*/ S.Record(
   S.String,
   S.Unknown,
-) as any as S.Codec<ArchiveSessionRequestMetaMap>;
+) as any as S.Schema<ArchiveSessionRequestMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for archiving a session. Only available if the Agent supports the `sessionCapabilities.archive` capability. Archiving hides the session from default `session/list` results. It keeps the session ID and saved history. If the session is active, the Agent MUST cancel any ongoing work and free the session's resources as if `session/close` had been called, then archive it. Archiving an archived session succeeds. A session that does not exist gets `-32002`. */
 export interface ArchiveSessionRequest {
@@ -32,12 +32,12 @@ export const ArchiveSessionRequest = /*@__PURE__*/ S.suspend(() =>
     sessionId: S.String,
     _meta: S.optional(S.NullOr(ArchiveSessionRequestMetaMap)),
   }),
-).annotate({ identifier: "ArchiveSessionRequest" }) as any as S.Codec<ArchiveSessionRequest>;
+).annotate({ identifier: "ArchiveSessionRequest" }) as any as S.Schema<ArchiveSessionRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ArchiveSessionResponseMetaMap = { [key: string]: unknown | undefined };
 export const ArchiveSessionResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ArchiveSessionResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ArchiveSessionResponseMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Response from archiving a session. */
 export interface ArchiveSessionResponse {
@@ -48,12 +48,12 @@ export const ArchiveSessionResponse = /*@__PURE__*/ S.suspend(() =>
   S.Struct({
     _meta: S.optional(S.NullOr(ArchiveSessionResponseMetaMap)),
   }),
-).annotate({ identifier: "ArchiveSessionResponse" }) as any as S.Codec<ArchiveSessionResponse>;
+).annotate({ identifier: "ArchiveSessionResponse" }) as any as S.Schema<ArchiveSessionResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AuthenticateRequestMetaMap = { [key: string]: unknown | undefined };
 export const AuthenticateRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AuthenticateRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AuthenticateRequestMetaMap>;
 
 /** Request parameters for the authenticate method. Specifies which authentication method to use. */
 export interface AuthenticateRequest {
@@ -67,28 +67,28 @@ export const AuthenticateRequest = /*@__PURE__*/ S.suspend(() =>
     methodId: S.String,
     _meta: S.optional(S.NullOr(AuthenticateRequestMetaMap)),
   }),
-).annotate({ identifier: "AuthenticateRequest" }) as any as S.Codec<AuthenticateRequest>;
+).annotate({ identifier: "AuthenticateRequest" }) as any as S.Schema<AuthenticateRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AuthenticateResponseMetaMap = { [key: string]: unknown | undefined };
 export const AuthenticateResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AuthenticateResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AuthenticateResponseMetaMap>;
 
 /** Response to the `authenticate` method. */
 export interface AuthenticateResponse {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: AuthenticateResponseMetaMap | null | undefined;
 }
-export const AuthenticateResponse = ArchiveSessionResponse as any as S.Codec<AuthenticateResponse>;
+export const AuthenticateResponse = ArchiveSessionResponse as any as S.Schema<AuthenticateResponse>;
 
 /** JSON RPC Request Id An identifier established by the Client that MUST contain a String, Number, or NULL value if included. If it is not included it is assumed to be a notification. The value SHOULD normally not be Null \[1\] and Numbers SHOULD NOT contain fractional parts \[2\] The Server MUST reply with the same value in the Response object if included. This member is used to correlate the context between the two objects. \[1\] The use of Null as a value for the id member in a Request object is discouraged, because this specification uses a value of Null for Responses with an unknown id. Also, because JSON-RPC 1.0 uses an id value of Null for Notifications this could cause confusion in handling. \[2\] Fractional parts may be problematic, since many decimal fractions cannot be represented exactly as binary fractions. */
 export type RequestId = number | string;
-export const RequestId = /*@__PURE__*/ S.Union([S.Number, S.String]) as any as S.Codec<RequestId>;
+export const RequestId = /*@__PURE__*/ S.Union([S.Number, S.String]) as any as S.Schema<RequestId>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CancelRequestNotificationMetaMap = { [key: string]: unknown | undefined };
 export const CancelRequestNotificationMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CancelRequestNotificationMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CancelRequestNotificationMetaMap>;
 
 /** Notification to cancel an ongoing request. See protocol docs: [Request Cancellation](https://agentclientprotocol.com/protocol/v1/draft/cancellation) */
 export interface CancelRequestNotification {
@@ -104,12 +104,12 @@ export const CancelRequestNotification = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CancelRequestNotification",
-}) as any as S.Codec<CancelRequestNotification>;
+}) as any as S.Schema<CancelRequestNotification>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CancelNotificationMetaMap = { [key: string]: unknown | undefined };
 export const CancelNotificationMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CancelNotificationMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CancelNotificationMetaMap>;
 
 /** Notification to cancel ongoing operations for a session. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#cancellation) */
 export interface CancelNotification {
@@ -118,12 +118,12 @@ export interface CancelNotification {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: CancelNotificationMetaMap | null | undefined;
 }
-export const CancelNotification = ArchiveSessionRequest as any as S.Codec<CancelNotification>;
+export const CancelNotification = ArchiveSessionRequest as any as S.Schema<CancelNotification>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CloseSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export const CloseSessionRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CloseSessionRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CloseSessionRequestMetaMap>;
 
 /** Request parameters for closing an active session. If supported, the agent **must** cancel any ongoing work related to the session (treat it as if `session/cancel` was called) and then free up any resources associated with the session. Only available if the Agent supports the `sessionCapabilities.close` capability. */
 export interface CloseSessionRequest {
@@ -132,24 +132,24 @@ export interface CloseSessionRequest {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: CloseSessionRequestMetaMap | null | undefined;
 }
-export const CloseSessionRequest = ArchiveSessionRequest as any as S.Codec<CloseSessionRequest>;
+export const CloseSessionRequest = ArchiveSessionRequest as any as S.Schema<CloseSessionRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CloseSessionResponseMetaMap = { [key: string]: unknown | undefined };
 export const CloseSessionResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CloseSessionResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CloseSessionResponseMetaMap>;
 
 /** Response from closing a session. */
 export interface CloseSessionResponse {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: CloseSessionResponseMetaMap | null | undefined;
 }
-export const CloseSessionResponse = ArchiveSessionResponse as any as S.Codec<CloseSessionResponse>;
+export const CloseSessionResponse = ArchiveSessionResponse as any as S.Schema<CloseSessionResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CompleteElicitationNotificationMetaMap = { [key: string]: unknown | undefined };
 export const CompleteElicitationNotificationMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CompleteElicitationNotificationMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CompleteElicitationNotificationMetaMap>;
 
 /** Notification sent by the agent when a URL-based elicitation is complete. */
 export interface CompleteElicitationNotification {
@@ -165,7 +165,7 @@ export const CompleteElicitationNotification = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CompleteElicitationNotification",
-}) as any as S.Codec<CompleteElicitationNotification>;
+}) as any as S.Schema<CompleteElicitationNotification>;
 
 /** Type discriminator for elicitation schemas. */
 export type ElicitationSchemaType = "object";
@@ -182,11 +182,11 @@ export const StringFormat = S.String;
 export type StringPropertySchemaEnumList = Array<string>;
 export const StringPropertySchemaEnumList = /*@__PURE__*/ S.Array(
   S.String,
-) as any as S.Codec<StringPropertySchemaEnumList>;
+) as any as S.Schema<StringPropertySchemaEnumList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type EnumOptionMetaMap = { [key: string]: unknown | undefined };
-export const EnumOptionMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<EnumOptionMetaMap>;
+export const EnumOptionMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<EnumOptionMetaMap>;
 
 /** A titled enum option with a const value, human-readable title, and optional description. */
 export interface EnumOption {
@@ -206,18 +206,18 @@ export const EnumOption = /*@__PURE__*/ S.suspend(() =>
     description: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(EnumOptionMetaMap)),
   }),
-).annotate({ identifier: "EnumOption" }) as any as S.Codec<EnumOption>;
+).annotate({ identifier: "EnumOption" }) as any as S.Schema<EnumOption>;
 
 /** Titled enum options for titled single-select enums. Optional. Omitted and `null` are equivalent and mean no titled single-select choices are declared by `oneOf`. */
 export type StringPropertySchemaOneOfList = Array<EnumOption>;
 export const StringPropertySchemaOneOfList = /*@__PURE__*/ S.Array(
   EnumOption,
-) as any as S.Codec<StringPropertySchemaOneOfList>;
+) as any as S.Schema<StringPropertySchemaOneOfList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type StringPropertySchemaMetaMap = { [key: string]: unknown | undefined };
 export const StringPropertySchemaMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<StringPropertySchemaMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<StringPropertySchemaMetaMap>;
 
 export interface StringPropertySchema {
   type: StringPropertySchemaType;
@@ -256,7 +256,7 @@ export const StringPropertySchema = /*@__PURE__*/ S.suspend(() =>
     oneOf: S.optional(S.NullOr(StringPropertySchemaOneOfList)),
     _meta: S.optional(S.NullOr(StringPropertySchemaMetaMap)),
   }),
-).annotate({ identifier: "StringPropertySchema" }) as any as S.Codec<StringPropertySchema>;
+).annotate({ identifier: "StringPropertySchema" }) as any as S.Schema<StringPropertySchema>;
 
 export type NumberPropertySchemaType = "number";
 export const NumberPropertySchemaType = /*@__PURE__*/ S.Literal("number");
@@ -264,7 +264,7 @@ export const NumberPropertySchemaType = /*@__PURE__*/ S.Literal("number");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type NumberPropertySchemaMetaMap = { [key: string]: unknown | undefined };
 export const NumberPropertySchemaMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<NumberPropertySchemaMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<NumberPropertySchemaMetaMap>;
 
 export interface NumberPropertySchema {
   type: NumberPropertySchemaType;
@@ -291,7 +291,7 @@ export const NumberPropertySchema = /*@__PURE__*/ S.suspend(() =>
     default: S.optional(S.NullOr(S.Number)),
     _meta: S.optional(S.NullOr(NumberPropertySchemaMetaMap)),
   }),
-).annotate({ identifier: "NumberPropertySchema" }) as any as S.Codec<NumberPropertySchema>;
+).annotate({ identifier: "NumberPropertySchema" }) as any as S.Schema<NumberPropertySchema>;
 
 export type IntegerPropertySchemaType = "integer";
 export const IntegerPropertySchemaType = /*@__PURE__*/ S.Literal("integer");
@@ -299,7 +299,7 @@ export const IntegerPropertySchemaType = /*@__PURE__*/ S.Literal("integer");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type IntegerPropertySchemaMetaMap = { [key: string]: unknown | undefined };
 export const IntegerPropertySchemaMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<IntegerPropertySchemaMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<IntegerPropertySchemaMetaMap>;
 
 export interface IntegerPropertySchema {
   type: IntegerPropertySchemaType;
@@ -326,7 +326,7 @@ export const IntegerPropertySchema = /*@__PURE__*/ S.suspend(() =>
     default: S.optional(S.NullOr(S.Number)),
     _meta: S.optional(S.NullOr(IntegerPropertySchemaMetaMap)),
   }),
-).annotate({ identifier: "IntegerPropertySchema" }) as any as S.Codec<IntegerPropertySchema>;
+).annotate({ identifier: "IntegerPropertySchema" }) as any as S.Schema<IntegerPropertySchema>;
 
 export type BooleanPropertySchemaType = "boolean";
 export const BooleanPropertySchemaType = /*@__PURE__*/ S.Literal("boolean");
@@ -334,7 +334,7 @@ export const BooleanPropertySchemaType = /*@__PURE__*/ S.Literal("boolean");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type BooleanPropertySchemaMetaMap = { [key: string]: unknown | undefined };
 export const BooleanPropertySchemaMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<BooleanPropertySchemaMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<BooleanPropertySchemaMetaMap>;
 
 export interface BooleanPropertySchema {
   type: BooleanPropertySchemaType;
@@ -355,7 +355,7 @@ export const BooleanPropertySchema = /*@__PURE__*/ S.suspend(() =>
     default: S.optional(S.NullOr(S.Boolean)),
     _meta: S.optional(S.NullOr(BooleanPropertySchemaMetaMap)),
   }),
-).annotate({ identifier: "BooleanPropertySchema" }) as any as S.Codec<BooleanPropertySchema>;
+).annotate({ identifier: "BooleanPropertySchema" }) as any as S.Schema<BooleanPropertySchema>;
 
 export type MultiSelectPropertySchemaType = "array";
 export const MultiSelectPropertySchemaType = /*@__PURE__*/ S.Literal("array");
@@ -366,12 +366,12 @@ export const StringMultiSelectItemsType = /*@__PURE__*/ S.Literal("string");
 /** Allowed enum values. */
 export type StringMultiSelectItemsEnumList = Array<string>;
 export const StringMultiSelectItemsEnumList =
-  StringPropertySchemaEnumList as any as S.Codec<StringMultiSelectItemsEnumList>;
+  StringPropertySchemaEnumList as any as S.Schema<StringMultiSelectItemsEnumList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type StringMultiSelectItemsMetaMap = { [key: string]: unknown | undefined };
 export const StringMultiSelectItemsMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<StringMultiSelectItemsMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<StringMultiSelectItemsMetaMap>;
 
 export interface StringMultiSelectItems {
   type: StringMultiSelectItemsType;
@@ -386,7 +386,7 @@ export const StringMultiSelectItems = /*@__PURE__*/ S.suspend(() =>
     enum: StringMultiSelectItemsEnumList,
     _meta: S.optional(S.NullOr(StringMultiSelectItemsMetaMap)),
   }),
-).annotate({ identifier: "StringMultiSelectItems" }) as any as S.Codec<StringMultiSelectItems>;
+).annotate({ identifier: "StringMultiSelectItems" }) as any as S.Schema<StringMultiSelectItems>;
 
 /** Custom or future typed multi-select items. */
 export interface MultiSelectItemsOther {
@@ -401,17 +401,17 @@ export const MultiSelectItemsOther = /*@__PURE__*/ S.suspend(() =>
     }),
     [S.Record(S.String, S.Unknown)],
   ),
-).annotate({ identifier: "MultiSelectItemsOther" }) as any as S.Codec<MultiSelectItemsOther>;
+).annotate({ identifier: "MultiSelectItemsOther" }) as any as S.Schema<MultiSelectItemsOther>;
 
 /** Titled enum options. */
 export type TitledMultiSelectItemsAnyOfList = Array<EnumOption>;
 export const TitledMultiSelectItemsAnyOfList =
-  StringPropertySchemaOneOfList as any as S.Codec<TitledMultiSelectItemsAnyOfList>;
+  StringPropertySchemaOneOfList as any as S.Schema<TitledMultiSelectItemsAnyOfList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type TitledMultiSelectItemsMetaMap = { [key: string]: unknown | undefined };
 export const TitledMultiSelectItemsMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<TitledMultiSelectItemsMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<TitledMultiSelectItemsMetaMap>;
 
 /** Items definition for titled multi-select enum properties. */
 export interface TitledMultiSelectItems {
@@ -425,7 +425,7 @@ export const TitledMultiSelectItems = /*@__PURE__*/ S.suspend(() =>
     anyOf: TitledMultiSelectItemsAnyOfList,
     _meta: S.optional(S.NullOr(TitledMultiSelectItemsMetaMap)),
   }),
-).annotate({ identifier: "TitledMultiSelectItems" }) as any as S.Codec<TitledMultiSelectItems>;
+).annotate({ identifier: "TitledMultiSelectItems" }) as any as S.Schema<TitledMultiSelectItems>;
 
 /** Items for a multi-select (array) property schema. */
 export type MultiSelectItems =
@@ -436,17 +436,17 @@ export const MultiSelectItems = /*@__PURE__*/ S.Union([
   StringMultiSelectItems,
   MultiSelectItemsOther,
   TitledMultiSelectItems,
-]) as any as S.Codec<MultiSelectItems>;
+]) as any as S.Schema<MultiSelectItems>;
 
 /** Default selected values. Optional. Omitted and `null` are equivalent and mean no default selections are provided. */
 export type MultiSelectPropertySchemaDefaultList = Array<string>;
 export const MultiSelectPropertySchemaDefaultList =
-  StringPropertySchemaEnumList as any as S.Codec<MultiSelectPropertySchemaDefaultList>;
+  StringPropertySchemaEnumList as any as S.Schema<MultiSelectPropertySchemaDefaultList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type MultiSelectPropertySchemaMetaMap = { [key: string]: unknown | undefined };
 export const MultiSelectPropertySchemaMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<MultiSelectPropertySchemaMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<MultiSelectPropertySchemaMetaMap>;
 
 export interface MultiSelectPropertySchema {
   type: MultiSelectPropertySchemaType;
@@ -478,7 +478,7 @@ export const MultiSelectPropertySchema = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "MultiSelectPropertySchema",
-}) as any as S.Codec<MultiSelectPropertySchema>;
+}) as any as S.Schema<MultiSelectPropertySchema>;
 
 /** Custom or future elicitation property schema. Values beginning with `_` are reserved for implementation-specific extensions. Unknown values that do not begin with `_` are reserved for future ACP variants. Clients that do not understand this property schema type SHOULD preserve the raw schema when storing, replaying, proxying, or forwarding elicitation requests. They MUST NOT render it as a known input control. */
 export interface ElicitationPropertySchemaOther {
@@ -495,7 +495,7 @@ export const ElicitationPropertySchemaOther = /*@__PURE__*/ S.suspend(() =>
   ),
 ).annotate({
   identifier: "ElicitationPropertySchemaOther",
-}) as any as S.Codec<ElicitationPropertySchemaOther>;
+}) as any as S.Schema<ElicitationPropertySchemaOther>;
 
 /** Property schema for elicitation form fields. Each variant corresponds to a JSON Schema `"type"` value. Single-select enums use `type: "string"` with `enum` or `oneOf` set. Multi-select enums use `type: "array"`. */
 export type ElicitationPropertySchema =
@@ -512,7 +512,7 @@ export const ElicitationPropertySchema = /*@__PURE__*/ S.Union([
   BooleanPropertySchema,
   MultiSelectPropertySchema,
   ElicitationPropertySchemaOther,
-]) as any as S.Codec<ElicitationPropertySchema>;
+]) as any as S.Schema<ElicitationPropertySchema>;
 
 /** Property definitions (MUST be primitive types). */
 export type ElicitationSchemaPropertiesMap = {
@@ -521,17 +521,17 @@ export type ElicitationSchemaPropertiesMap = {
 export const ElicitationSchemaPropertiesMap = /*@__PURE__*/ S.Record(
   S.String,
   ElicitationPropertySchema,
-) as any as S.Codec<ElicitationSchemaPropertiesMap>;
+) as any as S.Schema<ElicitationSchemaPropertiesMap>;
 
 /** List of required property names. Optional. Omitted and `null` are equivalent and mean no property names are required. */
 export type ElicitationSchemaRequiredList = Array<string>;
 export const ElicitationSchemaRequiredList =
-  StringPropertySchemaEnumList as any as S.Codec<ElicitationSchemaRequiredList>;
+  StringPropertySchemaEnumList as any as S.Schema<ElicitationSchemaRequiredList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ElicitationSchemaMetaMap = { [key: string]: unknown | undefined };
 export const ElicitationSchemaMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ElicitationSchemaMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ElicitationSchemaMetaMap>;
 
 /** Type-safe elicitation schema for requesting structured user input. This represents a JSON Schema object with primitive-typed properties, as required by the elicitation specification. */
 export interface ElicitationSchema {
@@ -557,7 +557,7 @@ export const ElicitationSchema = /*@__PURE__*/ S.suspend(() =>
     description: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(ElicitationSchemaMetaMap)),
   }),
-).annotate({ identifier: "ElicitationSchema" }) as any as S.Codec<ElicitationSchema>;
+).annotate({ identifier: "ElicitationSchema" }) as any as S.Schema<ElicitationSchema>;
 
 export type CreateElicitationRequestFormSessionMode = "form";
 export const CreateElicitationRequestFormSessionMode = /*@__PURE__*/ S.Literal("form");
@@ -565,7 +565,7 @@ export const CreateElicitationRequestFormSessionMode = /*@__PURE__*/ S.Literal("
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateElicitationRequestFormSessionMetaMap = { [key: string]: unknown | undefined };
 export const CreateElicitationRequestFormSessionMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateElicitationRequestFormSessionMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateElicitationRequestFormSessionMetaMap>;
 
 export interface CreateElicitationRequestFormSession {
   /** The session this elicitation is tied to. */
@@ -591,7 +591,7 @@ export const CreateElicitationRequestFormSession = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CreateElicitationRequestFormSession",
-}) as any as S.Codec<CreateElicitationRequestFormSession>;
+}) as any as S.Schema<CreateElicitationRequestFormSession>;
 
 export type CreateElicitationRequestFormRequestMode = "form";
 export const CreateElicitationRequestFormRequestMode = /*@__PURE__*/ S.Literal("form");
@@ -599,7 +599,7 @@ export const CreateElicitationRequestFormRequestMode = /*@__PURE__*/ S.Literal("
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateElicitationRequestFormRequestMetaMap = { [key: string]: unknown | undefined };
 export const CreateElicitationRequestFormRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateElicitationRequestFormRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateElicitationRequestFormRequestMetaMap>;
 
 export interface CreateElicitationRequestFormRequest {
   /** The request this elicitation is tied to. */
@@ -622,7 +622,7 @@ export const CreateElicitationRequestFormRequest = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CreateElicitationRequestFormRequest",
-}) as any as S.Codec<CreateElicitationRequestFormRequest>;
+}) as any as S.Schema<CreateElicitationRequestFormRequest>;
 
 export type CreateElicitationRequestForm =
   | CreateElicitationRequestFormSession
@@ -630,7 +630,7 @@ export type CreateElicitationRequestForm =
 export const CreateElicitationRequestForm = /*@__PURE__*/ S.Union([
   CreateElicitationRequestFormSession,
   CreateElicitationRequestFormRequest,
-]) as any as S.Codec<CreateElicitationRequestForm>;
+]) as any as S.Schema<CreateElicitationRequestForm>;
 
 export type CreateElicitationRequestUrlSessionMode = "url";
 export const CreateElicitationRequestUrlSessionMode = /*@__PURE__*/ S.Literal("url");
@@ -638,7 +638,7 @@ export const CreateElicitationRequestUrlSessionMode = /*@__PURE__*/ S.Literal("u
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateElicitationRequestUrlSessionMetaMap = { [key: string]: unknown | undefined };
 export const CreateElicitationRequestUrlSessionMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateElicitationRequestUrlSessionMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateElicitationRequestUrlSessionMetaMap>;
 
 export interface CreateElicitationRequestUrlSession {
   /** The session this elicitation is tied to. */
@@ -667,7 +667,7 @@ export const CreateElicitationRequestUrlSession = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CreateElicitationRequestUrlSession",
-}) as any as S.Codec<CreateElicitationRequestUrlSession>;
+}) as any as S.Schema<CreateElicitationRequestUrlSession>;
 
 export type CreateElicitationRequestUrlRequestMode = "url";
 export const CreateElicitationRequestUrlRequestMode = /*@__PURE__*/ S.Literal("url");
@@ -675,7 +675,7 @@ export const CreateElicitationRequestUrlRequestMode = /*@__PURE__*/ S.Literal("u
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateElicitationRequestUrlRequestMetaMap = { [key: string]: unknown | undefined };
 export const CreateElicitationRequestUrlRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateElicitationRequestUrlRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateElicitationRequestUrlRequestMetaMap>;
 
 export interface CreateElicitationRequestUrlRequest {
   /** The request this elicitation is tied to. */
@@ -701,7 +701,7 @@ export const CreateElicitationRequestUrlRequest = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CreateElicitationRequestUrlRequest",
-}) as any as S.Codec<CreateElicitationRequestUrlRequest>;
+}) as any as S.Schema<CreateElicitationRequestUrlRequest>;
 
 export type CreateElicitationRequestUrl =
   | CreateElicitationRequestUrlSession
@@ -709,12 +709,12 @@ export type CreateElicitationRequestUrl =
 export const CreateElicitationRequestUrl = /*@__PURE__*/ S.Union([
   CreateElicitationRequestUrlSession,
   CreateElicitationRequestUrlRequest,
-]) as any as S.Codec<CreateElicitationRequestUrl>;
+]) as any as S.Schema<CreateElicitationRequestUrl>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateElicitationRequestSessionMetaMap = { [key: string]: unknown | undefined };
 export const CreateElicitationRequestSessionMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateElicitationRequestSessionMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateElicitationRequestSessionMetaMap>;
 
 export interface CreateElicitationRequestSession {
   /** The session this elicitation is tied to. */
@@ -738,12 +738,12 @@ export const CreateElicitationRequestSession = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CreateElicitationRequestSession",
-}) as any as S.Codec<CreateElicitationRequestSession>;
+}) as any as S.Schema<CreateElicitationRequestSession>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateElicitationRequestRequestMetaMap = { [key: string]: unknown | undefined };
 export const CreateElicitationRequestRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateElicitationRequestRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateElicitationRequestRequestMetaMap>;
 
 export interface CreateElicitationRequestRequest {
   /** The request this elicitation is tied to. */
@@ -764,7 +764,7 @@ export const CreateElicitationRequestRequest = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CreateElicitationRequestRequest",
-}) as any as S.Codec<CreateElicitationRequestRequest>;
+}) as any as S.Schema<CreateElicitationRequestRequest>;
 
 /** Request from the agent to elicit structured user input. The agent sends this to the client to request information from the user, either via a form or by directing them to a URL. Elicitations are tied to a session (optionally a tool call) or a request. */
 export type CreateElicitationRequest =
@@ -777,12 +777,12 @@ export const CreateElicitationRequest = /*@__PURE__*/ S.Union([
   CreateElicitationRequestUrl,
   CreateElicitationRequestSession,
   CreateElicitationRequestRequest,
-]) as any as S.Codec<CreateElicitationRequest>;
+]) as any as S.Schema<CreateElicitationRequest>;
 
 /** String array value accepted in elicitation response content. */
 export type ElicitationContentValueStringArray = Array<string>;
 export const ElicitationContentValueStringArray =
-  StringPropertySchemaEnumList as any as S.Codec<ElicitationContentValueStringArray>;
+  StringPropertySchemaEnumList as any as S.Schema<ElicitationContentValueStringArray>;
 
 /** Allowed wire representations for `ElicitationContentValue`. */
 export type ElicitationContentValue =
@@ -797,7 +797,7 @@ export const ElicitationContentValue = /*@__PURE__*/ S.Union([
   S.Number,
   S.Boolean,
   ElicitationContentValueStringArray,
-]) as any as S.Codec<ElicitationContentValue>;
+]) as any as S.Schema<ElicitationContentValue>;
 
 /** The user-provided content, if any, as an object matching the requested schema. */
 export type CreateElicitationResponseAcceptContentMap = {
@@ -806,7 +806,7 @@ export type CreateElicitationResponseAcceptContentMap = {
 export const CreateElicitationResponseAcceptContentMap = /*@__PURE__*/ S.Record(
   S.String,
   ElicitationContentValue,
-) as any as S.Codec<CreateElicitationResponseAcceptContentMap>;
+) as any as S.Schema<CreateElicitationResponseAcceptContentMap>;
 
 export type CreateElicitationResponseAcceptAction = "accept";
 export const CreateElicitationResponseAcceptAction = /*@__PURE__*/ S.Literal("accept");
@@ -814,7 +814,7 @@ export const CreateElicitationResponseAcceptAction = /*@__PURE__*/ S.Literal("ac
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateElicitationResponseAcceptMetaMap = { [key: string]: unknown | undefined };
 export const CreateElicitationResponseAcceptMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateElicitationResponseAcceptMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateElicitationResponseAcceptMetaMap>;
 
 export interface CreateElicitationResponseAccept {
   /** The user-provided content, if any, as an object matching the requested schema. */
@@ -831,7 +831,7 @@ export const CreateElicitationResponseAccept = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CreateElicitationResponseAccept",
-}) as any as S.Codec<CreateElicitationResponseAccept>;
+}) as any as S.Schema<CreateElicitationResponseAccept>;
 
 export type CreateElicitationResponseDeclineAction = "decline";
 export const CreateElicitationResponseDeclineAction = /*@__PURE__*/ S.Literal("decline");
@@ -839,7 +839,7 @@ export const CreateElicitationResponseDeclineAction = /*@__PURE__*/ S.Literal("d
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateElicitationResponseDeclineMetaMap = { [key: string]: unknown | undefined };
 export const CreateElicitationResponseDeclineMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateElicitationResponseDeclineMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateElicitationResponseDeclineMetaMap>;
 
 export interface CreateElicitationResponseDecline {
   action: CreateElicitationResponseDeclineAction;
@@ -853,7 +853,7 @@ export const CreateElicitationResponseDecline = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CreateElicitationResponseDecline",
-}) as any as S.Codec<CreateElicitationResponseDecline>;
+}) as any as S.Schema<CreateElicitationResponseDecline>;
 
 export type CreateElicitationResponseCancelAction = "cancel";
 export const CreateElicitationResponseCancelAction = /*@__PURE__*/ S.Literal("cancel");
@@ -861,7 +861,7 @@ export const CreateElicitationResponseCancelAction = /*@__PURE__*/ S.Literal("ca
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateElicitationResponseCancelMetaMap = { [key: string]: unknown | undefined };
 export const CreateElicitationResponseCancelMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateElicitationResponseCancelMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateElicitationResponseCancelMetaMap>;
 
 export interface CreateElicitationResponseCancel {
   action: CreateElicitationResponseCancelAction;
@@ -875,12 +875,12 @@ export const CreateElicitationResponseCancel = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CreateElicitationResponseCancel",
-}) as any as S.Codec<CreateElicitationResponseCancel>;
+}) as any as S.Schema<CreateElicitationResponseCancel>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateElicitationResponseOtherMetaMap = { [key: string]: unknown | undefined };
 export const CreateElicitationResponseOtherMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateElicitationResponseOtherMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateElicitationResponseOtherMetaMap>;
 
 export interface CreateElicitationResponseOther {
   /** Custom or future elicitation action. Values beginning with `_` are reserved for implementation-specific extensions. Unknown values that do not begin with `_` are reserved for future ACP variants. */
@@ -899,7 +899,7 @@ export const CreateElicitationResponseOther = /*@__PURE__*/ S.suspend(() =>
   ),
 ).annotate({
   identifier: "CreateElicitationResponseOther",
-}) as any as S.Codec<CreateElicitationResponseOther>;
+}) as any as S.Schema<CreateElicitationResponseOther>;
 
 /** Response from the client to an elicitation request. */
 export type CreateElicitationResponse =
@@ -912,17 +912,17 @@ export const CreateElicitationResponse = /*@__PURE__*/ S.Union([
   CreateElicitationResponseDecline,
   CreateElicitationResponseCancel,
   CreateElicitationResponseOther,
-]) as any as S.Codec<CreateElicitationResponse>;
+]) as any as S.Schema<CreateElicitationResponse>;
 
 /** Array of command arguments. */
 export type CreateTerminalRequestArgsList = Array<string>;
 export const CreateTerminalRequestArgsList =
-  StringPropertySchemaEnumList as any as S.Codec<CreateTerminalRequestArgsList>;
+  StringPropertySchemaEnumList as any as S.Schema<CreateTerminalRequestArgsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type EnvVariableMetaMap = { [key: string]: unknown | undefined };
 export const EnvVariableMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<EnvVariableMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<EnvVariableMetaMap>;
 
 /** An environment variable to set when launching an MCP server. */
 export interface EnvVariable {
@@ -939,18 +939,18 @@ export const EnvVariable = /*@__PURE__*/ S.suspend(() =>
     value: S.String.pipe(SensitiveValue({})),
     _meta: S.optional(S.NullOr(EnvVariableMetaMap)),
   }),
-).annotate({ identifier: "EnvVariable" }) as any as S.Codec<EnvVariable>;
+).annotate({ identifier: "EnvVariable" }) as any as S.Schema<EnvVariable>;
 
 /** Environment variables for the command. */
 export type CreateTerminalRequestEnvList = Array<EnvVariable>;
 export const CreateTerminalRequestEnvList = /*@__PURE__*/ S.Array(
   EnvVariable,
-) as any as S.Codec<CreateTerminalRequestEnvList>;
+) as any as S.Schema<CreateTerminalRequestEnvList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateTerminalRequestMetaMap = { [key: string]: unknown | undefined };
 export const CreateTerminalRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateTerminalRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateTerminalRequestMetaMap>;
 
 /** Request to create a new terminal and execute a command. */
 export interface CreateTerminalRequest {
@@ -979,12 +979,12 @@ export const CreateTerminalRequest = /*@__PURE__*/ S.suspend(() =>
     outputByteLimit: S.optional(S.NullOr(S.Number)),
     _meta: S.optional(S.NullOr(CreateTerminalRequestMetaMap)),
   }),
-).annotate({ identifier: "CreateTerminalRequest" }) as any as S.Codec<CreateTerminalRequest>;
+).annotate({ identifier: "CreateTerminalRequest" }) as any as S.Schema<CreateTerminalRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CreateTerminalResponseMetaMap = { [key: string]: unknown | undefined };
 export const CreateTerminalResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CreateTerminalResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CreateTerminalResponseMetaMap>;
 
 /** Response containing the ID of the created terminal. */
 export interface CreateTerminalResponse {
@@ -998,12 +998,12 @@ export const CreateTerminalResponse = /*@__PURE__*/ S.suspend(() =>
     terminalId: S.String,
     _meta: S.optional(S.NullOr(CreateTerminalResponseMetaMap)),
   }),
-).annotate({ identifier: "CreateTerminalResponse" }) as any as S.Codec<CreateTerminalResponse>;
+).annotate({ identifier: "CreateTerminalResponse" }) as any as S.Schema<CreateTerminalResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type DeleteSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export const DeleteSessionRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<DeleteSessionRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<DeleteSessionRequestMetaMap>;
 
 /** Request parameters for deleting an existing session from `session/list`. Only available if the Agent supports the `sessionCapabilities.delete` capability. */
 export interface DeleteSessionRequest {
@@ -1012,12 +1012,12 @@ export interface DeleteSessionRequest {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: DeleteSessionRequestMetaMap | null | undefined;
 }
-export const DeleteSessionRequest = ArchiveSessionRequest as any as S.Codec<DeleteSessionRequest>;
+export const DeleteSessionRequest = ArchiveSessionRequest as any as S.Schema<DeleteSessionRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type DeleteSessionResponseMetaMap = { [key: string]: unknown | undefined };
 export const DeleteSessionResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<DeleteSessionResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<DeleteSessionResponseMetaMap>;
 
 /** Response from deleting a session. */
 export interface DeleteSessionResponse {
@@ -1025,12 +1025,12 @@ export interface DeleteSessionResponse {
   _meta?: DeleteSessionResponseMetaMap | null | undefined;
 }
 export const DeleteSessionResponse =
-  ArchiveSessionResponse as any as S.Codec<DeleteSessionResponse>;
+  ArchiveSessionResponse as any as S.Schema<DeleteSessionResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type DisableProviderRequestMetaMap = { [key: string]: unknown | undefined };
 export const DisableProviderRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<DisableProviderRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<DisableProviderRequestMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for `providers/disable`. */
 export interface DisableProviderRequest {
@@ -1044,12 +1044,12 @@ export const DisableProviderRequest = /*@__PURE__*/ S.suspend(() =>
     providerId: S.String,
     _meta: S.optional(S.NullOr(DisableProviderRequestMetaMap)),
   }),
-).annotate({ identifier: "DisableProviderRequest" }) as any as S.Codec<DisableProviderRequest>;
+).annotate({ identifier: "DisableProviderRequest" }) as any as S.Schema<DisableProviderRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type DisableProviderResponseMetaMap = { [key: string]: unknown | undefined };
 export const DisableProviderResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<DisableProviderResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<DisableProviderResponseMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Response to `providers/disable`. */
 export interface DisableProviderResponse {
@@ -1057,19 +1057,19 @@ export interface DisableProviderResponse {
   _meta?: DisableProviderResponseMetaMap | null | undefined;
 }
 export const DisableProviderResponse =
-  ArchiveSessionResponse as any as S.Codec<DisableProviderResponse>;
+  ArchiveSessionResponse as any as S.Schema<DisableProviderResponse>;
 
 /** Additional workspace roots to activate for this session. Each path MUST be absolute. When omitted or empty, no additional roots are activated. When non-empty, this is the complete resulting additional-root list for the forked session. */
 export type ForkSessionRequestAdditionalDirectoriesList = Array<string>;
 export const ForkSessionRequestAdditionalDirectoriesList =
-  StringPropertySchemaEnumList as any as S.Codec<ForkSessionRequestAdditionalDirectoriesList>;
+  StringPropertySchemaEnumList as any as S.Schema<ForkSessionRequestAdditionalDirectoriesList>;
 
 export type McpServerHttpType = "http";
 export const McpServerHttpType = /*@__PURE__*/ S.Literal("http");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type HttpHeaderMetaMap = { [key: string]: unknown | undefined };
-export const HttpHeaderMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<HttpHeaderMetaMap>;
+export const HttpHeaderMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<HttpHeaderMetaMap>;
 
 /** An HTTP header to set when making requests to the MCP server. */
 export interface HttpHeader {
@@ -1080,17 +1080,17 @@ export interface HttpHeader {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: HttpHeaderMetaMap | null | undefined;
 }
-export const HttpHeader = EnvVariable as any as S.Codec<HttpHeader>;
+export const HttpHeader = EnvVariable as any as S.Schema<HttpHeader>;
 
 /** HTTP headers to set when making requests to the MCP server. */
 export type McpServerHttpHeadersList = Array<HttpHeader>;
 export const McpServerHttpHeadersList =
-  CreateTerminalRequestEnvList as any as S.Codec<McpServerHttpHeadersList>;
+  CreateTerminalRequestEnvList as any as S.Schema<McpServerHttpHeadersList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type McpServerHttpMetaMap = { [key: string]: unknown | undefined };
 export const McpServerHttpMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<McpServerHttpMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<McpServerHttpMetaMap>;
 
 export interface McpServerHttp {
   type: McpServerHttpType;
@@ -1111,7 +1111,7 @@ export const McpServerHttp = /*@__PURE__*/ S.suspend(() =>
     headers: McpServerHttpHeadersList,
     _meta: S.optional(S.NullOr(McpServerHttpMetaMap)),
   }),
-).annotate({ identifier: "McpServerHttp" }) as any as S.Codec<McpServerHttp>;
+).annotate({ identifier: "McpServerHttp" }) as any as S.Schema<McpServerHttp>;
 
 export type McpServerSseType = "sse";
 export const McpServerSseType = /*@__PURE__*/ S.Literal("sse");
@@ -1119,12 +1119,12 @@ export const McpServerSseType = /*@__PURE__*/ S.Literal("sse");
 /** HTTP headers to set when making requests to the MCP server. */
 export type McpServerSseHeadersList = Array<HttpHeader>;
 export const McpServerSseHeadersList =
-  CreateTerminalRequestEnvList as any as S.Codec<McpServerSseHeadersList>;
+  CreateTerminalRequestEnvList as any as S.Schema<McpServerSseHeadersList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type McpServerSseMetaMap = { [key: string]: unknown | undefined };
 export const McpServerSseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<McpServerSseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<McpServerSseMetaMap>;
 
 export interface McpServerSse {
   type: McpServerSseType;
@@ -1145,7 +1145,7 @@ export const McpServerSse = /*@__PURE__*/ S.suspend(() =>
     headers: McpServerSseHeadersList,
     _meta: S.optional(S.NullOr(McpServerSseMetaMap)),
   }),
-).annotate({ identifier: "McpServerSse" }) as any as S.Codec<McpServerSse>;
+).annotate({ identifier: "McpServerSse" }) as any as S.Schema<McpServerSse>;
 
 export type McpServerAcpType = "acp";
 export const McpServerAcpType = /*@__PURE__*/ S.Literal("acp");
@@ -1153,7 +1153,7 @@ export const McpServerAcpType = /*@__PURE__*/ S.Literal("acp");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type McpServerAcpMetaMap = { [key: string]: unknown | undefined };
 export const McpServerAcpMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<McpServerAcpMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<McpServerAcpMetaMap>;
 
 export interface McpServerAcp {
   type: McpServerAcpType;
@@ -1171,22 +1171,22 @@ export const McpServerAcp = /*@__PURE__*/ S.suspend(() =>
     serverId: S.String,
     _meta: S.optional(S.NullOr(McpServerAcpMetaMap)),
   }),
-).annotate({ identifier: "McpServerAcp" }) as any as S.Codec<McpServerAcp>;
+).annotate({ identifier: "McpServerAcp" }) as any as S.Schema<McpServerAcp>;
 
 /** Command-line arguments to pass to the MCP server. */
 export type McpServerStdioArgsList = Array<string>;
 export const McpServerStdioArgsList =
-  StringPropertySchemaEnumList as any as S.Codec<McpServerStdioArgsList>;
+  StringPropertySchemaEnumList as any as S.Schema<McpServerStdioArgsList>;
 
 /** Environment variables to set when launching the MCP server. */
 export type McpServerStdioEnvList = Array<EnvVariable>;
 export const McpServerStdioEnvList =
-  CreateTerminalRequestEnvList as any as S.Codec<McpServerStdioEnvList>;
+  CreateTerminalRequestEnvList as any as S.Schema<McpServerStdioEnvList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type McpServerStdioMetaMap = { [key: string]: unknown | undefined };
 export const McpServerStdioMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<McpServerStdioMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<McpServerStdioMetaMap>;
 
 /** Stdio transport configuration for MCP. */
 export interface McpServerStdio {
@@ -1209,7 +1209,7 @@ export const McpServerStdio = /*@__PURE__*/ S.suspend(() =>
     env: McpServerStdioEnvList,
     _meta: S.optional(S.NullOr(McpServerStdioMetaMap)),
   }),
-).annotate({ identifier: "McpServerStdio" }) as any as S.Codec<McpServerStdio>;
+).annotate({ identifier: "McpServerStdio" }) as any as S.Schema<McpServerStdio>;
 
 /** Configuration for connecting to an MCP (Model Context Protocol) server. MCP servers provide tools and context that the agent can use when processing prompts. See protocol docs: [MCP Servers](https://agentclientprotocol.com/protocol/v1/draft/session-setup#mcp-servers) */
 export type McpServer = McpServerHttp | McpServerSse | McpServerAcp | McpServerStdio;
@@ -1218,13 +1218,13 @@ export const McpServer = /*@__PURE__*/ S.Union([
   McpServerSse,
   McpServerAcp,
   McpServerStdio,
-]) as any as S.Codec<McpServer>;
+]) as any as S.Schema<McpServer>;
 
 /** List of MCP servers to connect to for this session. */
 export type ForkSessionRequestMcpServersList = Array<McpServer>;
 export const ForkSessionRequestMcpServersList = /*@__PURE__*/ S.Array(
   McpServer,
-) as any as S.Codec<ForkSessionRequestMcpServersList>;
+) as any as S.Schema<ForkSessionRequestMcpServersList>;
 
 /** How the Agent combines a client-provided system prompt with its own instructions. Unknown modes are preserved so they can be stored, proxied, or forwarded. An Agent MUST return an error for a mode it does not support rather than treating it as `append` or `override`. */
 export type SystemPromptMode = "append" | "override" | (string & {});
@@ -1241,12 +1241,12 @@ export const Role = S.String;
 export type AnnotationsAudienceList = Array<Role>;
 export const AnnotationsAudienceList = /*@__PURE__*/ S.Array(
   Role,
-) as any as S.Codec<AnnotationsAudienceList>;
+) as any as S.Schema<AnnotationsAudienceList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AnnotationsMetaMap = { [key: string]: unknown | undefined };
 export const AnnotationsMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AnnotationsMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AnnotationsMetaMap>;
 
 /** Optional annotations for the client. The client can use annotations to inform how objects are used or displayed */
 export interface Annotations {
@@ -1266,12 +1266,12 @@ export const Annotations = /*@__PURE__*/ S.suspend(() =>
     priority: S.optional(S.NullOr(S.Number)),
     _meta: S.optional(S.NullOr(AnnotationsMetaMap)),
   }),
-).annotate({ identifier: "Annotations" }) as any as S.Codec<Annotations>;
+).annotate({ identifier: "Annotations" }) as any as S.Schema<Annotations>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type TextContentMetaMap = { [key: string]: unknown | undefined };
 export const TextContentMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<TextContentMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<TextContentMetaMap>;
 
 export interface TextContent {
   type: TextContentType;
@@ -1289,7 +1289,7 @@ export const TextContent = /*@__PURE__*/ S.suspend(() =>
     text: S.String,
     _meta: S.optional(S.NullOr(TextContentMetaMap)),
   }),
-).annotate({ identifier: "TextContent" }) as any as S.Codec<TextContent>;
+).annotate({ identifier: "TextContent" }) as any as S.Schema<TextContent>;
 
 export type ImageContentType = "image";
 export const ImageContentType = /*@__PURE__*/ S.Literal("image");
@@ -1297,7 +1297,7 @@ export const ImageContentType = /*@__PURE__*/ S.Literal("image");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ImageContentMetaMap = { [key: string]: unknown | undefined };
 export const ImageContentMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ImageContentMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ImageContentMetaMap>;
 
 export interface ImageContent {
   type: ImageContentType;
@@ -1321,7 +1321,7 @@ export const ImageContent = /*@__PURE__*/ S.suspend(() =>
     uri: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(ImageContentMetaMap)),
   }),
-).annotate({ identifier: "ImageContent" }) as any as S.Codec<ImageContent>;
+).annotate({ identifier: "ImageContent" }) as any as S.Schema<ImageContent>;
 
 export type AudioContentType = "audio";
 export const AudioContentType = /*@__PURE__*/ S.Literal("audio");
@@ -1329,7 +1329,7 @@ export const AudioContentType = /*@__PURE__*/ S.Literal("audio");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AudioContentMetaMap = { [key: string]: unknown | undefined };
 export const AudioContentMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AudioContentMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AudioContentMetaMap>;
 
 export interface AudioContent {
   type: AudioContentType;
@@ -1350,7 +1350,7 @@ export const AudioContent = /*@__PURE__*/ S.suspend(() =>
     mimeType: S.String,
     _meta: S.optional(S.NullOr(AudioContentMetaMap)),
   }),
-).annotate({ identifier: "AudioContent" }) as any as S.Codec<AudioContent>;
+).annotate({ identifier: "AudioContent" }) as any as S.Schema<AudioContent>;
 
 export type ResourceLinkType = "resource_link";
 export const ResourceLinkType = /*@__PURE__*/ S.Literal("resource_link");
@@ -1358,7 +1358,7 @@ export const ResourceLinkType = /*@__PURE__*/ S.Literal("resource_link");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ResourceLinkMetaMap = { [key: string]: unknown | undefined };
 export const ResourceLinkMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ResourceLinkMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ResourceLinkMetaMap>;
 
 export interface ResourceLink {
   type: ResourceLinkType;
@@ -1391,7 +1391,7 @@ export const ResourceLink = /*@__PURE__*/ S.suspend(() =>
     uri: S.String,
     _meta: S.optional(S.NullOr(ResourceLinkMetaMap)),
   }),
-).annotate({ identifier: "ResourceLink" }) as any as S.Codec<ResourceLink>;
+).annotate({ identifier: "ResourceLink" }) as any as S.Schema<ResourceLink>;
 
 export type EmbeddedResourceType = "resource";
 export const EmbeddedResourceType = /*@__PURE__*/ S.Literal("resource");
@@ -1399,7 +1399,7 @@ export const EmbeddedResourceType = /*@__PURE__*/ S.Literal("resource");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type TextResourceContentsMetaMap = { [key: string]: unknown | undefined };
 export const TextResourceContentsMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<TextResourceContentsMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<TextResourceContentsMetaMap>;
 
 /** Text-based resource contents. */
 export interface TextResourceContents {
@@ -1419,12 +1419,12 @@ export const TextResourceContents = /*@__PURE__*/ S.suspend(() =>
     uri: S.String,
     _meta: S.optional(S.NullOr(TextResourceContentsMetaMap)),
   }),
-).annotate({ identifier: "TextResourceContents" }) as any as S.Codec<TextResourceContents>;
+).annotate({ identifier: "TextResourceContents" }) as any as S.Schema<TextResourceContents>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type BlobResourceContentsMetaMap = { [key: string]: unknown | undefined };
 export const BlobResourceContentsMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<BlobResourceContentsMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<BlobResourceContentsMetaMap>;
 
 /** Binary resource contents. */
 export interface BlobResourceContents {
@@ -1444,19 +1444,19 @@ export const BlobResourceContents = /*@__PURE__*/ S.suspend(() =>
     uri: S.String,
     _meta: S.optional(S.NullOr(BlobResourceContentsMetaMap)),
   }),
-).annotate({ identifier: "BlobResourceContents" }) as any as S.Codec<BlobResourceContents>;
+).annotate({ identifier: "BlobResourceContents" }) as any as S.Schema<BlobResourceContents>;
 
 /** Resource content that can be embedded in a message. */
 export type EmbeddedResourceResource = TextResourceContents | BlobResourceContents;
 export const EmbeddedResourceResource = /*@__PURE__*/ S.Union([
   TextResourceContents,
   BlobResourceContents,
-]) as any as S.Codec<EmbeddedResourceResource>;
+]) as any as S.Schema<EmbeddedResourceResource>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type EmbeddedResourceMetaMap = { [key: string]: unknown | undefined };
 export const EmbeddedResourceMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<EmbeddedResourceMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<EmbeddedResourceMetaMap>;
 
 export interface EmbeddedResource {
   type: EmbeddedResourceType;
@@ -1474,7 +1474,7 @@ export const EmbeddedResource = /*@__PURE__*/ S.suspend(() =>
     resource: EmbeddedResourceResource,
     _meta: S.optional(S.NullOr(EmbeddedResourceMetaMap)),
   }),
-).annotate({ identifier: "EmbeddedResource" }) as any as S.Codec<EmbeddedResource>;
+).annotate({ identifier: "EmbeddedResource" }) as any as S.Schema<EmbeddedResource>;
 
 /** Content blocks represent displayable information in the Agent Client Protocol. Content blocks appear in: - User prompts sent via `session/prompt` - Language model output streamed through `session/update` notifications - Progress updates and results from tool calls This structure is compatible with the Model Context Protocol (MCP), so agents can forward content from MCP tool outputs without transformation. See protocol docs: [Content](https://agentclientprotocol.com/protocol/v1/draft/content) */
 export type ContentBlock =
@@ -1489,18 +1489,18 @@ export const ContentBlock = /*@__PURE__*/ S.Union([
   AudioContent,
   ResourceLink,
   EmbeddedResource,
-]) as any as S.Codec<ContentBlock>;
+]) as any as S.Schema<ContentBlock>;
 
 /** The system prompt content. Agents advertising the capability MUST accept `text` content blocks. Clients MUST NOT send other content block types until a future capability allows them, and Agents MUST return an error for content blocks they do not support. Clients MUST NOT send an empty array. Agents MAY reject one with `-32602` without creating, loading, or resuming the session. */
 export type SystemPromptContentList = Array<ContentBlock>;
 export const SystemPromptContentList = /*@__PURE__*/ S.Array(
   ContentBlock,
-) as any as S.Codec<SystemPromptContentList>;
+) as any as S.Schema<SystemPromptContentList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SystemPromptMetaMap = { [key: string]: unknown | undefined };
 export const SystemPromptMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SystemPromptMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SystemPromptMetaMap>;
 
 /** Client-provided system-level instructions for a session. Clients MUST only send this when the Agent advertises `sessionCapabilities.systemPrompt`. Agents that cannot apply it, for example because of an unadvertised mode or an unsupported content block type, MUST return an error instead of creating, loading, or resuming the session. */
 export interface SystemPrompt {
@@ -1517,7 +1517,7 @@ export const SystemPrompt = /*@__PURE__*/ S.suspend(() =>
     content: SystemPromptContentList,
     _meta: S.optional(S.NullOr(SystemPromptMetaMap)),
   }),
-).annotate({ identifier: "SystemPrompt" }) as any as S.Codec<SystemPrompt>;
+).annotate({ identifier: "SystemPrompt" }) as any as S.Schema<SystemPrompt>;
 
 export type InitialSessionConfigOptionBooleanType = "boolean";
 export const InitialSessionConfigOptionBooleanType = /*@__PURE__*/ S.Literal("boolean");
@@ -1525,7 +1525,7 @@ export const InitialSessionConfigOptionBooleanType = /*@__PURE__*/ S.Literal("bo
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type InitialSessionConfigOptionBooleanMetaMap = { [key: string]: unknown | undefined };
 export const InitialSessionConfigOptionBooleanMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<InitialSessionConfigOptionBooleanMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<InitialSessionConfigOptionBooleanMetaMap>;
 
 export interface InitialSessionConfigOptionBoolean {
   type: InitialSessionConfigOptionBooleanType;
@@ -1545,12 +1545,12 @@ export const InitialSessionConfigOptionBoolean = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "InitialSessionConfigOptionBoolean",
-}) as any as S.Codec<InitialSessionConfigOptionBoolean>;
+}) as any as S.Schema<InitialSessionConfigOptionBoolean>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type InitialSessionConfigOptionValueIdMetaMap = { [key: string]: unknown | undefined };
 export const InitialSessionConfigOptionValueIdMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<InitialSessionConfigOptionValueIdMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<InitialSessionConfigOptionValueIdMetaMap>;
 
 export interface InitialSessionConfigOptionValueId {
   /** The value ID. */
@@ -1568,7 +1568,7 @@ export const InitialSessionConfigOptionValueId = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "InitialSessionConfigOptionValueId",
-}) as any as S.Codec<InitialSessionConfigOptionValueId>;
+}) as any as S.Schema<InitialSessionConfigOptionValueId>;
 
 /** An initial value for a config option, sent in `configOptions` on a session setup request. An entry has the parameters of `session/set_config_option` without `sessionId`. The Agent MUST ignore an entry with an unknown `configId`, a `type` that does not match the option, or a value that is not allowed. Unlike `session/set_config_option`, it does not reject the request. Clients MUST NOT send `type: "boolean"` entries unless they advertised `clientCapabilities.session.configOptions.boolean`. See protocol docs: [Initial values](https://agentclientprotocol.com/protocol/v1/draft/session-config-options#initial-values) */
 export type InitialSessionConfigOption =
@@ -1577,18 +1577,18 @@ export type InitialSessionConfigOption =
 export const InitialSessionConfigOption = /*@__PURE__*/ S.Union([
   InitialSessionConfigOptionBoolean,
   InitialSessionConfigOptionValueId,
-]) as any as S.Codec<InitialSessionConfigOption>;
+]) as any as S.Schema<InitialSessionConfigOption>;
 
 /** Initial values for the forked session's configuration options. Clients MUST NOT send `configOptions` unless the Agent advertises `sessionCapabilities.options`. When they include the field, they MUST send an array. Omit it or send `[]` to use the configuration the fork would otherwise start with. The Agent applies the entries in order to the fork's starting configuration, as if the Client had called `session/set_config_option` once per entry after setup. The Agent MUST reject the request with `-32602` (Invalid params) if an entry does not match the schema or two entries have the same `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does not match the option, or the option does not accept the value at that point. The Agent MUST return the values the session actually has in `configOptions` in the response. It SHOULD NOT send `config_option_update` notifications for these entries. It SHOULD NOT send other `session/update` notifications caused by these entries before it responds. */
 export type ForkSessionRequestConfigOptionsList = Array<InitialSessionConfigOption>;
 export const ForkSessionRequestConfigOptionsList = /*@__PURE__*/ S.Array(
   InitialSessionConfigOption,
-) as any as S.Codec<ForkSessionRequestConfigOptionsList>;
+) as any as S.Schema<ForkSessionRequestConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ForkSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export const ForkSessionRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ForkSessionRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ForkSessionRequestMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for forking an existing session. Creates a new session from the history of an existing one. The source session does not change. Only available if the Agent supports the `sessionCapabilities.fork` capability. */
 export interface ForkSessionRequest {
@@ -1620,12 +1620,12 @@ export const ForkSessionRequest = /*@__PURE__*/ S.suspend(() =>
     configOptions: S.optional(ForkSessionRequestConfigOptionsList),
     _meta: S.optional(S.NullOr(ForkSessionRequestMetaMap)),
   }),
-).annotate({ identifier: "ForkSessionRequest" }) as any as S.Codec<ForkSessionRequest>;
+).annotate({ identifier: "ForkSessionRequest" }) as any as S.Schema<ForkSessionRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionModeMetaMap = { [key: string]: unknown | undefined };
 export const SessionModeMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionModeMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionModeMetaMap>;
 
 /** A mode the agent can operate in. See protocol docs: [Session Modes](https://agentclientprotocol.com/protocol/v1/draft/session-modes) */
 export interface SessionMode {
@@ -1645,18 +1645,18 @@ export const SessionMode = /*@__PURE__*/ S.suspend(() =>
     description: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(SessionModeMetaMap)),
   }),
-).annotate({ identifier: "SessionMode" }) as any as S.Codec<SessionMode>;
+).annotate({ identifier: "SessionMode" }) as any as S.Schema<SessionMode>;
 
 /** The set of modes that the Agent can operate in */
 export type SessionModeStateAvailableModesList = Array<SessionMode>;
 export const SessionModeStateAvailableModesList = /*@__PURE__*/ S.Array(
   SessionMode,
-) as any as S.Codec<SessionModeStateAvailableModesList>;
+) as any as S.Schema<SessionModeStateAvailableModesList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionModeStateMetaMap = { [key: string]: unknown | undefined };
 export const SessionModeStateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionModeStateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionModeStateMetaMap>;
 
 /** The set of modes and the one currently active. */
 export interface SessionModeState {
@@ -1673,12 +1673,12 @@ export const SessionModeState = /*@__PURE__*/ S.suspend(() =>
     availableModes: SessionModeStateAvailableModesList,
     _meta: S.optional(S.NullOr(SessionModeStateMetaMap)),
   }),
-).annotate({ identifier: "SessionModeState" }) as any as S.Codec<SessionModeState>;
+).annotate({ identifier: "SessionModeState" }) as any as S.Schema<SessionModeState>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionConfigSelectOptionMetaMap = { [key: string]: unknown | undefined };
 export const SessionConfigSelectOptionMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionConfigSelectOptionMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionConfigSelectOptionMetaMap>;
 
 /** A possible value for a session configuration option. */
 export interface SessionConfigSelectOption {
@@ -1700,23 +1700,23 @@ export const SessionConfigSelectOption = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SessionConfigSelectOption",
-}) as any as S.Codec<SessionConfigSelectOption>;
+}) as any as S.Schema<SessionConfigSelectOption>;
 
 /** A flat list of options with no grouping. */
 export type SessionConfigSelectOptionsUngrouped = Array<SessionConfigSelectOption>;
 export const SessionConfigSelectOptionsUngrouped = /*@__PURE__*/ S.Array(
   SessionConfigSelectOption,
-) as any as S.Codec<SessionConfigSelectOptionsUngrouped>;
+) as any as S.Schema<SessionConfigSelectOptionsUngrouped>;
 
 /** The set of option values in this group. */
 export type SessionConfigSelectGroupOptionsList = Array<SessionConfigSelectOption>;
 export const SessionConfigSelectGroupOptionsList =
-  SessionConfigSelectOptionsUngrouped as any as S.Codec<SessionConfigSelectGroupOptionsList>;
+  SessionConfigSelectOptionsUngrouped as any as S.Schema<SessionConfigSelectGroupOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionConfigSelectGroupMetaMap = { [key: string]: unknown | undefined };
 export const SessionConfigSelectGroupMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionConfigSelectGroupMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionConfigSelectGroupMetaMap>;
 
 /** A group of possible values for a session configuration option. */
 export interface SessionConfigSelectGroup {
@@ -1736,13 +1736,13 @@ export const SessionConfigSelectGroup = /*@__PURE__*/ S.suspend(() =>
     options: SessionConfigSelectGroupOptionsList,
     _meta: S.optional(S.NullOr(SessionConfigSelectGroupMetaMap)),
   }),
-).annotate({ identifier: "SessionConfigSelectGroup" }) as any as S.Codec<SessionConfigSelectGroup>;
+).annotate({ identifier: "SessionConfigSelectGroup" }) as any as S.Schema<SessionConfigSelectGroup>;
 
 /** A list of options grouped under headers. */
 export type SessionConfigSelectOptionsGrouped = Array<SessionConfigSelectGroup>;
 export const SessionConfigSelectOptionsGrouped = /*@__PURE__*/ S.Array(
   SessionConfigSelectGroup,
-) as any as S.Codec<SessionConfigSelectOptionsGrouped>;
+) as any as S.Schema<SessionConfigSelectOptionsGrouped>;
 
 /** Possible values for a session configuration option. */
 export type SessionConfigSelectOptions =
@@ -1751,7 +1751,7 @@ export type SessionConfigSelectOptions =
 export const SessionConfigSelectOptions = /*@__PURE__*/ S.Union([
   SessionConfigSelectOptionsUngrouped,
   SessionConfigSelectOptionsGrouped,
-]) as any as S.Codec<SessionConfigSelectOptions>;
+]) as any as S.Schema<SessionConfigSelectOptions>;
 
 export type SessionConfigOptionSelectType = "select";
 export const SessionConfigOptionSelectType = /*@__PURE__*/ S.Literal("select");
@@ -1769,7 +1769,7 @@ export const SessionConfigOptionCategory = S.String;
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionConfigOptionSelectMetaMap = { [key: string]: unknown | undefined };
 export const SessionConfigOptionSelectMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionConfigOptionSelectMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionConfigOptionSelectMetaMap>;
 
 export interface SessionConfigOptionSelect {
   /** The currently selected value. */
@@ -1801,7 +1801,7 @@ export const SessionConfigOptionSelect = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SessionConfigOptionSelect",
-}) as any as S.Codec<SessionConfigOptionSelect>;
+}) as any as S.Schema<SessionConfigOptionSelect>;
 
 export type SessionConfigOptionBooleanType = "boolean";
 export const SessionConfigOptionBooleanType = /*@__PURE__*/ S.Literal("boolean");
@@ -1809,7 +1809,7 @@ export const SessionConfigOptionBooleanType = /*@__PURE__*/ S.Literal("boolean")
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionConfigOptionBooleanMetaMap = { [key: string]: unknown | undefined };
 export const SessionConfigOptionBooleanMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionConfigOptionBooleanMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionConfigOptionBooleanMetaMap>;
 
 export interface SessionConfigOptionBoolean {
   /** The current value of the boolean option. */
@@ -1838,25 +1838,25 @@ export const SessionConfigOptionBoolean = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SessionConfigOptionBoolean",
-}) as any as S.Codec<SessionConfigOptionBoolean>;
+}) as any as S.Schema<SessionConfigOptionBoolean>;
 
 /** A session configuration option selector and its current state. */
 export type SessionConfigOption = SessionConfigOptionSelect | SessionConfigOptionBoolean;
 export const SessionConfigOption = /*@__PURE__*/ S.Union([
   SessionConfigOptionSelect,
   SessionConfigOptionBoolean,
-]) as any as S.Codec<SessionConfigOption>;
+]) as any as S.Schema<SessionConfigOption>;
 
 /** Initial session configuration options if supported by the Agent. */
 export type ForkSessionResponseConfigOptionsList = Array<SessionConfigOption>;
 export const ForkSessionResponseConfigOptionsList = /*@__PURE__*/ S.Array(
   SessionConfigOption,
-) as any as S.Codec<ForkSessionResponseConfigOptionsList>;
+) as any as S.Schema<ForkSessionResponseConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ForkSessionResponseMetaMap = { [key: string]: unknown | undefined };
 export const ForkSessionResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ForkSessionResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ForkSessionResponseMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Response from forking an existing session. The new session is active once the Agent responds. The response carries none of the copied history. A Client that shows it calls `session/load` for the new session. */
 export interface ForkSessionResponse {
@@ -1876,19 +1876,19 @@ export const ForkSessionResponse = /*@__PURE__*/ S.suspend(() =>
     configOptions: S.optional(S.NullOr(ForkSessionResponseConfigOptionsList)),
     _meta: S.optional(S.NullOr(ForkSessionResponseMetaMap)),
   }),
-).annotate({ identifier: "ForkSessionResponse" }) as any as S.Codec<ForkSessionResponse>;
+).annotate({ identifier: "ForkSessionResponse" }) as any as S.Schema<ForkSessionResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AuthStatusRequestMetaMap = { [key: string]: unknown | undefined };
 export const AuthStatusRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AuthStatusRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AuthStatusRequestMetaMap>;
 
 /** Request parameters for the `auth/status` method. Asks the Agent for its current authentication status. The request has no parameters of its own. Clients MUST NOT call this method unless the Agent advertises the `auth.status` capability. Agents MUST NOT change any state when they handle it, and MUST NOT reject it with `-32000` (Authentication required), because Clients call it to learn whether authentication is required. See protocol docs: [Querying the status](https://agentclientprotocol.com/protocol/v1/draft/authentication#querying-the-status) */
 export interface AuthStatusRequest {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: AuthStatusRequestMetaMap | null | undefined;
 }
-export const AuthStatusRequest = ArchiveSessionResponse as any as S.Codec<AuthStatusRequest>;
+export const AuthStatusRequest = ArchiveSessionResponse as any as S.Schema<AuthStatusRequest>;
 
 /** The Agent's authentication state. It says whether the user needs to sign in before the Agent can start a session. See protocol docs: [States](https://agentclientprotocol.com/protocol/v1/draft/authentication#states) */
 export type AuthState =
@@ -1902,7 +1902,7 @@ export const AuthState = S.String;
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AuthAccountMetaMap = { [key: string]: unknown | undefined };
 export const AuthAccountMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AuthAccountMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AuthAccountMetaMap>;
 
 /** An account or credential the Agent has configured, such as a signed-in user account or an API key. All fields are for display only. Agents MUST NOT put secrets in any field. Clients MUST NOT use the fields as stable account identifiers. Clients SHOULD NOT log `name`, `email`, or `organization`, or send them elsewhere, such as to telemetry. See protocol docs: [Accounts](https://agentclientprotocol.com/protocol/v1/draft/authentication#accounts) */
 export interface AuthAccount {
@@ -1931,18 +1931,18 @@ export const AuthAccount = /*@__PURE__*/ S.suspend(() =>
     organization: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(AuthAccountMetaMap)),
   }),
-).annotate({ identifier: "AuthAccount" }) as any as S.Codec<AuthAccount>;
+).annotate({ identifier: "AuthAccount" }) as any as S.Schema<AuthAccount>;
 
 /** The accounts and credentials the Agent has configured, for display only. Optional. Omitted and empty are equivalent and mean no accounts are reported. Agents that hold several accounts or credentials SHOULD list each of them and mark the ones in use with `active`. */
 export type AuthStatusResponseAccountsList = Array<AuthAccount>;
 export const AuthStatusResponseAccountsList = /*@__PURE__*/ S.Array(
   AuthAccount,
-) as any as S.Codec<AuthStatusResponseAccountsList>;
+) as any as S.Schema<AuthStatusResponseAccountsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AuthStatusResponseMetaMap = { [key: string]: unknown | undefined };
 export const AuthStatusResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AuthStatusResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AuthStatusResponseMetaMap>;
 
 /** Response to the `auth/status` method. Reports whether the user needs to sign in and which accounts the Agent uses. See protocol docs: [Querying the status](https://agentclientprotocol.com/protocol/v1/draft/authentication#querying-the-status) */
 export interface AuthStatusResponse {
@@ -1959,19 +1959,19 @@ export const AuthStatusResponse = /*@__PURE__*/ S.suspend(() =>
     accounts: S.optional(AuthStatusResponseAccountsList),
     _meta: S.optional(S.NullOr(AuthStatusResponseMetaMap)),
   }),
-).annotate({ identifier: "AuthStatusResponse" }) as any as S.Codec<AuthStatusResponse>;
+).annotate({ identifier: "AuthStatusResponse" }) as any as S.Schema<AuthStatusResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type QuotaStatusRequestMetaMap = { [key: string]: unknown | undefined };
 export const QuotaStatusRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<QuotaStatusRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<QuotaStatusRequestMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for the `quota/status` method. Asks the Agent for a snapshot of every quota pool it knows about for the accounts it uses. The request names no session, so Clients can send it at any time after `initialize`. */
 export interface QuotaStatusRequest {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: QuotaStatusRequestMetaMap | null | undefined;
 }
-export const QuotaStatusRequest = ArchiveSessionResponse as any as S.Codec<QuotaStatusRequest>;
+export const QuotaStatusRequest = ArchiveSessionResponse as any as S.Schema<QuotaStatusRequest>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Whether a quota pool can be used. */
 export type QuotaPoolState = "available" | "exhausted" | "unavailable" | (string & {});
@@ -1983,7 +1983,7 @@ export const QuotaMeterStatus = S.String;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type QuotaMeterMetaMap = { [key: string]: unknown | undefined };
-export const QuotaMeterMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<QuotaMeterMetaMap>;
+export const QuotaMeterMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<QuotaMeterMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. One measurement of a quota pool, such as a 5-hour window, a weekly window, a balance, or a spend cap. Every value is optional. Agents report what their provider reports, and MUST NOT make up a value that the provider did not report. */
 export interface QuotaMeter {
@@ -2024,17 +2024,17 @@ export const QuotaMeter = /*@__PURE__*/ S.suspend(() =>
     status: S.optional(S.NullOr(QuotaMeterStatus)),
     _meta: S.optional(S.NullOr(QuotaMeterMetaMap)),
   }),
-).annotate({ identifier: "QuotaMeter" }) as any as S.Codec<QuotaMeter>;
+).annotate({ identifier: "QuotaMeter" }) as any as S.Schema<QuotaMeter>;
 
 /** The measurements of this pool, in display order. Required. The list can be empty, for example for a pool that is not enabled. */
 export type QuotaPoolMetersList = Array<QuotaMeter>;
 export const QuotaPoolMetersList = /*@__PURE__*/ S.Array(
   QuotaMeter,
-) as any as S.Codec<QuotaPoolMetersList>;
+) as any as S.Schema<QuotaPoolMetersList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type QuotaPoolMetaMap = { [key: string]: unknown | undefined };
-export const QuotaPoolMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<QuotaPoolMetaMap>;
+export const QuotaPoolMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<QuotaPoolMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. An allowance that usage counts against, such as a plan allowance, a per-model allowance, a credit balance, or a budget for extra usage. */
 export interface QuotaPool {
@@ -2063,18 +2063,18 @@ export const QuotaPool = /*@__PURE__*/ S.suspend(() =>
     meters: QuotaPoolMetersList,
     _meta: S.optional(S.NullOr(QuotaPoolMetaMap)),
   }),
-).annotate({ identifier: "QuotaPool" }) as any as S.Codec<QuotaPool>;
+).annotate({ identifier: "QuotaPool" }) as any as S.Schema<QuotaPool>;
 
 /** Every quota pool the Agent knows about, in display order. Required. An empty list means the Agent has no quota data for the accounts it uses. */
 export type QuotaStatusResponsePoolsList = Array<QuotaPool>;
 export const QuotaStatusResponsePoolsList = /*@__PURE__*/ S.Array(
   QuotaPool,
-) as any as S.Codec<QuotaStatusResponsePoolsList>;
+) as any as S.Schema<QuotaStatusResponsePoolsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type QuotaStatusResponseMetaMap = { [key: string]: unknown | undefined };
 export const QuotaStatusResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<QuotaStatusResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<QuotaStatusResponseMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Response to the `quota/status` method. A snapshot of the quota of the accounts the Agent uses. It replaces the snapshot the Client holds. */
 export interface QuotaStatusResponse {
@@ -2088,17 +2088,17 @@ export const QuotaStatusResponse = /*@__PURE__*/ S.suspend(() =>
     pools: QuotaStatusResponsePoolsList,
     _meta: S.optional(S.NullOr(QuotaStatusResponseMetaMap)),
   }),
-).annotate({ identifier: "QuotaStatusResponse" }) as any as S.Codec<QuotaStatusResponse>;
+).annotate({ identifier: "QuotaStatusResponse" }) as any as S.Schema<QuotaStatusResponse>;
 
 /** Additional workspace roots the session would use alongside `cwd`. If a Client includes `additionalDirectories`, it MUST send an array of absolute paths. Omit the field or send `[]` to use `cwd` as the only workspace root. */
 export type SessionOptionsRequestAdditionalDirectoriesList = Array<string>;
 export const SessionOptionsRequestAdditionalDirectoriesList =
-  StringPropertySchemaEnumList as any as S.Codec<SessionOptionsRequestAdditionalDirectoriesList>;
+  StringPropertySchemaEnumList as any as S.Schema<SessionOptionsRequestAdditionalDirectoriesList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionOptionsRequestMetaMap = { [key: string]: unknown | undefined };
 export const SessionOptionsRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionOptionsRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionOptionsRequestMetaMap>;
 
 /** Request parameters for `session/options`, which returns the config options a session would start with, without creating or resuming it. Only available if the Agent supports the `sessionCapabilities.options` capability. When it answers `session/options`, the Agent MUST NOT create or resume a session, send `session/update` notifications, add an entry to `session/list`, or change an existing session. It SHOULD NOT connect to MCP servers. It MAY start a process to learn its options, and the same rules apply to that process. See protocol docs: [Querying options](https://agentclientprotocol.com/protocol/v1/draft/session-config-options#querying-options) */
 export interface SessionOptionsRequest {
@@ -2118,17 +2118,17 @@ export const SessionOptionsRequest = /*@__PURE__*/ S.suspend(() =>
     sessionId: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(SessionOptionsRequestMetaMap)),
   }),
-).annotate({ identifier: "SessionOptionsRequest" }) as any as S.Codec<SessionOptionsRequest>;
+).annotate({ identifier: "SessionOptionsRequest" }) as any as S.Schema<SessionOptionsRequest>;
 
 /** The config options the session would start with. They follow the same rules as `configOptions` in the `session/new` response. Optional. Omitted, `null`, or empty means no config options are advertised. */
 export type SessionOptionsResponseConfigOptionsList = Array<SessionConfigOption>;
 export const SessionOptionsResponseConfigOptionsList =
-  ForkSessionResponseConfigOptionsList as any as S.Codec<SessionOptionsResponseConfigOptionsList>;
+  ForkSessionResponseConfigOptionsList as any as S.Schema<SessionOptionsResponseConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionOptionsResponseMetaMap = { [key: string]: unknown | undefined };
 export const SessionOptionsResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionOptionsResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionOptionsResponseMetaMap>;
 
 /** Response from `session/options`. The response is a snapshot. The options a session actually starts with are the ones in the session setup response. Agents MUST NOT return `type: "boolean"` options unless the Client advertised `clientCapabilities.session.configOptions.boolean`. See protocol docs: [Querying options](https://agentclientprotocol.com/protocol/v1/draft/session-config-options#querying-options) */
 export interface SessionOptionsResponse {
@@ -2145,12 +2145,12 @@ export const SessionOptionsResponse = /*@__PURE__*/ S.suspend(() =>
     configOptions: S.optional(S.NullOr(SessionOptionsResponseConfigOptionsList)),
     _meta: S.optional(S.NullOr(SessionOptionsResponseMetaMap)),
   }),
-).annotate({ identifier: "SessionOptionsResponse" }) as any as S.Codec<SessionOptionsResponse>;
+).annotate({ identifier: "SessionOptionsResponse" }) as any as S.Schema<SessionOptionsResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionStatusRequestMetaMap = { [key: string]: unknown | undefined };
 export const SessionStatusRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionStatusRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionStatusRequestMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for checking the status of a session. Only available if the Agent supports the `sessionCapabilities.status` capability. `session/status` MUST NOT have side effects. The Agent does not load, resume, create, close, or change the session, and does not attach the requesting connection to it. A session the Agent does not know gets `-32002` with the requested `sessionId` in `data`. */
 export interface SessionStatusRequest {
@@ -2159,7 +2159,7 @@ export interface SessionStatusRequest {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: SessionStatusRequestMetaMap | null | undefined;
 }
-export const SessionStatusRequest = ArchiveSessionRequest as any as S.Codec<SessionStatusRequest>;
+export const SessionStatusRequest = ArchiveSessionRequest as any as S.Schema<SessionStatusRequest>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Whether the Agent has a session in memory, as reported by `session/status`. */
 export type SessionStatus = "open" | "saved" | (string & {});
@@ -2168,7 +2168,7 @@ export const SessionStatus = S.String;
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionStatusResponseMetaMap = { [key: string]: unknown | undefined };
 export const SessionStatusResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionStatusResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionStatusResponseMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Response from checking the status of a session. The result is a snapshot. A session reported `open` may be closed or evicted before the Client's next request. */
 export interface SessionStatusResponse {
@@ -2182,12 +2182,12 @@ export const SessionStatusResponse = /*@__PURE__*/ S.suspend(() =>
     status: SessionStatus,
     _meta: S.optional(S.NullOr(SessionStatusResponseMetaMap)),
   }),
-).annotate({ identifier: "SessionStatusResponse" }) as any as S.Codec<SessionStatusResponse>;
+).annotate({ identifier: "SessionStatusResponse" }) as any as S.Schema<SessionStatusResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type TerminalOutputRequestMetaMap = { [key: string]: unknown | undefined };
 export const TerminalOutputRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<TerminalOutputRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<TerminalOutputRequestMetaMap>;
 
 /** Request to get the current output and status of a terminal. */
 export interface TerminalOutputRequest {
@@ -2204,12 +2204,12 @@ export const TerminalOutputRequest = /*@__PURE__*/ S.suspend(() =>
     terminalId: S.String,
     _meta: S.optional(S.NullOr(TerminalOutputRequestMetaMap)),
   }),
-).annotate({ identifier: "TerminalOutputRequest" }) as any as S.Codec<TerminalOutputRequest>;
+).annotate({ identifier: "TerminalOutputRequest" }) as any as S.Schema<TerminalOutputRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type TerminalExitStatusMetaMap = { [key: string]: unknown | undefined };
 export const TerminalExitStatusMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<TerminalExitStatusMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<TerminalExitStatusMetaMap>;
 
 /** Exit status of a terminal command. */
 export interface TerminalExitStatus {
@@ -2226,12 +2226,12 @@ export const TerminalExitStatus = /*@__PURE__*/ S.suspend(() =>
     signal: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(TerminalExitStatusMetaMap)),
   }),
-).annotate({ identifier: "TerminalExitStatus" }) as any as S.Codec<TerminalExitStatus>;
+).annotate({ identifier: "TerminalExitStatus" }) as any as S.Schema<TerminalExitStatus>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type TerminalOutputResponseMetaMap = { [key: string]: unknown | undefined };
 export const TerminalOutputResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<TerminalOutputResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<TerminalOutputResponseMetaMap>;
 
 /** Response containing the terminal output and exit status. */
 export interface TerminalOutputResponse {
@@ -2251,12 +2251,12 @@ export const TerminalOutputResponse = /*@__PURE__*/ S.suspend(() =>
     exitStatus: S.optional(S.NullOr(TerminalExitStatus)),
     _meta: S.optional(S.NullOr(TerminalOutputResponseMetaMap)),
   }),
-).annotate({ identifier: "TerminalOutputResponse" }) as any as S.Codec<TerminalOutputResponse>;
+).annotate({ identifier: "TerminalOutputResponse" }) as any as S.Schema<TerminalOutputResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type FileSystemCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const FileSystemCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<FileSystemCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<FileSystemCapabilitiesMetaMap>;
 
 /** File system capabilities that a client may support. See protocol docs: [FileSystem](https://agentclientprotocol.com/protocol/v1/draft/initialization#file-system) */
 export interface FileSystemCapabilities {
@@ -2273,17 +2273,17 @@ export const FileSystemCapabilities = /*@__PURE__*/ S.suspend(() =>
     writeTextFile: S.optional(S.Boolean),
     _meta: S.optional(S.NullOr(FileSystemCapabilitiesMetaMap)),
   }),
-).annotate({ identifier: "FileSystemCapabilities" }) as any as S.Codec<FileSystemCapabilities>;
+).annotate({ identifier: "FileSystemCapabilities" }) as any as S.Schema<FileSystemCapabilities>;
 
 /** Client support for ID-addressed context compaction updates. */
 export type CompactionCapabilities = { [key: string]: unknown | undefined };
 export const CompactionCapabilities =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CompactionCapabilities>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CompactionCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type BooleanConfigOptionCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const BooleanConfigOptionCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<BooleanConfigOptionCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<BooleanConfigOptionCapabilitiesMetaMap>;
 
 /** Capabilities for boolean session configuration options. Supplying `{}` means the client supports boolean session configuration options. */
 export interface BooleanConfigOptionCapabilities {
@@ -2291,12 +2291,12 @@ export interface BooleanConfigOptionCapabilities {
   _meta?: BooleanConfigOptionCapabilitiesMetaMap | null | undefined;
 }
 export const BooleanConfigOptionCapabilities =
-  ArchiveSessionResponse as any as S.Codec<BooleanConfigOptionCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<BooleanConfigOptionCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionConfigOptionsCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionConfigOptionsCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionConfigOptionsCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionConfigOptionsCapabilitiesMetaMap>;
 
 /** Session configuration option capabilities supported by the client. */
 export interface SessionConfigOptionsCapabilities {
@@ -2312,17 +2312,17 @@ export const SessionConfigOptionsCapabilities = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SessionConfigOptionsCapabilities",
-}) as any as S.Codec<SessionConfigOptionsCapabilities>;
+}) as any as S.Schema<SessionConfigOptionsCapabilities>;
 
 /** Client support for presenting live notices to the user. */
 export type NoticeCapabilities = { [key: string]: unknown | undefined };
 export const NoticeCapabilities =
-  ArchiveSessionRequestMetaMap as any as S.Codec<NoticeCapabilities>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<NoticeCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PromptSuggestionsImageCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const PromptSuggestionsImageCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PromptSuggestionsImageCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PromptSuggestionsImageCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Capabilities for image content in prompt suggestions. Supplying `{}` means the client can offer suggestions that include images. */
 export interface PromptSuggestionsImageCapabilities {
@@ -2330,12 +2330,12 @@ export interface PromptSuggestionsImageCapabilities {
   _meta?: PromptSuggestionsImageCapabilitiesMetaMap | null | undefined;
 }
 export const PromptSuggestionsImageCapabilities =
-  ArchiveSessionResponse as any as S.Codec<PromptSuggestionsImageCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<PromptSuggestionsImageCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PromptSuggestionsAudioCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const PromptSuggestionsAudioCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PromptSuggestionsAudioCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PromptSuggestionsAudioCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Capabilities for audio content in prompt suggestions. Supplying `{}` means the client can offer suggestions that include audio. */
 export interface PromptSuggestionsAudioCapabilities {
@@ -2343,14 +2343,14 @@ export interface PromptSuggestionsAudioCapabilities {
   _meta?: PromptSuggestionsAudioCapabilitiesMetaMap | null | undefined;
 }
 export const PromptSuggestionsAudioCapabilities =
-  ArchiveSessionResponse as any as S.Codec<PromptSuggestionsAudioCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<PromptSuggestionsAudioCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PromptSuggestionsEmbeddedContextCapabilitiesMetaMap = {
   [key: string]: unknown | undefined;
 };
 export const PromptSuggestionsEmbeddedContextCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PromptSuggestionsEmbeddedContextCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PromptSuggestionsEmbeddedContextCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Capabilities for embedded resources in prompt suggestions. Supplying `{}` means the client can offer suggestions that include `resource` content blocks. */
 export interface PromptSuggestionsEmbeddedContextCapabilities {
@@ -2358,12 +2358,12 @@ export interface PromptSuggestionsEmbeddedContextCapabilities {
   _meta?: PromptSuggestionsEmbeddedContextCapabilitiesMetaMap | null | undefined;
 }
 export const PromptSuggestionsEmbeddedContextCapabilities =
-  ArchiveSessionResponse as any as S.Codec<PromptSuggestionsEmbeddedContextCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<PromptSuggestionsEmbeddedContextCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PromptSuggestionsCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const PromptSuggestionsCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PromptSuggestionsCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PromptSuggestionsCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Client support for `prompt_suggestions_update` session updates. Supplying `{}` means the client can offer prompt suggestions made of `text` and `resource_link` content blocks. The client opts in to other content block types with the fields below. They have the same names as the agent's prompt capabilities. */
 export interface PromptSuggestionsCapabilities {
@@ -2385,22 +2385,22 @@ export const PromptSuggestionsCapabilities = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "PromptSuggestionsCapabilities",
-}) as any as S.Codec<PromptSuggestionsCapabilities>;
+}) as any as S.Schema<PromptSuggestionsCapabilities>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Client support for `cursor_update` session updates. See the [Session Cursors RFD](https://agentclientprotocol.com/rfds/session-cursors). */
 export type SessionCursorsCapabilities = { [key: string]: unknown | undefined };
 export const SessionCursorsCapabilities =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionCursorsCapabilities>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionCursorsCapabilities>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Client support for `token_usage` session updates. Agents MUST only send `token_usage` to a Client that advertised this capability. See the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage). */
 export type TokenUsageCapabilities = { [key: string]: unknown | undefined };
 export const TokenUsageCapabilities =
-  ArchiveSessionRequestMetaMap as any as S.Codec<TokenUsageCapabilities>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<TokenUsageCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ClientSessionCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const ClientSessionCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ClientSessionCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ClientSessionCapabilitiesMetaMap>;
 
 /** Session-related capabilities supported by the client. */
 export interface ClientSessionCapabilities {
@@ -2431,36 +2431,36 @@ export const ClientSessionCapabilities = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "ClientSessionCapabilities",
-}) as any as S.Codec<ClientSessionCapabilities>;
+}) as any as S.Schema<ClientSessionCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. */
 export type SubagentCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SubagentCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SubagentCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SubagentCapabilitiesMetaMap>;
 
 /** Capability marker for exposing reusable child sessions as restricted ACP sessions. Supplying `{}` advertises support for child association and state updates, session-directed messages, and restricted-session semantics. The client must advertise this capability before the agent sends subagent updates or session-directed messages. */
 export interface SubagentCapabilities {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. */
   _meta?: SubagentCapabilitiesMetaMap | null | undefined;
 }
-export const SubagentCapabilities = ArchiveSessionResponse as any as S.Codec<SubagentCapabilities>;
+export const SubagentCapabilities = ArchiveSessionResponse as any as S.Schema<SubagentCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PlanCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const PlanCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PlanCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PlanCapabilitiesMetaMap>;
 
 /** Capabilities for receiving `plan_update` and `plan_removed` session updates. */
 export interface PlanCapabilities {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: PlanCapabilitiesMetaMap | null | undefined;
 }
-export const PlanCapabilities = ArchiveSessionResponse as any as S.Codec<PlanCapabilities>;
+export const PlanCapabilities = ArchiveSessionResponse as any as S.Schema<PlanCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AuthCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const AuthCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AuthCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AuthCapabilitiesMetaMap>;
 
 /** Authentication capabilities supported by the client. Advertised during initialization to inform the agent which authentication method types the client can handle. This governs opt-in types that require additional client-side support. */
 export interface AuthCapabilities {
@@ -2474,12 +2474,12 @@ export const AuthCapabilities = /*@__PURE__*/ S.suspend(() =>
     terminal: S.optional(S.Boolean),
     _meta: S.optional(S.NullOr(AuthCapabilitiesMetaMap)),
   }),
-).annotate({ identifier: "AuthCapabilities" }) as any as S.Codec<AuthCapabilities>;
+).annotate({ identifier: "AuthCapabilities" }) as any as S.Schema<AuthCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ElicitationFormCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const ElicitationFormCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ElicitationFormCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ElicitationFormCapabilitiesMetaMap>;
 
 /** Form-based elicitation capabilities. Supplying `{}` means the client supports form-based elicitation. */
 export interface ElicitationFormCapabilities {
@@ -2487,12 +2487,12 @@ export interface ElicitationFormCapabilities {
   _meta?: ElicitationFormCapabilitiesMetaMap | null | undefined;
 }
 export const ElicitationFormCapabilities =
-  ArchiveSessionResponse as any as S.Codec<ElicitationFormCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<ElicitationFormCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ElicitationUrlCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const ElicitationUrlCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ElicitationUrlCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ElicitationUrlCapabilitiesMetaMap>;
 
 /** URL-based elicitation capabilities. Supplying `{}` means the client supports URL-based elicitation. */
 export interface ElicitationUrlCapabilities {
@@ -2500,12 +2500,12 @@ export interface ElicitationUrlCapabilities {
   _meta?: ElicitationUrlCapabilitiesMetaMap | null | undefined;
 }
 export const ElicitationUrlCapabilities =
-  ArchiveSessionResponse as any as S.Codec<ElicitationUrlCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<ElicitationUrlCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` are equivalent and mean no metadata. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ElicitationCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const ElicitationCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ElicitationCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ElicitationCapabilitiesMetaMap>;
 
 /** Elicitation capabilities supported by the client. */
 export interface ElicitationCapabilities {
@@ -2522,12 +2522,12 @@ export const ElicitationCapabilities = /*@__PURE__*/ S.suspend(() =>
     url: S.optional(S.NullOr(ElicitationUrlCapabilities)),
     _meta: S.optional(S.NullOr(ElicitationCapabilitiesMetaMap)),
   }),
-).annotate({ identifier: "ElicitationCapabilities" }) as any as S.Codec<ElicitationCapabilities>;
+).annotate({ identifier: "ElicitationCapabilities" }) as any as S.Schema<ElicitationCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ClientCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const ClientCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ClientCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ClientCapabilitiesMetaMap>;
 
 /** Capabilities supported by the client. Advertised during initialization to inform the agent about available features and methods. See protocol docs: [Client Capabilities](https://agentclientprotocol.com/protocol/v1/draft/initialization#client-capabilities) */
 export interface ClientCapabilities {
@@ -2559,12 +2559,12 @@ export const ClientCapabilities = /*@__PURE__*/ S.suspend(() =>
     elicitation: S.optional(S.NullOr(ElicitationCapabilities)),
     _meta: S.optional(S.NullOr(ClientCapabilitiesMetaMap)),
   }),
-).annotate({ identifier: "ClientCapabilities" }) as any as S.Codec<ClientCapabilities>;
+).annotate({ identifier: "ClientCapabilities" }) as any as S.Schema<ClientCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ImplementationMetaMap = { [key: string]: unknown | undefined };
 export const ImplementationMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ImplementationMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ImplementationMetaMap>;
 
 /** Metadata about the implementation of the client or agent. Describes the name and version of an ACP implementation, with an optional title for UI representation. */
 export interface Implementation {
@@ -2584,12 +2584,12 @@ export const Implementation = /*@__PURE__*/ S.suspend(() =>
     version: S.String,
     _meta: S.optional(S.NullOr(ImplementationMetaMap)),
   }),
-).annotate({ identifier: "Implementation" }) as any as S.Codec<Implementation>;
+).annotate({ identifier: "Implementation" }) as any as S.Schema<Implementation>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type InitializeRequestMetaMap = { [key: string]: unknown | undefined };
 export const InitializeRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<InitializeRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<InitializeRequestMetaMap>;
 
 /** Request parameters for the initialize method. Sent by the client to establish connection and negotiate capabilities. See protocol docs: [Initialization](https://agentclientprotocol.com/protocol/v1/draft/initialization) */
 export interface InitializeRequest {
@@ -2609,12 +2609,12 @@ export const InitializeRequest = /*@__PURE__*/ S.suspend(() =>
     clientInfo: S.optional(S.NullOr(Implementation)),
     _meta: S.optional(S.NullOr(InitializeRequestMetaMap)),
   }),
-).annotate({ identifier: "InitializeRequest" }) as any as S.Codec<InitializeRequest>;
+).annotate({ identifier: "InitializeRequest" }) as any as S.Schema<InitializeRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PromptCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const PromptCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PromptCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PromptCapabilitiesMetaMap>;
 
 /** Prompt capabilities supported by the agent in `session/prompt` requests. Baseline agent functionality requires support for `text` and `resource_link` content blocks in prompt requests. Other variants must be explicitly opted in to. Capabilities for different types of content in prompt requests. Indicates which content types beyond the baseline (text and resource links) the agent can process. See protocol docs: [Prompt Capabilities](https://agentclientprotocol.com/protocol/v1/draft/initialization#prompt-capabilities) */
 export interface PromptCapabilities {
@@ -2634,12 +2634,12 @@ export const PromptCapabilities = /*@__PURE__*/ S.suspend(() =>
     embeddedContext: S.optional(S.Boolean),
     _meta: S.optional(S.NullOr(PromptCapabilitiesMetaMap)),
   }),
-).annotate({ identifier: "PromptCapabilities" }) as any as S.Codec<PromptCapabilities>;
+).annotate({ identifier: "PromptCapabilities" }) as any as S.Schema<PromptCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type McpCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const McpCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<McpCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<McpCapabilitiesMetaMap>;
 
 /** MCP capabilities supported by the agent */
 export interface McpCapabilities {
@@ -2659,12 +2659,12 @@ export const McpCapabilities = /*@__PURE__*/ S.suspend(() =>
     acp: S.optional(S.Boolean),
     _meta: S.optional(S.NullOr(McpCapabilitiesMetaMap)),
   }),
-).annotate({ identifier: "McpCapabilities" }) as any as S.Codec<McpCapabilities>;
+).annotate({ identifier: "McpCapabilities" }) as any as S.Schema<McpCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionListCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionListCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionListCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionListCapabilitiesMetaMap>;
 
 /** Capabilities for the `session/list` method. Supplying `{}` means the agent supports listing sessions. */
 export interface SessionListCapabilities {
@@ -2672,12 +2672,12 @@ export interface SessionListCapabilities {
   _meta?: SessionListCapabilitiesMetaMap | null | undefined;
 }
 export const SessionListCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionListCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionListCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionDeleteCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionDeleteCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionDeleteCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionDeleteCapabilitiesMetaMap>;
 
 /** Capabilities for the `session/delete` method. Supplying `{}` means the agent supports deleting sessions from `session/list`. */
 export interface SessionDeleteCapabilities {
@@ -2685,14 +2685,14 @@ export interface SessionDeleteCapabilities {
   _meta?: SessionDeleteCapabilitiesMetaMap | null | undefined;
 }
 export const SessionDeleteCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionDeleteCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionDeleteCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionAdditionalDirectoriesCapabilitiesMetaMap = {
   [key: string]: unknown | undefined;
 };
 export const SessionAdditionalDirectoriesCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionAdditionalDirectoriesCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionAdditionalDirectoriesCapabilitiesMetaMap>;
 
 /** Capabilities for additional session directories support. Supplying `{}` means the agent supports the `additionalDirectories` field on supported session lifecycle requests. Agents that also support `session/list` may return `SessionInfo.additionalDirectories` to report the complete ordered additional-root list associated with a listed session. */
 export interface SessionAdditionalDirectoriesCapabilities {
@@ -2700,12 +2700,12 @@ export interface SessionAdditionalDirectoriesCapabilities {
   _meta?: SessionAdditionalDirectoriesCapabilitiesMetaMap | null | undefined;
 }
 export const SessionAdditionalDirectoriesCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionAdditionalDirectoriesCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionAdditionalDirectoriesCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionSystemPromptOverrideCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionSystemPromptOverrideCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionSystemPromptOverrideCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionSystemPromptOverrideCapabilitiesMetaMap>;
 
 /** Capabilities for the `override` system prompt mode. Supplying `{}` means the agent supports replacing its built-in default instructions with the client-provided system prompt. */
 export interface SessionSystemPromptOverrideCapabilities {
@@ -2713,12 +2713,12 @@ export interface SessionSystemPromptOverrideCapabilities {
   _meta?: SessionSystemPromptOverrideCapabilitiesMetaMap | null | undefined;
 }
 export const SessionSystemPromptOverrideCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionSystemPromptOverrideCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionSystemPromptOverrideCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionSystemPromptModeCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionSystemPromptModeCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionSystemPromptModeCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionSystemPromptModeCapabilitiesMetaMap>;
 
 /** System prompt delivery modes the agent supports in addition to `append`. `append` has no entry because every agent advertising `sessionCapabilities.systemPrompt` supports it. */
 export interface SessionSystemPromptModeCapabilities {
@@ -2734,12 +2734,12 @@ export const SessionSystemPromptModeCapabilities = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SessionSystemPromptModeCapabilities",
-}) as any as S.Codec<SessionSystemPromptModeCapabilities>;
+}) as any as S.Schema<SessionSystemPromptModeCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionSystemPromptCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionSystemPromptCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionSystemPromptCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionSystemPromptCapabilitiesMetaMap>;
 
 /** Capabilities for client-provided system prompts. Supplying `{}` means the agent supports `systemPrompt` on session lifecycle requests in `append` mode. */
 export interface SessionSystemPromptCapabilities {
@@ -2755,12 +2755,12 @@ export const SessionSystemPromptCapabilities = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SessionSystemPromptCapabilities",
-}) as any as S.Codec<SessionSystemPromptCapabilities>;
+}) as any as S.Schema<SessionSystemPromptCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionForkCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionForkCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionForkCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionForkCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Capabilities for the `session/fork` method. Supplying `{}` means the agent supports forking sessions. */
 export interface SessionForkCapabilities {
@@ -2768,12 +2768,12 @@ export interface SessionForkCapabilities {
   _meta?: SessionForkCapabilitiesMetaMap | null | undefined;
 }
 export const SessionForkCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionForkCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionForkCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionArchiveCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionArchiveCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionArchiveCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionArchiveCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Capabilities for `session/archive` and `session/unarchive`. Supplying `{}` means the agent supports both methods, the `archived` filter on `session/list`, and `SessionInfo.archived`. */
 export interface SessionArchiveCapabilities {
@@ -2781,12 +2781,12 @@ export interface SessionArchiveCapabilities {
   _meta?: SessionArchiveCapabilitiesMetaMap | null | undefined;
 }
 export const SessionArchiveCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionArchiveCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionArchiveCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionStatusCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionStatusCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionStatusCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionStatusCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Capabilities for the `session/status` method. Supplying `{}` means the agent supports checking session status. */
 export interface SessionStatusCapabilities {
@@ -2794,12 +2794,12 @@ export interface SessionStatusCapabilities {
   _meta?: SessionStatusCapabilitiesMetaMap | null | undefined;
 }
 export const SessionStatusCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionStatusCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionStatusCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionOptionsCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionOptionsCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionOptionsCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionOptionsCapabilitiesMetaMap>;
 
 /** Capabilities for the `session/options` method. Supplying `{}` means the Agent supports `session/options` and accepts initial config option values on session setup requests. See protocol docs: [Checking support](https://agentclientprotocol.com/protocol/v1/draft/session-config-options#checking-support) */
 export interface SessionOptionsCapabilities {
@@ -2807,12 +2807,12 @@ export interface SessionOptionsCapabilities {
   _meta?: SessionOptionsCapabilitiesMetaMap | null | undefined;
 }
 export const SessionOptionsCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionOptionsCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionOptionsCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionTitleCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionTitleCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionTitleCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionTitleCapabilitiesMetaMap>;
 
 /** Capabilities for the `session/set_title` method. Supplying `{}` means Clients can set session titles. See protocol docs: [Checking support](https://agentclientprotocol.com/protocol/v1/draft/session-titles#checking-support) */
 export interface SessionTitleCapabilities {
@@ -2820,12 +2820,12 @@ export interface SessionTitleCapabilities {
   _meta?: SessionTitleCapabilitiesMetaMap | null | undefined;
 }
 export const SessionTitleCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionTitleCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionTitleCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionResumeCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionResumeCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionResumeCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionResumeCapabilitiesMetaMap>;
 
 /** Capabilities for the `session/resume` method. Supplying `{}` means the agent supports resuming sessions. */
 export interface SessionResumeCapabilities {
@@ -2833,12 +2833,12 @@ export interface SessionResumeCapabilities {
   _meta?: SessionResumeCapabilitiesMetaMap | null | undefined;
 }
 export const SessionResumeCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionResumeCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionResumeCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionCloseCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionCloseCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionCloseCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionCloseCapabilitiesMetaMap>;
 
 /** Capabilities for the `session/close` method. Supplying `{}` means the agent supports closing sessions. */
 export interface SessionCloseCapabilities {
@@ -2846,12 +2846,12 @@ export interface SessionCloseCapabilities {
   _meta?: SessionCloseCapabilitiesMetaMap | null | undefined;
 }
 export const SessionCloseCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionCloseCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionCloseCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionCapabilitiesMetaMap>;
 
 /** Session capabilities supported by the agent. As a baseline, all Agents **MUST** support `session/new`, `session/prompt`, `session/cancel`, and `session/update`. Optionally, they **MAY** support other session methods and notifications by specifying additional capabilities. Note: `session/load` is still handled by the top-level `loadSession` capability. This will be unified in future versions of the protocol. See protocol docs: [Session Capabilities](https://agentclientprotocol.com/protocol/v1/draft/initialization#session-capabilities) */
 export interface SessionCapabilities {
@@ -2895,12 +2895,12 @@ export const SessionCapabilities = /*@__PURE__*/ S.suspend(() =>
     close: S.optional(S.NullOr(SessionCloseCapabilities)),
     _meta: S.optional(S.NullOr(SessionCapabilitiesMetaMap)),
   }),
-).annotate({ identifier: "SessionCapabilities" }) as any as S.Codec<SessionCapabilities>;
+).annotate({ identifier: "SessionCapabilities" }) as any as S.Schema<SessionCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AuthStatusCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const AuthStatusCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AuthStatusCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AuthStatusCapabilitiesMetaMap>;
 
 /** Authentication status capabilities supported by the Agent. Supplying `{}` means the Agent supports the `auth/status` method and can send `auth/status_update` notifications. See protocol docs: [Authentication status](https://agentclientprotocol.com/protocol/v1/draft/authentication#authentication-status) */
 export interface AuthStatusCapabilities {
@@ -2908,24 +2908,24 @@ export interface AuthStatusCapabilities {
   _meta?: AuthStatusCapabilitiesMetaMap | null | undefined;
 }
 export const AuthStatusCapabilities =
-  ArchiveSessionResponse as any as S.Codec<AuthStatusCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<AuthStatusCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type LogoutCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const LogoutCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<LogoutCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<LogoutCapabilitiesMetaMap>;
 
 /** Logout capabilities supported by the agent. Supplying `{}` means the agent supports the logout method. */
 export interface LogoutCapabilities {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: LogoutCapabilitiesMetaMap | null | undefined;
 }
-export const LogoutCapabilities = ArchiveSessionResponse as any as S.Codec<LogoutCapabilities>;
+export const LogoutCapabilities = ArchiveSessionResponse as any as S.Schema<LogoutCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AgentAuthCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const AgentAuthCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AgentAuthCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AgentAuthCapabilitiesMetaMap>;
 
 /** Authentication-related capabilities supported by the agent. */
 export interface AgentAuthCapabilities {
@@ -2942,12 +2942,12 @@ export const AgentAuthCapabilities = /*@__PURE__*/ S.suspend(() =>
     logout: S.optional(S.NullOr(LogoutCapabilities)),
     _meta: S.optional(S.NullOr(AgentAuthCapabilitiesMetaMap)),
   }),
-).annotate({ identifier: "AgentAuthCapabilities" }) as any as S.Codec<AgentAuthCapabilities>;
+).annotate({ identifier: "AgentAuthCapabilities" }) as any as S.Schema<AgentAuthCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ProvidersCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const ProvidersCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ProvidersCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ProvidersCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Provider configuration capabilities supported by the agent. Supplying `{}` means the agent supports provider configuration methods. */
 export interface ProvidersCapabilities {
@@ -2955,24 +2955,24 @@ export interface ProvidersCapabilities {
   _meta?: ProvidersCapabilitiesMetaMap | null | undefined;
 }
 export const ProvidersCapabilities =
-  ArchiveSessionResponse as any as S.Codec<ProvidersCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<ProvidersCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type QuotaCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const QuotaCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<QuotaCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<QuotaCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Quota capabilities supported by the Agent. Supplying `{}` means the Agent supports the `quota/status` method and can send `quota/status_update` notifications. */
 export interface QuotaCapabilities {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: QuotaCapabilitiesMetaMap | null | undefined;
 }
-export const QuotaCapabilities = ArchiveSessionResponse as any as S.Codec<QuotaCapabilities>;
+export const QuotaCapabilities = ArchiveSessionResponse as any as S.Schema<QuotaCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AgentCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const AgentCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AgentCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AgentCapabilitiesMetaMap>;
 
 /** Capabilities supported by the agent. Advertised during initialization to inform the client about available features and content types. See protocol docs: [Agent Capabilities](https://agentclientprotocol.com/protocol/v1/draft/initialization#agent-capabilities) */
 export interface AgentCapabilities {
@@ -3004,7 +3004,7 @@ export const AgentCapabilities = /*@__PURE__*/ S.suspend(() =>
     quota: S.optional(S.NullOr(QuotaCapabilities)),
     _meta: S.optional(S.NullOr(AgentCapabilitiesMetaMap)),
   }),
-).annotate({ identifier: "AgentCapabilities" }) as any as S.Codec<AgentCapabilities>;
+).annotate({ identifier: "AgentCapabilities" }) as any as S.Schema<AgentCapabilities>;
 
 export type AuthMethodTerminalType = "terminal";
 export const AuthMethodTerminalType = /*@__PURE__*/ S.Literal("terminal");
@@ -3012,19 +3012,19 @@ export const AuthMethodTerminalType = /*@__PURE__*/ S.Literal("terminal");
 /** Additional arguments to append to the configured agent invocation for terminal auth. */
 export type AuthMethodTerminalArgsList = Array<string>;
 export const AuthMethodTerminalArgsList =
-  StringPropertySchemaEnumList as any as S.Codec<AuthMethodTerminalArgsList>;
+  StringPropertySchemaEnumList as any as S.Schema<AuthMethodTerminalArgsList>;
 
 /** Additional environment variables to set on the configured agent invocation for terminal auth. These values override same-named variables in the base launch configuration. */
 export type AuthMethodTerminalEnvMap = { [key: string]: string | undefined };
 export const AuthMethodTerminalEnvMap = /*@__PURE__*/ S.Record(
   S.String,
   S.String,
-) as any as S.Codec<AuthMethodTerminalEnvMap>;
+) as any as S.Schema<AuthMethodTerminalEnvMap>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AuthMethodTerminalMetaMap = { [key: string]: unknown | undefined };
 export const AuthMethodTerminalMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AuthMethodTerminalMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AuthMethodTerminalMetaMap>;
 
 export interface AuthMethodTerminal {
   type: AuthMethodTerminalType;
@@ -3051,12 +3051,12 @@ export const AuthMethodTerminal = /*@__PURE__*/ S.suspend(() =>
     env: S.optional(AuthMethodTerminalEnvMap),
     _meta: S.optional(S.NullOr(AuthMethodTerminalMetaMap)),
   }),
-).annotate({ identifier: "AuthMethodTerminal" }) as any as S.Codec<AuthMethodTerminal>;
+).annotate({ identifier: "AuthMethodTerminal" }) as any as S.Schema<AuthMethodTerminal>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AuthMethodAgentMetaMap = { [key: string]: unknown | undefined };
 export const AuthMethodAgentMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AuthMethodAgentMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AuthMethodAgentMetaMap>;
 
 /** Agent handles authentication itself through `authenticate`. This is the default authentication method type. */
 export interface AuthMethodAgent {
@@ -3069,25 +3069,25 @@ export interface AuthMethodAgent {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: AuthMethodAgentMetaMap | null | undefined;
 }
-export const AuthMethodAgent = SessionMode as any as S.Codec<AuthMethodAgent>;
+export const AuthMethodAgent = SessionMode as any as S.Schema<AuthMethodAgent>;
 
 /** Describes an available authentication method. The `type` field acts as the discriminator in the serialized JSON form. When no `type` is present, the method is treated as `agent`. */
 export type AuthMethod = AuthMethodTerminal | AuthMethodAgent;
 export const AuthMethod = /*@__PURE__*/ S.Union([
   AuthMethodTerminal,
   AuthMethodAgent,
-]) as any as S.Codec<AuthMethod>;
+]) as any as S.Schema<AuthMethod>;
 
 /** Authentication methods supported by the agent. */
 export type InitializeResponseAuthMethodsList = Array<AuthMethod>;
 export const InitializeResponseAuthMethodsList = /*@__PURE__*/ S.Array(
   AuthMethod,
-) as any as S.Codec<InitializeResponseAuthMethodsList>;
+) as any as S.Schema<InitializeResponseAuthMethodsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type InitializeResponseMetaMap = { [key: string]: unknown | undefined };
 export const InitializeResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<InitializeResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<InitializeResponseMetaMap>;
 
 /** Response to the `initialize` method. Contains the negotiated protocol version and agent capabilities. See protocol docs: [Initialization](https://agentclientprotocol.com/protocol/v1/draft/initialization) */
 export interface InitializeResponse {
@@ -3110,12 +3110,12 @@ export const InitializeResponse = /*@__PURE__*/ S.suspend(() =>
     agentInfo: S.optional(S.NullOr(Implementation)),
     _meta: S.optional(S.NullOr(InitializeResponseMetaMap)),
   }),
-).annotate({ identifier: "InitializeResponse" }) as any as S.Codec<InitializeResponse>;
+).annotate({ identifier: "InitializeResponse" }) as any as S.Schema<InitializeResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type KillTerminalRequestMetaMap = { [key: string]: unknown | undefined };
 export const KillTerminalRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<KillTerminalRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<KillTerminalRequestMetaMap>;
 
 /** Request to kill a terminal without releasing it. */
 export interface KillTerminalRequest {
@@ -3126,31 +3126,31 @@ export interface KillTerminalRequest {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: KillTerminalRequestMetaMap | null | undefined;
 }
-export const KillTerminalRequest = TerminalOutputRequest as any as S.Codec<KillTerminalRequest>;
+export const KillTerminalRequest = TerminalOutputRequest as any as S.Schema<KillTerminalRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type KillTerminalResponseMetaMap = { [key: string]: unknown | undefined };
 export const KillTerminalResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<KillTerminalResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<KillTerminalResponseMetaMap>;
 
 /** Response to `terminal/kill` method */
 export interface KillTerminalResponse {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: KillTerminalResponseMetaMap | null | undefined;
 }
-export const KillTerminalResponse = ArchiveSessionResponse as any as S.Codec<KillTerminalResponse>;
+export const KillTerminalResponse = ArchiveSessionResponse as any as S.Schema<KillTerminalResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ListProvidersRequestMetaMap = { [key: string]: unknown | undefined };
 export const ListProvidersRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ListProvidersRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ListProvidersRequestMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for `providers/list`. */
 export interface ListProvidersRequest {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: ListProvidersRequestMetaMap | null | undefined;
 }
-export const ListProvidersRequest = ArchiveSessionResponse as any as S.Codec<ListProvidersRequest>;
+export const ListProvidersRequest = ArchiveSessionResponse as any as S.Schema<ListProvidersRequest>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Well-known API protocol identifiers for LLM providers. Agents and clients MUST handle unknown protocol identifiers gracefully. Protocol names beginning with `_` are free for custom use, like other ACP extension methods. Protocol names that do not begin with `_` are reserved for the ACP spec. */
 export type LlmProtocol = "anthropic" | "openai" | "azure" | "vertex" | "bedrock" | (string & {});
@@ -3159,12 +3159,12 @@ export const LlmProtocol = S.String;
 /** Supported protocol types for this provider. */
 export type ProviderInfoSupportedList = Array<LlmProtocol>;
 export const ProviderInfoSupportedList =
-  AnnotationsAudienceList as any as S.Codec<ProviderInfoSupportedList>;
+  AnnotationsAudienceList as any as S.Schema<ProviderInfoSupportedList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ProviderCurrentConfigMetaMap = { [key: string]: unknown | undefined };
 export const ProviderCurrentConfigMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ProviderCurrentConfigMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ProviderCurrentConfigMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Current effective non-secret routing configuration for a provider. */
 export interface ProviderCurrentConfig {
@@ -3181,12 +3181,12 @@ export const ProviderCurrentConfig = /*@__PURE__*/ S.suspend(() =>
     baseUrl: S.String,
     _meta: S.optional(S.NullOr(ProviderCurrentConfigMetaMap)),
   }),
-).annotate({ identifier: "ProviderCurrentConfig" }) as any as S.Codec<ProviderCurrentConfig>;
+).annotate({ identifier: "ProviderCurrentConfig" }) as any as S.Schema<ProviderCurrentConfig>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ProviderInfoMetaMap = { [key: string]: unknown | undefined };
 export const ProviderInfoMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ProviderInfoMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ProviderInfoMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Information about a configurable LLM provider. */
 export interface ProviderInfo {
@@ -3209,18 +3209,18 @@ export const ProviderInfo = /*@__PURE__*/ S.suspend(() =>
     current: S.optional(S.NullOr(ProviderCurrentConfig)),
     _meta: S.optional(S.NullOr(ProviderInfoMetaMap)),
   }),
-).annotate({ identifier: "ProviderInfo" }) as any as S.Codec<ProviderInfo>;
+).annotate({ identifier: "ProviderInfo" }) as any as S.Schema<ProviderInfo>;
 
 /** Configurable providers with current routing info suitable for UI display. */
 export type ListProvidersResponseProvidersList = Array<ProviderInfo>;
 export const ListProvidersResponseProvidersList = /*@__PURE__*/ S.Array(
   ProviderInfo,
-) as any as S.Codec<ListProvidersResponseProvidersList>;
+) as any as S.Schema<ListProvidersResponseProvidersList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ListProvidersResponseMetaMap = { [key: string]: unknown | undefined };
 export const ListProvidersResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ListProvidersResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ListProvidersResponseMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Response to `providers/list`. */
 export interface ListProvidersResponse {
@@ -3234,7 +3234,7 @@ export const ListProvidersResponse = /*@__PURE__*/ S.suspend(() =>
     providers: ListProvidersResponseProvidersList,
     _meta: S.optional(S.NullOr(ListProvidersResponseMetaMap)),
   }),
-).annotate({ identifier: "ListProvidersResponse" }) as any as S.Codec<ListProvidersResponse>;
+).annotate({ identifier: "ListProvidersResponse" }) as any as S.Schema<ListProvidersResponse>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Which sessions `session/list` returns based on their archive state. Unknown values are preserved so they can be stored, proxied, or forwarded. An Agent MUST return `-32602` for a value it does not support rather than treating it as `exclude`. */
 export type SessionArchiveFilter = "exclude" | "include" | "only" | (string & {});
@@ -3243,7 +3243,7 @@ export const SessionArchiveFilter = S.String;
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ListSessionsRequestMetaMap = { [key: string]: unknown | undefined };
 export const ListSessionsRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ListSessionsRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ListSessionsRequestMetaMap>;
 
 /** Request parameters for listing existing sessions. Only available if the Agent supports the `sessionCapabilities.list` capability. */
 export interface ListSessionsRequest {
@@ -3263,17 +3263,17 @@ export const ListSessionsRequest = /*@__PURE__*/ S.suspend(() =>
     archived: S.optional(S.NullOr(SessionArchiveFilter)),
     _meta: S.optional(S.NullOr(ListSessionsRequestMetaMap)),
   }),
-).annotate({ identifier: "ListSessionsRequest" }) as any as S.Codec<ListSessionsRequest>;
+).annotate({ identifier: "ListSessionsRequest" }) as any as S.Schema<ListSessionsRequest>;
 
 /** Additional workspace roots reported for this session. Each path MUST be absolute. When present, this is the complete ordered additional-root list reported by the Agent. Omitted and empty values are equivalent: the response reports no additional roots. */
 export type SessionInfoAdditionalDirectoriesList = Array<string>;
 export const SessionInfoAdditionalDirectoriesList =
-  StringPropertySchemaEnumList as any as S.Codec<SessionInfoAdditionalDirectoriesList>;
+  StringPropertySchemaEnumList as any as S.Schema<SessionInfoAdditionalDirectoriesList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionInfoMetaMap = { [key: string]: unknown | undefined };
 export const SessionInfoMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionInfoMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionInfoMetaMap>;
 
 /** Information about a session returned by session/list */
 export interface SessionInfo {
@@ -3302,18 +3302,18 @@ export const SessionInfo = /*@__PURE__*/ S.suspend(() =>
     archived: S.optional(S.NullOr(S.Boolean)),
     _meta: S.optional(S.NullOr(SessionInfoMetaMap)),
   }),
-).annotate({ identifier: "SessionInfo" }) as any as S.Codec<SessionInfo>;
+).annotate({ identifier: "SessionInfo" }) as any as S.Schema<SessionInfo>;
 
 /** Array of session information objects */
 export type ListSessionsResponseSessionsList = Array<SessionInfo>;
 export const ListSessionsResponseSessionsList = /*@__PURE__*/ S.Array(
   SessionInfo,
-) as any as S.Codec<ListSessionsResponseSessionsList>;
+) as any as S.Schema<ListSessionsResponseSessionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ListSessionsResponseMetaMap = { [key: string]: unknown | undefined };
 export const ListSessionsResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ListSessionsResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ListSessionsResponseMetaMap>;
 
 /** Response from listing sessions. */
 export interface ListSessionsResponse {
@@ -3330,27 +3330,27 @@ export const ListSessionsResponse = /*@__PURE__*/ S.suspend(() =>
     nextCursor: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(ListSessionsResponseMetaMap)),
   }),
-).annotate({ identifier: "ListSessionsResponse" }) as any as S.Codec<ListSessionsResponse>;
+).annotate({ identifier: "ListSessionsResponse" }) as any as S.Schema<ListSessionsResponse>;
 
 /** List of MCP servers to connect to for this session. */
 export type LoadSessionRequestMcpServersList = Array<McpServer>;
 export const LoadSessionRequestMcpServersList =
-  ForkSessionRequestMcpServersList as any as S.Codec<LoadSessionRequestMcpServersList>;
+  ForkSessionRequestMcpServersList as any as S.Schema<LoadSessionRequestMcpServersList>;
 
 /** Additional workspace roots to activate for this session. Each path MUST be absolute. When omitted or empty, no additional roots are activated. When non-empty, this is the complete resulting additional-root list for the loaded session. It MAY differ from any previously used or reported list as long as the request `cwd` matches the session's `cwd`. */
 export type LoadSessionRequestAdditionalDirectoriesList = Array<string>;
 export const LoadSessionRequestAdditionalDirectoriesList =
-  StringPropertySchemaEnumList as any as S.Codec<LoadSessionRequestAdditionalDirectoriesList>;
+  StringPropertySchemaEnumList as any as S.Schema<LoadSessionRequestAdditionalDirectoriesList>;
 
 /** Initial values for the loaded session's configuration options. Clients MUST NOT send `configOptions` unless the Agent advertises `sessionCapabilities.options`. When they include the field, they MUST send an array. Omit it or send `[]` to use the session's restored values. The Agent applies the entries in order, as if the Client had called `session/set_config_option` once per entry after setup. The Agent MUST reject the request with `-32602` (Invalid params) if an entry does not match the schema or two entries have the same `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does not match the option, or the option does not accept the value at that point. The Agent MUST return the values the session actually has in `configOptions` in the response. It SHOULD NOT send `config_option_update` notifications for these entries. */
 export type LoadSessionRequestConfigOptionsList = Array<InitialSessionConfigOption>;
 export const LoadSessionRequestConfigOptionsList =
-  ForkSessionRequestConfigOptionsList as any as S.Codec<LoadSessionRequestConfigOptionsList>;
+  ForkSessionRequestConfigOptionsList as any as S.Schema<LoadSessionRequestConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type LoadSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export const LoadSessionRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<LoadSessionRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<LoadSessionRequestMetaMap>;
 
 /** Request parameters for loading an existing session. Only available if the Agent supports the `loadSession` capability. See protocol docs: [Loading Sessions](https://agentclientprotocol.com/protocol/v1/draft/session-setup#loading-sessions) */
 export interface LoadSessionRequest {
@@ -3379,17 +3379,17 @@ export const LoadSessionRequest = /*@__PURE__*/ S.suspend(() =>
     configOptions: S.optional(LoadSessionRequestConfigOptionsList),
     _meta: S.optional(S.NullOr(LoadSessionRequestMetaMap)),
   }),
-).annotate({ identifier: "LoadSessionRequest" }) as any as S.Codec<LoadSessionRequest>;
+).annotate({ identifier: "LoadSessionRequest" }) as any as S.Schema<LoadSessionRequest>;
 
 /** Initial session configuration options if supported by the Agent. */
 export type LoadSessionResponseConfigOptionsList = Array<SessionConfigOption>;
 export const LoadSessionResponseConfigOptionsList =
-  ForkSessionResponseConfigOptionsList as any as S.Codec<LoadSessionResponseConfigOptionsList>;
+  ForkSessionResponseConfigOptionsList as any as S.Schema<LoadSessionResponseConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type LoadSessionResponseMetaMap = { [key: string]: unknown | undefined };
 export const LoadSessionResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<LoadSessionResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<LoadSessionResponseMetaMap>;
 
 /** Response from loading an existing session. */
 export interface LoadSessionResponse {
@@ -3400,51 +3400,51 @@ export interface LoadSessionResponse {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: LoadSessionResponseMetaMap | null | undefined;
 }
-export const LoadSessionResponse = SessionOptionsResponse as any as S.Codec<LoadSessionResponse>;
+export const LoadSessionResponse = SessionOptionsResponse as any as S.Schema<LoadSessionResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type LogoutRequestMetaMap = { [key: string]: unknown | undefined };
 export const LogoutRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<LogoutRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<LogoutRequestMetaMap>;
 
 /** Request parameters for the logout method. Terminates the current authenticated session. */
 export interface LogoutRequest {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: LogoutRequestMetaMap | null | undefined;
 }
-export const LogoutRequest = ArchiveSessionResponse as any as S.Codec<LogoutRequest>;
+export const LogoutRequest = ArchiveSessionResponse as any as S.Schema<LogoutRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type LogoutResponseMetaMap = { [key: string]: unknown | undefined };
 export const LogoutResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<LogoutResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<LogoutResponseMetaMap>;
 
 /** Response to the `logout` method. */
 export interface LogoutResponse {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: LogoutResponseMetaMap | null | undefined;
 }
-export const LogoutResponse = ArchiveSessionResponse as any as S.Codec<LogoutResponse>;
+export const LogoutResponse = ArchiveSessionResponse as any as S.Schema<LogoutResponse>;
 
 /** Additional workspace roots for this session. Each path MUST be absolute. These expand the session's filesystem scope without changing `cwd`, which remains the base for relative paths. When omitted or empty, no additional roots are activated for the new session. */
 export type NewSessionRequestAdditionalDirectoriesList = Array<string>;
 export const NewSessionRequestAdditionalDirectoriesList =
-  StringPropertySchemaEnumList as any as S.Codec<NewSessionRequestAdditionalDirectoriesList>;
+  StringPropertySchemaEnumList as any as S.Schema<NewSessionRequestAdditionalDirectoriesList>;
 
 /** List of MCP (Model Context Protocol) servers the agent should connect to. */
 export type NewSessionRequestMcpServersList = Array<McpServer>;
 export const NewSessionRequestMcpServersList =
-  ForkSessionRequestMcpServersList as any as S.Codec<NewSessionRequestMcpServersList>;
+  ForkSessionRequestMcpServersList as any as S.Schema<NewSessionRequestMcpServersList>;
 
 /** Initial values for the new session's configuration options. Clients MUST NOT send `configOptions` unless the Agent advertises `sessionCapabilities.options`. When they include the field, they MUST send an array. Omit it or send `[]` to use the Agent's defaults for the new session. The Agent applies the entries in order, as if the Client had called `session/set_config_option` once per entry after setup. The Agent MUST reject the request with `-32602` (Invalid params) if an entry does not match the schema or two entries have the same `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does not match the option, or the option does not accept the value at that point. The Agent MUST return the values the session actually has in `configOptions` in the response. It SHOULD NOT send `config_option_update` notifications for these entries. It SHOULD NOT send other `session/update` notifications caused by these entries before it responds. */
 export type NewSessionRequestConfigOptionsList = Array<InitialSessionConfigOption>;
 export const NewSessionRequestConfigOptionsList =
-  ForkSessionRequestConfigOptionsList as any as S.Codec<NewSessionRequestConfigOptionsList>;
+  ForkSessionRequestConfigOptionsList as any as S.Schema<NewSessionRequestConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type NewSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export const NewSessionRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<NewSessionRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<NewSessionRequestMetaMap>;
 
 /** Request parameters for creating a new session. See protocol docs: [Creating a Session](https://agentclientprotocol.com/protocol/v1/draft/session-setup#creating-a-session) */
 export interface NewSessionRequest {
@@ -3470,17 +3470,17 @@ export const NewSessionRequest = /*@__PURE__*/ S.suspend(() =>
     configOptions: S.optional(NewSessionRequestConfigOptionsList),
     _meta: S.optional(S.NullOr(NewSessionRequestMetaMap)),
   }),
-).annotate({ identifier: "NewSessionRequest" }) as any as S.Codec<NewSessionRequest>;
+).annotate({ identifier: "NewSessionRequest" }) as any as S.Schema<NewSessionRequest>;
 
 /** Initial session configuration options if supported by the Agent. */
 export type NewSessionResponseConfigOptionsList = Array<SessionConfigOption>;
 export const NewSessionResponseConfigOptionsList =
-  ForkSessionResponseConfigOptionsList as any as S.Codec<NewSessionResponseConfigOptionsList>;
+  ForkSessionResponseConfigOptionsList as any as S.Schema<NewSessionResponseConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type NewSessionResponseMetaMap = { [key: string]: unknown | undefined };
 export const NewSessionResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<NewSessionResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<NewSessionResponseMetaMap>;
 
 /** Response from creating a new session. See protocol docs: [Creating a Session](https://agentclientprotocol.com/protocol/v1/draft/session-setup#creating-a-session) */
 export interface NewSessionResponse {
@@ -3493,17 +3493,17 @@ export interface NewSessionResponse {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: NewSessionResponseMetaMap | null | undefined;
 }
-export const NewSessionResponse = ForkSessionResponse as any as S.Codec<NewSessionResponse>;
+export const NewSessionResponse = ForkSessionResponse as any as S.Schema<NewSessionResponse>;
 
 /** The blocks of content that compose the user's message. As a baseline, the Agent MUST support `text` and `resource_link` content blocks, while other variants are optionally enabled via `PromptCapabilities`. The Client MUST adapt its interface according to `PromptCapabilities`. The client MAY include referenced pieces of context as either `resource` or `resource_link` content blocks. When available, `resource` is preferred as it avoids extra round-trips and allows the message to include pieces of context from sources the agent may not have access to. */
 export type PromptRequestPromptList = Array<ContentBlock>;
 export const PromptRequestPromptList =
-  SystemPromptContentList as any as S.Codec<PromptRequestPromptList>;
+  SystemPromptContentList as any as S.Schema<PromptRequestPromptList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PromptRequestMetaMap = { [key: string]: unknown | undefined };
 export const PromptRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PromptRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PromptRequestMetaMap>;
 
 /** Request parameters for sending a user prompt to the agent. Contains the user's message and any additional context. See protocol docs: [User Message](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#1-user-message) */
 export interface PromptRequest {
@@ -3520,7 +3520,7 @@ export const PromptRequest = /*@__PURE__*/ S.suspend(() =>
     prompt: PromptRequestPromptList,
     _meta: S.optional(S.NullOr(PromptRequestMetaMap)),
   }),
-).annotate({ identifier: "PromptRequest" }) as any as S.Codec<PromptRequest>;
+).annotate({ identifier: "PromptRequest" }) as any as S.Schema<PromptRequest>;
 
 /** Reasons why an agent stops processing a prompt turn. See protocol docs: [Stop Reasons](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#stop-reasons) */
 export type StopReason = "end_turn" | "max_tokens" | "max_turn_requests" | "refusal" | "cancelled";
@@ -3529,7 +3529,7 @@ export const StopReason = S.String;
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PromptResponseMetaMap = { [key: string]: unknown | undefined };
 export const PromptResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PromptResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PromptResponseMetaMap>;
 
 /** Response from processing a user prompt. See protocol docs: [Check for Completion](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#4-check-for-completion) */
 export interface PromptResponse {
@@ -3543,12 +3543,12 @@ export const PromptResponse = /*@__PURE__*/ S.suspend(() =>
     stopReason: StopReason,
     _meta: S.optional(S.NullOr(PromptResponseMetaMap)),
   }),
-).annotate({ identifier: "PromptResponse" }) as any as S.Codec<PromptResponse>;
+).annotate({ identifier: "PromptResponse" }) as any as S.Schema<PromptResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ReadTextFileRequestMetaMap = { [key: string]: unknown | undefined };
 export const ReadTextFileRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ReadTextFileRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ReadTextFileRequestMetaMap>;
 
 /** Request to read content from a text file. Only available if the client supports the `fs.readTextFile` capability. */
 export interface ReadTextFileRequest {
@@ -3571,12 +3571,12 @@ export const ReadTextFileRequest = /*@__PURE__*/ S.suspend(() =>
     limit: S.optional(S.NullOr(S.Number)),
     _meta: S.optional(S.NullOr(ReadTextFileRequestMetaMap)),
   }),
-).annotate({ identifier: "ReadTextFileRequest" }) as any as S.Codec<ReadTextFileRequest>;
+).annotate({ identifier: "ReadTextFileRequest" }) as any as S.Schema<ReadTextFileRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ReadTextFileResponseMetaMap = { [key: string]: unknown | undefined };
 export const ReadTextFileResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ReadTextFileResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ReadTextFileResponseMetaMap>;
 
 /** Response containing the contents of a text file. */
 export interface ReadTextFileResponse {
@@ -3590,12 +3590,12 @@ export const ReadTextFileResponse = /*@__PURE__*/ S.suspend(() =>
     content: S.String,
     _meta: S.optional(S.NullOr(ReadTextFileResponseMetaMap)),
   }),
-).annotate({ identifier: "ReadTextFileResponse" }) as any as S.Codec<ReadTextFileResponse>;
+).annotate({ identifier: "ReadTextFileResponse" }) as any as S.Schema<ReadTextFileResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ReleaseTerminalRequestMetaMap = { [key: string]: unknown | undefined };
 export const ReleaseTerminalRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ReleaseTerminalRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ReleaseTerminalRequestMetaMap>;
 
 /** Request to release a terminal and free its resources. */
 export interface ReleaseTerminalRequest {
@@ -3607,12 +3607,12 @@ export interface ReleaseTerminalRequest {
   _meta?: ReleaseTerminalRequestMetaMap | null | undefined;
 }
 export const ReleaseTerminalRequest =
-  TerminalOutputRequest as any as S.Codec<ReleaseTerminalRequest>;
+  TerminalOutputRequest as any as S.Schema<ReleaseTerminalRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ReleaseTerminalResponseMetaMap = { [key: string]: unknown | undefined };
 export const ReleaseTerminalResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ReleaseTerminalResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ReleaseTerminalResponseMetaMap>;
 
 /** Response to terminal/release method */
 export interface ReleaseTerminalResponse {
@@ -3620,7 +3620,7 @@ export interface ReleaseTerminalResponse {
   _meta?: ReleaseTerminalResponseMetaMap | null | undefined;
 }
 export const ReleaseTerminalResponse =
-  ArchiveSessionResponse as any as S.Codec<ReleaseTerminalResponse>;
+  ArchiveSessionResponse as any as S.Schema<ReleaseTerminalResponse>;
 
 /** Categories of tools that can be invoked. Tool kinds help clients choose appropriate icons and optimize how they display tool execution progress. See protocol docs: [Creating](https://agentclientprotocol.com/protocol/v1/draft/tool-calls#creating) */
 export type ToolKind =
@@ -3645,7 +3645,7 @@ export const ContentType = /*@__PURE__*/ S.Literal("content");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ContentMetaMap = { [key: string]: unknown | undefined };
-export const ContentMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<ContentMetaMap>;
+export const ContentMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<ContentMetaMap>;
 
 export interface Content {
   type: ContentType;
@@ -3660,14 +3660,14 @@ export const Content = /*@__PURE__*/ S.suspend(() =>
     content: ContentBlock,
     _meta: S.optional(S.NullOr(ContentMetaMap)),
   }),
-).annotate({ identifier: "Content" }) as any as S.Codec<Content>;
+).annotate({ identifier: "Content" }) as any as S.Schema<Content>;
 
 export type DiffType = "diff";
 export const DiffType = /*@__PURE__*/ S.Literal("diff");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type DiffMetaMap = { [key: string]: unknown | undefined };
-export const DiffMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<DiffMetaMap>;
+export const DiffMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<DiffMetaMap>;
 
 export interface Diff {
   type: DiffType;
@@ -3688,14 +3688,14 @@ export const Diff = /*@__PURE__*/ S.suspend(() =>
     newText: S.String,
     _meta: S.optional(S.NullOr(DiffMetaMap)),
   }),
-).annotate({ identifier: "Diff" }) as any as S.Codec<Diff>;
+).annotate({ identifier: "Diff" }) as any as S.Schema<Diff>;
 
 export type TerminalType = "terminal";
 export const TerminalType = /*@__PURE__*/ S.Literal("terminal");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type TerminalMetaMap = { [key: string]: unknown | undefined };
-export const TerminalMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<TerminalMetaMap>;
+export const TerminalMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<TerminalMetaMap>;
 
 export interface Terminal {
   type: TerminalType;
@@ -3710,7 +3710,7 @@ export const Terminal = /*@__PURE__*/ S.suspend(() =>
     terminalId: S.String,
     _meta: S.optional(S.NullOr(TerminalMetaMap)),
   }),
-).annotate({ identifier: "Terminal" }) as any as S.Codec<Terminal>;
+).annotate({ identifier: "Terminal" }) as any as S.Schema<Terminal>;
 
 export type SessionReferenceType = "session";
 export const SessionReferenceType = /*@__PURE__*/ S.Literal("session");
@@ -3718,7 +3718,7 @@ export const SessionReferenceType = /*@__PURE__*/ S.Literal("session");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionReferenceMetaMap = { [key: string]: unknown | undefined };
 export const SessionReferenceMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionReferenceMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionReferenceMetaMap>;
 
 export interface SessionReference {
   type: SessionReferenceType;
@@ -3733,7 +3733,7 @@ export const SessionReference = /*@__PURE__*/ S.suspend(() =>
     sessionId: S.String,
     _meta: S.optional(S.NullOr(SessionReferenceMetaMap)),
   }),
-).annotate({ identifier: "SessionReference" }) as any as S.Codec<SessionReference>;
+).annotate({ identifier: "SessionReference" }) as any as S.Schema<SessionReference>;
 
 /** Content produced by a tool call. Tool calls can produce different types of content including standard content blocks (text, images) or file diffs. See protocol docs: [Content](https://agentclientprotocol.com/protocol/v1/draft/tool-calls#content) */
 export type ToolCallContent = Content | Diff | Terminal | SessionReference;
@@ -3742,18 +3742,18 @@ export const ToolCallContent = /*@__PURE__*/ S.Union([
   Diff,
   Terminal,
   SessionReference,
-]) as any as S.Codec<ToolCallContent>;
+]) as any as S.Schema<ToolCallContent>;
 
 /** Replace the content collection. */
 export type ToolCallUpdateContentList = Array<ToolCallContent>;
 export const ToolCallUpdateContentList = /*@__PURE__*/ S.Array(
   ToolCallContent,
-) as any as S.Codec<ToolCallUpdateContentList>;
+) as any as S.Schema<ToolCallUpdateContentList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ToolCallLocationMetaMap = { [key: string]: unknown | undefined };
 export const ToolCallLocationMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ToolCallLocationMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ToolCallLocationMetaMap>;
 
 /** A file location being accessed or modified by a tool. Enables clients to implement "follow-along" features that track which files the agent is working with in real-time. See protocol docs: [Following the Agent](https://agentclientprotocol.com/protocol/v1/draft/tool-calls#following-the-agent) */
 export interface ToolCallLocation {
@@ -3770,18 +3770,18 @@ export const ToolCallLocation = /*@__PURE__*/ S.suspend(() =>
     line: S.optional(S.NullOr(S.Number)),
     _meta: S.optional(S.NullOr(ToolCallLocationMetaMap)),
   }),
-).annotate({ identifier: "ToolCallLocation" }) as any as S.Codec<ToolCallLocation>;
+).annotate({ identifier: "ToolCallLocation" }) as any as S.Schema<ToolCallLocation>;
 
 /** Replace the locations collection. */
 export type ToolCallUpdateLocationsList = Array<ToolCallLocation>;
 export const ToolCallUpdateLocationsList = /*@__PURE__*/ S.Array(
   ToolCallLocation,
-) as any as S.Codec<ToolCallUpdateLocationsList>;
+) as any as S.Schema<ToolCallUpdateLocationsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ToolCallUpdateMetaMap = { [key: string]: unknown | undefined };
 export const ToolCallUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ToolCallUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ToolCallUpdateMetaMap>;
 
 /** An update to an existing tool call. Used to report progress and results as tools execute. All fields except the tool call ID are optional - only changed fields need to be included. See protocol docs: [Updating](https://agentclientprotocol.com/protocol/v1/draft/tool-calls#updating) */
 export interface ToolCallUpdate {
@@ -3819,7 +3819,7 @@ export const ToolCallUpdate = /*@__PURE__*/ S.suspend(() =>
     rawOutput: S.optional(S.Unknown),
     _meta: S.optional(S.NullOr(ToolCallUpdateMetaMap)),
   }),
-).annotate({ identifier: "ToolCallUpdate" }) as any as S.Codec<ToolCallUpdate>;
+).annotate({ identifier: "ToolCallUpdate" }) as any as S.Schema<ToolCallUpdate>;
 
 /** The type of permission option being presented to the user. Helps clients choose appropriate icons and UI treatment. */
 export type PermissionOptionKind = "allow_once" | "allow_always" | "reject_once" | "reject_always";
@@ -3828,7 +3828,7 @@ export const PermissionOptionKind = S.String;
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PermissionOptionMetaMap = { [key: string]: unknown | undefined };
 export const PermissionOptionMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PermissionOptionMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PermissionOptionMetaMap>;
 
 /** An option presented to the user when requesting permission. */
 export interface PermissionOption {
@@ -3848,18 +3848,18 @@ export const PermissionOption = /*@__PURE__*/ S.suspend(() =>
     kind: PermissionOptionKind,
     _meta: S.optional(S.NullOr(PermissionOptionMetaMap)),
   }),
-).annotate({ identifier: "PermissionOption" }) as any as S.Codec<PermissionOption>;
+).annotate({ identifier: "PermissionOption" }) as any as S.Schema<PermissionOption>;
 
 /** Available permission options for the user to choose from. */
 export type RequestPermissionRequestOptionsList = Array<PermissionOption>;
 export const RequestPermissionRequestOptionsList = /*@__PURE__*/ S.Array(
   PermissionOption,
-) as any as S.Codec<RequestPermissionRequestOptionsList>;
+) as any as S.Schema<RequestPermissionRequestOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type RequestPermissionRequestMetaMap = { [key: string]: unknown | undefined };
 export const RequestPermissionRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<RequestPermissionRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<RequestPermissionRequestMetaMap>;
 
 /** Request for user permission to execute a tool call. Sent when the agent needs authorization before performing a sensitive operation. See protocol docs: [Requesting Permission](https://agentclientprotocol.com/protocol/v1/draft/tool-calls#requesting-permission) */
 export interface RequestPermissionRequest {
@@ -3879,7 +3879,7 @@ export const RequestPermissionRequest = /*@__PURE__*/ S.suspend(() =>
     options: RequestPermissionRequestOptionsList,
     _meta: S.optional(S.NullOr(RequestPermissionRequestMetaMap)),
   }),
-).annotate({ identifier: "RequestPermissionRequest" }) as any as S.Codec<RequestPermissionRequest>;
+).annotate({ identifier: "RequestPermissionRequest" }) as any as S.Schema<RequestPermissionRequest>;
 
 export type RequestPermissionOutcomeCancelledOutcome = "cancelled";
 export const RequestPermissionOutcomeCancelledOutcome = /*@__PURE__*/ S.Literal("cancelled");
@@ -3894,7 +3894,7 @@ export const RequestPermissionOutcomeCancelled = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "RequestPermissionOutcomeCancelled",
-}) as any as S.Codec<RequestPermissionOutcomeCancelled>;
+}) as any as S.Schema<RequestPermissionOutcomeCancelled>;
 
 export type SelectedPermissionOutcomeOutcome = "selected";
 export const SelectedPermissionOutcomeOutcome = /*@__PURE__*/ S.Literal("selected");
@@ -3902,7 +3902,7 @@ export const SelectedPermissionOutcomeOutcome = /*@__PURE__*/ S.Literal("selecte
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SelectedPermissionOutcomeMetaMap = { [key: string]: unknown | undefined };
 export const SelectedPermissionOutcomeMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SelectedPermissionOutcomeMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SelectedPermissionOutcomeMetaMap>;
 
 export interface SelectedPermissionOutcome {
   outcome: SelectedPermissionOutcomeOutcome;
@@ -3919,7 +3919,7 @@ export const SelectedPermissionOutcome = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SelectedPermissionOutcome",
-}) as any as S.Codec<SelectedPermissionOutcome>;
+}) as any as S.Schema<SelectedPermissionOutcome>;
 
 /** The outcome of a permission request. */
 export type RequestPermissionOutcome =
@@ -3928,12 +3928,12 @@ export type RequestPermissionOutcome =
 export const RequestPermissionOutcome = /*@__PURE__*/ S.Union([
   RequestPermissionOutcomeCancelled,
   SelectedPermissionOutcome,
-]) as any as S.Codec<RequestPermissionOutcome>;
+]) as any as S.Schema<RequestPermissionOutcome>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type RequestPermissionResponseMetaMap = { [key: string]: unknown | undefined };
 export const RequestPermissionResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<RequestPermissionResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<RequestPermissionResponseMetaMap>;
 
 /** Response to a permission request. */
 export interface RequestPermissionResponse {
@@ -3949,27 +3949,27 @@ export const RequestPermissionResponse = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "RequestPermissionResponse",
-}) as any as S.Codec<RequestPermissionResponse>;
+}) as any as S.Schema<RequestPermissionResponse>;
 
 /** Additional workspace roots to activate for this session. Each path MUST be absolute. When omitted or empty, no additional roots are activated. When non-empty, this is the complete resulting additional-root list for the resumed session. It MAY differ from any previously used or reported list as long as the request `cwd` matches the session's `cwd`. */
 export type ResumeSessionRequestAdditionalDirectoriesList = Array<string>;
 export const ResumeSessionRequestAdditionalDirectoriesList =
-  StringPropertySchemaEnumList as any as S.Codec<ResumeSessionRequestAdditionalDirectoriesList>;
+  StringPropertySchemaEnumList as any as S.Schema<ResumeSessionRequestAdditionalDirectoriesList>;
 
 /** List of MCP servers to connect to for this session. */
 export type ResumeSessionRequestMcpServersList = Array<McpServer>;
 export const ResumeSessionRequestMcpServersList =
-  ForkSessionRequestMcpServersList as any as S.Codec<ResumeSessionRequestMcpServersList>;
+  ForkSessionRequestMcpServersList as any as S.Schema<ResumeSessionRequestMcpServersList>;
 
 /** Initial values for the resumed session's configuration options. Clients MUST NOT send `configOptions` unless the Agent advertises `sessionCapabilities.options`. When they include the field, they MUST send an array. Omit it or send `[]` to use the session's restored values. The Agent applies the entries in order, as if the Client had called `session/set_config_option` once per entry after setup. The Agent MUST reject the request with `-32602` (Invalid params) if an entry does not match the schema or two entries have the same `configId`. It MUST ignore an entry if the `configId` is unknown, the `type` does not match the option, or the option does not accept the value at that point. The Agent MUST return the values the session actually has in `configOptions` in the response. It SHOULD NOT send `config_option_update` notifications for these entries. */
 export type ResumeSessionRequestConfigOptionsList = Array<InitialSessionConfigOption>;
 export const ResumeSessionRequestConfigOptionsList =
-  ForkSessionRequestConfigOptionsList as any as S.Codec<ResumeSessionRequestConfigOptionsList>;
+  ForkSessionRequestConfigOptionsList as any as S.Schema<ResumeSessionRequestConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ResumeSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export const ResumeSessionRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ResumeSessionRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ResumeSessionRequestMetaMap>;
 
 /** Request parameters for resuming an existing session. Resumes an existing session without returning previous messages (unlike `session/load`). This is useful for agents that can resume sessions but don't implement full session loading. Only available if the Agent supports the `sessionCapabilities.resume` capability. */
 export interface ResumeSessionRequest {
@@ -3998,17 +3998,17 @@ export const ResumeSessionRequest = /*@__PURE__*/ S.suspend(() =>
     configOptions: S.optional(ResumeSessionRequestConfigOptionsList),
     _meta: S.optional(S.NullOr(ResumeSessionRequestMetaMap)),
   }),
-).annotate({ identifier: "ResumeSessionRequest" }) as any as S.Codec<ResumeSessionRequest>;
+).annotate({ identifier: "ResumeSessionRequest" }) as any as S.Schema<ResumeSessionRequest>;
 
 /** Initial session configuration options if supported by the Agent. */
 export type ResumeSessionResponseConfigOptionsList = Array<SessionConfigOption>;
 export const ResumeSessionResponseConfigOptionsList =
-  ForkSessionResponseConfigOptionsList as any as S.Codec<ResumeSessionResponseConfigOptionsList>;
+  ForkSessionResponseConfigOptionsList as any as S.Schema<ResumeSessionResponseConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ResumeSessionResponseMetaMap = { [key: string]: unknown | undefined };
 export const ResumeSessionResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ResumeSessionResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ResumeSessionResponseMetaMap>;
 
 /** Response from resuming an existing session. */
 export interface ResumeSessionResponse {
@@ -4020,17 +4020,17 @@ export interface ResumeSessionResponse {
   _meta?: ResumeSessionResponseMetaMap | null | undefined;
 }
 export const ResumeSessionResponse =
-  SessionOptionsResponse as any as S.Codec<ResumeSessionResponse>;
+  SessionOptionsResponse as any as S.Schema<ResumeSessionResponse>;
 
 /** Optional inner MCP params. If omitted or set to `null`, the inner MCP message has no params. */
 export type MessageMcpNotificationParamsMap = { [key: string]: unknown | undefined };
 export const MessageMcpNotificationParamsMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<MessageMcpNotificationParamsMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<MessageMcpNotificationParamsMap>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type MessageMcpNotificationMetaMap = { [key: string]: unknown | undefined };
 export const MessageMcpNotificationMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<MessageMcpNotificationMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<MessageMcpNotificationMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification parameters for `mcp/message`. Sent by the provider to the consumer for an active request (including subscription acknowledgements and updates). The outer envelope has no `id`. */
 export interface MessageMcpNotification {
@@ -4053,17 +4053,17 @@ export const MessageMcpNotification = /*@__PURE__*/ S.suspend(() =>
     params: S.optional(S.NullOr(MessageMcpNotificationParamsMap)),
     _meta: S.optional(S.NullOr(MessageMcpNotificationMetaMap)),
   }),
-).annotate({ identifier: "MessageMcpNotification" }) as any as S.Codec<MessageMcpNotification>;
+).annotate({ identifier: "MessageMcpNotification" }) as any as S.Schema<MessageMcpNotification>;
 
 /** Optional inner MCP params. If omitted or set to `null`, the inner MCP message has no params. */
 export type MessageMcpRequestParamsMap = { [key: string]: unknown | undefined };
 export const MessageMcpRequestParamsMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<MessageMcpRequestParamsMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<MessageMcpRequestParamsMap>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type MessageMcpRequestMetaMap = { [key: string]: unknown | undefined };
 export const MessageMcpRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<MessageMcpRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<MessageMcpRequestMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for `mcp/message`. `sessionId` and `toolCallId` name the session and tool call the request was sent for. Both are optional. The provider can use `sessionId` to choose which session the request runs for, and `toolCallId` to show the request with the tool call that the Agent reports. Neither field grants permission to run the request. See RFD: [MCP-over-ACP](https://agentclientprotocol.com/rfds/mcp-over-acp#session-and-tool-call-attribution) */
 export interface MessageMcpRequest {
@@ -4092,12 +4092,12 @@ export const MessageMcpRequest = /*@__PURE__*/ S.suspend(() =>
     toolCallId: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(MessageMcpRequestMetaMap)),
   }),
-).annotate({ identifier: "MessageMcpRequest" }) as any as S.Codec<MessageMcpRequest>;
+).annotate({ identifier: "MessageMcpRequest" }) as any as S.Schema<MessageMcpRequest>;
 
 /** Optional ACP carrier metadata. */
 export type MessageMcpResponseResultMetaMap = { [key: string]: unknown | undefined };
 export const MessageMcpResponseResultMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<MessageMcpResponseResultMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<MessageMcpResponseResultMetaMap>;
 
 /** An opaque inner MCP result. */
 export interface MessageMcpResponseResult {
@@ -4111,7 +4111,7 @@ export const MessageMcpResponseResult = /*@__PURE__*/ S.suspend(() =>
     result: S.Unknown,
     _meta: S.optional(S.NullOr(MessageMcpResponseResultMetaMap)),
   }),
-).annotate({ identifier: "MessageMcpResponseResult" }) as any as S.Codec<MessageMcpResponseResult>;
+).annotate({ identifier: "MessageMcpResponseResult" }) as any as S.Schema<MessageMcpResponseResult>;
 
 /** **UNSTABLE** An inner MCP error, distinct from an outer ACP binding or runtime error. `code` and `message` are required and non-null. `data` is optional. Explicit `null` is preserved separately from an omitted key. */
 export interface McpError {
@@ -4132,12 +4132,12 @@ export const McpError = /*@__PURE__*/ S.suspend(() =>
     }),
     [S.Record(S.String, S.Unknown)],
   ),
-).annotate({ identifier: "McpError" }) as any as S.Codec<McpError>;
+).annotate({ identifier: "McpError" }) as any as S.Schema<McpError>;
 
 /** Optional ACP carrier metadata. */
 export type MessageMcpResponseErrorMetaMap = { [key: string]: unknown | undefined };
 export const MessageMcpResponseErrorMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<MessageMcpResponseErrorMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<MessageMcpResponseErrorMetaMap>;
 
 /** A structured inner MCP error. */
 export interface MessageMcpResponseError {
@@ -4151,26 +4151,26 @@ export const MessageMcpResponseError = /*@__PURE__*/ S.suspend(() =>
     error: McpError,
     _meta: S.optional(S.NullOr(MessageMcpResponseErrorMetaMap)),
   }),
-).annotate({ identifier: "MessageMcpResponseError" }) as any as S.Codec<MessageMcpResponseError>;
+).annotate({ identifier: "MessageMcpResponseError" }) as any as S.Schema<MessageMcpResponseError>;
 
 /** **UNSTABLE** The successful outer ACP `mcp/message` response carries exactly one inner MCP outcome: an opaque result (including JSON null), or an MCP error. Outer ACP errors are reserved for binding and runtime failures. Both branches require their carrier key. An error MUST be a non-null object. Unknown outer fields are ignored. Inner result and error fields are preserved. Carrier `_meta` is optional. Omitted and `null` are equivalent. Senders MUST include exactly one outcome. */
 export type MessageMcpResponse = MessageMcpResponseResult | MessageMcpResponseError;
 export const MessageMcpResponse = /*@__PURE__*/ S.Union([
   MessageMcpResponseResult,
   MessageMcpResponseError,
-]) as any as S.Codec<MessageMcpResponse>;
+]) as any as S.Schema<MessageMcpResponse>;
 
 /** Full headers map for this provider. May include authorization, routing, or other integration-specific headers. */
 export type SetProviderRequestHeadersMap = { [key: string]: Redacted.Redacted<string> | undefined };
 export const SetProviderRequestHeadersMap = /*@__PURE__*/ S.Record(
   S.String,
   /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ SensitiveValue({})),
-) as any as S.Codec<SetProviderRequestHeadersMap>;
+) as any as S.Schema<SetProviderRequestHeadersMap>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SetProviderRequestMetaMap = { [key: string]: unknown | undefined };
 export const SetProviderRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SetProviderRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SetProviderRequestMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for `providers/set`. Replaces the full configuration for one provider ID. */
 export interface SetProviderRequest {
@@ -4193,19 +4193,19 @@ export const SetProviderRequest = /*@__PURE__*/ S.suspend(() =>
     headers: S.optional(SetProviderRequestHeadersMap),
     _meta: S.optional(S.NullOr(SetProviderRequestMetaMap)),
   }),
-).annotate({ identifier: "SetProviderRequest" }) as any as S.Codec<SetProviderRequest>;
+).annotate({ identifier: "SetProviderRequest" }) as any as S.Schema<SetProviderRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SetProviderResponseMetaMap = { [key: string]: unknown | undefined };
 export const SetProviderResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SetProviderResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SetProviderResponseMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Response to `providers/set`. */
 export interface SetProviderResponse {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: SetProviderResponseMetaMap | null | undefined;
 }
-export const SetProviderResponse = ArchiveSessionResponse as any as S.Codec<SetProviderResponse>;
+export const SetProviderResponse = ArchiveSessionResponse as any as S.Schema<SetProviderResponse>;
 
 export type SetSessionConfigOptionRequestBooleanType = "boolean";
 export const SetSessionConfigOptionRequestBooleanType = /*@__PURE__*/ S.Literal("boolean");
@@ -4213,7 +4213,7 @@ export const SetSessionConfigOptionRequestBooleanType = /*@__PURE__*/ S.Literal(
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SetSessionConfigOptionRequestBooleanMetaMap = { [key: string]: unknown | undefined };
 export const SetSessionConfigOptionRequestBooleanMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SetSessionConfigOptionRequestBooleanMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SetSessionConfigOptionRequestBooleanMetaMap>;
 
 export interface SetSessionConfigOptionRequestBoolean {
   type: SetSessionConfigOptionRequestBooleanType;
@@ -4236,12 +4236,12 @@ export const SetSessionConfigOptionRequestBoolean = /*@__PURE__*/ S.suspend(() =
   }),
 ).annotate({
   identifier: "SetSessionConfigOptionRequestBoolean",
-}) as any as S.Codec<SetSessionConfigOptionRequestBoolean>;
+}) as any as S.Schema<SetSessionConfigOptionRequestBoolean>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SetSessionConfigOptionRequestValueIdMetaMap = { [key: string]: unknown | undefined };
 export const SetSessionConfigOptionRequestValueIdMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SetSessionConfigOptionRequestValueIdMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SetSessionConfigOptionRequestValueIdMetaMap>;
 
 export interface SetSessionConfigOptionRequestValueId {
   /** The value ID. */
@@ -4262,7 +4262,7 @@ export const SetSessionConfigOptionRequestValueId = /*@__PURE__*/ S.suspend(() =
   }),
 ).annotate({
   identifier: "SetSessionConfigOptionRequestValueId",
-}) as any as S.Codec<SetSessionConfigOptionRequestValueId>;
+}) as any as S.Schema<SetSessionConfigOptionRequestValueId>;
 
 /** Request parameters for setting a session configuration option. */
 export type SetSessionConfigOptionRequest =
@@ -4271,17 +4271,17 @@ export type SetSessionConfigOptionRequest =
 export const SetSessionConfigOptionRequest = /*@__PURE__*/ S.Union([
   SetSessionConfigOptionRequestBoolean,
   SetSessionConfigOptionRequestValueId,
-]) as any as S.Codec<SetSessionConfigOptionRequest>;
+]) as any as S.Schema<SetSessionConfigOptionRequest>;
 
 /** The full set of configuration options and their current values. */
 export type SetSessionConfigOptionResponseConfigOptionsList = Array<SessionConfigOption>;
 export const SetSessionConfigOptionResponseConfigOptionsList =
-  ForkSessionResponseConfigOptionsList as any as S.Codec<SetSessionConfigOptionResponseConfigOptionsList>;
+  ForkSessionResponseConfigOptionsList as any as S.Schema<SetSessionConfigOptionResponseConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SetSessionConfigOptionResponseMetaMap = { [key: string]: unknown | undefined };
 export const SetSessionConfigOptionResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SetSessionConfigOptionResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SetSessionConfigOptionResponseMetaMap>;
 
 /** Response to `session/set_config_option` method. */
 export interface SetSessionConfigOptionResponse {
@@ -4297,12 +4297,12 @@ export const SetSessionConfigOptionResponse = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SetSessionConfigOptionResponse",
-}) as any as S.Codec<SetSessionConfigOptionResponse>;
+}) as any as S.Schema<SetSessionConfigOptionResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SetSessionModeRequestMetaMap = { [key: string]: unknown | undefined };
 export const SetSessionModeRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SetSessionModeRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SetSessionModeRequestMetaMap>;
 
 /** Request parameters for setting a session mode. */
 export interface SetSessionModeRequest {
@@ -4319,12 +4319,12 @@ export const SetSessionModeRequest = /*@__PURE__*/ S.suspend(() =>
     modeId: S.String,
     _meta: S.optional(S.NullOr(SetSessionModeRequestMetaMap)),
   }),
-).annotate({ identifier: "SetSessionModeRequest" }) as any as S.Codec<SetSessionModeRequest>;
+).annotate({ identifier: "SetSessionModeRequest" }) as any as S.Schema<SetSessionModeRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SetSessionModeResponseMetaMap = { [key: string]: unknown | undefined };
 export const SetSessionModeResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SetSessionModeResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SetSessionModeResponseMetaMap>;
 
 /** Response to `session/set_mode` method. */
 export interface SetSessionModeResponse {
@@ -4332,12 +4332,12 @@ export interface SetSessionModeResponse {
   _meta?: SetSessionModeResponseMetaMap | null | undefined;
 }
 export const SetSessionModeResponse =
-  ArchiveSessionResponse as any as S.Codec<SetSessionModeResponse>;
+  ArchiveSessionResponse as any as S.Schema<SetSessionModeResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SetSessionTitleRequestMetaMap = { [key: string]: unknown | undefined };
 export const SetSessionTitleRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SetSessionTitleRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SetSessionTitleRequestMetaMap>;
 
 /** Request parameters for setting the title of a session. Only available if the Agent supports the `sessionCapabilities.title` capability. The session does not need to be active on the connection, so Clients can rename sessions they found through `session/list`. A session that does not exist gets `-32002`. The Agent responds once it has stored the title. After that, the Agent SHOULD NOT replace the title with one it generates. See protocol docs: [Setting a title](https://agentclientprotocol.com/protocol/v1/draft/session-titles#setting-a-title) */
 export interface SetSessionTitleRequest {
@@ -4354,12 +4354,12 @@ export const SetSessionTitleRequest = /*@__PURE__*/ S.suspend(() =>
     title: S.String,
     _meta: S.optional(S.NullOr(SetSessionTitleRequestMetaMap)),
   }),
-).annotate({ identifier: "SetSessionTitleRequest" }) as any as S.Codec<SetSessionTitleRequest>;
+).annotate({ identifier: "SetSessionTitleRequest" }) as any as S.Schema<SetSessionTitleRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SetSessionTitleResponseMetaMap = { [key: string]: unknown | undefined };
 export const SetSessionTitleResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SetSessionTitleResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SetSessionTitleResponseMetaMap>;
 
 /** Response from setting the title of a session. See protocol docs: [Setting a title](https://agentclientprotocol.com/protocol/v1/draft/session-titles#setting-a-title) */
 export interface SetSessionTitleResponse {
@@ -4373,12 +4373,12 @@ export const SetSessionTitleResponse = /*@__PURE__*/ S.suspend(() =>
     title: S.String,
     _meta: S.optional(S.NullOr(SetSessionTitleResponseMetaMap)),
   }),
-).annotate({ identifier: "SetSessionTitleResponse" }) as any as S.Codec<SetSessionTitleResponse>;
+).annotate({ identifier: "SetSessionTitleResponse" }) as any as S.Schema<SetSessionTitleResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type UnarchiveSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export const UnarchiveSessionRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<UnarchiveSessionRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<UnarchiveSessionRequestMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for unarchiving a session. Only available if the Agent supports the `sessionCapabilities.archive` capability. Unarchiving returns the session to default `session/list` results with the same ID and saved history. It never loads or resumes the session. Clients that want to continue an archived session SHOULD unarchive it before calling `session/load` or `session/resume`. Unarchiving a session that is not archived succeeds. A session that does not exist gets `-32002`. */
 export interface UnarchiveSessionRequest {
@@ -4388,12 +4388,12 @@ export interface UnarchiveSessionRequest {
   _meta?: UnarchiveSessionRequestMetaMap | null | undefined;
 }
 export const UnarchiveSessionRequest =
-  ArchiveSessionRequest as any as S.Codec<UnarchiveSessionRequest>;
+  ArchiveSessionRequest as any as S.Schema<UnarchiveSessionRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type UnarchiveSessionResponseMetaMap = { [key: string]: unknown | undefined };
 export const UnarchiveSessionResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<UnarchiveSessionResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<UnarchiveSessionResponseMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Response from unarchiving a session. */
 export interface UnarchiveSessionResponse {
@@ -4401,17 +4401,17 @@ export interface UnarchiveSessionResponse {
   _meta?: UnarchiveSessionResponseMetaMap | null | undefined;
 }
 export const UnarchiveSessionResponse =
-  ArchiveSessionResponse as any as S.Codec<UnarchiveSessionResponse>;
+  ArchiveSessionResponse as any as S.Schema<UnarchiveSessionResponse>;
 
 /** The accounts and credentials the Agent has configured, for display only. Optional. Omitted and empty are equivalent and mean no accounts are reported. Agents that hold several accounts or credentials SHOULD list each of them and mark the ones in use with `active`. */
 export type AuthStatusUpdateNotificationAccountsList = Array<AuthAccount>;
 export const AuthStatusUpdateNotificationAccountsList =
-  AuthStatusResponseAccountsList as any as S.Codec<AuthStatusUpdateNotificationAccountsList>;
+  AuthStatusResponseAccountsList as any as S.Schema<AuthStatusUpdateNotificationAccountsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AuthStatusUpdateNotificationMetaMap = { [key: string]: unknown | undefined };
 export const AuthStatusUpdateNotificationMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AuthStatusUpdateNotificationMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AuthStatusUpdateNotificationMetaMap>;
 
 /** Notification the Agent sends when its authentication status changes. Carries the same fields as the `auth/status` response. Each notification is a complete snapshot that replaces the status the Client holds. It applies to the whole connection, not to one session. Agents that advertise the `auth.status` capability MAY send it at any time after `initialize`, and SHOULD only send it when the reported status differs from the last one sent on the connection. See protocol docs: [Status updates](https://agentclientprotocol.com/protocol/v1/draft/authentication#status-updates) */
 export interface AuthStatusUpdateNotification {
@@ -4423,17 +4423,17 @@ export interface AuthStatusUpdateNotification {
   _meta?: AuthStatusUpdateNotificationMetaMap | null | undefined;
 }
 export const AuthStatusUpdateNotification =
-  AuthStatusResponse as any as S.Codec<AuthStatusUpdateNotification>;
+  AuthStatusResponse as any as S.Schema<AuthStatusUpdateNotification>;
 
 /** Every quota pool the Agent knows about, in display order. Required. An empty list means the Agent has no quota data for the accounts it uses. */
 export type QuotaStatusUpdateNotificationPoolsList = Array<QuotaPool>;
 export const QuotaStatusUpdateNotificationPoolsList =
-  QuotaStatusResponsePoolsList as any as S.Codec<QuotaStatusUpdateNotificationPoolsList>;
+  QuotaStatusResponsePoolsList as any as S.Schema<QuotaStatusUpdateNotificationPoolsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type QuotaStatusUpdateNotificationMetaMap = { [key: string]: unknown | undefined };
 export const QuotaStatusUpdateNotificationMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<QuotaStatusUpdateNotificationMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<QuotaStatusUpdateNotificationMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification sent by the Agent when the quota data it holds changes. Carries the same fields as the `quota/status` response. Each notification is a full snapshot that replaces the one the Client holds. Agents that advertise the `quota` capability MAY send it at any time after `initialize`, and SHOULD NOT send a snapshot that is the same as the last one sent on the connection. */
 export interface QuotaStatusUpdateNotification {
@@ -4443,12 +4443,12 @@ export interface QuotaStatusUpdateNotification {
   _meta?: QuotaStatusUpdateNotificationMetaMap | null | undefined;
 }
 export const QuotaStatusUpdateNotification =
-  QuotaStatusResponse as any as S.Codec<QuotaStatusUpdateNotification>;
+  QuotaStatusResponse as any as S.Schema<QuotaStatusUpdateNotification>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionUpdateUserMessageChunkMetaMap = { [key: string]: unknown | undefined };
 export const SessionUpdateUserMessageChunkMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionUpdateUserMessageChunkMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionUpdateUserMessageChunkMetaMap>;
 
 export type SessionUpdateUserMessageChunkSessionUpdate = "user_message_chunk";
 export const SessionUpdateUserMessageChunkSessionUpdate =
@@ -4473,12 +4473,12 @@ export const SessionUpdateUserMessageChunk = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SessionUpdateUserMessageChunk",
-}) as any as S.Codec<SessionUpdateUserMessageChunk>;
+}) as any as S.Schema<SessionUpdateUserMessageChunk>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionUpdateAgentMessageChunkMetaMap = { [key: string]: unknown | undefined };
 export const SessionUpdateAgentMessageChunkMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionUpdateAgentMessageChunkMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionUpdateAgentMessageChunkMetaMap>;
 
 export type SessionUpdateAgentMessageChunkSessionUpdate = "agent_message_chunk";
 export const SessionUpdateAgentMessageChunkSessionUpdate =
@@ -4503,12 +4503,12 @@ export const SessionUpdateAgentMessageChunk = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SessionUpdateAgentMessageChunk",
-}) as any as S.Codec<SessionUpdateAgentMessageChunk>;
+}) as any as S.Schema<SessionUpdateAgentMessageChunk>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionUpdateAgentThoughtChunkMetaMap = { [key: string]: unknown | undefined };
 export const SessionUpdateAgentThoughtChunkMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionUpdateAgentThoughtChunkMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionUpdateAgentThoughtChunkMetaMap>;
 
 export type SessionUpdateAgentThoughtChunkSessionUpdate = "agent_thought_chunk";
 export const SessionUpdateAgentThoughtChunkSessionUpdate =
@@ -4533,23 +4533,24 @@ export const SessionUpdateAgentThoughtChunk = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SessionUpdateAgentThoughtChunk",
-}) as any as S.Codec<SessionUpdateAgentThoughtChunk>;
+}) as any as S.Schema<SessionUpdateAgentThoughtChunk>;
 
 export type ToolCallSessionUpdate = "tool_call";
 export const ToolCallSessionUpdate = /*@__PURE__*/ S.Literal("tool_call");
 
 /** Content produced by the tool call. */
 export type ToolCallContentList = Array<ToolCallContent>;
-export const ToolCallContentList = ToolCallUpdateContentList as any as S.Codec<ToolCallContentList>;
+export const ToolCallContentList =
+  ToolCallUpdateContentList as any as S.Schema<ToolCallContentList>;
 
 /** File locations affected by this tool call. Enables "follow-along" features in clients. */
 export type ToolCallLocationsList = Array<ToolCallLocation>;
 export const ToolCallLocationsList =
-  ToolCallUpdateLocationsList as any as S.Codec<ToolCallLocationsList>;
+  ToolCallUpdateLocationsList as any as S.Schema<ToolCallLocationsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ToolCallMetaMap = { [key: string]: unknown | undefined };
-export const ToolCallMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<ToolCallMetaMap>;
+export const ToolCallMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<ToolCallMetaMap>;
 
 export interface ToolCall {
   sessionUpdate: ToolCallSessionUpdate;
@@ -4588,22 +4589,22 @@ export const ToolCall = /*@__PURE__*/ S.suspend(() =>
     rawOutput: S.optional(S.Unknown),
     _meta: S.optional(S.NullOr(ToolCallMetaMap)),
   }),
-).annotate({ identifier: "ToolCall" }) as any as S.Codec<ToolCall>;
+).annotate({ identifier: "ToolCall" }) as any as S.Schema<ToolCall>;
 
 /** Replace the content collection. */
 export type SessionUpdateToolCallUpdateContentList = Array<ToolCallContent>;
 export const SessionUpdateToolCallUpdateContentList =
-  ToolCallUpdateContentList as any as S.Codec<SessionUpdateToolCallUpdateContentList>;
+  ToolCallUpdateContentList as any as S.Schema<SessionUpdateToolCallUpdateContentList>;
 
 /** Replace the locations collection. */
 export type SessionUpdateToolCallUpdateLocationsList = Array<ToolCallLocation>;
 export const SessionUpdateToolCallUpdateLocationsList =
-  ToolCallUpdateLocationsList as any as S.Codec<SessionUpdateToolCallUpdateLocationsList>;
+  ToolCallUpdateLocationsList as any as S.Schema<SessionUpdateToolCallUpdateLocationsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionUpdateToolCallUpdateMetaMap = { [key: string]: unknown | undefined };
 export const SessionUpdateToolCallUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionUpdateToolCallUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionUpdateToolCallUpdateMetaMap>;
 
 export type SessionUpdateToolCallUpdateSessionUpdate = "tool_call_update";
 export const SessionUpdateToolCallUpdateSessionUpdate = /*@__PURE__*/ S.Literal("tool_call_update");
@@ -4648,7 +4649,7 @@ export const SessionUpdateToolCallUpdate = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SessionUpdateToolCallUpdate",
-}) as any as S.Codec<SessionUpdateToolCallUpdate>;
+}) as any as S.Schema<SessionUpdateToolCallUpdate>;
 
 export type PlanSessionUpdate = "plan";
 export const PlanSessionUpdate = /*@__PURE__*/ S.Literal("plan");
@@ -4663,7 +4664,7 @@ export const PlanEntryStatus = S.String;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PlanEntryMetaMap = { [key: string]: unknown | undefined };
-export const PlanEntryMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<PlanEntryMetaMap>;
+export const PlanEntryMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<PlanEntryMetaMap>;
 
 /** A single entry in the execution plan. Represents a task or goal that the assistant intends to accomplish as part of fulfilling the user's request. See protocol docs: [Plan Entries](https://agentclientprotocol.com/protocol/v1/draft/agent-plan#plan-entries) */
 export interface PlanEntry {
@@ -4683,15 +4684,15 @@ export const PlanEntry = /*@__PURE__*/ S.suspend(() =>
     status: PlanEntryStatus,
     _meta: S.optional(S.NullOr(PlanEntryMetaMap)),
   }),
-).annotate({ identifier: "PlanEntry" }) as any as S.Codec<PlanEntry>;
+).annotate({ identifier: "PlanEntry" }) as any as S.Schema<PlanEntry>;
 
 /** The list of tasks to be accomplished. The Agent MUST send all entries with their current status. The Client MUST replace the entire checklist with each update. */
 export type PlanEntriesList = Array<PlanEntry>;
-export const PlanEntriesList = /*@__PURE__*/ S.Array(PlanEntry) as any as S.Codec<PlanEntriesList>;
+export const PlanEntriesList = /*@__PURE__*/ S.Array(PlanEntry) as any as S.Schema<PlanEntriesList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PlanMetaMap = { [key: string]: unknown | undefined };
-export const PlanMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<PlanMetaMap>;
+export const PlanMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<PlanMetaMap>;
 
 export interface Plan {
   sessionUpdate: PlanSessionUpdate;
@@ -4706,7 +4707,7 @@ export const Plan = /*@__PURE__*/ S.suspend(() =>
     entries: PlanEntriesList,
     _meta: S.optional(S.NullOr(PlanMetaMap)),
   }),
-).annotate({ identifier: "Plan" }) as any as S.Codec<Plan>;
+).annotate({ identifier: "Plan" }) as any as S.Schema<Plan>;
 
 export type PlanUpdateSessionUpdate = "plan_update";
 export const PlanUpdateSessionUpdate = /*@__PURE__*/ S.Literal("plan_update");
@@ -4716,11 +4717,11 @@ export const PlanItemsType = /*@__PURE__*/ S.Literal("items");
 
 /** The list of tasks to be accomplished. The Agent MUST send all entries with their current status. The Client MUST replace the checklist with this `planId` on each update. */
 export type PlanItemsEntriesList = Array<PlanEntry>;
-export const PlanItemsEntriesList = PlanEntriesList as any as S.Codec<PlanItemsEntriesList>;
+export const PlanItemsEntriesList = PlanEntriesList as any as S.Schema<PlanItemsEntriesList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PlanItemsMetaMap = { [key: string]: unknown | undefined };
-export const PlanItemsMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<PlanItemsMetaMap>;
+export const PlanItemsMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<PlanItemsMetaMap>;
 
 export interface PlanItems {
   type: PlanItemsType;
@@ -4738,7 +4739,7 @@ export const PlanItems = /*@__PURE__*/ S.suspend(() =>
     entries: PlanItemsEntriesList,
     _meta: S.optional(S.NullOr(PlanItemsMetaMap)),
   }),
-).annotate({ identifier: "PlanItems" }) as any as S.Codec<PlanItems>;
+).annotate({ identifier: "PlanItems" }) as any as S.Schema<PlanItems>;
 
 export type PlanMarkdownType = "markdown";
 export const PlanMarkdownType = /*@__PURE__*/ S.Literal("markdown");
@@ -4746,7 +4747,7 @@ export const PlanMarkdownType = /*@__PURE__*/ S.Literal("markdown");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PlanMarkdownMetaMap = { [key: string]: unknown | undefined };
 export const PlanMarkdownMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PlanMarkdownMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PlanMarkdownMetaMap>;
 
 export interface PlanMarkdown {
   type: PlanMarkdownType;
@@ -4767,18 +4768,18 @@ export const PlanMarkdown = /*@__PURE__*/ S.suspend(() =>
     path: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(PlanMarkdownMetaMap)),
   }),
-).annotate({ identifier: "PlanMarkdown" }) as any as S.Codec<PlanMarkdown>;
+).annotate({ identifier: "PlanMarkdown" }) as any as S.Schema<PlanMarkdown>;
 
 /** Updated content for a plan. */
 export type PlanUpdateContent = PlanItems | PlanMarkdown;
 export const PlanUpdateContent = /*@__PURE__*/ S.Union([
   PlanItems,
   PlanMarkdown,
-]) as any as S.Codec<PlanUpdateContent>;
+]) as any as S.Schema<PlanUpdateContent>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PlanUpdateMetaMap = { [key: string]: unknown | undefined };
-export const PlanUpdateMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<PlanUpdateMetaMap>;
+export const PlanUpdateMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<PlanUpdateMetaMap>;
 
 export interface PlanUpdate {
   sessionUpdate: PlanUpdateSessionUpdate;
@@ -4793,7 +4794,7 @@ export const PlanUpdate = /*@__PURE__*/ S.suspend(() =>
     plan: PlanUpdateContent,
     _meta: S.optional(S.NullOr(PlanUpdateMetaMap)),
   }),
-).annotate({ identifier: "PlanUpdate" }) as any as S.Codec<PlanUpdate>;
+).annotate({ identifier: "PlanUpdate" }) as any as S.Schema<PlanUpdate>;
 
 export type PlanRemovedSessionUpdate = "plan_removed";
 export const PlanRemovedSessionUpdate = /*@__PURE__*/ S.Literal("plan_removed");
@@ -4801,7 +4802,7 @@ export const PlanRemovedSessionUpdate = /*@__PURE__*/ S.Literal("plan_removed");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PlanRemovedMetaMap = { [key: string]: unknown | undefined };
 export const PlanRemovedMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PlanRemovedMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PlanRemovedMetaMap>;
 
 export interface PlanRemoved {
   sessionUpdate: PlanRemovedSessionUpdate;
@@ -4816,7 +4817,7 @@ export const PlanRemoved = /*@__PURE__*/ S.suspend(() =>
     planId: S.String,
     _meta: S.optional(S.NullOr(PlanRemovedMetaMap)),
   }),
-).annotate({ identifier: "PlanRemoved" }) as any as S.Codec<PlanRemoved>;
+).annotate({ identifier: "PlanRemoved" }) as any as S.Schema<PlanRemoved>;
 
 export type AvailableCommandsUpdateSessionUpdate = "available_commands_update";
 export const AvailableCommandsUpdateSessionUpdate = /*@__PURE__*/ S.Literal(
@@ -4826,7 +4827,7 @@ export const AvailableCommandsUpdateSessionUpdate = /*@__PURE__*/ S.Literal(
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type UnstructuredCommandInputMetaMap = { [key: string]: unknown | undefined };
 export const UnstructuredCommandInputMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<UnstructuredCommandInputMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<UnstructuredCommandInputMetaMap>;
 
 /** All text that was typed after the command name is provided as input. */
 export interface UnstructuredCommandInput {
@@ -4840,12 +4841,12 @@ export const UnstructuredCommandInput = /*@__PURE__*/ S.suspend(() =>
     hint: S.String,
     _meta: S.optional(S.NullOr(UnstructuredCommandInputMetaMap)),
   }),
-).annotate({ identifier: "UnstructuredCommandInput" }) as any as S.Codec<UnstructuredCommandInput>;
+).annotate({ identifier: "UnstructuredCommandInput" }) as any as S.Schema<UnstructuredCommandInput>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AvailableCommandMetaMap = { [key: string]: unknown | undefined };
 export const AvailableCommandMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AvailableCommandMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AvailableCommandMetaMap>;
 
 /** Information about a command. */
 export interface AvailableCommand {
@@ -4865,18 +4866,18 @@ export const AvailableCommand = /*@__PURE__*/ S.suspend(() =>
     input: S.optional(S.NullOr(UnstructuredCommandInput)),
     _meta: S.optional(S.NullOr(AvailableCommandMetaMap)),
   }),
-).annotate({ identifier: "AvailableCommand" }) as any as S.Codec<AvailableCommand>;
+).annotate({ identifier: "AvailableCommand" }) as any as S.Schema<AvailableCommand>;
 
 /** Commands the agent can execute */
 export type AvailableCommandsUpdateAvailableCommandsList = Array<AvailableCommand>;
 export const AvailableCommandsUpdateAvailableCommandsList = /*@__PURE__*/ S.Array(
   AvailableCommand,
-) as any as S.Codec<AvailableCommandsUpdateAvailableCommandsList>;
+) as any as S.Schema<AvailableCommandsUpdateAvailableCommandsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type AvailableCommandsUpdateMetaMap = { [key: string]: unknown | undefined };
 export const AvailableCommandsUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<AvailableCommandsUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<AvailableCommandsUpdateMetaMap>;
 
 export interface AvailableCommandsUpdate {
   sessionUpdate: AvailableCommandsUpdateSessionUpdate;
@@ -4891,7 +4892,7 @@ export const AvailableCommandsUpdate = /*@__PURE__*/ S.suspend(() =>
     availableCommands: AvailableCommandsUpdateAvailableCommandsList,
     _meta: S.optional(S.NullOr(AvailableCommandsUpdateMetaMap)),
   }),
-).annotate({ identifier: "AvailableCommandsUpdate" }) as any as S.Codec<AvailableCommandsUpdate>;
+).annotate({ identifier: "AvailableCommandsUpdate" }) as any as S.Schema<AvailableCommandsUpdate>;
 
 export type CurrentModeUpdateSessionUpdate = "current_mode_update";
 export const CurrentModeUpdateSessionUpdate = /*@__PURE__*/ S.Literal("current_mode_update");
@@ -4899,7 +4900,7 @@ export const CurrentModeUpdateSessionUpdate = /*@__PURE__*/ S.Literal("current_m
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CurrentModeUpdateMetaMap = { [key: string]: unknown | undefined };
 export const CurrentModeUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CurrentModeUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CurrentModeUpdateMetaMap>;
 
 export interface CurrentModeUpdate {
   sessionUpdate: CurrentModeUpdateSessionUpdate;
@@ -4914,7 +4915,7 @@ export const CurrentModeUpdate = /*@__PURE__*/ S.suspend(() =>
     currentModeId: S.String,
     _meta: S.optional(S.NullOr(CurrentModeUpdateMetaMap)),
   }),
-).annotate({ identifier: "CurrentModeUpdate" }) as any as S.Codec<CurrentModeUpdate>;
+).annotate({ identifier: "CurrentModeUpdate" }) as any as S.Schema<CurrentModeUpdate>;
 
 export type ConfigOptionUpdateSessionUpdate = "config_option_update";
 export const ConfigOptionUpdateSessionUpdate = /*@__PURE__*/ S.Literal("config_option_update");
@@ -4922,12 +4923,12 @@ export const ConfigOptionUpdateSessionUpdate = /*@__PURE__*/ S.Literal("config_o
 /** The full set of configuration options and their current values. */
 export type ConfigOptionUpdateConfigOptionsList = Array<SessionConfigOption>;
 export const ConfigOptionUpdateConfigOptionsList =
-  ForkSessionResponseConfigOptionsList as any as S.Codec<ConfigOptionUpdateConfigOptionsList>;
+  ForkSessionResponseConfigOptionsList as any as S.Schema<ConfigOptionUpdateConfigOptionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ConfigOptionUpdateMetaMap = { [key: string]: unknown | undefined };
 export const ConfigOptionUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<ConfigOptionUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<ConfigOptionUpdateMetaMap>;
 
 export interface ConfigOptionUpdate {
   sessionUpdate: ConfigOptionUpdateSessionUpdate;
@@ -4942,7 +4943,7 @@ export const ConfigOptionUpdate = /*@__PURE__*/ S.suspend(() =>
     configOptions: ConfigOptionUpdateConfigOptionsList,
     _meta: S.optional(S.NullOr(ConfigOptionUpdateMetaMap)),
   }),
-).annotate({ identifier: "ConfigOptionUpdate" }) as any as S.Codec<ConfigOptionUpdate>;
+).annotate({ identifier: "ConfigOptionUpdate" }) as any as S.Schema<ConfigOptionUpdate>;
 
 export type SessionInfoUpdateSessionUpdate = "session_info_update";
 export const SessionInfoUpdateSessionUpdate = /*@__PURE__*/ S.Literal("session_info_update");
@@ -4950,7 +4951,7 @@ export const SessionInfoUpdateSessionUpdate = /*@__PURE__*/ S.Literal("session_i
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionInfoUpdateMetaMap = { [key: string]: unknown | undefined };
 export const SessionInfoUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionInfoUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionInfoUpdateMetaMap>;
 
 export interface SessionInfoUpdate {
   sessionUpdate: SessionInfoUpdateSessionUpdate;
@@ -4968,14 +4969,14 @@ export const SessionInfoUpdate = /*@__PURE__*/ S.suspend(() =>
     updatedAt: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(SessionInfoUpdateMetaMap)),
   }),
-).annotate({ identifier: "SessionInfoUpdate" }) as any as S.Codec<SessionInfoUpdate>;
+).annotate({ identifier: "SessionInfoUpdate" }) as any as S.Schema<SessionInfoUpdate>;
 
 export type UsageUpdateSessionUpdate = "usage_update";
 export const UsageUpdateSessionUpdate = /*@__PURE__*/ S.Literal("usage_update");
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CostMetaMap = { [key: string]: unknown | undefined };
-export const CostMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<CostMetaMap>;
+export const CostMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<CostMetaMap>;
 
 /** Cost information for a session. */
 export interface Cost {
@@ -4992,16 +4993,16 @@ export const Cost = /*@__PURE__*/ S.suspend(() =>
     currency: S.String,
     _meta: S.optional(S.NullOr(CostMetaMap)),
   }),
-).annotate({ identifier: "Cost" }) as any as S.Codec<Cost>;
+).annotate({ identifier: "Cost" }) as any as S.Schema<Cost>;
 
 /** The _meta property is reserved by ACP to allow Clients and Agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CumulativeUsageMetaMap = { [key: string]: unknown | undefined };
 export const CumulativeUsageMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CumulativeUsageMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CumulativeUsageMetaMap>;
 
 /** The _meta property is reserved by ACP to allow Clients and Agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type UsageMetaMap = { [key: string]: unknown | undefined };
-export const UsageMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<UsageMetaMap>;
+export const UsageMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<UsageMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Token counts. `totalTokens` is the only required count. Every other count is a part of a larger one. `inputTokens` and `outputTokens` are parts of `totalTokens`, the two cache counts are parts of `inputTokens`, and `thoughtTokens` is a part of `outputTokens`. A count includes its parts whether or not the Agent sends them. Tokens of every kind count toward these fields, including image and audio tokens. See the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage). */
 export interface Usage {
@@ -5030,11 +5031,11 @@ export const Usage = /*@__PURE__*/ S.suspend(() =>
     cachedWriteTokens: S.optional(S.NullOr(S.Number)),
     _meta: S.optional(S.NullOr(UsageMetaMap)),
   }),
-).annotate({ identifier: "Usage" }) as any as S.Codec<Usage>;
+).annotate({ identifier: "Usage" }) as any as S.Schema<Usage>;
 
 /** The _meta property is reserved by ACP to allow Clients and Agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ModelUsageMetaMap = { [key: string]: unknown | undefined };
-export const ModelUsageMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<ModelUsageMetaMap>;
+export const ModelUsageMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<ModelUsageMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. One model's part of the running total in `cumulativeUsage`. See the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage). */
 export interface ModelUsage {
@@ -5051,13 +5052,13 @@ export const ModelUsage = /*@__PURE__*/ S.suspend(() =>
     usage: Usage,
     _meta: S.optional(S.NullOr(ModelUsageMetaMap)),
   }),
-).annotate({ identifier: "ModelUsage" }) as any as S.Codec<ModelUsage>;
+).annotate({ identifier: "ModelUsage" }) as any as S.Schema<ModelUsage>;
 
 /** The total, split by model. Optional. Omitted and `null` are equivalent and mean the Agent is not reporting the split. Each model has one entry, and Agents MUST NOT count the same tokens in more than one entry. The entries add up to the total, or to less when the Agent does not know which model used some of the tokens. */
 export type CumulativeUsageModelsList = Array<ModelUsage>;
 export const CumulativeUsageModelsList = /*@__PURE__*/ S.Array(
   ModelUsage,
-) as any as S.Codec<CumulativeUsageModelsList>;
+) as any as S.Schema<CumulativeUsageModelsList>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. The running total of tokens for a session and its subagents. It has the same token count fields as `Usage`. The optional `models` list splits the total by model. The total covers the model calls that the Agent knows of for the session and its subagents, counted from a point the Agent chooses. Agents MUST NOT include sessions other than this session and its subagents. A value lower than the previous one means the Agent reset its total. Each value replaces the previous one as a whole. Clients MUST NOT add up successive values, add `token_usage` values to them, or add a child session's value to an ancestor's, which already includes it. See the [Token Usage RFD](https://agentclientprotocol.com/rfds/token-usage). */
 export interface CumulativeUsage {
@@ -5089,12 +5090,12 @@ export const CumulativeUsage = /*@__PURE__*/ S.suspend(() =>
     _meta: S.optional(S.NullOr(CumulativeUsageMetaMap)),
     models: S.optional(S.NullOr(CumulativeUsageModelsList)),
   }),
-).annotate({ identifier: "CumulativeUsage" }) as any as S.Codec<CumulativeUsage>;
+).annotate({ identifier: "CumulativeUsage" }) as any as S.Schema<CumulativeUsage>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type UsageUpdateMetaMap = { [key: string]: unknown | undefined };
 export const UsageUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<UsageUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<UsageUpdateMetaMap>;
 
 export interface UsageUpdate {
   sessionUpdate: UsageUpdateSessionUpdate;
@@ -5118,7 +5119,7 @@ export const UsageUpdate = /*@__PURE__*/ S.suspend(() =>
     cumulativeUsage: S.optional(S.NullOr(CumulativeUsage)),
     _meta: S.optional(S.NullOr(UsageUpdateMetaMap)),
   }),
-).annotate({ identifier: "UsageUpdate" }) as any as S.Codec<UsageUpdate>;
+).annotate({ identifier: "UsageUpdate" }) as any as S.Schema<UsageUpdate>;
 
 export type NoticeSessionUpdate = "notice";
 export const NoticeSessionUpdate = /*@__PURE__*/ S.Literal("notice");
@@ -5129,7 +5130,7 @@ export const NoticeSeverity = S.String;
 
 /** Metadata scoped to this notice. Omitted and `null` are equivalent and mean no metadata was supplied. */
 export type NoticeMetaMap = { [key: string]: unknown | undefined };
-export const NoticeMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<NoticeMetaMap>;
+export const NoticeMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<NoticeMetaMap>;
 
 export interface Notice {
   sessionUpdate: NoticeSessionUpdate;
@@ -5150,7 +5151,7 @@ export const Notice = /*@__PURE__*/ S.suspend(() =>
     description: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(NoticeMetaMap)),
   }),
-).annotate({ identifier: "Notice" }) as any as S.Codec<Notice>;
+).annotate({ identifier: "Notice" }) as any as S.Schema<Notice>;
 
 export type CompactionUpdateSessionUpdate = "compaction_update";
 export const CompactionUpdateSessionUpdate = /*@__PURE__*/ S.Literal("compaction_update");
@@ -5162,12 +5163,12 @@ export const CompactionStatus = S.String;
 /** Complete replacement user-displayable summary content for the compaction. */
 export type CompactionUpdateSummaryList = Array<ContentBlock>;
 export const CompactionUpdateSummaryList =
-  SystemPromptContentList as any as S.Codec<CompactionUpdateSummaryList>;
+  SystemPromptContentList as any as S.Schema<CompactionUpdateSummaryList>;
 
 /** Extensible metadata patch for this compaction. */
 export type CompactionUpdateMetaMap = { [key: string]: unknown | undefined };
 export const CompactionUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CompactionUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CompactionUpdateMetaMap>;
 
 export interface CompactionUpdate {
   sessionUpdate: CompactionUpdateSessionUpdate;
@@ -5191,7 +5192,7 @@ export const CompactionUpdate = /*@__PURE__*/ S.suspend(() =>
     error: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(CompactionUpdateMetaMap)),
   }),
-).annotate({ identifier: "CompactionUpdate" }) as any as S.Codec<CompactionUpdate>;
+).annotate({ identifier: "CompactionUpdate" }) as any as S.Schema<CompactionUpdate>;
 
 export type CompactionSummaryChunkSessionUpdate = "compaction_summary_chunk";
 export const CompactionSummaryChunkSessionUpdate = /*@__PURE__*/ S.Literal(
@@ -5201,7 +5202,7 @@ export const CompactionSummaryChunkSessionUpdate = /*@__PURE__*/ S.Literal(
 /** Metadata scoped to this chunk. Omission and `null` both mean absent. */
 export type CompactionSummaryChunkMetaMap = { [key: string]: unknown | undefined };
 export const CompactionSummaryChunkMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CompactionSummaryChunkMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CompactionSummaryChunkMetaMap>;
 
 export interface CompactionSummaryChunk {
   sessionUpdate: CompactionSummaryChunkSessionUpdate;
@@ -5219,7 +5220,7 @@ export const CompactionSummaryChunk = /*@__PURE__*/ S.suspend(() =>
     content: ContentBlock,
     _meta: S.optional(S.NullOr(CompactionSummaryChunkMetaMap)),
   }),
-).annotate({ identifier: "CompactionSummaryChunk" }) as any as S.Codec<CompactionSummaryChunk>;
+).annotate({ identifier: "CompactionSummaryChunk" }) as any as S.Schema<CompactionSummaryChunk>;
 
 export type PromptSuggestionsUpdateSessionUpdate = "prompt_suggestions_update";
 export const PromptSuggestionsUpdateSessionUpdate = /*@__PURE__*/ S.Literal(
@@ -5229,12 +5230,12 @@ export const PromptSuggestionsUpdateSessionUpdate = /*@__PURE__*/ S.Literal(
 /** The content of the suggested prompt. Required and non-null. Must contain at least one content block. This is the same type as the `prompt` field of `session/prompt`, and the Client can send it in that field unchanged. Agents MUST only use `text` and `resource_link` content blocks, and other content block types that both the Agent's prompt capabilities and the Client's `session.promptSuggestions` capability advertise. Agents MUST NOT send a prompt whose only content is empty or whitespace-only text. */
 export type PromptSuggestionPromptList = Array<ContentBlock>;
 export const PromptSuggestionPromptList =
-  SystemPromptContentList as any as S.Codec<PromptSuggestionPromptList>;
+  SystemPromptContentList as any as S.Schema<PromptSuggestionPromptList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PromptSuggestionMetaMap = { [key: string]: unknown | undefined };
 export const PromptSuggestionMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PromptSuggestionMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PromptSuggestionMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. A prompt the Agent predicts the user will send next. */
 export interface PromptSuggestion {
@@ -5248,18 +5249,18 @@ export const PromptSuggestion = /*@__PURE__*/ S.suspend(() =>
     prompt: PromptSuggestionPromptList,
     _meta: S.optional(S.NullOr(PromptSuggestionMetaMap)),
   }),
-).annotate({ identifier: "PromptSuggestion" }) as any as S.Codec<PromptSuggestion>;
+).annotate({ identifier: "PromptSuggestion" }) as any as S.Schema<PromptSuggestion>;
 
 /** The suggestions the Client can offer, ordered most likely first. Required and non-null. An empty list withdraws the suggestions the Client is offering. */
 export type PromptSuggestionsUpdateSuggestionsList = Array<PromptSuggestion>;
 export const PromptSuggestionsUpdateSuggestionsList = /*@__PURE__*/ S.Array(
   PromptSuggestion,
-) as any as S.Codec<PromptSuggestionsUpdateSuggestionsList>;
+) as any as S.Schema<PromptSuggestionsUpdateSuggestionsList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type PromptSuggestionsUpdateMetaMap = { [key: string]: unknown | undefined };
 export const PromptSuggestionsUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<PromptSuggestionsUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<PromptSuggestionsUpdateMetaMap>;
 
 export interface PromptSuggestionsUpdate {
   sessionUpdate: PromptSuggestionsUpdateSessionUpdate;
@@ -5274,7 +5275,7 @@ export const PromptSuggestionsUpdate = /*@__PURE__*/ S.suspend(() =>
     suggestions: PromptSuggestionsUpdateSuggestionsList,
     _meta: S.optional(S.NullOr(PromptSuggestionsUpdateMetaMap)),
   }),
-).annotate({ identifier: "PromptSuggestionsUpdate" }) as any as S.Codec<PromptSuggestionsUpdate>;
+).annotate({ identifier: "PromptSuggestionsUpdate" }) as any as S.Schema<PromptSuggestionsUpdate>;
 
 export type CursorUpdateSessionUpdate = "cursor_update";
 export const CursorUpdateSessionUpdate = /*@__PURE__*/ S.Literal("cursor_update");
@@ -5282,7 +5283,7 @@ export const CursorUpdateSessionUpdate = /*@__PURE__*/ S.Literal("cursor_update"
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CursorForkCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const CursorForkCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CursorForkCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CursorForkCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Capability to fork the session at a cursor with `session/fork`. Supplying `{}` advertises support. An omitted or `null` `fork` does not. */
 export interface CursorForkCapabilities {
@@ -5290,12 +5291,12 @@ export interface CursorForkCapabilities {
   _meta?: CursorForkCapabilitiesMetaMap | null | undefined;
 }
 export const CursorForkCapabilities =
-  ArchiveSessionResponse as any as S.Codec<CursorForkCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<CursorForkCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CursorCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const CursorCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CursorCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CursorCapabilitiesMetaMap>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. The methods that currently accept a session cursor. See the [Session Cursors RFD](https://agentclientprotocol.com/rfds/session-cursors). */
 export interface CursorCapabilities {
@@ -5309,7 +5310,7 @@ export const CursorCapabilities = /*@__PURE__*/ S.suspend(() =>
     fork: S.optional(S.NullOr(CursorForkCapabilities)),
     _meta: S.optional(S.NullOr(CursorCapabilitiesMetaMap)),
   }),
-).annotate({ identifier: "CursorCapabilities" }) as any as S.Codec<CursorCapabilities>;
+).annotate({ identifier: "CursorCapabilities" }) as any as S.Schema<CursorCapabilities>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. On which side of the anchored entity a session cursor is. */
 export type CursorAnchorPosition = "before" | "after" | (string & {});
@@ -5318,7 +5319,7 @@ export const CursorAnchorPosition = S.String;
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CursorAnchorUserMessageMetaMap = { [key: string]: unknown | undefined };
 export const CursorAnchorUserMessageMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CursorAnchorUserMessageMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CursorAnchorUserMessageMetaMap>;
 
 export type CursorAnchorUserMessageType = "user_message";
 export const CursorAnchorUserMessageType = /*@__PURE__*/ S.Literal("user_message");
@@ -5340,12 +5341,12 @@ export const CursorAnchorUserMessage = /*@__PURE__*/ S.suspend(() =>
     _meta: S.optional(S.NullOr(CursorAnchorUserMessageMetaMap)),
     type: CursorAnchorUserMessageType,
   }),
-).annotate({ identifier: "CursorAnchorUserMessage" }) as any as S.Codec<CursorAnchorUserMessage>;
+).annotate({ identifier: "CursorAnchorUserMessage" }) as any as S.Schema<CursorAnchorUserMessage>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CursorAnchorAgentMessageMetaMap = { [key: string]: unknown | undefined };
 export const CursorAnchorAgentMessageMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CursorAnchorAgentMessageMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CursorAnchorAgentMessageMetaMap>;
 
 export type CursorAnchorAgentMessageType = "agent_message";
 export const CursorAnchorAgentMessageType = /*@__PURE__*/ S.Literal("agent_message");
@@ -5367,12 +5368,12 @@ export const CursorAnchorAgentMessage = /*@__PURE__*/ S.suspend(() =>
     _meta: S.optional(S.NullOr(CursorAnchorAgentMessageMetaMap)),
     type: CursorAnchorAgentMessageType,
   }),
-).annotate({ identifier: "CursorAnchorAgentMessage" }) as any as S.Codec<CursorAnchorAgentMessage>;
+).annotate({ identifier: "CursorAnchorAgentMessage" }) as any as S.Schema<CursorAnchorAgentMessage>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CursorAnchorAgentThoughtMetaMap = { [key: string]: unknown | undefined };
 export const CursorAnchorAgentThoughtMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CursorAnchorAgentThoughtMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CursorAnchorAgentThoughtMetaMap>;
 
 export type CursorAnchorAgentThoughtType = "agent_thought";
 export const CursorAnchorAgentThoughtType = /*@__PURE__*/ S.Literal("agent_thought");
@@ -5394,12 +5395,12 @@ export const CursorAnchorAgentThought = /*@__PURE__*/ S.suspend(() =>
     _meta: S.optional(S.NullOr(CursorAnchorAgentThoughtMetaMap)),
     type: CursorAnchorAgentThoughtType,
   }),
-).annotate({ identifier: "CursorAnchorAgentThought" }) as any as S.Codec<CursorAnchorAgentThought>;
+).annotate({ identifier: "CursorAnchorAgentThought" }) as any as S.Schema<CursorAnchorAgentThought>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CursorAnchorSessionMessageMetaMap = { [key: string]: unknown | undefined };
 export const CursorAnchorSessionMessageMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CursorAnchorSessionMessageMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CursorAnchorSessionMessageMetaMap>;
 
 export type CursorAnchorSessionMessageType = "session_message";
 export const CursorAnchorSessionMessageType = /*@__PURE__*/ S.Literal("session_message");
@@ -5423,7 +5424,7 @@ export const CursorAnchorSessionMessage = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "CursorAnchorSessionMessage",
-}) as any as S.Codec<CursorAnchorSessionMessage>;
+}) as any as S.Schema<CursorAnchorSessionMessage>;
 
 export type CursorToolCallAnchorType = "tool_call";
 export const CursorToolCallAnchorType = /*@__PURE__*/ S.Literal("tool_call");
@@ -5431,7 +5432,7 @@ export const CursorToolCallAnchorType = /*@__PURE__*/ S.Literal("tool_call");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CursorToolCallAnchorMetaMap = { [key: string]: unknown | undefined };
 export const CursorToolCallAnchorMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CursorToolCallAnchorMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CursorToolCallAnchorMetaMap>;
 
 export interface CursorToolCallAnchor {
   type: CursorToolCallAnchorType;
@@ -5449,7 +5450,7 @@ export const CursorToolCallAnchor = /*@__PURE__*/ S.suspend(() =>
     position: CursorAnchorPosition,
     _meta: S.optional(S.NullOr(CursorToolCallAnchorMetaMap)),
   }),
-).annotate({ identifier: "CursorToolCallAnchor" }) as any as S.Codec<CursorToolCallAnchor>;
+).annotate({ identifier: "CursorToolCallAnchor" }) as any as S.Schema<CursorToolCallAnchor>;
 
 export type CursorCompactionAnchorType = "compaction";
 export const CursorCompactionAnchorType = /*@__PURE__*/ S.Literal("compaction");
@@ -5457,7 +5458,7 @@ export const CursorCompactionAnchorType = /*@__PURE__*/ S.Literal("compaction");
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type CursorCompactionAnchorMetaMap = { [key: string]: unknown | undefined };
 export const CursorCompactionAnchorMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CursorCompactionAnchorMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CursorCompactionAnchorMetaMap>;
 
 export interface CursorCompactionAnchor {
   type: CursorCompactionAnchorType;
@@ -5475,7 +5476,7 @@ export const CursorCompactionAnchor = /*@__PURE__*/ S.suspend(() =>
     position: CursorAnchorPosition,
     _meta: S.optional(S.NullOr(CursorCompactionAnchorMetaMap)),
   }),
-).annotate({ identifier: "CursorCompactionAnchor" }) as any as S.Codec<CursorCompactionAnchor>;
+).annotate({ identifier: "CursorCompactionAnchor" }) as any as S.Schema<CursorCompactionAnchor>;
 
 /** Custom or future anchor type. Values beginning with `_` are reserved for implementation-specific extensions. Unknown values that do not begin with `_` are reserved for future ACP variants. A Client that does not recognize the type cannot place the cursor and MUST NOT guess a place for it. */
 export interface CursorAnchorOther {
@@ -5497,7 +5498,7 @@ export const CursorAnchorOther = /*@__PURE__*/ S.suspend(() =>
     }),
     [S.Record(S.String, S.Unknown)],
   ),
-).annotate({ identifier: "CursorAnchorOther" }) as any as S.Codec<CursorAnchorOther>;
+).annotate({ identifier: "CursorAnchorOther" }) as any as S.Schema<CursorAnchorOther>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Where a session cursor is, relative to an entity the Client holds. The anchor names the entity by its type and ID, and `position` says on which side of that entity the cursor is. A known `type` with a malformed payload is an error. It does not fall back to the unknown-type variant. See the [Session Cursors RFD](https://agentclientprotocol.com/rfds/session-cursors). */
 export type CursorAnchor =
@@ -5516,12 +5517,12 @@ export const CursorAnchor = /*@__PURE__*/ S.Union([
   CursorToolCallAnchor,
   CursorCompactionAnchor,
   CursorAnchorOther,
-]) as any as S.Codec<CursorAnchor>;
+]) as any as S.Schema<CursorAnchor>;
 
 /** Extensible metadata patch for this cursor. */
 export type CursorUpdateMetaMap = { [key: string]: unknown | undefined };
 export const CursorUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<CursorUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<CursorUpdateMetaMap>;
 
 export interface CursorUpdate {
   sessionUpdate: CursorUpdateSessionUpdate;
@@ -5542,14 +5543,14 @@ export const CursorUpdate = /*@__PURE__*/ S.suspend(() =>
     anchor: S.optional(S.NullOr(CursorAnchor)),
     _meta: S.optional(S.NullOr(CursorUpdateMetaMap)),
   }),
-).annotate({ identifier: "CursorUpdate" }) as any as S.Codec<CursorUpdate>;
+).annotate({ identifier: "CursorUpdate" }) as any as S.Schema<CursorUpdate>;
 
 export type TokenUsageSessionUpdate = "token_usage";
 export const TokenUsageSessionUpdate = /*@__PURE__*/ S.Literal("token_usage");
 
 /** The _meta property is reserved by ACP to allow Clients and Agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type TokenUsageMetaMap = { [key: string]: unknown | undefined };
-export const TokenUsageMetaMap = ArchiveSessionRequestMetaMap as any as S.Codec<TokenUsageMetaMap>;
+export const TokenUsageMetaMap = ArchiveSessionRequestMetaMap as any as S.Schema<TokenUsageMetaMap>;
 
 export interface TokenUsage {
   sessionUpdate: TokenUsageSessionUpdate;
@@ -5567,7 +5568,7 @@ export const TokenUsage = /*@__PURE__*/ S.suspend(() =>
     model: S.optional(S.NullOr(S.String)),
     _meta: S.optional(S.NullOr(TokenUsageMetaMap)),
   }),
-).annotate({ identifier: "TokenUsage" }) as any as S.Codec<TokenUsage>;
+).annotate({ identifier: "TokenUsage" }) as any as S.Schema<TokenUsage>;
 
 export type SubagentUpdateSessionUpdate = "subagent_update";
 export const SubagentUpdateSessionUpdate = /*@__PURE__*/ S.Literal("subagent_update");
@@ -5575,7 +5576,7 @@ export const SubagentUpdateSessionUpdate = /*@__PURE__*/ S.Literal("subagent_upd
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionCancelCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SessionCancelCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionCancelCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionCancelCapabilitiesMetaMap>;
 
 /** Capability to cancel work in a subagent session without ending that session. Supplying `{}` advertises support. An omitted or `null` `cancel` does not. */
 export interface SessionCancelCapabilities {
@@ -5583,12 +5584,12 @@ export interface SessionCancelCapabilities {
   _meta?: SessionCancelCapabilitiesMetaMap | null | undefined;
 }
 export const SessionCancelCapabilities =
-  ArchiveSessionResponse as any as S.Codec<SessionCancelCapabilities>;
+  ArchiveSessionResponse as any as S.Schema<SessionCancelCapabilities>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. */
 export type SubagentSessionCapabilitiesMetaMap = { [key: string]: unknown | undefined };
 export const SubagentSessionCapabilitiesMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SubagentSessionCapabilitiesMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SubagentSessionCapabilitiesMetaMap>;
 
 /** Client-initiated session mutations permitted for a specific subagent session. A mutation requires an explicit per-child capability. Support for the method on ordinary sessions does not grant support on a child. */
 export interface SubagentSessionCapabilities {
@@ -5604,7 +5605,7 @@ export const SubagentSessionCapabilities = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "SubagentSessionCapabilities",
-}) as any as S.Codec<SubagentSessionCapabilities>;
+}) as any as S.Schema<SubagentSessionCapabilities>;
 
 export type RunningStateUpdateState = "running";
 export const RunningStateUpdateState = /*@__PURE__*/ S.Literal("running");
@@ -5612,7 +5613,7 @@ export const RunningStateUpdateState = /*@__PURE__*/ S.Literal("running");
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type RunningStateUpdateMetaMap = { [key: string]: unknown | undefined };
 export const RunningStateUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<RunningStateUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<RunningStateUpdateMetaMap>;
 
 export interface RunningStateUpdate {
   state: RunningStateUpdateState;
@@ -5624,7 +5625,7 @@ export const RunningStateUpdate = /*@__PURE__*/ S.suspend(() =>
     state: RunningStateUpdateState,
     _meta: S.optional(S.NullOr(RunningStateUpdateMetaMap)),
   }),
-).annotate({ identifier: "RunningStateUpdate" }) as any as S.Codec<RunningStateUpdate>;
+).annotate({ identifier: "RunningStateUpdate" }) as any as S.Schema<RunningStateUpdate>;
 
 export type StateUpdateIdleEndTurnStopReason = "end_turn";
 export const StateUpdateIdleEndTurnStopReason = /*@__PURE__*/ S.Literal("end_turn");
@@ -5632,7 +5633,7 @@ export const StateUpdateIdleEndTurnStopReason = /*@__PURE__*/ S.Literal("end_tur
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleEndTurnMetaMap = { [key: string]: unknown | undefined };
 export const StateUpdateIdleEndTurnMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<StateUpdateIdleEndTurnMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<StateUpdateIdleEndTurnMetaMap>;
 
 export type StateUpdateIdleEndTurnState = "idle";
 export const StateUpdateIdleEndTurnState = /*@__PURE__*/ S.Literal("idle");
@@ -5649,7 +5650,7 @@ export const StateUpdateIdleEndTurn = /*@__PURE__*/ S.suspend(() =>
     _meta: S.optional(S.NullOr(StateUpdateIdleEndTurnMetaMap)),
     state: StateUpdateIdleEndTurnState,
   }),
-).annotate({ identifier: "StateUpdateIdleEndTurn" }) as any as S.Codec<StateUpdateIdleEndTurn>;
+).annotate({ identifier: "StateUpdateIdleEndTurn" }) as any as S.Schema<StateUpdateIdleEndTurn>;
 
 export type StateUpdateIdleMaxTokensStopReason = "max_tokens";
 export const StateUpdateIdleMaxTokensStopReason = /*@__PURE__*/ S.Literal("max_tokens");
@@ -5657,7 +5658,7 @@ export const StateUpdateIdleMaxTokensStopReason = /*@__PURE__*/ S.Literal("max_t
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleMaxTokensMetaMap = { [key: string]: unknown | undefined };
 export const StateUpdateIdleMaxTokensMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<StateUpdateIdleMaxTokensMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<StateUpdateIdleMaxTokensMetaMap>;
 
 export type StateUpdateIdleMaxTokensState = "idle";
 export const StateUpdateIdleMaxTokensState = /*@__PURE__*/ S.Literal("idle");
@@ -5674,7 +5675,7 @@ export const StateUpdateIdleMaxTokens = /*@__PURE__*/ S.suspend(() =>
     _meta: S.optional(S.NullOr(StateUpdateIdleMaxTokensMetaMap)),
     state: StateUpdateIdleMaxTokensState,
   }),
-).annotate({ identifier: "StateUpdateIdleMaxTokens" }) as any as S.Codec<StateUpdateIdleMaxTokens>;
+).annotate({ identifier: "StateUpdateIdleMaxTokens" }) as any as S.Schema<StateUpdateIdleMaxTokens>;
 
 export type StateUpdateIdleMaxTurnRequestsStopReason = "max_turn_requests";
 export const StateUpdateIdleMaxTurnRequestsStopReason =
@@ -5683,7 +5684,7 @@ export const StateUpdateIdleMaxTurnRequestsStopReason =
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleMaxTurnRequestsMetaMap = { [key: string]: unknown | undefined };
 export const StateUpdateIdleMaxTurnRequestsMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<StateUpdateIdleMaxTurnRequestsMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<StateUpdateIdleMaxTurnRequestsMetaMap>;
 
 export type StateUpdateIdleMaxTurnRequestsState = "idle";
 export const StateUpdateIdleMaxTurnRequestsState = /*@__PURE__*/ S.Literal("idle");
@@ -5702,7 +5703,7 @@ export const StateUpdateIdleMaxTurnRequests = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "StateUpdateIdleMaxTurnRequests",
-}) as any as S.Codec<StateUpdateIdleMaxTurnRequests>;
+}) as any as S.Schema<StateUpdateIdleMaxTurnRequests>;
 
 export type StateUpdateIdleRefusalStopReason = "refusal";
 export const StateUpdateIdleRefusalStopReason = /*@__PURE__*/ S.Literal("refusal");
@@ -5710,7 +5711,7 @@ export const StateUpdateIdleRefusalStopReason = /*@__PURE__*/ S.Literal("refusal
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleRefusalMetaMap = { [key: string]: unknown | undefined };
 export const StateUpdateIdleRefusalMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<StateUpdateIdleRefusalMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<StateUpdateIdleRefusalMetaMap>;
 
 export type StateUpdateIdleRefusalState = "idle";
 export const StateUpdateIdleRefusalState = /*@__PURE__*/ S.Literal("idle");
@@ -5727,7 +5728,7 @@ export const StateUpdateIdleRefusal = /*@__PURE__*/ S.suspend(() =>
     _meta: S.optional(S.NullOr(StateUpdateIdleRefusalMetaMap)),
     state: StateUpdateIdleRefusalState,
   }),
-).annotate({ identifier: "StateUpdateIdleRefusal" }) as any as S.Codec<StateUpdateIdleRefusal>;
+).annotate({ identifier: "StateUpdateIdleRefusal" }) as any as S.Schema<StateUpdateIdleRefusal>;
 
 export type StateUpdateIdleCancelledStopReason = "cancelled";
 export const StateUpdateIdleCancelledStopReason = /*@__PURE__*/ S.Literal("cancelled");
@@ -5735,7 +5736,7 @@ export const StateUpdateIdleCancelledStopReason = /*@__PURE__*/ S.Literal("cance
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleCancelledMetaMap = { [key: string]: unknown | undefined };
 export const StateUpdateIdleCancelledMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<StateUpdateIdleCancelledMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<StateUpdateIdleCancelledMetaMap>;
 
 export type StateUpdateIdleCancelledState = "idle";
 export const StateUpdateIdleCancelledState = /*@__PURE__*/ S.Literal("idle");
@@ -5752,7 +5753,7 @@ export const StateUpdateIdleCancelled = /*@__PURE__*/ S.suspend(() =>
     _meta: S.optional(S.NullOr(StateUpdateIdleCancelledMetaMap)),
     state: StateUpdateIdleCancelledState,
   }),
-).annotate({ identifier: "StateUpdateIdleCancelled" }) as any as S.Codec<StateUpdateIdleCancelled>;
+).annotate({ identifier: "StateUpdateIdleCancelled" }) as any as S.Schema<StateUpdateIdleCancelled>;
 
 /** Predefined error codes for common JSON-RPC and ACP-specific errors. Standard errors use the JSON-RPC 2.0 codes. ACP-specific errors use the JSON-RPC server-error range (-32000 to -32099), and request cancellation uses -32800 from the range LSP reserves (-32899 to -32800). */
 export type ErrorCode =
@@ -5783,7 +5784,7 @@ export const Error = /*@__PURE__*/ S.suspend(() =>
     message: S.String,
     data: S.optional(S.Unknown),
   }),
-).annotate({ identifier: "Error" }) as any as S.Codec<Error>;
+).annotate({ identifier: "Error" }) as any as S.Schema<Error>;
 
 export type StateUpdateIdleErrorStopReason = "error";
 export const StateUpdateIdleErrorStopReason = /*@__PURE__*/ S.Literal("error");
@@ -5791,7 +5792,7 @@ export const StateUpdateIdleErrorStopReason = /*@__PURE__*/ S.Literal("error");
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleErrorMetaMap = { [key: string]: unknown | undefined };
 export const StateUpdateIdleErrorMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<StateUpdateIdleErrorMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<StateUpdateIdleErrorMetaMap>;
 
 export type StateUpdateIdleErrorState = "idle";
 export const StateUpdateIdleErrorState = /*@__PURE__*/ S.Literal("idle");
@@ -5811,12 +5812,12 @@ export const StateUpdateIdleError = /*@__PURE__*/ S.suspend(() =>
     _meta: S.optional(S.NullOr(StateUpdateIdleErrorMetaMap)),
     state: StateUpdateIdleErrorState,
   }),
-).annotate({ identifier: "StateUpdateIdleError" }) as any as S.Codec<StateUpdateIdleError>;
+).annotate({ identifier: "StateUpdateIdleError" }) as any as S.Schema<StateUpdateIdleError>;
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleOtherMetaMap = { [key: string]: unknown | undefined };
 export const StateUpdateIdleOtherMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<StateUpdateIdleOtherMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<StateUpdateIdleOtherMetaMap>;
 
 export type StateUpdateIdleOtherState = "idle";
 export const StateUpdateIdleOtherState = /*@__PURE__*/ S.Literal("idle");
@@ -5845,12 +5846,12 @@ export const StateUpdateIdleOther = /*@__PURE__*/ S.suspend(() =>
     }),
     [S.Record(S.String, S.Unknown)],
   ),
-).annotate({ identifier: "StateUpdateIdleOther" }) as any as S.Codec<StateUpdateIdleOther>;
+).annotate({ identifier: "StateUpdateIdleOther" }) as any as S.Schema<StateUpdateIdleOther>;
 
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type StateUpdateIdleNoneMetaMap = { [key: string]: unknown | undefined };
 export const StateUpdateIdleNoneMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<StateUpdateIdleNoneMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<StateUpdateIdleNoneMetaMap>;
 
 export type StateUpdateIdleNoneState = "idle";
 export const StateUpdateIdleNoneState = /*@__PURE__*/ S.Literal("idle");
@@ -5867,7 +5868,7 @@ export const StateUpdateIdleNone = /*@__PURE__*/ S.suspend(() =>
     _meta: S.optional(S.NullOr(StateUpdateIdleNoneMetaMap)),
     state: StateUpdateIdleNoneState,
   }),
-).annotate({ identifier: "StateUpdateIdleNone" }) as any as S.Codec<StateUpdateIdleNone>;
+).annotate({ identifier: "StateUpdateIdleNone" }) as any as S.Schema<StateUpdateIdleNone>;
 
 /** Foreground work is not in progress. The parent can give the child more work. */
 export type StateUpdateIdle =
@@ -5888,7 +5889,7 @@ export const StateUpdateIdle = /*@__PURE__*/ S.Union([
   StateUpdateIdleError,
   StateUpdateIdleOther,
   StateUpdateIdleNone,
-]) as any as S.Codec<StateUpdateIdle>;
+]) as any as S.Schema<StateUpdateIdle>;
 
 export type RequiresActionStateUpdateState = "requires_action";
 export const RequiresActionStateUpdateState = /*@__PURE__*/ S.Literal("requires_action");
@@ -5896,7 +5897,7 @@ export const RequiresActionStateUpdateState = /*@__PURE__*/ S.Literal("requires_
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type RequiresActionStateUpdateMetaMap = { [key: string]: unknown | undefined };
 export const RequiresActionStateUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<RequiresActionStateUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<RequiresActionStateUpdateMetaMap>;
 
 export interface RequiresActionStateUpdate {
   state: RequiresActionStateUpdateState;
@@ -5910,7 +5911,7 @@ export const RequiresActionStateUpdate = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({
   identifier: "RequiresActionStateUpdate",
-}) as any as S.Codec<RequiresActionStateUpdate>;
+}) as any as S.Schema<RequiresActionStateUpdate>;
 
 export type UnknownStateUpdateState = "unknown";
 export const UnknownStateUpdateState = /*@__PURE__*/ S.Literal("unknown");
@@ -5918,7 +5919,7 @@ export const UnknownStateUpdateState = /*@__PURE__*/ S.Literal("unknown");
 /** The _meta property is reserved by ACP for additional metadata. Implementations MUST NOT make assumptions about values at these keys. Optional. Omitted and `null` mean no metadata for this state snapshot. */
 export type UnknownStateUpdateMetaMap = { [key: string]: unknown | undefined };
 export const UnknownStateUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<UnknownStateUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<UnknownStateUpdateMetaMap>;
 
 export interface UnknownStateUpdate {
   state: UnknownStateUpdateState;
@@ -5930,7 +5931,7 @@ export const UnknownStateUpdate = /*@__PURE__*/ S.suspend(() =>
     state: UnknownStateUpdateState,
     _meta: S.optional(S.NullOr(UnknownStateUpdateMetaMap)),
   }),
-).annotate({ identifier: "UnknownStateUpdate" }) as any as S.Codec<UnknownStateUpdate>;
+).annotate({ identifier: "UnknownStateUpdate" }) as any as S.Schema<UnknownStateUpdate>;
 
 /** Custom or future state. Values beginning with `_` are reserved for implementation-specific extensions. Other unknown values are reserved for future ACP variants. */
 export interface StateUpdateOther {
@@ -5945,7 +5946,7 @@ export const StateUpdateOther = /*@__PURE__*/ S.suspend(() =>
     }),
     [S.Record(S.String, S.Unknown)],
   ),
-).annotate({ identifier: "StateUpdateOther" }) as any as S.Codec<StateUpdateOther>;
+).annotate({ identifier: "StateUpdateOther" }) as any as S.Schema<StateUpdateOther>;
 
 /** Current foreground-work state of a reusable child session. Each update is a whole-object snapshot. Idle does not terminate the child. The parent can message it again, transitioning it back to running. Background activity may still emit other session updates while idle. */
 export type StateUpdate =
@@ -5960,17 +5961,17 @@ export const StateUpdate = /*@__PURE__*/ S.Union([
   RequiresActionStateUpdate,
   UnknownStateUpdate,
   StateUpdateOther,
-]) as any as S.Codec<StateUpdate>;
+]) as any as S.Schema<StateUpdate>;
 
 /** Additional workspace roots for the child. Each path MUST be absolute. Optional and nullable. Omitted means unchanged. `null` clears the reported value. While unset, the child inherits its immediate parent's effective additional directories, independently of `cwd`. A concrete array replaces the whole list. `[]` reports no additional directories. Clients use these values for the child's root set. */
 export type SubagentUpdateAdditionalDirectoriesList = Array<string>;
 export const SubagentUpdateAdditionalDirectoriesList =
-  StringPropertySchemaEnumList as any as S.Codec<SubagentUpdateAdditionalDirectoriesList>;
+  StringPropertySchemaEnumList as any as S.Schema<SubagentUpdateAdditionalDirectoriesList>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) Omitted means unchanged. `null` removes the metadata. */
 export type SubagentUpdateMetaMap = { [key: string]: unknown | undefined };
 export const SubagentUpdateMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SubagentUpdateMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SubagentUpdateMetaMap>;
 
 export interface SubagentUpdate {
   sessionUpdate: SubagentUpdateSessionUpdate;
@@ -6003,7 +6004,7 @@ export const SubagentUpdate = /*@__PURE__*/ S.suspend(() =>
     additionalDirectories: S.optional(S.NullOr(SubagentUpdateAdditionalDirectoriesList)),
     _meta: S.optional(S.NullOr(SubagentUpdateMetaMap)),
   }),
-).annotate({ identifier: "SubagentUpdate" }) as any as S.Codec<SubagentUpdate>;
+).annotate({ identifier: "SubagentUpdate" }) as any as S.Schema<SubagentUpdate>;
 
 export type SessionMessageSessionUpdate = "session_message";
 export const SessionMessageSessionUpdate = /*@__PURE__*/ S.Literal("session_message");
@@ -6011,12 +6012,12 @@ export const SessionMessageSessionUpdate = /*@__PURE__*/ S.Literal("session_mess
 /** Omitted leaves content unchanged. `null` or `[]` clears it. A non-empty array replaces all content. */
 export type SessionMessageContentList = Array<ContentBlock>;
 export const SessionMessageContentList =
-  SystemPromptContentList as any as S.Codec<SessionMessageContentList>;
+  SystemPromptContentList as any as S.Schema<SessionMessageContentList>;
 
 /** Omitted leaves metadata unchanged. `null` removes it. Implementations MUST NOT make assumptions about values in `_meta`. */
 export type SessionMessageMetaMap = { [key: string]: unknown | undefined };
 export const SessionMessageMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionMessageMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionMessageMetaMap>;
 
 export interface SessionMessage {
   sessionUpdate: SessionMessageSessionUpdate;
@@ -6046,7 +6047,7 @@ export const SessionMessage = /*@__PURE__*/ S.suspend(() =>
     content: S.optional(S.NullOr(SessionMessageContentList)),
     _meta: S.optional(S.NullOr(SessionMessageMetaMap)),
   }),
-).annotate({ identifier: "SessionMessage" }) as any as S.Codec<SessionMessage>;
+).annotate({ identifier: "SessionMessage" }) as any as S.Schema<SessionMessage>;
 
 export type SessionMessageChunkSessionUpdate = "session_message_chunk";
 export const SessionMessageChunkSessionUpdate = /*@__PURE__*/ S.Literal("session_message_chunk");
@@ -6054,7 +6055,7 @@ export const SessionMessageChunkSessionUpdate = /*@__PURE__*/ S.Literal("session
 /** Optional and nullable chunk-scoped metadata. Omitted or `null` means none. Implementations MUST NOT make assumptions about values in `_meta`. */
 export type SessionMessageChunkMetaMap = { [key: string]: unknown | undefined };
 export const SessionMessageChunkMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionMessageChunkMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionMessageChunkMetaMap>;
 
 export interface SessionMessageChunk {
   sessionUpdate: SessionMessageChunkSessionUpdate;
@@ -6072,7 +6073,7 @@ export const SessionMessageChunk = /*@__PURE__*/ S.suspend(() =>
     content: ContentBlock,
     _meta: S.optional(S.NullOr(SessionMessageChunkMetaMap)),
   }),
-).annotate({ identifier: "SessionMessageChunk" }) as any as S.Codec<SessionMessageChunk>;
+).annotate({ identifier: "SessionMessageChunk" }) as any as S.Schema<SessionMessageChunk>;
 
 /** Different types of updates that can be sent during session processing. These updates provide real-time feedback about the agent's progress. See protocol docs: [Agent Reports Output](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#3-agent-reports-output) */
 export type SessionUpdate =
@@ -6121,12 +6122,12 @@ export const SessionUpdate = /*@__PURE__*/ S.Union([
   SubagentUpdate,
   SessionMessage,
   SessionMessageChunk,
-]) as any as S.Codec<SessionUpdate>;
+]) as any as S.Schema<SessionUpdate>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type SessionNotificationMetaMap = { [key: string]: unknown | undefined };
 export const SessionNotificationMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<SessionNotificationMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<SessionNotificationMetaMap>;
 
 /** Notification containing a session update from the agent. Used to stream real-time progress and results during prompt processing. See protocol docs: [Agent Reports Output](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#3-agent-reports-output) */
 export interface SessionNotification {
@@ -6143,12 +6144,12 @@ export const SessionNotification = /*@__PURE__*/ S.suspend(() =>
     update: SessionUpdate,
     _meta: S.optional(S.NullOr(SessionNotificationMetaMap)),
   }),
-).annotate({ identifier: "SessionNotification" }) as any as S.Codec<SessionNotification>;
+).annotate({ identifier: "SessionNotification" }) as any as S.Schema<SessionNotification>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type WaitForTerminalExitRequestMetaMap = { [key: string]: unknown | undefined };
 export const WaitForTerminalExitRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<WaitForTerminalExitRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<WaitForTerminalExitRequestMetaMap>;
 
 /** Request to wait for a terminal command to exit. */
 export interface WaitForTerminalExitRequest {
@@ -6160,12 +6161,12 @@ export interface WaitForTerminalExitRequest {
   _meta?: WaitForTerminalExitRequestMetaMap | null | undefined;
 }
 export const WaitForTerminalExitRequest =
-  TerminalOutputRequest as any as S.Codec<WaitForTerminalExitRequest>;
+  TerminalOutputRequest as any as S.Schema<WaitForTerminalExitRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type WaitForTerminalExitResponseMetaMap = { [key: string]: unknown | undefined };
 export const WaitForTerminalExitResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<WaitForTerminalExitResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<WaitForTerminalExitResponseMetaMap>;
 
 /** Response containing the exit status of a terminal command. */
 export interface WaitForTerminalExitResponse {
@@ -6177,12 +6178,12 @@ export interface WaitForTerminalExitResponse {
   _meta?: WaitForTerminalExitResponseMetaMap | null | undefined;
 }
 export const WaitForTerminalExitResponse =
-  TerminalExitStatus as any as S.Codec<WaitForTerminalExitResponse>;
+  TerminalExitStatus as any as S.Schema<WaitForTerminalExitResponse>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type WriteTextFileRequestMetaMap = { [key: string]: unknown | undefined };
 export const WriteTextFileRequestMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<WriteTextFileRequestMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<WriteTextFileRequestMetaMap>;
 
 /** Request to write content to a text file. Only available if the client supports the `fs.writeTextFile` capability. */
 export interface WriteTextFileRequest {
@@ -6202,12 +6203,12 @@ export const WriteTextFileRequest = /*@__PURE__*/ S.suspend(() =>
     content: S.String,
     _meta: S.optional(S.NullOr(WriteTextFileRequestMetaMap)),
   }),
-).annotate({ identifier: "WriteTextFileRequest" }) as any as S.Codec<WriteTextFileRequest>;
+).annotate({ identifier: "WriteTextFileRequest" }) as any as S.Schema<WriteTextFileRequest>;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type WriteTextFileResponseMetaMap = { [key: string]: unknown | undefined };
 export const WriteTextFileResponseMetaMap =
-  ArchiveSessionRequestMetaMap as any as S.Codec<WriteTextFileResponseMetaMap>;
+  ArchiveSessionRequestMetaMap as any as S.Schema<WriteTextFileResponseMetaMap>;
 
 /** Response to `fs/write_text_file` */
 export interface WriteTextFileResponse {
@@ -6215,4 +6216,4 @@ export interface WriteTextFileResponse {
   _meta?: WriteTextFileResponseMetaMap | null | undefined;
 }
 export const WriteTextFileResponse =
-  ArchiveSessionResponse as any as S.Codec<WriteTextFileResponse>;
+  ArchiveSessionResponse as any as S.Schema<WriteTextFileResponse>;

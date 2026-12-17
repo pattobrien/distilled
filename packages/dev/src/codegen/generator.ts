@@ -599,8 +599,6 @@ export interface SdkSpec {
   readonly prelude?: Record<string, string>;
   /** Prelude scalar → TS type map. Default {@link TS_JSON_PRELUDE}. */
   readonly tsPrelude?: Record<string, string>;
-  /** Use Codec for service-free, same-type schemas; Schema leaves services unspecified. */
-  readonly schemaType?: "Schema" | "Codec";
   /** Wire member name → TS-facing name. Default: identity. */
   readonly memberName?: (name: string) => string;
   /** Operation shape name → exported const name. Default: lowerFirst. */
@@ -1560,7 +1558,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
             pure,
             multiline: true,
             annotateIdentifier: true,
-            castTo: `S.${spec.schemaType ?? "Schema"}<${name}>`,
+            castTo: `S.Schema<${name}>`,
             expr: `${nullable ? `S.NullOr(${ref(m.target, i)})` : ref(m.target, i)}.pipe(${rootPipes.join(", ")})`,
           }),
         );
@@ -1665,7 +1663,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
             pure,
             multiline: true,
             annotateIdentifier: true,
-            castTo: `S.${spec.schemaType ?? "Schema"}<${name}>`,
+            castTo: `S.Schema<${name}>`,
             expr: `${struct}${tail}`,
           }),
         );
@@ -1696,7 +1694,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
           : `export type ${name} = { [key: string]: ${elemType} | undefined };`,
       );
       out.push(
-        `export const ${name} = ${pure}${d.type === "list" ? `S.Array(${elemExpr})` : `S.Record(S.String, ${elemExpr})`} as any as S.${spec.schemaType ?? "Schema"}<${name}>;\n`,
+        `export const ${name} = ${pure}${d.type === "list" ? `S.Array(${elemExpr})` : `S.Record(S.String, ${elemExpr})`} as any as S.Schema<${name}>;\n`,
       );
     } else if (d.type === "union") {
       // A union arm targeting the union itself carries no information
@@ -1716,7 +1714,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       } else if (spec.unionStyle === "untagged") {
         out.push(
           `export type ${name} = ${caseTargets.map((t) => tsRefAt(t, id)).join(" | ") || "never"};`,
-          `export const ${name} = ${pure}S.Union([${caseTargets.map((t) => ref(t, i)).join(", ")}]) as any as S.${spec.schemaType ?? "Schema"}<${name}>;\n`,
+          `export const ${name} = ${pure}S.Union([${caseTargets.map((t) => ref(t, i)).join(", ")}]) as any as S.Schema<${name}>;\n`,
         );
       } else if (
         spec.unionStyle === "primitive" &&
@@ -1738,7 +1736,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         };
         out.push(
           `export type ${name} = ${caseTargets.map(primitiveType).join(" | ")};`,
-          `export const ${name}: S.Codec<${name}> = ${pure}S.Union([${caseTargets.map((t) => ref(t, i)).join(", ")}]);\n`,
+          `export const ${name}: S.Schema<${name}> = ${pure}S.Union([${caseTargets.map((t) => ref(t, i)).join(", ")}]);\n`,
         );
       } else if (spec.unionStyle === "opaque-cases") {
         const disc = unionDiscriminator(caseTargets);
