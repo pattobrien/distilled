@@ -5,7 +5,9 @@ import {
   AcpParseError,
   UnknownAcpError,
   type AcpV1ServiceError,
+  type AcpV1UnstableServiceError,
   type AcpV2ServiceError,
+  type AcpV2UnstableServiceError,
 } from "./errors.ts";
 
 /** The connection every ACP operation runs on. */
@@ -40,6 +42,8 @@ export type AcpNotificationError = ErrorOf<typeof AcpProtocol.notification>;
 
 export type AcpV1OpError = AcpV1ServiceError | AcpProtocolError;
 export type AcpV2OpError = AcpV2ServiceError | AcpProtocolError;
+export type AcpV1UnstableOpError = AcpV1UnstableServiceError | AcpProtocolError;
+export type AcpV2UnstableOpError = AcpV2UnstableServiceError | AcpProtocolError;
 
 /**
  * What a v1 request handler may fail with: any wire error, or whatever a v1
@@ -47,3 +51,11 @@ export type AcpV2OpError = AcpV2ServiceError | AcpProtocolError;
  */
 export type AcpV1HandlerError = AcpV1OpError | AcpNotificationError | JsonRpc.ErrorResponse;
 export type AcpV2HandlerError = AcpV2OpError | AcpNotificationError | JsonRpc.ErrorResponse;
+export type AcpV1UnstableHandlerError =
+  | AcpV1UnstableOpError
+  | AcpNotificationError
+  | JsonRpc.ErrorResponse;
+export type AcpV2UnstableHandlerError =
+  | AcpV2UnstableOpError
+  | AcpNotificationError
+  | JsonRpc.ErrorResponse;
