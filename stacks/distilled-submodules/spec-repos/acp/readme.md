@@ -5,8 +5,12 @@ A git mirror of ACP's [JSON Schema](https://github.com/agentclientprotocol/agent
 
 - `specs/v1/schema.json` — `schema/v1/schema.json`
 - `specs/v1/meta.json` — `schema/v1/meta.json`
+- `specs/v1/schema.unstable.json` — `schema/v1/schema.unstable.json`
+- `specs/v1/meta.unstable.json` — `schema/v1/meta.unstable.json`
 - `specs/v2/schema.json` — `schema/v2/schema.json`
 - `specs/v2/meta.json` — `schema/v2/meta.json`
+- `specs/v2/schema.unstable.json` — `schema/v2/schema.unstable.json`
+- `specs/v2/meta.unstable.json` — `schema/v2/meta.unstable.json`
 - `specs/provenance.json` — the release and every file's SHA-256
 
 Nothing else from `agentclientprotocol/agent-client-protocol` is mirrored, so this repository stays small

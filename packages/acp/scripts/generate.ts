@@ -1,10 +1,17 @@
 #!/usr/bin/env -S node --conditions=bun
 import type { SdkSpec } from "@distilled.cloud/dev/codegen/generator";
 import { runJsonRpcGeneratorCli } from "@distilled.cloud/dev/codegen/jsonrpc-cli";
+import { isUnstable } from "@distilled.cloud/dev/codegen/stability";
 
 const NULLABLE_TRAIT = "com.distilled.openapi#nullable";
 const SENSITIVE_TRAIT = "smithy.api#sensitive";
 const SOURCE = ".generated-specs (specs/spec-mirror-acp)";
+
+const protocolVersion = (model: any): string => {
+  const service = Object.values<any>(model.shapes).find((s) => s.type === "service");
+  if (typeof service?.version !== "string") throw new Error("the model has no service version");
+  return `v${service.version}`;
+};
 
 const shapes: SdkSpec = {
   nullableTrait: NULLABLE_TRAIT,
@@ -29,8 +36,10 @@ runJsonRpcGeneratorCli({
   description: "Generate the ACP Effect SDK from the protocol's JSON Schema",
   root: `${import.meta.dirname}/..`,
   convert: () => import("./convert.ts"),
-  spec: (_model, version) => {
-    const v = version.toUpperCase();
+  unstableOutDir: "src/unstable-services",
+  resourceName: ({ model }) => protocolVersion(model),
+  spec: (model, version) => {
+    const v = `${version.toUpperCase()}${isUnstable(model) ? "Unstable" : ""}`;
     return {
       shapes,
       shapesModule: `../${version}.ts`,

@@ -8,8 +8,10 @@
  * version marker release-plz tags those releases from, so its `version` names
  * the current release of protocol version N.
  *
- * Only the stable `schema.json` and `meta.json` of each protocol version are
- * downloaded; the `.unstable` files are not mirrored.
+ * Each protocol version's stable `schema.json` and `meta.json` are downloaded,
+ * and its `schema.unstable.json` and `meta.unstable.json` from the same
+ * release: the unstable schema adds the methods and members ACP has not yet
+ * stabilised.
  *
  * Usage:
  *   node fetch-specs.ts
@@ -17,8 +19,12 @@
  * Specs are saved to:
  *   ../specs/v1/schema.json
  *   ../specs/v1/meta.json
+ *   ../specs/v1/schema.unstable.json
+ *   ../specs/v1/meta.unstable.json
  *   ../specs/v2/schema.json
  *   ../specs/v2/meta.json
+ *   ../specs/v2/schema.unstable.json
+ *   ../specs/v2/meta.unstable.json
  *   ../specs/provenance.json   the release of each protocol version and every file's SHA-256
  */
 
@@ -104,6 +110,8 @@ async function main() {
     const assets: [asset: string, checks: Check[]][] = [
       ["schema.json", schemaChecks(protocol)],
       ["meta.json", metaChecks(protocol)],
+      ["schema.unstable.json", schemaChecks(protocol)],
+      ["meta.unstable.json", metaChecks(protocol)],
     ];
     for (const [asset, checks] of assets) {
       const url = `https://github.com/${REPO}/releases/download/${tag}/${asset}`;

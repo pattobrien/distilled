@@ -101,6 +101,23 @@ export class UnsupportedProtocolVersion
     [{ code: -32022 }],
   ) {}
 
+/** -32003 (unstable): a quota limit was reached. */
+export class QuotaExceeded
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    Schema.TaggedError<QuotaExceeded>()("QuotaExceeded", wireError).pipe(Category.withQuotaError),
+    [{ code: -32003 }],
+  ) {}
+
+/** -32004 (unstable): the receiver, or a service it depends on, is at capacity. */
+export class Overloaded
+  extends /*@__PURE__*/ T.applyErrorMatchers(
+    Schema.TaggedError<Overloaded>()("Overloaded", wireError).pipe(
+      Category.withServerError,
+      /*@__PURE__*/ Category.withRetryable(),
+    ),
+    [{ code: -32004 }],
+  ) {}
+
 /** What any ACP v1 request may fail with. */
 export const AcpV1ServiceErrors = [
   InvalidJson,
@@ -117,3 +134,19 @@ export type AcpV1ServiceError = InstanceType<(typeof AcpV1ServiceErrors)[number]
 /** What any ACP v2 request may fail with. */
 export const AcpV2ServiceErrors = [...AcpV1ServiceErrors, UnsupportedProtocolVersion] as const;
 export type AcpV2ServiceError = InstanceType<(typeof AcpV2ServiceErrors)[number]>;
+
+/** What any request of the unstable v1 schema may fail with. */
+export const AcpV1UnstableServiceErrors = [
+  ...AcpV1ServiceErrors,
+  QuotaExceeded,
+  Overloaded,
+] as const;
+export type AcpV1UnstableServiceError = InstanceType<(typeof AcpV1UnstableServiceErrors)[number]>;
+
+/** What any request of the unstable v2 schema may fail with. */
+export const AcpV2UnstableServiceErrors = [
+  ...AcpV2ServiceErrors,
+  QuotaExceeded,
+  Overloaded,
+] as const;
+export type AcpV2UnstableServiceError = InstanceType<(typeof AcpV2UnstableServiceErrors)[number]>;

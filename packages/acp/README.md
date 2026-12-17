@@ -116,3 +116,21 @@ const isUnknown = (tag: string): tag is ContentBlockOther["type"] => !KNOWN.incl
 const fromWire = (tag: string, fields: Record<string, unknown>): ContentBlock | undefined =>
   isUnknown(tag) ? { ...fields, type: tag } : undefined;
 ```
+
+## Unstable schema
+
+Each protocol version also publishes an unstable schema: the methods and fields ACP has not stabilised yet, such as `session/fork`, `providers/*`, `quota/status` and `mcp/message`, and the capabilities agents already advertise for them. Those modules import from `unstable/`:
+
+```typescript
+import * as Client from "@distilled.cloud/acp/unstable/v1/client";
+
+const { sessionId } = yield* Client.forkSession({ sessionId: parent, cwd: process.cwd() });
+```
+
+| Import | What it holds |
+| --- | --- |
+| `@distilled.cloud/acp/unstable/v1`, `/unstable/v2` | The unstable schema's types and schemas |
+| `@distilled.cloud/acp/unstable/v1/client`, `/unstable/v2/client` | What a client sends to an agent, and `handlers` for what it answers |
+| `@distilled.cloud/acp/unstable/v1/agent`, `/unstable/v2/agent` | What an agent sends to a client, and `handlers` for what it answers |
+
+The unstable modules can change in any release, without a major version. They run on the same connection and errors as the stable ones, and add `QuotaExceeded` (`-32003`) and `Overloaded` (`-32004`). The proxy role (`proxy/initialize`, `proxy/successor`) is not generated.
