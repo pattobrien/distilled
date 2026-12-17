@@ -1,4 +1,5 @@
 import { describe, expect, test } from "vitest";
+import { generateJsonRpc } from "../../src/codegen/jsonrpc-emit.ts";
 import {
   convertJsonRpcToSmithy,
   JSONRPC_HANDLED_BY_TRAIT,
@@ -7,6 +8,7 @@ import {
   JSONRPC_PROTOCOL_TRAIT,
   type JsonRpcMethod,
 } from "../../src/codegen/jsonrpc.ts";
+import { OPEN_ENUM_TRAIT } from "../../src/codegen/members.ts";
 import { NULLABLE_TRAIT } from "../../src/codegen/openapi.ts";
 
 const NS = "com.example.rpc";
@@ -201,7 +203,7 @@ describe("schemas", () => {
     expect(shape(model, "Circle").members.kind).toBeUndefined();
   });
 
-  test("a union of literals is one enum, with or without a catch-all arm", () => {
+  test("a union of literals is one enum, open beside a string arm", () => {
     const model = convert(
       {
         ...BASE_DEFINITIONS,
@@ -212,20 +214,60 @@ describe("schemas", () => {
             { title: "other", type: "string" },
           ],
         },
+        Shade: {
+          anyOf: [
+            { type: "string", const: "light" },
+            { type: "string", const: "dark" },
+          ],
+        },
         Code: {
           anyOf: [
             { title: "A", type: "integer", const: -1 },
             { title: "B", type: "integer", const: -2 },
           ],
         },
-        PaintRequest: object({ color: ref("Color"), code: ref("Code") }, ["color"]),
+        PaintRequest: object(
+          {
+            color: ref("Color"),
+            shade: ref("Shade"),
+            code: ref("Code"),
+            finish: { anyOf: [{ const: "matte" }, { type: "string" }, { type: "null" }] },
+          },
+          ["color"],
+        ),
       },
       [{ method: "paint", kind: "notification", handledBy: "server", params: "PaintRequest" }],
     );
     expect(shape(model, "Color").type).toBe("enum");
+    expect(shape(model, "Color").traits).toHaveProperty(OPEN_ENUM_TRAIT);
     expect(enumValues(model, `${NS}#Color`)).toEqual(["red", "blue"]);
+    expect(shape(model, "Shade").type).toBe("enum");
+    expect(shape(model, "Shade").traits ?? {}).not.toHaveProperty(OPEN_ENUM_TRAIT);
+    expect(enumValues(model, `${NS}#Shade`)).toEqual(["light", "dark"]);
     expect(shape(model, "Code").type).toBe("intEnum");
     expect(enumValues(model, `${NS}#Code`)).toEqual([-1, -2]);
+    const { finish } = shape(model, "PaintRequest").members;
+    expect(finish.traits).toHaveProperty(NULLABLE_TRAIT);
+    expect(model.shapes[finish.target].traits).toHaveProperty(OPEN_ENUM_TRAIT);
+    expect(enumValues(model, finish.target)).toEqual(["matte"]);
+
+    const { shapes } = generateJsonRpc(model, {
+      shapes: { nullableTrait: NULLABLE_TRAIT, unionStyle: "untagged" },
+      shapesModule: "../example.ts",
+      runtime: {
+        protocolModule: "../../protocol.ts",
+        protocol: "ExampleProtocol",
+        connection: "ExampleConnection",
+        requestError: "ExampleOpError",
+        notificationError: "ExampleNotifyError",
+        handlerError: "ExampleHandlerError",
+        errorsModule: "../../errors.ts",
+        serviceErrors: "ExampleServiceErrors",
+      },
+    });
+    expect(shapes).toContain(`export type Color = "red" | "blue" | (string & {});`);
+    expect(shapes).toContain(`export type Shade = "light" | "dark";`);
+    expect(shapes).toContain(`  color: Color;`);
   });
 
   test("a null arm or a null type makes a member nullable", () => {

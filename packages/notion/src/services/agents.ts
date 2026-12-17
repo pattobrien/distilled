@@ -25,6 +25,8 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
+/** The agent ID (a UUID), or `notion_ai` for the personal agent. Endpoint-specific restrictions still apply. */
+export type BatchAgentsRequestOperationsItemCase0AgentId = "notion_ai" | (string & {});
 /** "active" to re-enable an agent disabled through this API, or "disabled" to turn it off. */
 export type BatchAgentsRequestOperationsItemCase0FieldsStatus = "active" | "disabled";
 /** The status to apply to this agent. */
@@ -36,10 +38,12 @@ export interface BatchAgentsRequestOperationsItemCase0 {
   /** Enable or disable one agent, equivalent to `PATCH /v1/agents/:agent_id/status`. */
   action: string;
   /** The agent ID (a UUID), or `notion_ai` for the personal agent. Endpoint-specific restrictions still apply. */
-  agent_id: string;
+  agent_id: BatchAgentsRequestOperationsItemCase0AgentId;
   /** The status to apply to this agent. */
   fields: BatchAgentsRequestOperationsItemCase0Fields;
 }
+/** The agent ID (a UUID), or `notion_ai` for the personal agent. Endpoint-specific restrictions still apply. */
+export type BatchAgentsRequestOperationsItemCase1AgentId = "notion_ai" | (string & {});
 /** The credit limit to apply to this agent. */
 export interface BatchAgentsRequestOperationsItemCase1Fields {
   /** The per-agent credit limit as a non-negative integer, or null to clear the limit. */
@@ -49,15 +53,17 @@ export interface BatchAgentsRequestOperationsItemCase1 {
   /** Set or clear one agent's credit limit, equivalent to `PATCH /v1/agents/:agent_id/credit_limit`. Requires a personal access token whose user has full access to the agent. */
   action: string;
   /** The agent ID (a UUID), or `notion_ai` for the personal agent. Endpoint-specific restrictions still apply. */
-  agent_id: string;
+  agent_id: BatchAgentsRequestOperationsItemCase1AgentId;
   /** The credit limit to apply to this agent. */
   fields: BatchAgentsRequestOperationsItemCase1Fields;
 }
+/** The agent ID (a UUID), or `notion_ai` for the personal agent. Endpoint-specific restrictions still apply. */
+export type BatchAgentsRequestOperationsItemCase2AgentId = "notion_ai" | (string & {});
 export interface BatchAgentsRequestOperationsItemCase2 {
   /** Soft-delete one agent, equivalent to `DELETE /v1/agents/:agent_id`. */
   action: string;
   /** The agent ID (a UUID), or `notion_ai` for the personal agent. Endpoint-specific restrictions still apply. */
-  agent_id: string;
+  agent_id: BatchAgentsRequestOperationsItemCase2AgentId;
 }
 /** One action to apply to one agent. Each operation is authorized and applied on its own. */
 export type BatchAgentsRequestOperationsItem =
@@ -99,6 +105,7 @@ export interface GetAgentRequest {
   agent_id: string;
   verbose?: boolean | undefined;
 }
+export type GetAgentResponseId = "notion_ai" | (string & {});
 /** What kind of agent this is: "notion_ai" is the personal agent; "custom_agent" is a standalone agent you chat with; "autofill_custom_agent" fills a database property; "external" runs through an external provider. */
 export type GetAgentResponseAgentType =
   | "notion_ai"
@@ -521,6 +528,10 @@ export interface GetAgentResponseVersion {
 export type GetAgentResponseAgentVersion = GetAgentResponseVersion;
 /** Whether the draft has edits not yet in the published version, or "hidden" when the caller lacks edit access to the agent. */
 export type GetAgentResponseHasUnpublishedChanges = boolean | string;
+/** ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. */
+export type GetAgentResponseLastRunTime = "hidden" | (string & {});
+/** ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. */
+export type GetAgentResponseLastRunAt = "hidden" | (string & {});
 /** The per-agent credit limit that applies to this agent, null when uncapped, or "hidden" when the caller lacks full access to the agent. This is the effective limit computed at runtime, folding in both the agent's own limit and any workspace-admin default. */
 export type GetAgentResponseCreditLimit = number | string;
 /** Days of the week the schedule runs (e.g. "monday"). Present for weekly cadences and monthly weekday restrictions. */
@@ -585,7 +596,7 @@ export type GetAgentResponseTriggersList = Array<GetAgentResponseTriggersItem>;
 export interface GetAgentResponse {
   /** Always `agent` */
   object: string;
-  id: string;
+  id: GetAgentResponseId;
   /** What kind of agent this is: "notion_ai" is the personal agent; "custom_agent" is a standalone agent you chat with; "autofill_custom_agent" fills a database property; "external" runs through an external provider. */
   agent_type: GetAgentResponseAgentType;
   name: string;
@@ -606,9 +617,9 @@ export interface GetAgentResponse {
   /** Whether the draft has edits not yet in the published version, or "hidden" when the caller lacks edit access to the agent. */
   has_unpublished_changes: GetAgentResponseHasUnpublishedChanges;
   /** ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. */
-  last_run_time: string | null;
+  last_run_time: GetAgentResponseLastRunTime | null;
   /** ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. */
-  last_run_at: string | null;
+  last_run_at: GetAgentResponseLastRunAt | null;
   /** The per-agent credit limit that applies to this agent, null when uncapped, or "hidden" when the caller lacks full access to the agent. This is the effective limit computed at runtime, folding in both the agent's own limit and any workspace-admin default. */
   credit_limit: GetAgentResponseCreditLimit | null;
   /** The agent's configured triggers, each with a machine type, an enabled flag, and (for recurrence triggers) a structured schedule. */
@@ -627,6 +638,7 @@ export interface GetAgentInsightsRequest {
   start_time?: number | undefined;
   end_time?: number | undefined;
 }
+export type GetAgentInsightsResponseId = "notion_ai" | (string & {});
 /** One of: `notion_ai`, `custom_agent`, `autofill_custom_agent` */
 export type GetAgentInsightsResponseAgentType =
   | "notion_ai"
@@ -665,7 +677,7 @@ export type GetAgentInsightsResponseCreditLimit = number | string;
 export interface GetAgentInsightsResponse {
   /** Always `agent_insights` */
   object: string;
-  id: string;
+  id: GetAgentInsightsResponseId;
   name: string;
   /** One of: `notion_ai`, `custom_agent`, `autofill_custom_agent` */
   agent_type: GetAgentInsightsResponseAgentType;
@@ -1565,6 +1577,8 @@ export interface QueryAgentsResponseResultsItemCase0CreatedBy {
   id: string;
 }
 export type QueryAgentsResponseResultsItemCase0AgentVersion = GetAgentResponseVersion;
+/** ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. */
+export type QueryAgentsResponseResultsItemCase0LastRunAt = "hidden" | (string & {});
 /** The per-agent credit limit that applies to this agent, null when uncapped, or "hidden" when the caller lacks full access to the agent. This is the effective limit computed at runtime, folding in both the agent's own limit and any workspace-admin default. */
 export type QueryAgentsResponseResultsItemCase0CreditLimit = number | string;
 /** Days of the week the schedule runs (e.g. "monday"). Present for weekly cadences and monthly weekday restrictions. */
@@ -1646,7 +1660,7 @@ export interface QueryAgentsResponseResultsItemCase0 {
   /** Date and time when this agent was last edited. */
   last_edited_time: string;
   /** ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. */
-  last_run_at: string | null;
+  last_run_at: QueryAgentsResponseResultsItemCase0LastRunAt | null;
   /** The per-agent credit limit that applies to this agent, null when uncapped, or "hidden" when the caller lacks full access to the agent. This is the effective limit computed at runtime, folding in both the agent's own limit and any workspace-admin default. */
   credit_limit: QueryAgentsResponseResultsItemCase0CreditLimit | null;
   /** The agent's configured triggers, each with a machine type, an enabled flag, and a structured recurrence schedule when applicable. */
@@ -2016,6 +2030,7 @@ export interface UpdateAgentRequest {
   /** The model selection. Use auto to let Notion choose, or pinned with an available public model ID. */
   model?: UpdateAgentRequestModel | undefined;
 }
+export type UpdateAgentResponseId = "notion_ai" | (string & {});
 /** What kind of agent this is: "notion_ai" is the personal agent; "custom_agent" is a standalone agent you chat with; "autofill_custom_agent" fills a database property; "external" runs through an external provider. */
 export type UpdateAgentResponseAgentType =
   | "notion_ai"
@@ -2288,6 +2303,10 @@ export type UpdateAgentResponseVersion = GetAgentResponseVersion;
 export type UpdateAgentResponseAgentVersion = GetAgentResponseVersion;
 /** Whether the draft has edits not yet in the published version, or "hidden" when the caller lacks edit access to the agent. */
 export type UpdateAgentResponseHasUnpublishedChanges = boolean | string;
+/** ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. */
+export type UpdateAgentResponseLastRunTime = "hidden" | (string & {});
+/** ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. */
+export type UpdateAgentResponseLastRunAt = "hidden" | (string & {});
 /** The per-agent credit limit that applies to this agent, null when uncapped, or "hidden" when the caller lacks full access to the agent. This is the effective limit computed at runtime, folding in both the agent's own limit and any workspace-admin default. */
 export type UpdateAgentResponseCreditLimit = number | string;
 /** Days of the week the schedule runs (e.g. "monday"). Present for weekly cadences and monthly weekday restrictions. */
@@ -2344,7 +2363,7 @@ export type UpdateAgentResponseTriggersList = Array<UpdateAgentResponseTriggersI
 export interface UpdateAgentResponse {
   /** Always `agent` */
   object: string;
-  id: string;
+  id: UpdateAgentResponseId;
   /** What kind of agent this is: "notion_ai" is the personal agent; "custom_agent" is a standalone agent you chat with; "autofill_custom_agent" fills a database property; "external" runs through an external provider. */
   agent_type: UpdateAgentResponseAgentType;
   name: string;
@@ -2365,9 +2384,9 @@ export interface UpdateAgentResponse {
   /** Whether the draft has edits not yet in the published version, or "hidden" when the caller lacks edit access to the agent. */
   has_unpublished_changes: UpdateAgentResponseHasUnpublishedChanges;
   /** ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. */
-  last_run_time: string | null;
+  last_run_time: UpdateAgentResponseLastRunTime | null;
   /** ISO 8601 timestamp of the agent's most recent run, null if it has never run, or "hidden" when the caller lacks edit access to the agent. */
-  last_run_at: string | null;
+  last_run_at: UpdateAgentResponseLastRunAt | null;
   /** The per-agent credit limit that applies to this agent, null when uncapped, or "hidden" when the caller lacks full access to the agent. This is the effective limit computed at runtime, folding in both the agent's own limit and any workspace-admin default. */
   credit_limit: UpdateAgentResponseCreditLimit | null;
   /** The agent's configured triggers, each with a machine type, an enabled flag, and (for recurrence triggers) a structured schedule. */

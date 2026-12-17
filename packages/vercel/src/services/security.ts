@@ -5907,14 +5907,12 @@ export type UpdateFirewallConfigRequestBodyCase10ValueActionMitigateRateLimitCas
   | "token_bucket";
 export type UpdateFirewallConfigRequestBodyCase10ValueActionMitigateRateLimitCase0KeysList =
   Array<string>;
-export type UpdateFirewallConfigRequestBodyCase10ValueActionMitigateRateLimitCase0ActionCase0 =
+export type UpdateFirewallConfigRequestBodyCase10ValueActionMitigateRateLimitCase0Action =
   | "log"
   | "challenge"
   | "deny"
-  | "rate_limit";
-export type UpdateFirewallConfigRequestBodyCase10ValueActionMitigateRateLimitCase0Action =
-  | UpdateFirewallConfigRequestBodyCase10ValueActionMitigateRateLimitCase0ActionCase0
-  | string;
+  | "rate_limit"
+  | (string & {});
 export interface UpdateFirewallConfigRequestBodyCase10ValueActionMitigateRateLimitCase0 {
   algo: UpdateFirewallConfigRequestBodyCase10ValueActionMitigateRateLimitCase0Algo | (string & {});
   window: number;
@@ -6052,14 +6050,12 @@ export type UpdateFirewallConfigRequestBodyCase11ValueActionMitigateRateLimitCas
   | "token_bucket";
 export type UpdateFirewallConfigRequestBodyCase11ValueActionMitigateRateLimitCase0KeysList =
   Array<string>;
-export type UpdateFirewallConfigRequestBodyCase11ValueActionMitigateRateLimitCase0ActionCase0 =
+export type UpdateFirewallConfigRequestBodyCase11ValueActionMitigateRateLimitCase0Action =
   | "log"
   | "challenge"
   | "deny"
-  | "rate_limit";
-export type UpdateFirewallConfigRequestBodyCase11ValueActionMitigateRateLimitCase0Action =
-  | UpdateFirewallConfigRequestBodyCase11ValueActionMitigateRateLimitCase0ActionCase0
-  | string;
+  | "rate_limit"
+  | (string & {});
 export interface UpdateFirewallConfigRequestBodyCase11ValueActionMitigateRateLimitCase0 {
   algo: UpdateFirewallConfigRequestBodyCase11ValueActionMitigateRateLimitCase0Algo | (string & {});
   window: number;

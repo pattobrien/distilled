@@ -804,10 +804,12 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
     selected.map((op) => op.def.__input),
     shapeDeps,
   );
+  const isOpenAlias = (id: string): boolean => OPEN_ENUM_TRAIT in (shapes[id]?.traits ?? {});
   // Discriminant enums: single-value enums required by a union-arm
   // structure (e.g. the worker binding `type: "ai"` literals). These stay
   // CLOSED even on the request side — consumers and the union's TS
-  // narrowing rely on the exact literal (v0 parity).
+  // narrowing rely on the exact literal (v0 parity). An enum its source
+  // marks open takes other values, so it is not one.
   const discriminantEnums = new Set<string>();
   for (const d of Object.values(shapes) as any[]) {
     if (d?.type !== "union") continue;
@@ -819,6 +821,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         if (
           (t?.type === "enum" || t?.type === "intEnum") &&
           Object.keys(t.members ?? {}).length === 1 &&
+          !isOpenAlias(am.target) &&
           am.traits?.["smithy.api#required"] !== undefined
         ) {
           discriminantEnums.add(am.target);
@@ -826,8 +829,6 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       }
     }
   }
-  const isOpenAlias = (id: string): boolean =>
-    OPEN_ENUM_TRAIT in (shapes[id]?.traits ?? {}) && !discriminantEnums.has(id);
   /**
    * TS reference with direction-aware enum openness. Any reference inside a
    * request-reachable shape re-opens the enum inline — including shapes
@@ -930,7 +931,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
   /** The single value a one-value enum shape fixes, if `target` is one. */
   const soleEnumValue = (target: string): string | undefined => {
     const d = shapes[target];
-    if (d?.type !== "enum") return undefined;
+    if (d?.type !== "enum" || isOpenAlias(target)) return undefined;
     const values = Object.values(d.members ?? {}).map(
       (m: any) => m.traits?.["smithy.api#enumValue"],
     );

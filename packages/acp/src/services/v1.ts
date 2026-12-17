@@ -996,7 +996,12 @@ export interface AuthStatusRequest {
 export const AuthStatusRequest = AuthenticateResponse as any as S.Codec<AuthStatusRequest>;
 
 /** The Agent's authentication state. It says whether the user needs to sign in before the Agent can start a session. See protocol docs: [States](https://agentclientprotocol.com/protocol/v1/authentication#states) */
-export type AuthState = "authenticated" | "unauthenticated" | "not_required" | "unknown";
+export type AuthState =
+  | "authenticated"
+  | "unauthenticated"
+  | "not_required"
+  | "unknown"
+  | (string & {});
 export const AuthState = S.String;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
@@ -1229,7 +1234,8 @@ export type SessionConfigOptionCategory =
   | "model"
   | "model_config"
   | "speed"
-  | "thought_level";
+  | "thought_level"
+  | (string & {});
 export const SessionConfigOptionCategory = S.String;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/extensibility) */
@@ -2345,7 +2351,7 @@ export const LoadSessionRequestAdditionalDirectoriesList =
   StringPropertySchemaEnumList as any as S.Codec<LoadSessionRequestAdditionalDirectoriesList>;
 
 /** How the Agent combines a client-provided system prompt with its own instructions. Unknown modes are preserved so they can be stored, proxied, or forwarded. An Agent MUST return an error for a mode it does not support rather than treating it as `append` or `override`. */
-export type SystemPromptMode = "append" | "override";
+export type SystemPromptMode = "append" | "override" | (string & {});
 export const SystemPromptMode = S.String;
 
 export type TextContentType = "text";
@@ -4129,7 +4135,7 @@ export type NoticeSessionUpdate = "notice";
 export const NoticeSessionUpdate = S.String;
 
 /** Severity hint for a session notice. */
-export type NoticeSeverity = "info" | "warning" | "error";
+export type NoticeSeverity = "info" | "warning" | "error" | (string & {});
 export const NoticeSeverity = S.String;
 
 /** Metadata scoped to this notice. Omitted and `null` are equivalent and mean no metadata was supplied. */
@@ -4161,7 +4167,7 @@ export type CompactionUpdateSessionUpdate = "compaction_update";
 export const CompactionUpdateSessionUpdate = S.String;
 
 /** Lifecycle state of a context compaction. */
-export type CompactionStatus = "in_progress" | "completed" | "failed" | "cancelled";
+export type CompactionStatus = "in_progress" | "completed" | "failed" | "cancelled" | (string & {});
 export const CompactionStatus = S.String;
 
 /** Complete replacement user-displayable summary content for the compaction. */

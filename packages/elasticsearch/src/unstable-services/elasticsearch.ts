@@ -204,10 +204,8 @@ export type TasksTypesTaskListResponseBaseTaskFailuresList = Array<TypesTaskFail
 export type TasksTypesNodeTasksRolesList = Array<string>;
 export type TasksTypesNodeTasksAttributesMap = { [key: string]: string | undefined };
 export type TasksTypesTaskInfoHeadersMap = { [key: string]: string | undefined };
-export type TypesDurationCase1 = "-1";
-export type TypesDurationCase2 = "0";
 /** A duration. Units can be `nanos`, `micros`, `ms` (milliseconds), `s` (seconds), `m` (minutes), `h` (hours) and `d` (days). Also accepts "0" without a unit and "-1" to indicate an unspecified value. */
-export type TypesDuration = string | TypesDurationCase1 | TypesDurationCase2;
+export type TypesDuration = "-1" | "0" | (string & {});
 export interface TasksTypesTaskInfo {
   action: string;
   cancelled?: boolean | undefined;
@@ -284,7 +282,7 @@ export interface TasksTypesTaskListResponseBase {
 }
 export type CatTasksRequestActionsList = Array<string>;
 export type CatTasksRequestNodesList = Array<string>;
-export type CatTypesCatTasksColumnCase0 =
+export type CatTypesCatTasksColumn =
   | "id"
   | "action"
   | "ac"
@@ -303,7 +301,6 @@ export type CatTypesCatTasksColumnCase0 =
   | "running_time_ns"
   | "time"
   | "running_time"
-  | "time"
   | "node_id"
   | "ni"
   | "ip"
@@ -315,8 +312,8 @@ export type CatTypesCatTasksColumnCase0 =
   | "version"
   | "v"
   | "x_opaque_id"
-  | "x";
-export type CatTypesCatTasksColumn = CatTypesCatTasksColumnCase0 | string;
+  | "x"
+  | (string & {});
 export type CatTypesCatTasksColumnsCase1List = Array<CatTypesCatTasksColumn>;
 export type CatTypesCatTasksColumns = CatTypesCatTasksColumn | CatTypesCatTasksColumnsCase1List;
 export type TypesNamesCase1List = Array<string>;
@@ -1053,9 +1050,8 @@ export type TypesQueryVectorCase0List = Array<number>;
 /** Both the float vector form and the base64 string form are accepted by the server */
 export type TypesQueryVector = TypesQueryVectorCase0List | string;
 export type InferenceTypesEmbeddingContentType = "text" | "image" | "audio" | "video" | "pdf";
-export type InferenceTypesEmbeddingContentFormat = "text" | "base64" | "url";
 /** The format of the data. If null, the default data format for the given type is used. */
-export type TypesInferenceStringFormat = InferenceTypesEmbeddingContentFormat | string;
+export type TypesInferenceStringFormat = "text" | "base64" | "url" | (string & {});
 export interface TypesInferenceString {
   /** The type of data that the value represents. */
   type: InferenceTypesEmbeddingContentType | (string & {});
@@ -1240,17 +1236,15 @@ export interface TypesAggregationsAdjacencyMatrixAggregation {
   /** Separator used to concatenate filter names. Defaults to &. */
   separator?: string | undefined;
 }
-export type TypesAggregationsMinimumInterval =
+/** The minimum rounding interval. This can make the collection process more efficient, as the aggregation will not attempt to round at any interval lower than `minimum_interval`. */
+export type TypesAggregationsAutoDateHistogramAggregationMinimumInterval =
   | "second"
   | "minute"
   | "hour"
   | "day"
   | "month"
-  | "year";
-/** The minimum rounding interval. This can make the collection process more efficient, as the aggregation will not attempt to round at any interval lower than `minimum_interval`. */
-export type TypesAggregationsAutoDateHistogramAggregationMinimumInterval =
-  | TypesAggregationsMinimumInterval
-  | string;
+  | "year"
+  | (string & {});
 export type TypesAggregationsAutoDateHistogramAggregationParamsMap = {
   [key: string]: unknown | undefined;
 };
@@ -2507,8 +2501,7 @@ export type TypesAggregationsTopHitsAggregationDocvalueFieldsList =
   Array<TypesQueryDslFieldAndFormat>;
 /** Array of wildcard (*) patterns. The request returns values for field names matching these patterns in the hits.fields property of the response. */
 export type TypesAggregationsTopHitsAggregationFieldsList = Array<TypesQueryDslFieldAndFormat>;
-export type GlobalSearchTypesHighlighterTypeCase0 = "plain" | "fvh" | "unified";
-export type GlobalSearchTypesHighlighterType = GlobalSearchTypesHighlighterTypeCase0 | string;
+export type GlobalSearchTypesHighlighterType = "plain" | "fvh" | "unified" | (string & {});
 export type GlobalSearchTypesBoundaryScanner = "chars" | "sentence" | "word";
 export type GlobalSearchTypesHighlighterFragmenter = "simple" | "span";
 export type GlobalSearchTypesHighlightOptionsMap = { [key: string]: unknown | undefined };
@@ -3459,8 +3452,7 @@ export interface GlobalSearchTypesSearchRequestBody {
 export type TypesScriptSource = string | GlobalSearchTypesSearchRequestBody;
 /** Specifies any named parameters that are passed into the script as variables. Use parameters instead of hard-coded values to decrease compile time. */
 export type TypesScriptParamsMap = { [key: string]: unknown | undefined };
-export type TypesScriptLanguageCase0 = "painless" | "expression" | "mustache" | "java";
-export type TypesScriptLanguage = TypesScriptLanguageCase0 | string;
+export type TypesScriptLanguage = "painless" | "expression" | "mustache" | "java" | (string & {});
 export type TypesScriptOptionsMap = { [key: string]: string | undefined };
 export interface TypesScript {
   /** The script source. */
@@ -4359,7 +4351,8 @@ export interface TypesQueryDslShapeQuery {
 }
 /** Array of fields you wish to search. Accepts wildcard expressions. You also can boost relevance scores for matches to particular fields using a caret (`^`) notation. Defaults to the `index.query.default_field index` setting, which has a default value of `*`. */
 export type TypesQueryDslSimpleQueryStringQueryFieldsList = Array<string>;
-export type TypesQueryDslSimpleQueryStringFlag =
+/** A set of flags that can be represented as a single enum value or a set of values that are encoded as a pipe-separated string Depending on the target language, code generators can use this hint to generate language specific flags enum constructs and the corresponding (de-)serialization code. */
+export type SpecUtilsPipeSeparatedFlagsSimpleQueryStringFlag =
   | "NONE"
   | "AND"
   | "NOT"
@@ -4372,11 +4365,8 @@ export type TypesQueryDslSimpleQueryStringFlag =
   | "FUZZY"
   | "NEAR"
   | "SLOP"
-  | "ALL";
-/** A set of flags that can be represented as a single enum value or a set of values that are encoded as a pipe-separated string Depending on the target language, code generators can use this hint to generate language specific flags enum constructs and the corresponding (de-)serialization code. */
-export type SpecUtilsPipeSeparatedFlagsSimpleQueryStringFlag =
-  | TypesQueryDslSimpleQueryStringFlag
-  | string;
+  | "ALL"
+  | (string & {});
 export interface TypesQueryDslSimpleQueryStringQuery {
   /** Floating point number used to decrease or increase the relevance scores of the query. Boost values are relative to the default value of 1.0. A boost value between 0 and 1.0 decreases the relevance score. A value greater than 1.0 increases the relevance score. */
   boost?: number | undefined;
@@ -6769,6 +6759,7 @@ export interface IndicesFieldUsageStatsRequest {
 export interface IndicesFieldUsageStatsFieldsUsageBody {
   _shards: TypesShardStatistics;
 }
+export type InferenceTypesEmbeddingContentFormat = "text" | "base64" | "url";
 /** An object containing the input data for a single item for the model to embed. */
 export interface InferenceTypesEmbeddingContentObjectItem {
   /** The type of input to embed. Not all models support all input types. The `audio`, `video`, and `pdf` types are available in Elasticsearch 9.5.0 and later. */
@@ -8557,7 +8548,7 @@ export interface TypesAnalysisCustomAnalyzer {
   tokenizer: string;
 }
 export type TypesAnalysisFingerprintAnalyzerType = "fingerprint";
-export type TypesAnalysisStopWordLanguageCase0 =
+export type TypesAnalysisStopWordLanguage =
   | "_arabic_"
   | "_armenian_"
   | "_basque_"
@@ -8593,8 +8584,8 @@ export type TypesAnalysisStopWordLanguageCase0 =
   | "_swedish_"
   | "_thai_"
   | "_turkish_"
-  | "_none_";
-export type TypesAnalysisStopWordLanguage = TypesAnalysisStopWordLanguageCase0 | string;
+  | "_none_"
+  | (string & {});
 export type TypesAnalysisStopWordsCase1List = Array<string>;
 /** Language value, such as _arabic_ or _thai_. Defaults to _english_. Each language value corresponds to a predefined list of stop words in Lucene. See Stop words by language for supported language values and their stop words. Also accepts a single custom stop word, or an array of stop words that can include predefined lists. */
 export type TypesAnalysisStopWords =
@@ -10469,8 +10460,7 @@ export interface IndicesTypesIndexingPressureMemory {
 export interface IndicesTypesIndexingPressure {
   memory: IndicesTypesIndexingPressureMemory;
 }
-export type IndicesTypesStorageTypeCase0 = "fs" | "niofs" | "mmapfs" | "hybridfs";
-export type IndicesTypesStorageType = IndicesTypesStorageTypeCase0 | string;
+export type IndicesTypesStorageType = "fs" | "niofs" | "mmapfs" | "hybridfs" | (string & {});
 export interface IndicesTypesStorage {
   type?: IndicesTypesStorageType | undefined;
   /** You can restrict the use of the mmapfs and the related hybridfs store type via the setting node.store.allow_mmap. This is a boolean setting indicating whether or not memory-mapping is allowed. The default is to allow it. This setting is useful, for example, if you are in an environment where you can not control the ability to create a lot of memory maps so you need disable the ability to use memory-mapping. */
@@ -16263,7 +16253,7 @@ function __c12(j: number): any {
           pre_filter_shard_size: S.optional(S.Number.pipe(T.Query())),
           request_cache: S.optional(S.Boolean.pipe(T.Query())),
           routing: S.optional(S.Unknown.pipe(T.Query())),
-          scroll: S.optional(S.Unknown.pipe(T.Query())),
+          scroll: S.optional(S.String.pipe(T.Query())),
           search_type: S.optional(S.String.pipe(T.Query())),
           stats: S.optional(__S(3456, __c108, 0).pipe(T.Query())),
           stored_fields: S.optional(S.Unknown.pipe(T.Query())),
@@ -16272,7 +16262,7 @@ function __c12(j: number): any {
           suggest_size: S.optional(S.Number.pipe(T.Query())),
           suggest_text: S.optional(S.String.pipe(T.Query())),
           terminate_after: S.optional(S.Number.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
           track_total_hits: S.optional(S.Unknown.pipe(T.Query())),
           track_scores: S.optional(S.Boolean.pipe(T.Query())),
           typed_keys: S.optional(S.Boolean.pipe(T.Query())),
@@ -16287,7 +16277,7 @@ function __c12(j: number): any {
           from: S.optional(S.Number.pipe(T.Query())),
           sort: S.optional(S.Unknown.pipe(T.Query())),
           wait_for_checkpoints: S.optional(__S(2752, __c86, 0).pipe(T.Query())),
-          wait_for_checkpoints_timeout: S.optional(S.Unknown.pipe(T.Query())),
+          wait_for_checkpoints_timeout: S.optional(S.String.pipe(T.Query())),
           allow_partial_search_results: S.optional(S.Boolean.pipe(T.Query())),
           aggregations: S.optional(__S(3011, __c94, 3)),
           collapse: S.optional(__S(2552, __c79, 24)),
@@ -16318,7 +16308,7 @@ function __c13(j: number): any {
           refresh: S.optional(S.String.pipe(T.Query())),
           api_key: S.String.pipe(T.SensitiveValue({})),
           name: S.optional(S.String),
-          expiration: S.optional(S.Unknown),
+          expiration: S.optional(S.String),
           metadata: S.optional(__S(896, __c28, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/_security/api_key/clone", code: 200 })),
       ).annotate({ identifier: "SecurityCloneApiKeyRequest" });
@@ -16342,7 +16332,7 @@ function __c14(j: number): any {
           refresh: S.optional(S.String.pipe(T.Query())),
           api_key: S.String.pipe(T.SensitiveValue({})),
           name: S.optional(S.String),
-          expiration: S.optional(S.Unknown),
+          expiration: S.optional(S.String),
           metadata: S.optional(__S(896, __c28, 0)),
         }).pipe(T.Http({ method: "PUT", uri: "/_security/api_key/clone", code: 200 })),
       ).annotate({ identifier: "SecurityCloneApiKey1Request" });
@@ -16408,7 +16398,7 @@ function __c17(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          period: S.Unknown,
+          period: S.String,
         }),
       ).annotate({ identifier: "IndicesTypesRetentionLease" });
     case 4:
@@ -16443,16 +16433,16 @@ function __c17(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          after: S.optional(S.Unknown),
+          after: S.optional(S.String),
         }),
       ).annotate({ identifier: "IndicesTypesSearchIdle" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          warn: S.optional(S.Unknown),
-          info: S.optional(S.Unknown),
-          debug: S.optional(S.Unknown),
-          trace: S.optional(S.Unknown),
+          warn: S.optional(S.String),
+          info: S.optional(S.String),
+          debug: S.optional(S.String),
+          trace: S.optional(S.String),
         }),
       ).annotate({ identifier: "IndicesTypesSlowlogTresholdLevels" });
     case 10:
@@ -16547,7 +16537,7 @@ function __c17(j: number): any {
     case 23:
       return S.suspend(() =>
         S.Struct({
-          delayed_timeout: S.optional(S.Unknown),
+          delayed_timeout: S.optional(S.String),
         }),
       ).annotate({ identifier: "IndicesTypesIndexSettingsUnassignedNodeLeft" });
     case 24:
@@ -16559,7 +16549,7 @@ function __c17(j: number): any {
     case 25:
       return S.suspend(() =>
         S.Struct({
-          wait_time_threshold: S.optional(S.Unknown),
+          wait_time_threshold: S.optional(S.String),
         }),
       ).annotate({ identifier: "IndicesTypesIndexSettingsLifecycleStep" });
     case 26:
@@ -16585,13 +16575,13 @@ function __c17(j: number): any {
       return S.suspend(() =>
         S.Struct({
           size: S.optional(S.Unknown),
-          age: S.optional(S.Unknown),
+          age: S.optional(S.String),
         }),
       ).annotate({ identifier: "IndicesTypesTranslogRetention" });
     case 29:
       return S.suspend(() =>
         S.Struct({
-          sync_interval: S.optional(S.Unknown),
+          sync_interval: S.optional(S.String),
           durability: S.optional(S.String),
           flush_threshold_size: S.optional(S.Unknown),
           retention: S.optional(__S(572, __c17, 28)),
@@ -16712,9 +16702,9 @@ function __c18(j: number): any {
     case 17:
       return S.suspend(() =>
         S.Struct({
-          type: S.optional(S.Unknown),
+          type: S.optional(S.String),
           allow_mmap: S.optional(S.Boolean),
-          stats_refresh_interval: S.optional(S.Unknown),
+          stats_refresh_interval: S.optional(S.String),
         }),
       ).annotate({ identifier: "IndicesTypesStorage" });
     case 18:
@@ -16736,7 +16726,7 @@ function __c18(j: number): any {
           auto_expand_replicas: S.optional(S.String),
           merge: S.optional(__S(551, __c17, 7)),
           search: S.optional(__S(556, __c17, 12)),
-          refresh_interval: S.optional(S.Unknown),
+          refresh_interval: S.optional(S.String),
           max_result_window: S.optional(S.Unknown),
           max_inner_result_window: S.optional(S.Number),
           max_rescore_window: S.optional(S.Number),
@@ -16752,7 +16742,7 @@ function __c18(j: number): any {
           max_regex_length: S.optional(S.Number),
           routing: S.optional(__S(566, __c17, 22)),
           unassigned: S.optional(__S(568, __c17, 24)),
-          gc_deletes: S.optional(S.Unknown),
+          gc_deletes: S.optional(S.String),
           default_pipeline: S.optional(S.String),
           final_pipeline: S.optional(S.String),
           lifecycle: S.optional(__S(570, __c17, 26)),
@@ -16870,7 +16860,7 @@ function __c18(j: number): any {
     case 30:
       return S.suspend(() =>
         S.Struct({
-          after: S.Unknown,
+          after: S.String,
           fixed_interval: S.String,
         }),
       ).annotate({ identifier: "IndicesTypesDownsamplingRound" });
@@ -16883,19 +16873,19 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          data_retention: S.optional(S.Unknown),
-          effective_retention: S.optional(S.Unknown),
+          data_retention: S.optional(S.String),
+          effective_retention: S.optional(S.String),
           retention_determined_by: S.optional(S.String),
           downsampling: S.optional(__S(607, __c18, 31)),
           downsampling_method: S.optional(S.String),
           enabled: S.optional(S.Boolean),
-          frozen_after: S.optional(S.Unknown),
+          frozen_after: S.optional(S.String),
         }),
       ).annotate({ identifier: "IndicesTypesDataStreamLifecycle" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data_retention: S.optional(S.Unknown),
+          data_retention: S.optional(S.String),
           enabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "IndicesTypesFailureStoreLifecycle" });
@@ -17510,7 +17500,7 @@ function __c20(j: number): any {
           on_failure: S.optional(__S(621, __c19, 13)),
           tag: S.optional(S.String),
           id: S.optional(S.String),
-          lang: S.optional(S.Unknown),
+          lang: S.optional(S.String),
           params: S.optional(__S(896, __c28, 0)),
           source: S.optional(S.Unknown),
         }),
@@ -17779,7 +17769,7 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "GET", uri: "/_streams/status", code: 200 })),
       ).annotate({ identifier: "StreamsStatusRequest" });
     case 1:
@@ -17815,7 +17805,7 @@ function __c27(j: number): any {
           deleted_document_count: S.Number,
           indexed_document_count: S.Number,
           indexed_document_volume: S.Number,
-          last_seen: S.optional(S.Unknown),
+          last_seen: S.optional(S.String),
           metadata: S.optional(__S(896, __c28, 0)),
           total_document_count: S.optional(S.Number),
         }).pipe(
@@ -18235,8 +18225,8 @@ function __c54(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String.pipe(T.Label()),
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "POST", uri: "/_streams/{name}/_disable", code: 200 })),
       ).annotate({ identifier: "DisableStreamsLogRequest" });
   }
@@ -18331,8 +18321,8 @@ function __c58(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String.pipe(T.Label()),
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "POST", uri: "/_streams/{name}/_enable", code: 200 })),
       ).annotate({ identifier: "EnableStreamsLogRequest" });
   }
@@ -18343,8 +18333,8 @@ function __c59(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String.pipe(T.Label()),
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "DELETE", uri: "/_query/dataset/{name}", code: 200 })),
       ).annotate({ identifier: "EsqlDeleteDatasetRequest" });
   }
@@ -18355,8 +18345,8 @@ function __c60(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String.pipe(T.Label()),
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "DELETE", uri: "/_query/data_source/{name}", code: 200 })),
       ).annotate({ identifier: "EsqlDeleteDataSourceRequest" });
   }
@@ -18366,7 +18356,7 @@ function __c61(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "GET", uri: "/_query/dataset", code: 200 })),
       ).annotate({ identifier: "EsqlGetDatasetRequest" });
   }
@@ -18428,7 +18418,7 @@ function __c64(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String.pipe(T.Label()),
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "GET", uri: "/_query/dataset/{name}", code: 200 })),
       ).annotate({ identifier: "EsqlGetDataset1Request" });
   }
@@ -18438,7 +18428,7 @@ function __c65(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "GET", uri: "/_query/data_source", code: 200 })),
       ).annotate({ identifier: "EsqlGetDataSourceRequest" });
   }
@@ -18470,7 +18460,7 @@ function __c67(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String.pipe(T.Label()),
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "GET", uri: "/_query/data_source/{name}", code: 200 })),
       ).annotate({ identifier: "EsqlGetDataSource1Request" });
   }
@@ -18529,8 +18519,8 @@ function __c70(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String.pipe(T.Label()),
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
           data_source: S.String,
           resource: S.String,
           description: S.optional(S.String),
@@ -18572,8 +18562,8 @@ function __c73(j: number): any {
       return S.suspend(() =>
         S.Struct({
           name: S.String.pipe(T.Label()),
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
           type: S.String,
           description: S.optional(S.String),
           settings: S.optional(__S(896, __c28, 0)),
@@ -18625,7 +18615,7 @@ function __c78(j: number): any {
           source: S.optional(S.Unknown),
           id: S.optional(S.String),
           params: S.optional(__S(896, __c28, 0)),
-          lang: S.optional(S.Unknown),
+          lang: S.optional(S.String),
           options: S.optional(__S(3360, __c105, 0)),
         }),
       ).annotate({ identifier: "TypesScript" });
@@ -18713,7 +18703,7 @@ function __c79(j: number): any {
         S.Struct({
           inference_id: S.optional(S.String),
           input: S.Unknown,
-          timeout: S.optional(S.Unknown),
+          timeout: S.optional(S.String),
         }),
       ).annotate({ identifier: "TypesEmbedding" });
     case 9:
@@ -18800,7 +18790,7 @@ function __c79(j: number): any {
     case 20:
       return S.suspend(() =>
         S.Struct({
-          type: S.optional(S.Unknown),
+          type: S.optional(S.String),
           boundary_chars: S.optional(S.String),
           boundary_max_scan: S.optional(S.Number),
           boundary_scanner: S.optional(S.String),
@@ -19458,7 +19448,7 @@ function __c81(j: number): any {
           auto_generate_synonyms_phrase_query: S.optional(S.Boolean),
           default_operator: S.optional(S.String),
           fields: S.optional(__S(3456, __c108, 0)),
-          flags: S.optional(S.Unknown),
+          flags: S.optional(S.String),
           fuzzy_max_expansions: S.optional(S.Number),
           fuzzy_prefix_length: S.optional(S.Number),
           fuzzy_transpositions: S.optional(S.Boolean),
@@ -19897,7 +19887,7 @@ function __c90(j: number): any {
           pre_filter_shard_size: S.optional(S.Number.pipe(T.Query())),
           request_cache: S.optional(S.Boolean.pipe(T.Query())),
           routing: S.optional(S.Unknown.pipe(T.Query())),
-          scroll: S.optional(S.Unknown.pipe(T.Query())),
+          scroll: S.optional(S.String.pipe(T.Query())),
           search_type: S.optional(S.String.pipe(T.Query())),
           stats: S.optional(__S(3456, __c108, 0).pipe(T.Query())),
           stored_fields: S.optional(S.Unknown.pipe(T.Query())),
@@ -19906,7 +19896,7 @@ function __c90(j: number): any {
           suggest_size: S.optional(S.Number.pipe(T.Query())),
           suggest_text: S.optional(S.String.pipe(T.Query())),
           terminate_after: S.optional(S.Number.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
           track_total_hits: S.optional(S.Unknown.pipe(T.Query())),
           track_scores: S.optional(S.Boolean.pipe(T.Query())),
           typed_keys: S.optional(S.Boolean.pipe(T.Query())),
@@ -19921,7 +19911,7 @@ function __c90(j: number): any {
           from: S.optional(S.Number.pipe(T.Query())),
           sort: S.optional(S.Unknown.pipe(T.Query())),
           wait_for_checkpoints: S.optional(__S(2752, __c86, 0).pipe(T.Query())),
-          wait_for_checkpoints_timeout: S.optional(S.Unknown.pipe(T.Query())),
+          wait_for_checkpoints_timeout: S.optional(S.String.pipe(T.Query())),
           allow_partial_search_results: S.optional(S.Boolean.pipe(T.Query())),
           aggregations: S.optional(__S(3011, __c94, 3)),
           collapse: S.optional(__S(2552, __c79, 24)),
@@ -19969,7 +19959,7 @@ function __c91(j: number): any {
           buckets: S.optional(S.Number),
           field: S.optional(S.String),
           format: S.optional(S.String),
-          minimum_interval: S.optional(S.Unknown),
+          minimum_interval: S.optional(S.String),
           missing: S.optional(S.Unknown),
           offset: S.optional(S.String),
           params: S.optional(__S(896, __c28, 0)),
@@ -20137,7 +20127,7 @@ function __c91(j: number): any {
           format: S.optional(S.String),
           calendar_interval: S.optional(S.String),
           fixed_interval: S.optional(S.String),
-          offset: S.optional(S.Unknown),
+          offset: S.optional(S.String),
           time_zone: S.optional(S.String),
         }),
       ).annotate({ identifier: "TypesAggregationsCompositeDateHistogramAggregation" });
@@ -20189,12 +20179,12 @@ function __c91(j: number): any {
           extended_bounds: S.optional(__S(2939, __c91, 27)),
           hard_bounds: S.optional(__S(2939, __c91, 27)),
           field: S.optional(S.String),
-          fixed_interval: S.optional(S.Unknown),
+          fixed_interval: S.optional(S.String),
           format: S.optional(S.String),
-          interval: S.optional(S.Unknown),
+          interval: S.optional(S.String),
           min_doc_count: S.optional(S.Number),
           missing: S.optional(S.Unknown),
-          offset: S.optional(S.Unknown),
+          offset: S.optional(S.String),
           order: S.optional(S.Unknown),
           params: S.optional(__S(896, __c28, 0)),
           script: S.optional(S.suspend(() => __S(2496, __c78, 0))),
@@ -21150,7 +21140,7 @@ function __c94(j: number): any {
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          keep_alive: S.optional(S.Unknown),
+          keep_alive: S.optional(S.String),
         }),
       ).annotate({ identifier: "GlobalSearchTypesPointInTimeReference" });
     case 27:
@@ -21398,7 +21388,7 @@ function __c95(j: number): any {
         S.Struct({
           type: S.String,
           description: S.String,
-          time: S.optional(S.Unknown),
+          time: S.optional(S.String),
           time_in_nanos: S.Number,
           breakdown: __S(3059, __c95, 19),
           debug: S.optional(__S(896, __c28, 0)),
@@ -21439,7 +21429,7 @@ function __c95(j: number): any {
         S.Struct({
           type: S.String,
           description: S.String,
-          time: S.optional(S.Unknown),
+          time: S.optional(S.String),
           time_in_nanos: S.Number,
           breakdown: __S(3062, __c95, 22),
           debug: S.optional(__S(896, __c28, 0)),
@@ -21455,7 +21445,7 @@ function __c95(j: number): any {
         S.Struct({
           name: S.String,
           reason: S.String,
-          time: S.optional(S.Unknown),
+          time: S.optional(S.String),
           time_in_nanos: S.Number,
           children: S.optional(__S(3066, __c95, 26)),
         }),
@@ -21846,7 +21836,7 @@ function __c103(j: number): any {
       return S.suspend(() =>
         S.Struct({
           task_id: S.String.pipe(T.Label()),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
           wait_for_completion: S.optional(S.Boolean.pipe(T.Query())),
         }).pipe(T.Http({ method: "GET", uri: "/_tasks/{task_id}", code: 200 })),
       ).annotate({ identifier: "GetTaskRequest" });
@@ -21892,7 +21882,7 @@ function __c106(j: number): any {
           headers: __S(3360, __c105, 0),
           id: S.Number,
           node: S.String,
-          running_time: S.optional(S.Unknown),
+          running_time: S.optional(S.String),
           running_time_in_nanos: S.Number,
           start_time_in_millis: S.Number,
           status: S.optional(S.Unknown),
@@ -22000,7 +21990,7 @@ function __c111(j: number): any {
       return S.suspend(() =>
         S.Struct({
           inference_id: S.String.pipe(T.Label()),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
           input: S.Unknown,
           task_settings: S.optional(__S(3553, __c111, 1)),
         }).pipe(T.Http({ method: "POST", uri: "/_inference/decision/{inference_id}", code: 200 })),
@@ -22034,7 +22024,7 @@ function __c112(j: number): any {
       return S.suspend(() =>
         S.Struct({
           inference_id: S.String.pipe(T.Label()),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
           input: S.Unknown,
           task_settings: S.optional(__S(3584, __c112, 0)),
         }).pipe(
@@ -22069,7 +22059,7 @@ function __c113(j: number): any {
       return S.suspend(() =>
         S.Struct({
           inference_id: S.String.pipe(T.Label()),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
           input: S.Unknown,
           input_type: S.optional(S.String),
           task_settings: S.optional(S.Unknown),
@@ -22257,7 +22247,7 @@ function __c119(j: number): any {
           group_by: S.optional(S.String.pipe(T.Query())),
           nodes: S.optional(S.Unknown.pipe(T.Query())),
           parent_task_id: S.optional(S.String.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
           wait_for_completion: S.optional(S.Boolean.pipe(T.Query())),
         }).pipe(T.Http({ method: "GET", uri: "/_tasks", code: 200 })),
       ).annotate({ identifier: "ListTasksRequest" });
@@ -22274,7 +22264,7 @@ function __c120(j: number): any {
           parent_task_id: S.optional(S.String.pipe(T.Query())),
           h: S.optional(S.Unknown.pipe(T.Query())),
           s: S.optional(S.Unknown.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
           wait_for_completion: S.optional(S.Boolean.pipe(T.Query())),
           format: S.optional(S.String.pipe(T.Query())),
           help: S.optional(S.Boolean.pipe(T.Query())),
@@ -22971,8 +22961,8 @@ function __c166(j: number): any {
       return S.suspend(() =>
         S.Struct({
           accept_data_loss: S.Boolean.pipe(T.Query()),
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
-          timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
+          timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "POST", uri: "/_encryption/_reset", code: 200 })),
       ).annotate({ identifier: "ResetEncryptionRequest" });
   }
@@ -22982,7 +22972,7 @@ function __c167(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          master_timeout: S.optional(S.Unknown.pipe(T.Query())),
+          master_timeout: S.optional(S.String.pipe(T.Query())),
         }).pipe(T.Http({ method: "POST", uri: "/_features/_reset", code: 200 })),
       ).annotate({ identifier: "ResetFeaturesRequest" });
     case 1:

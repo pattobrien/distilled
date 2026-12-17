@@ -125,7 +125,7 @@ export interface FetchInstanceEgressRequest {
   limit?: number | undefined;
   paginationCursor?: Uint8Array | undefined;
 }
-export type EgressAction = "ACTION_UNKNOWN" | "ALLOW" | "DENY" | "ADVISORY_DENY";
+export type EgressAction = "ACTION_UNKNOWN" | "ALLOW" | "DENY" | "ADVISORY_DENY" | (string & {});
 export type StringList = Array<string>;
 export interface EgressRecord {
   timestamp?: string | undefined;
@@ -140,15 +140,16 @@ export interface FetchInstanceEgressResponse {
   records: EgressRecordList;
   paginationCursor: Uint8Array;
 }
-export type StringMatcherOperator = "OPERATOR_UNKNOWN" | "IS_ANY_OF" | "IS_NOT";
+export type StringMatcherOperator = "OPERATOR_UNKNOWN" | "IS_ANY_OF" | "IS_NOT" | (string & {});
 export interface StringMatcher {
   values?: StringList | undefined;
-  op?: StringMatcherOperator | (string & {}) | undefined;
+  op?: StringMatcherOperator | undefined;
 }
 export type FetchInstanceLogsRequestDirection =
   | "DIRECTION_UNSPECIFIED"
   | "DIRECTION_FORWARD"
-  | "DIRECTION_BACKWARD";
+  | "DIRECTION_BACKWARD"
+  | (string & {});
 export interface FetchInstanceLogsRequest {
   paginationCursor?: Uint8Array | undefined;
   linesPerPage?: number | undefined;
@@ -156,7 +157,7 @@ export interface FetchInstanceLogsRequest {
   timestampRange?: TimestampRange | undefined;
   matchContainerNames?: StringMatcher | undefined;
   /** Orders log lines by timestamp. A pagination cursor preserves the direction of the first request. */
-  direction?: FetchInstanceLogsRequestDirection | (string & {}) | undefined;
+  direction?: FetchInstanceLogsRequestDirection | undefined;
 }
 export type StringMap = { [key: string]: string | undefined };
 export interface LogLine {

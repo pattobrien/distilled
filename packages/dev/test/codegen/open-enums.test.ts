@@ -82,6 +82,7 @@ const model = {
       members: {
         kind: member(`${NS}#CircleKind`, required),
         radius: member("smithy.api#Double", required),
+        unit: member(`${NS}#Unit`, required),
       },
     },
     [`${NS}#Square`]: {
@@ -91,8 +92,9 @@ const model = {
         side: member("smithy.api#Double", required),
       },
     },
-    [`${NS}#CircleKind`]: enumOf(["circle"], open),
-    [`${NS}#SquareKind`]: enumOf(["square"], open),
+    [`${NS}#CircleKind`]: enumOf(["circle"]),
+    [`${NS}#SquareKind`]: enumOf(["square"]),
+    [`${NS}#Unit`]: enumOf(["cm"], open),
   },
 };
 
@@ -177,9 +179,26 @@ describe("open enums", () => {
     expect(code).toContain(`export type Value = Plan | Status | (string & {}) | number;`);
   });
 
-  test("a union arm's discriminant stays closed", () => {
+  test("a union arm's discriminant stays closed, and a marked one-value enum is not one", () => {
     expect(generated).toContain(`export type CircleKind = "circle";`);
     expect(generated).toContain(`export type SquareKind = "square";`);
+    expect(generated).toContain(`export type Unit = "cm" | (string & {});`);
+    expect(generated).toContain(`  unit: Unit;`);
+
+    const tagged = (kind: Record<string, unknown> | undefined) =>
+      generateService(
+        {
+          ...model,
+          shapes: {
+            ...model.shapes,
+            [`${NS}#CircleKind`]: enumOf(["circle"], kind),
+            [`${NS}#SquareKind`]: enumOf(["square"], kind),
+          },
+        },
+        { ...spec, unionStyle: "opaque-cases" },
+      ).code;
+    expect(tagged(undefined)).toContain(`{"key":"kind","values":["circle","square"]}`);
+    expect(tagged(open)).not.toContain(`"key":"kind"`);
   });
 });
 
@@ -261,7 +280,7 @@ describe("open enum types and schemas agree", () => {
       plan_by_name: { a: "team" },
       level: 9,
       status: "active",
-      shape: { kind: "circle", radius: 1 },
+      shape: { kind: "circle", radius: 1, unit: "mm" },
     };
     for (const exact of [false, true]) {
       expect(decoderFor(Thing.ast, exact)(body)).toBeUndefined();

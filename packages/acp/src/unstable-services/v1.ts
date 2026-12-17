@@ -1203,7 +1203,7 @@ export const ForkSessionRequestMcpServersList = /*@__PURE__*/ S.Array(
 ) as any as S.Codec<ForkSessionRequestMcpServersList>;
 
 /** How the Agent combines a client-provided system prompt with its own instructions. Unknown modes are preserved so they can be stored, proxied, or forwarded. An Agent MUST return an error for a mode it does not support rather than treating it as `append` or `override`. */
-export type SystemPromptMode = "append" | "override";
+export type SystemPromptMode = "append" | "override" | (string & {});
 export const SystemPromptMode = S.String;
 
 export type TextContentType = "text";
@@ -1738,7 +1738,8 @@ export type SessionConfigOptionCategory =
   | "model"
   | "model_config"
   | "speed"
-  | "thought_level";
+  | "thought_level"
+  | (string & {});
 export const SessionConfigOptionCategory = S.String;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
@@ -1866,7 +1867,12 @@ export interface AuthStatusRequest {
 export const AuthStatusRequest = ArchiveSessionResponse as any as S.Codec<AuthStatusRequest>;
 
 /** The Agent's authentication state. It says whether the user needs to sign in before the Agent can start a session. See protocol docs: [States](https://agentclientprotocol.com/protocol/v1/draft/authentication#states) */
-export type AuthState = "authenticated" | "unauthenticated" | "not_required" | "unknown";
+export type AuthState =
+  | "authenticated"
+  | "unauthenticated"
+  | "not_required"
+  | "unknown"
+  | (string & {});
 export const AuthState = S.String;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
@@ -1944,11 +1950,11 @@ export interface QuotaStatusRequest {
 export const QuotaStatusRequest = ArchiveSessionResponse as any as S.Codec<QuotaStatusRequest>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Whether a quota pool can be used. */
-export type QuotaPoolState = "available" | "exhausted" | "unavailable";
+export type QuotaPoolState = "available" | "exhausted" | "unavailable" | (string & {});
 export const QuotaPoolState = S.String;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. How close a quota meter is to its limit. */
-export type QuotaMeterStatus = "ok" | "warning" | "exceeded";
+export type QuotaMeterStatus = "ok" | "warning" | "exceeded" | (string & {});
 export const QuotaMeterStatus = S.String;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
@@ -2132,7 +2138,7 @@ export interface SessionStatusRequest {
 export const SessionStatusRequest = ArchiveSessionRequest as any as S.Codec<SessionStatusRequest>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Whether the Agent has a session in memory, as reported by `session/status`. */
-export type SessionStatus = "open" | "saved";
+export type SessionStatus = "open" | "saved" | (string & {});
 export const SessionStatus = S.String;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
@@ -3123,7 +3129,7 @@ export interface ListProvidersRequest {
 export const ListProvidersRequest = ArchiveSessionResponse as any as S.Codec<ListProvidersRequest>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Well-known API protocol identifiers for LLM providers. Agents and clients MUST handle unknown protocol identifiers gracefully. Protocol names beginning with `_` are free for custom use, like other ACP extension methods. Protocol names that do not begin with `_` are reserved for the ACP spec. */
-export type LlmProtocol = "anthropic" | "openai" | "azure" | "vertex" | "bedrock";
+export type LlmProtocol = "anthropic" | "openai" | "azure" | "vertex" | "bedrock" | (string & {});
 export const LlmProtocol = S.String;
 
 /** Supported protocol types for this provider. */
@@ -3207,7 +3213,7 @@ export const ListProvidersResponse = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "ListProvidersResponse" }) as any as S.Codec<ListProvidersResponse>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Which sessions `session/list` returns based on their archive state. Unknown values are preserved so they can be stored, proxied, or forwarded. An Agent MUST return `-32602` for a value it does not support rather than treating it as `exclude`. */
-export type SessionArchiveFilter = "exclude" | "include" | "only";
+export type SessionArchiveFilter = "exclude" | "include" | "only" | (string & {});
 export const SessionArchiveFilter = S.String;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
@@ -5075,7 +5081,7 @@ export type NoticeSessionUpdate = "notice";
 export const NoticeSessionUpdate = S.String;
 
 /** Severity hint for a session notice. */
-export type NoticeSeverity = "info" | "warning" | "error";
+export type NoticeSeverity = "info" | "warning" | "error" | (string & {});
 export const NoticeSeverity = S.String;
 
 /** Metadata scoped to this notice. Omitted and `null` are equivalent and mean no metadata was supplied. */
@@ -5107,7 +5113,7 @@ export type CompactionUpdateSessionUpdate = "compaction_update";
 export const CompactionUpdateSessionUpdate = S.String;
 
 /** Lifecycle state of a context compaction. */
-export type CompactionStatus = "in_progress" | "completed" | "failed" | "cancelled";
+export type CompactionStatus = "in_progress" | "completed" | "failed" | "cancelled" | (string & {});
 export const CompactionStatus = S.String;
 
 /** Complete replacement user-displayable summary content for the compaction. */
@@ -5259,7 +5265,7 @@ export const CursorCapabilities = /*@__PURE__*/ S.suspend(() =>
 ).annotate({ identifier: "CursorCapabilities" }) as any as S.Codec<CursorCapabilities>;
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. On which side of the anchored entity a session cursor is. */
-export type CursorAnchorPosition = "before" | "after";
+export type CursorAnchorPosition = "before" | "after" | (string & {});
 export const CursorAnchorPosition = S.String;
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
