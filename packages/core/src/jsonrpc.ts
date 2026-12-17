@@ -65,6 +65,8 @@ export interface JsonRpcConnectOptions<R> {
   /** Bound before the first message is read; they may require the connection itself. */
   readonly handlers?: Peer.Handlers<R>;
   readonly flushTimeout?: Peer.ConnectOptions["flushTimeout"];
+  /** Takes the place of the protocol's `report` for this connection. */
+  readonly report?: Peer.ConnectOptions["report"];
 }
 
 export interface JsonRpcProtocol<Id, UnknownError, ParseError> extends CallProtocol<
@@ -140,7 +142,7 @@ export const jsonRpcProtocol = <Id, UnknownError, ParseError>(
     connect: (transport, connectOptions) =>
       Peer.connect(transport, {
         cancellation: options.cancellation,
-        report: options.report,
+        report: connectOptions?.report ?? options.report,
         flushTimeout: connectOptions?.flushTimeout,
         setup: (connection) =>
           connectOptions?.handlers === undefined
@@ -294,6 +296,19 @@ const decode = (ast: AST.AST, params: unknown, mode: Mode): unknown => {
   return holdsSensitive(ast) ? wrapSensitive(ast, value) : value;
 };
 
+const paramsMismatch = (
+  method: string,
+  mismatch: SchemaMismatch,
+  ast: AST.AST,
+  params: unknown,
+): Peer.ParamsMismatch =>
+  new Peer.ParamsMismatch({
+    method,
+    issue: mismatch.message,
+    message: `${method}: ${mismatch.message}`,
+    received: holdsSensitive(ast) ? REDACTED : params,
+  });
+
 const codeOf = (error: object): number | undefined => {
   const codes = (getErrorMatchers(error.constructor) ?? []).flatMap((matcher) =>
     matcher.code === undefined ? [] : [matcher.code],
@@ -332,13 +347,7 @@ const serveRequest =
       const { input, output } = schemas();
       const decoded = decode(input.ast, params, mode);
       if (decoded instanceof SchemaMismatch) {
-        return Effect.fail(
-          new Peer.ErrorResponse({
-            code: Peer.ErrorCode.InvalidParams,
-            message: "Invalid params",
-            data: decoded.message,
-          }),
-        );
+        return Effect.fail(paramsMismatch(method, decoded, input.ast, params));
       }
       return Effect.matchEffect(handler(decoded), {
         onFailure: (error) => Effect.fail(wireFailure(method, error)),
@@ -348,20 +357,14 @@ const serveRequest =
 
 const serveNotification =
   ({ method, schemas }: InboundNotification<any>, handler: AnyHandler) =>
-  (params: unknown): Effect.Effect<void, Peer.ProtocolViolation | Peer.HandlerDefect, any> =>
+  (params: unknown): Effect.Effect<void, Peer.ParamsMismatch | Peer.HandlerDefect, any> =>
     Effect.flatMap(
       ResponseValidation,
-      (mode): Effect.Effect<void, Peer.ProtocolViolation | Peer.HandlerDefect, any> => {
+      (mode): Effect.Effect<void, Peer.ParamsMismatch | Peer.HandlerDefect, any> => {
         const { input } = schemas();
         const decoded = decode(input.ast, params, mode);
         if (decoded instanceof SchemaMismatch) {
-          return Effect.fail(
-            new Peer.ProtocolViolation({
-              reason: "InvalidParams",
-              message: `${method}: ${decoded.message}`,
-              received: holdsSensitive(input.ast) ? REDACTED : params,
-            }),
-          );
+          return Effect.fail(paramsMismatch(method, decoded, input.ast, params));
         }
         return Effect.asVoid(
           Effect.mapError(
