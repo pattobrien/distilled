@@ -7,11 +7,16 @@ import { describe, expect, test } from "vitest";
 import {
   AcpConnection,
   AcpProtocol,
+  ErrorResponse,
+  ParamsMismatch,
   memoryPair,
   MethodNotFound,
   ResourceNotFound,
   type Connection,
+  type Handlers,
+  type Problem,
 } from "../src/index.ts";
+import type { SessionNotification as V1SessionNotification } from "../src/services/v1.ts";
 import * as V1Agent from "../src/services/v1/agent.ts";
 import * as V1Client from "../src/services/v1/client.ts";
 import type { UpdateSessionNotification } from "../src/services/v2.ts";
@@ -27,6 +32,18 @@ const on =
     Effect.provideService(effect, AcpConnection, connection);
 
 const info = { name: "test", version: "1.0.0" };
+
+const reportingClient = (handlers: Handlers) =>
+  Effect.gen(function* () {
+    const [clientEnd, agentEnd] = yield* memoryPair;
+    const problems: Problem[] = [];
+    yield* AcpProtocol.connect(clientEnd, {
+      handlers,
+      report: (problem) => Effect.sync(() => void problems.push(problem)),
+    });
+    const agent = yield* AcpProtocol.connect(agentEnd);
+    return { agent, problems };
+  });
 
 describe("v2", () => {
   test("a client and an agent talk over one connection, both ways", async () => {
@@ -176,6 +193,42 @@ describe("v2", () => {
     expect(result.notFound).toMatchObject({ code: -32002, message: "session gone not found" });
   });
 
+  test("an update of an unknown kind arrives whole, and a known kind without its members is dropped and reported", async () => {
+    const result = await run(
+      Effect.gen(function* () {
+        const updates: UpdateSessionNotification[] = [];
+        const last = yield* Deferred.make<void>();
+        const { agent, problems } = yield* reportingClient(
+          Client.handlers({
+            updateSession: (notification) =>
+              Effect.andThen(
+                Effect.sync(() => void updates.push(notification)),
+                notification.update.sessionUpdate === "replay_complete"
+                  ? Deferred.succeed(last, undefined)
+                  : Effect.void,
+              ),
+          }),
+        );
+        const update = (value: unknown) =>
+          agent.notify("session/update", { sessionId: "s-1", update: value });
+        yield* update({ sessionUpdate: "cursor_update", cursor: 1 });
+        yield* update({ sessionUpdate: "agent_message_chunk" });
+        yield* update({ sessionUpdate: "replay_complete" });
+        yield* Deferred.await(last);
+        return { updates, problems };
+      }),
+    );
+    expect(result.updates).toEqual([
+      { sessionId: "s-1", update: { sessionUpdate: "cursor_update", cursor: 1 } },
+      { sessionId: "s-1", update: { sessionUpdate: "replay_complete" } },
+    ]);
+    expect(result.problems).toEqual([expect.any(ParamsMismatch)]);
+    expect(result.problems[0]).toMatchObject({
+      method: "session/update",
+      received: { sessionId: "s-1", update: { sessionUpdate: "agent_message_chunk" } },
+    });
+  });
+
   test("a handler whose own call fails answers the peer with that call's error", async () => {
     const failure = await run(
       Effect.gen(function* () {
@@ -220,5 +273,77 @@ describe("v1", () => {
       }),
     );
     expect(result).toEqual({ protocolVersion: 1, agentCapabilities: {} });
+  });
+
+  test("a session update of an unknown kind, or without its kind's members, is dropped and reported", async () => {
+    const result = await run(
+      Effect.gen(function* () {
+        const updates: V1SessionNotification[] = [];
+        const last = yield* Deferred.make<void>();
+        const { agent, problems } = yield* reportingClient(
+          V1Client.handlers({
+            updateSession: (notification) =>
+              Effect.andThen(
+                Effect.sync(() => void updates.push(notification)),
+                Deferred.succeed(last, undefined),
+              ),
+          }),
+        );
+        const update = (value: unknown) =>
+          agent.notify("session/update", { sessionId: "s-1", update: value });
+        yield* update({ sessionUpdate: "cursor_update", cursor: 1 });
+        yield* update({ sessionUpdate: "agent_message_chunk" });
+        yield* update({
+          sessionUpdate: "agent_message_chunk",
+          content: { type: "text", text: "hi" },
+        });
+        yield* Deferred.await(last);
+        return { updates, problems };
+      }),
+    );
+    expect(result.updates).toEqual([
+      {
+        sessionId: "s-1",
+        update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text: "hi" } },
+      },
+    ]);
+    expect(result.problems).toEqual([expect.any(ParamsMismatch), expect.any(ParamsMismatch)]);
+    expect(
+      result.problems.map((problem) => problem instanceof ParamsMismatch && problem.method),
+    ).toEqual(["session/update", "session/update"]);
+  });
+
+  test("a request whose params do not match is answered -32602 and reported", async () => {
+    const result = await run(
+      Effect.gen(function* () {
+        const asked: string[] = [];
+        const { agent, problems } = yield* reportingClient(
+          V1Client.handlers({
+            requestPermission: (params) =>
+              Effect.as(
+                Effect.sync(() => void asked.push(params.sessionId)),
+                {
+                  outcome: { outcome: "cancelled" as const },
+                },
+              ),
+          }),
+        );
+        const failure = yield* Effect.flip(
+          agent.request("session/request_permission", {
+            sessionId: "s-1",
+            toolCall: { toolCallId: "t-1" },
+          }),
+        );
+        return { asked, failure, problems };
+      }),
+    );
+    expect(result.asked).toEqual([]);
+    expect(result.failure).toBeInstanceOf(ErrorResponse);
+    expect(result.failure).toMatchObject({ code: -32602, message: "Invalid params" });
+    expect(result.problems).toEqual([expect.any(ParamsMismatch)]);
+    expect(result.problems[0]).toMatchObject({
+      method: "session/request_permission",
+      received: { sessionId: "s-1", toolCall: { toolCallId: "t-1" } },
+    });
   });
 });

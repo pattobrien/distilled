@@ -10,11 +10,20 @@
 
 import * as EffectConfig from "@distilled.cloud/core/config";
 import { ConfigError } from "@distilled.cloud/core/errors";
+import { GraphQLTransportError } from "@distilled.cloud/core/graphql";
+import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
+import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
 import * as Redacted from "effect/Redacted";
+import * as Ref from "effect/Ref";
+import * as Schema from "effect/Schema";
+import * as Semaphore from "effect/Semaphore";
 
 /** Default Linear API host. The endpoint path is `/graphql`. */
 export const DEFAULT_API_BASE_URL = "https://api.linear.app";
@@ -32,6 +41,8 @@ export interface Config {
   readonly token: Redacted.Redacted<string>;
   readonly tokenKind: TokenKind;
   readonly apiBaseUrl: string;
+  /** Drops a token Linear answered 401 to, so the next request gets a new one. */
+  readonly renew?: Effect.Effect<void> | undefined;
 }
 
 /** Build a {@link Config} from a redacted token, filling in the defaults. */
@@ -46,9 +57,10 @@ export const toConfig = (config: {
 });
 
 export class Credentials
-  extends /*@__PURE__*/ Context.Service<Credentials, Effect.Effect<Config>>()(
-    "LinearCredentials",
-  ) {}
+  extends /*@__PURE__*/ Context.Service<
+    Credentials,
+    Effect.Effect<Config, GraphQLTransportError>
+  >()("LinearCredentials") {}
 
 /** Build {@link Credentials} from an explicit token. */
 export const CredentialsFromToken = (config: {
@@ -57,6 +69,72 @@ export const CredentialsFromToken = (config: {
   readonly tokenKind?: TokenKind | undefined;
   readonly apiBaseUrl?: string | undefined;
 }): Layer.Layer<Credentials> => Layer.succeed(Credentials, Effect.succeed(toConfig(config)));
+
+const TokenResponse = Schema.Struct({ access_token: Schema.String, expires_in: Schema.Number });
+
+const renewalMargin = Duration.days(1);
+
+/**
+ * Build {@link Credentials} that act as an OAuth application, minting an
+ * app-actor token with Linear's `client_credentials` grant. The application
+ * must have client credentials turned on.
+ *
+ * The token is minted on first use, reused until a day before it expires,
+ * and minted again after Linear answers 401. A failed mint fails the call
+ * with `GraphQLTransportError`.
+ */
+export const CredentialsFromClientCredentials = (config: {
+  readonly clientId: string;
+  readonly clientSecret: Redacted.Redacted<string>;
+  readonly scopes: ReadonlyArray<string>;
+  readonly apiBaseUrl?: string | undefined;
+}): Layer.Layer<Credentials, never, HttpClient.HttpClient> =>
+  Layer.effect(
+    Credentials,
+    Effect.gen(function* () {
+      const http = yield* HttpClient.HttpClient;
+      const apiBaseUrl = config.apiBaseUrl ?? DEFAULT_API_BASE_URL;
+      const held = yield* Ref.make(
+        Option.none<{ readonly token: Redacted.Redacted<string>; readonly until: number }>(),
+      );
+      const lock = yield* Semaphore.make(1);
+      const renew = Ref.set(held, Option.none());
+      const mint = http
+        .execute(
+          HttpClientRequest.post(`${apiBaseUrl.replace(/\/$/, "")}/oauth/token`).pipe(
+            HttpClientRequest.basicAuth(config.clientId, Redacted.value(config.clientSecret)),
+            HttpClientRequest.bodyUrlParams({
+              grant_type: "client_credentials",
+              scope: config.scopes.join(","),
+            }),
+          ),
+        )
+        .pipe(
+          Effect.flatMap(HttpClientResponse.filterStatusOk),
+          Effect.flatMap(HttpClientResponse.schemaBodyJson(TokenResponse)),
+          Effect.mapError(
+            (cause) =>
+              new GraphQLTransportError({
+                message: "Linear refused the client-credentials token request",
+                cause,
+              }),
+          ),
+        );
+      const current = Effect.gen(function* () {
+        const now = yield* Clock.currentTimeMillis;
+        const found = yield* Ref.get(held);
+        if (Option.isSome(found) && found.value.until > now) return found.value.token;
+        const minted = yield* mint;
+        const token = Redacted.make(minted.access_token);
+        const until = now + minted.expires_in * 1000 - Duration.toMillis(renewalMargin);
+        yield* Ref.set(held, Option.some({ token, until }));
+        return token;
+      }).pipe(lock.withPermits(1));
+      return current.pipe(
+        Effect.map((token): Config => ({ token, tokenKind: "oauth", apiBaseUrl, renew })),
+      );
+    }),
+  );
 
 const envConfig = /*@__PURE__*/ EffectConfig.all({
   apiKey: /*@__PURE__*/ EffectConfig.option(/*@__PURE__*/ EffectConfig.String("LINEAR_API_KEY")),

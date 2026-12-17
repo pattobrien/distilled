@@ -14,9 +14,9 @@
  * handles and implements the ones it handles itself.
  *
  * Shapes convert through the OpenAPI converter after the definitions are
- * rewritten into what it reads: `const` becomes a one-value `enum`, unions of
- * literals become one enum, object members beside a union go into every arm,
- * and the arms of a definition's union get names of their own.
+ * rewritten into what it reads: `const` becomes a one-value closed `enum`,
+ * unions of literals become one open enum, object members beside a union go
+ * into every arm, and the arms of a definition's union get names of their own.
  *
  * An open union's catch-all arm (its discriminator any string, beside
  * `not: {anyOf: [the other arms' tags]}`) gets {@link JSONRPC_OPEN_TAG_TRAIT}
@@ -24,6 +24,7 @@
  */
 
 import {
+  CLOSED_ENUM_KEY,
   convertOpenApiToSmithy,
   pascal,
   type OpenApiConvertOptions,
@@ -182,6 +183,7 @@ const constToEnum = (s: Schema): Schema => {
   return {
     ...rest,
     enum: [value],
+    [CLOSED_ENUM_KEY]: true,
     ...(rest.type === undefined
       ? { type: type === "number" && Number.isInteger(value) ? "integer" : type }
       : {}),
@@ -237,7 +239,12 @@ const collapseLiteralUnion = (s: Schema, key: "anyOf" | "oneOf"): Schema | undef
   const numeric =
     type === "number" && real.every((a) => a.type === undefined || a.type === "integer");
   const { [key]: _arms, ...rest } = s;
-  const known: Schema = { type: numeric ? "integer" : type, enum: values };
+  const closed = !open && values.length === 1 && real.every((a) => a[CLOSED_ENUM_KEY] === true);
+  const known: Schema = {
+    type: numeric ? "integer" : type,
+    enum: values,
+    ...(closed ? { [CLOSED_ENUM_KEY]: true } : {}),
+  };
   const nullArm = real.length === arms.length ? [] : [{ type: "null" }];
   if (open && type === "string") {
     return { ...rest, anyOf: [known, { type: "string" }, ...nullArm] };

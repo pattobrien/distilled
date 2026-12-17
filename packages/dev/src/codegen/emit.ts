@@ -108,6 +108,14 @@ export const enumDecl = (o: EnumDeclOptions): string[] => {
   ];
 };
 
+/** `S.Literal(v)` for one value, `S.Literals([...])` for more. */
+export const literalSchema = (values: ReadonlyArray<string | number>): string => {
+  const literals = values.map((v) => (typeof v === "string" ? q(v) : String(v)));
+  return literals.length === 1
+    ? `S.Literal(${literals[0]})`
+    : `S.Literals([${literals.join(", ")}])`;
+};
+
 export interface ErrorClassOptions {
   readonly name: string;
   /** The error tag; defaults to `name`. */

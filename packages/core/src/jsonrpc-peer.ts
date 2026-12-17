@@ -67,7 +67,6 @@ export class ErrorResponse
 /**
  * A message that is not JSON-RPC 2.0: `ParseError` (not JSON), `Batch` (a
  * JSON array), `InvalidMessage` (no request, notification or response),
- * `InvalidParams` (a notification's params do not match its schema),
  * `TooLarge` (over the transport's `maxMessageBytes`), and `Rejected` (the
  * peer refused a message this side sent, with a null id).
  */
@@ -77,10 +76,22 @@ export class ProtocolViolation
       "ParseError",
       "Batch",
       "InvalidMessage",
-      "InvalidParams",
       "TooLarge",
       "Rejected",
     ]),
+    message: Schema.String,
+    received: /*@__PURE__*/ Schema.optional(Schema.Unknown),
+  }).pipe(Category.withParseError) {}
+
+/**
+ * The params of a request or notification the peer sent do not match the
+ * method's schema. A request is answered `InvalidParams` with `issue` as its
+ * data; a notification is dropped.
+ */
+export class ParamsMismatch
+  extends /*@__PURE__*/ Schema.TaggedError<ParamsMismatch>()("JsonRpcParamsMismatch", {
+    method: Schema.String,
+    issue: Schema.String,
     message: Schema.String,
     received: /*@__PURE__*/ Schema.optional(Schema.Unknown),
   }).pipe(Category.withParseError) {}
@@ -92,6 +103,9 @@ export class HandlerDefect
     message: Schema.String,
     cause: Schema.Unknown,
   }) {}
+
+/** What the peer got wrong, and what a handler failed with. */
+export type Problem = ProtocolViolation | ParamsMismatch | HandlerDefect;
 
 export const methodNotFound = (method: string): ErrorResponse =>
   new ErrorResponse({ code: ErrorCode.MethodNotFound, message: `Method not found: ${method}` });
@@ -333,7 +347,7 @@ export interface Cancellation {
   readonly error: ErrorObject;
 }
 
-export type RequestFailure = ErrorResponse | HandlerDefect;
+export type RequestFailure = ErrorResponse | ParamsMismatch | HandlerDefect;
 
 /**
  * What a connection does with the other side's messages. A request runs in
@@ -348,7 +362,7 @@ export interface Handlers<R = never> {
   >;
   readonly notifications?: ReadonlyMap<
     string,
-    (params: unknown) => Effect.Effect<void, ProtocolViolation | HandlerDefect, R>
+    (params: unknown) => Effect.Effect<void, Problem, R>
   >;
   /** A request whose method has no handler. Without it, the answer is `MethodNotFound`. */
   readonly unhandledRequest?: (
@@ -359,7 +373,7 @@ export interface Handlers<R = never> {
   readonly unhandledNotification?: (
     method: string,
     params: unknown,
-  ) => Effect.Effect<void, ProtocolViolation | HandlerDefect, R>;
+  ) => Effect.Effect<void, Problem, R>;
 }
 
 export type RequestError = ErrorResponse | ProtocolViolation | TransportClosed | InvalidInput;
@@ -388,9 +402,7 @@ export interface ConnectOptions<R = never> {
    */
   readonly setup?: ((connection: Connection) => Effect.Effect<void, never, R>) | undefined;
   /** What the peer got wrong, and what a handler failed with. Logged as a warning by default. */
-  readonly report?:
-    | ((problem: ProtocolViolation | HandlerDefect) => Effect.Effect<void>)
-    | undefined;
+  readonly report?: ((problem: Problem) => Effect.Effect<void>) | undefined;
   /**
    * How long a closing scope waits for the messages already sent to be
    * written.
@@ -400,17 +412,12 @@ export interface ConnectOptions<R = never> {
 }
 
 type BoundRequest = (params: unknown) => Effect.Effect<unknown, RequestFailure>;
-type BoundNotification = (
-  params: unknown,
-) => Effect.Effect<void, ProtocolViolation | HandlerDefect>;
+type BoundNotification = (params: unknown) => Effect.Effect<void, Problem>;
 type BoundUnhandledRequest = (
   method: string,
   params: unknown,
 ) => Effect.Effect<unknown, RequestFailure>;
-type BoundUnhandledNotification = (
-  method: string,
-  params: unknown,
-) => Effect.Effect<void, ProtocolViolation | HandlerDefect>;
+type BoundUnhandledNotification = (method: string, params: unknown) => Effect.Effect<void, Problem>;
 
 interface InboundNotification {
   readonly method: string;
@@ -495,7 +502,7 @@ const defectOf = (method: string, cause: Cause.Cause<unknown>): HandlerDefect =>
     cause,
   });
 
-const logged = (problem: ProtocolViolation | HandlerDefect): Effect.Effect<void> =>
+const logged = (problem: Problem): Effect.Effect<void> =>
   Effect.logWarning(`${problem._tag}: ${problem.message}`);
 
 /**
@@ -525,7 +532,7 @@ export const connect = <R = never>(
     let delivered = false;
     let lastId = 0;
 
-    const tell = (problem: ProtocolViolation | HandlerDefect): Effect.Effect<void> =>
+    const tell = (problem: Problem): Effect.Effect<void> =>
       Effect.catchCause(
         Effect.suspend(() => report(problem)),
         (cause) =>
@@ -616,6 +623,13 @@ export const connect = <R = never>(
             cause: failure,
           }),
         );
+      }
+      if (failure instanceof ParamsMismatch) {
+        send({
+          id,
+          error: { code: ErrorCode.InvalidParams, message: "Invalid params", data: failure.issue },
+        });
+        return tell(failure);
       }
       if (failure !== undefined) return internalError(failure);
       if (wasCancelled && cancellation !== undefined && Cause.hasInterruptsOnly(exit.cause)) {
@@ -749,7 +763,7 @@ export const connect = <R = never>(
 
     const deliver = ({ method, params }: InboundNotification): Effect.Effect<void> => {
       const bound = notifications.get(method);
-      const handlers: ReadonlyArray<Effect.Effect<void, ProtocolViolation | HandlerDefect>> =
+      const handlers: ReadonlyArray<Effect.Effect<void, Problem>> =
         bound !== undefined && bound.size > 0
           ? Array.from(bound, (handler) => Effect.suspend(() => handler(params)))
           : Array.from(unhandledNotifications, (handler) =>

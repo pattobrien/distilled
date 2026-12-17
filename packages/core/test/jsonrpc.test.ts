@@ -97,7 +97,7 @@ class AcmeParseError extends Schema.TaggedError<AcmeParseError>()("AcmeParseErro
 const AcmeServiceErrors = [MethodNotFound, InvalidParams, RequestCancelled] as const;
 type AcmeServiceError = InstanceType<(typeof AcmeServiceErrors)[number]>;
 
-const reported: Array<JsonRpc.ProtocolViolation | JsonRpc.HandlerDefect> = [];
+const reported: Array<JsonRpc.Problem> = [];
 
 const cancellation: JsonRpc.Cancellation = {
   method: "$/cancel",
@@ -571,9 +571,34 @@ describe("notifications", () => {
         expect(yield* Queue.take(received)).toBe("ok");
       }),
     );
-    expect(reported.map((problem) => [problem._tag, problem.message])).toEqual([
-      ["JsonRpcProtocolViolation", expect.stringContaining("log/write: Expected string")],
-    ]);
+    expect(reported).toEqual([expect.any(JsonRpc.ParamsMismatch)]);
+    expect(reported[0]).toMatchObject({
+      method: "log/write",
+      issue: `Expected string, got 7 at ["line"]`,
+      message: `log/write: Expected string, got 7 at ["line"]`,
+      received: { line: 7 },
+    });
+  });
+
+  test("a connection's own report hook takes the place of the protocol's", async () => {
+    const own = await run(
+      Effect.gen(function* () {
+        const problems: Array<JsonRpc.Problem> = [];
+        const received = yield* Queue.make<string>();
+        const [transport, peer] = yield* JsonRpc.memoryPair;
+        const other = yield* rawEnd(peer);
+        yield* AcmeProtocol.connect(transport, {
+          handlers: acmeHandlers({ log: ({ line }) => Queue.offer(received, line) }),
+          report: (problem) => Effect.sync(() => void problems.push(problem)),
+        });
+        yield* other.sendJson({ jsonrpc: "2.0", method: "log/write", params: { line: 7 } });
+        yield* other.sendJson({ jsonrpc: "2.0", method: "log/write", params: { line: "ok" } });
+        yield* Queue.take(received);
+        return problems;
+      }),
+    );
+    expect(own).toEqual([expect.any(JsonRpc.ParamsMismatch)]);
+    expect(reported).toEqual([]);
   });
 });
 
@@ -630,6 +655,32 @@ describe("errors", () => {
     expect(result.typed).toMatchObject({
       code: -32602,
       data: expect.stringContaining("Expected number"),
+    });
+  });
+
+  test("params that do not match the schema are reported, and the wire answer is unchanged", async () => {
+    const wire = await run(
+      Effect.gen(function* () {
+        const served = yield* wired({ add: () => Effect.succeed({ sum: 0 }) });
+        yield* served.sendJson({ jsonrpc: "2.0", id: 1, method: "math/add", params: { a: 1 } });
+        return yield* served.next;
+      }),
+    );
+    expect(wire).toEqual({
+      jsonrpc: "2.0",
+      id: 1,
+      error: {
+        code: -32602,
+        message: "Invalid params",
+        data: `Expected a value, got nothing (missing key) at ["b"]`,
+      },
+    });
+    expect(reported).toEqual([expect.any(JsonRpc.ParamsMismatch)]);
+    expect(reported[0]).toMatchObject({
+      method: "math/add",
+      issue: `Expected a value, got nothing (missing key) at ["b"]`,
+      message: `math/add: Expected a value, got nothing (missing key) at ["b"]`,
+      received: { a: 1 },
     });
   });
 

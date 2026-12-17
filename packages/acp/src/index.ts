@@ -35,9 +35,11 @@ export {
   memoryPair,
   ErrorResponse,
   HandlerDefect,
+  ParamsMismatch,
   ProtocolViolation,
   TransportClosed,
   type Connection,
   type Handlers,
+  type Problem,
   type Transport,
 } from "@distilled.cloud/core/jsonrpc";

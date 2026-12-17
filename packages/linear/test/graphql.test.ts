@@ -10,7 +10,13 @@ import {
   type RawGraphQLError,
 } from "@distilled.cloud/core/graphql";
 import { Query } from "@distilled.cloud/core/query";
-import { CredentialsFromToken, GraphQLLive, Linear, type TokenKind } from "@distilled.cloud/linear";
+import {
+  CredentialsFromClientCredentials,
+  CredentialsFromToken,
+  GraphQLLive,
+  Linear,
+  type TokenKind,
+} from "@distilled.cloud/linear";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
@@ -283,5 +289,77 @@ describe("Linear Query SDK", () => {
     );
     expect(error).toBeInstanceOf(GraphQLTransportError);
     expect(error).toMatchObject({ status: 502 });
+  });
+
+  test("client credentials mint once, reuse the token, and mint again after a 401", async () => {
+    const seen: Array<{ url: string; authorization: string | undefined; body: string }> = [];
+    let minted = 0;
+    let graphql = 0;
+    const http = Layer.succeed(
+      HttpClient.HttpClient,
+      HttpClient.make((request) =>
+        Effect.sync(() => {
+          const body =
+            request.body._tag === "Uint8Array" ? new TextDecoder().decode(request.body.body) : "";
+          seen.push({ url: request.url, authorization: request.headers["authorization"], body });
+          if (request.url.endsWith("/oauth/token")) {
+            minted += 1;
+            return HttpClientResponse.fromWeb(
+              request,
+              new Response(
+                JSON.stringify({
+                  access_token: `t${minted}`,
+                  token_type: "Bearer",
+                  expires_in: 2_592_000,
+                  scope: "read write",
+                }),
+              ),
+            );
+          }
+          graphql += 1;
+          return HttpClientResponse.fromWeb(
+            request,
+            graphql === 2
+              ? new Response(
+                  JSON.stringify({
+                    errors: [
+                      {
+                        message: "Authentication required, not authenticated",
+                        extensions: { code: "AUTHENTICATION_ERROR", type: "authentication error" },
+                      },
+                    ],
+                  }),
+                  { status: 401 },
+                )
+              : new Response(JSON.stringify({ data: { team: { id: "t1", key: "ENG" } } })),
+          );
+        }),
+      ),
+    );
+    const live = GraphQLLive.pipe(
+      Layer.provideMerge(
+        CredentialsFromClientCredentials({
+          clientId: "id",
+          clientSecret: Redacted.make("secret"),
+          scopes: ["read", "write"],
+        }),
+      ),
+      Layer.provideMerge(http),
+    );
+    const program = Effect.gen(function* () {
+      yield* getTeam("t1");
+      yield* Effect.result(getTeam("t1"));
+      yield* getTeam("t1");
+    });
+    await Effect.runPromise(program.pipe(Effect.provide(live)));
+
+    expect(seen.map(({ url, authorization }) => [url, authorization])).toEqual([
+      ["https://api.linear.app/oauth/token", `Basic ${btoa("id:secret")}`],
+      ["https://api.linear.app/graphql", "Bearer t1"],
+      ["https://api.linear.app/graphql", "Bearer t1"],
+      ["https://api.linear.app/oauth/token", `Basic ${btoa("id:secret")}`],
+      ["https://api.linear.app/graphql", "Bearer t2"],
+    ]);
+    expect(seen[0]?.body).toBe("grant_type=client_credentials&scope=read%2Cwrite");
   });
 });

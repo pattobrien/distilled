@@ -68,6 +68,7 @@ export const GraphQLLive = /*@__PURE__*/ Layer.succeed(GqlTransport, {
         ),
       );
       const status = response.status;
+      if (status === 401 && credentials.renew !== undefined) yield* credentials.renew;
       const retryAfter = retryAfterSeconds(response.headers["retry-after"]);
       const text = yield* response.text.pipe(
         Effect.mapError(
