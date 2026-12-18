@@ -3,7 +3,8 @@
  * Smithy model.
  *
  * Operation input is the method's params, output its result (`Unit` for a
- * notification or a method without params). Each operation carries
+ * notification or a method without params, and for a result that admits
+ * only `{}`, which the emitter makes an empty structure). Each operation carries
  *
  *   com.distilled.jsonrpc#method        "session/prompt"       the wire method
  *   com.distilled.jsonrpc#notification  {}                     no response
@@ -73,6 +74,7 @@ export interface JsonRpcConvertOptions<Peer extends string = string> {
   readonly peers: readonly [Peer, Peer];
   readonly definitions: Readonly<Record<string, unknown>>;
   readonly methods: ReadonlyArray<JsonRpcMethod<NoInfer<Peer>>>;
+  readonly roots?: readonly string[];
   readonly sensitivePatterns?: OpenApiConvertOptions["sensitivePatterns"];
   readonly notSecretNouns?: OpenApiConvertOptions["notSecretNouns"];
 }
@@ -753,6 +755,36 @@ const normalizeDefinitions = (
   return out;
 };
 
+/** `{type: "object", additionalProperties: false}` and no members: it admits only `{}`. */
+const admitsOnlyEmptyObject = (s: Schema): boolean =>
+  s.type === "object" &&
+  s.additionalProperties === false &&
+  (s.properties === undefined ||
+    (isSchema(s.properties) && Object.keys(s.properties).length === 0)) &&
+  listOf(s.required).length === 0 &&
+  Object.keys(s).every(
+    (k) =>
+      isAnnotation(k) || ["type", "properties", "required", "additionalProperties"].includes(k),
+  );
+
+/** A normalized definition, through the definitions it only aliases. */
+const resolveAlias = (
+  definitions: Readonly<Record<string, unknown>>,
+  name: string,
+): Schema | undefined => {
+  const seen = new Set<string>();
+  let current = name;
+  while (!seen.has(current)) {
+    seen.add(current);
+    const def = definitions[current];
+    if (!isSchema(def)) return undefined;
+    const alias = aliasOf(def);
+    if (alias === undefined || !alias.startsWith(COMPONENTS)) return def;
+    current = definitionOf(alias);
+  }
+  return undefined;
+};
+
 const PRELUDE_SCALARS = new Set([
   "smithy.api#String",
   "smithy.api#Boolean",
@@ -773,6 +805,9 @@ const operationName = (m: JsonRpcMethod): string => {
 };
 
 const validateMethods = <Peer extends string>(o: JsonRpcConvertOptions<Peer>): void => {
+  for (const root of o.roots ?? []) {
+    if (!(root in o.definitions)) throw new Error(`root definition ${root} does not exist`);
+  }
   const [a, b] = o.peers;
   if (a === b) throw new Error(`peers must be two different roles, got ${a} twice`);
   const handled = new Map<string, JsonRpcMethod<Peer>>();
@@ -811,7 +846,10 @@ export const convertJsonRpcToSmithy = <Peer extends string>(
   const schemas = normalizeDefinitions(o.definitions);
   const openTags = openTagMembers(schemas);
   const roots = [
-    ...new Set(o.methods.flatMap((m) => [m.params, m.result].filter((d) => d !== undefined))),
+    ...new Set([
+      ...o.methods.flatMap((m) => [m.params, m.result].filter((d) => d !== undefined)),
+      ...(o.roots ?? []),
+    ]),
   ];
   const converted = convertOpenApiToSmithy(
     {
@@ -889,6 +927,13 @@ export const convertJsonRpcToSmithy = <Peer extends string>(
       throw new Error(`${o.namespace}: definition ${def} was not converted`);
     return target;
   };
+  const resultOf = (def: string): string => {
+    const target = targetOf(def);
+    const schema = resolveAlias(schemas, def);
+    return target === "smithy.api#Document" && schema !== undefined && admitsOnlyEmptyObject(schema)
+      ? "smithy.api#Unit"
+      : target;
+  };
 
   for (const [name, members] of openTags) {
     const id = `${o.namespace}#${name}`;
@@ -935,7 +980,7 @@ export const convertJsonRpcToSmithy = <Peer extends string>(
     shapes[id] = {
       type: "operation",
       input: { target: input },
-      output: { target: m.result === undefined ? "smithy.api#Unit" : targetOf(m.result) },
+      output: { target: m.result === undefined ? "smithy.api#Unit" : resultOf(m.result) },
       traits: {
         [JSONRPC_METHOD_TRAIT]: m.method,
         ...(m.kind === "notification" ? { [JSONRPC_NOTIFICATION_TRAIT]: {} } : {}),
@@ -948,6 +993,14 @@ export const convertJsonRpcToSmithy = <Peer extends string>(
     operations.push({ target: id });
   }
 
+  const definitionRoots = (o.roots ?? []).map((name) => {
+    const target = targetOf(name);
+    if (target.startsWith("smithy.api#")) {
+      throw new Error(`root definition ${name} is ${target}, not a shape of its own`);
+    }
+    return target;
+  });
+
   const serviceId = `${o.namespace}#${pascal(o.serviceName)}`;
   if (serviceId in shapes) throw new Error(`service name ${serviceId} is taken by a definition`);
   shapes[serviceId] = {
@@ -956,7 +1009,10 @@ export const convertJsonRpcToSmithy = <Peer extends string>(
     operations,
     traits: {
       "smithy.api#title": o.serviceName,
-      [JSONRPC_PROTOCOL_TRAIT]: { peers: [...o.peers] },
+      [JSONRPC_PROTOCOL_TRAIT]: {
+        peers: [...o.peers],
+        ...(definitionRoots.length > 0 ? { roots: definitionRoots } : {}),
+      },
     },
   };
 

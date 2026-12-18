@@ -1,3 +1,5 @@
+import { decoderFor } from "@distilled.cloud/core/response-validation-strict";
+import * as S from "@distilled.cloud/core/schema-lite";
 import { describe, expect, test } from "vitest";
 import { generateJsonRpc, type JsonRpcEmitOptions } from "../../src/codegen/jsonrpc-emit.ts";
 import { convertJsonRpcToSmithy, type JsonRpcMethod } from "../../src/codegen/jsonrpc.ts";
@@ -147,6 +149,210 @@ describe("peer modules", () => {
     expect(client.code).toContain(`  telemetry: TELEMETRY,\n  span: "Ping",\n`);
     expect(client.code).not.toContain("Example/Ping");
   });
+
+  test("a result of any value is unknown, sent and answered", () => {
+    const m = convertJsonRpcToSmithy<Peer>({
+      namespace: NS,
+      serviceName: "Example",
+      version: "1",
+      peers: ["server", "client"],
+      definitions: { ...DEFINITIONS, AnyResult: {} },
+      methods: [
+        ...METHODS,
+        {
+          method: "app/describe",
+          kind: "request",
+          handledBy: "server",
+          params: "PingRequest",
+          result: "AnyResult",
+          name: "Describe",
+        },
+      ],
+    });
+    const generated = generateJsonRpc(m, OPTIONS);
+    expect(generated.shapes).not.toContain("DescribeResponse");
+    const client = generated.peers.find((p) => p.peer === "client")!;
+    expect(client.code).toContain(`import * as S from "@distilled.cloud/core/schema-lite";\n`);
+    expect(client.code).toContain(
+      `export const describe: API.OperationMethod<PingRequest, unknown, ExampleOpError, ExampleConnection> =\n  JsonRpc.request(() => ({\n  method: "app/describe",\n  input: PingRequest,\n  output: S.Unknown,\n`,
+    );
+    const server = generated.peers.find((p) => p.peer === "server")!;
+    expect(server.code).toContain(
+      `  describe: JsonRpc.inboundRequest<PingRequest, unknown, ExampleHandlerError>("app/describe", () => ({\n    input: PingRequest,\n    output: S.Unknown,\n  })),`,
+    );
+    expect(server.code).toContain(
+      `  readonly describe?: (params: PingRequest) => Effect.Effect<unknown, ExampleHandlerError, R>;`,
+    );
+    expect(peer("client").code).not.toContain("schema-lite");
+  });
+
+  test("fails when a shape named S would hide the schema module a result of any value needs", () => {
+    const m = convertJsonRpcToSmithy<Peer>({
+      namespace: NS,
+      serviceName: "Example",
+      version: "1",
+      peers: ["server", "client"],
+      definitions: {
+        ...DEFINITIONS,
+        AnyResult: {},
+        S: { type: "object", properties: { id: { type: "string" } }, required: ["id"] },
+      },
+      methods: [
+        ...METHODS,
+        {
+          method: "app/describe",
+          kind: "request",
+          handledBy: "server",
+          params: "S",
+          result: "AnyResult",
+          name: "Describe",
+        },
+      ],
+    });
+    expect(() => generateJsonRpc(m, OPTIONS)).toThrow(
+      /a shape named S hides the schema module (client|server) needs/,
+    );
+  });
+
+  test("a peer that handles nothing has no inbound table or handlers", () => {
+    const m = convertJsonRpcToSmithy<Peer>({
+      namespace: NS,
+      serviceName: "Example",
+      version: "1",
+      peers: ["server", "client"],
+      definitions: DEFINITIONS,
+      methods: METHODS.filter((method) => method.handledBy === "server"),
+    });
+    const generated = generateJsonRpc(m, OPTIONS);
+    const client = generated.peers.find((p) => p.peer === "client")!;
+    expect([client.outbound, client.inbound]).toEqual([2, 0]);
+    expect(client.code).toContain("export const ping: API.OperationMethod<");
+    expect(client.code).not.toMatch(/inbound|ClientHandlers|handlers|effect\/Effect/);
+    const server = generated.peers.find((p) => p.peer === "server")!;
+    expect(server.code).toContain("export const handlers = ");
+  });
+
+  test("root definitions no method uses are emitted, and a model of only roots has no peer module", () => {
+    const m = convertJsonRpcToSmithy<Peer>({
+      namespace: NS,
+      serviceName: "Example",
+      version: "1",
+      peers: ["server", "client"],
+      definitions: DEFINITIONS,
+      methods: [],
+      roots: ["LogNotification"],
+    });
+    const generated = generateJsonRpc(m, OPTIONS);
+    expect(generated.operations).toBe(0);
+    expect(generated.peers).toEqual([]);
+    expect(generated.shapes).toContain("export const LogNotification =");
+    expect(generated.shapes).not.toContain("PingRequest");
+    expect(() =>
+      convertJsonRpcToSmithy<Peer>({
+        namespace: NS,
+        serviceName: "Example",
+        version: "1",
+        peers: ["server", "client"],
+        definitions: DEFINITIONS,
+        methods: [],
+        roots: ["Missing"],
+      }),
+    ).toThrow(/root definition Missing does not exist/);
+    expect(() =>
+      convertJsonRpcToSmithy<Peer>({
+        namespace: NS,
+        serviceName: "Example",
+        version: "1",
+        peers: ["server", "client"],
+        definitions: { ...DEFINITIONS, Name: { type: "string" } },
+        methods: [],
+        roots: ["Name"],
+      }),
+    ).toThrow(/root definition Name is smithy\.api#String, not a shape of its own/);
+  });
+
+  test("fails when peers names a peer that neither sends nor answers a method", () => {
+    const m = convertJsonRpcToSmithy<Peer>({
+      namespace: NS,
+      serviceName: "Example",
+      version: "1",
+      peers: ["server", "client"],
+      definitions: DEFINITIONS,
+      methods: [],
+      roots: ["LogNotification"],
+    });
+    expect(() => generateJsonRpc(m, { ...OPTIONS, peers: ["client"] })).toThrow(
+      /peers names client, which neither sends nor answers a method/,
+    );
+  });
+
+  const withResult = (result: Record<string, unknown>) =>
+    convertJsonRpcToSmithy<Peer>({
+      namespace: NS,
+      serviceName: "Example",
+      version: "1",
+      peers: ["server", "client"],
+      definitions: { ...DEFINITIONS, Result: result, Alias: { $ref: "#/$defs/Result" } },
+      methods: [
+        ...METHODS,
+        {
+          method: "app/close",
+          kind: "request",
+          handledBy: "server",
+          params: "PingRequest",
+          result: "Result",
+          name: "Close",
+        },
+        {
+          method: "app/stop",
+          kind: "request",
+          handledBy: "server",
+          params: "PingRequest",
+          result: "Alias",
+          name: "Stop",
+        },
+      ],
+    });
+
+  test("a result that admits only {} is an empty structure, which decodes {}", () => {
+    const m = withResult({ type: "object", additionalProperties: false, properties: {} });
+    expect(m.shapes[`${NS}#Close`]!.output).toEqual({ target: "smithy.api#Unit" });
+    expect(m.shapes[`${NS}#Stop`]!.output).toEqual({ target: "smithy.api#Unit" });
+    const generated = generateJsonRpc(m, OPTIONS);
+    expect(generated.shapes).toContain(
+      `export interface CloseResponse {}\nexport const CloseResponse = /*@__PURE__*/ S.suspend(() =>\nS.Struct({}),\n)`,
+    );
+    const client = generated.peers.find((p) => p.peer === "client")!;
+    expect(client.code).toContain(
+      `export const close: API.OperationMethod<PingRequest, CloseResponse, ExampleOpError, ExampleConnection> =`,
+    );
+    expect(client.code).not.toContain("schema-lite");
+    for (const exact of [false, true]) {
+      expect(decoderFor(S.Struct({}).ast, exact)({})).toBeUndefined();
+    }
+  });
+
+  test.each([
+    ["an open object", { type: "object", additionalProperties: true }, `${NS}#Result`],
+    ["an object of any members", { type: "object" }, `${NS}#Result`],
+    ["no constraint", {}, "smithy.api#Document"],
+    [
+      "closed members without an object type",
+      { additionalProperties: false },
+      "smithy.api#Document",
+    ],
+  ])("a result of %s stays what it converts to", (_, result, target) => {
+    const m = withResult(result);
+    expect(m.shapes[`${NS}#Close`]!.output).toEqual({ target });
+    expect(m.shapes[`${NS}#Stop`]!.output).toEqual({ target });
+  });
+
+  test("peers limits the modules to the peers named", () => {
+    const generated = generateJsonRpc(model(), { ...OPTIONS, peers: ["client"] });
+    expect(generated.peers.map((p) => p.peer)).toEqual(["client"]);
+    expect(generated.peers[0]!.code).toBe(peer("client").code);
+    expect(generated.operations).toBe(5);
+  });
 });
 
 describe("loud failures", () => {
@@ -192,6 +398,31 @@ describe("loud failures", () => {
       },
       OPTIONS,
       /needs com\.distilled\.jsonrpc#jsonRpc2 with two distinct camelCase peers/,
+    ],
+    [
+      "peers naming a role the service does not have",
+      () => {},
+      { ...OPTIONS, peers: ["agent"] },
+      /peers names agent, not a peer of server, client/,
+    ],
+    ["peers naming no role", () => {}, { ...OPTIONS, peers: [] }, /peers names no peer to emit/],
+    [
+      "root definitions that are not shapes of the model",
+      (m) => {
+        const service = Object.values<any>(m.shapes).find((d) => d.type === "service");
+        service.traits["com.distilled.jsonrpc#jsonRpc2"].roots = [`${NS}#Missing`];
+      },
+      OPTIONS,
+      /com\.distilled\.jsonrpc#jsonRpc2 roots must list shapes of the model/,
+    ],
+    [
+      "root definitions that are not a list",
+      (m) => {
+        const service = Object.values<any>(m.shapes).find((d) => d.type === "service");
+        service.traits["com.distilled.jsonrpc#jsonRpc2"].roots = `${NS}#PingRequest`;
+      },
+      OPTIONS,
+      /com\.distilled\.jsonrpc#jsonRpc2 roots must list shapes of the model/,
     ],
   ])("%s", (_, edit, options, error) => {
     const m = model();
