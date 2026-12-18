@@ -12,6 +12,14 @@ const openTag = (known: ReadonlyArray<string>) =>
     check: (u) => typeof u === "string" && !known.includes(u),
   });
 
+const openValue = (known: ReadonlyArray<string>) =>
+  fromNode({
+    _tag: "Declaration",
+    typeParameters: [],
+    annotations: { identifier: "OpenValue" },
+    check: (u) => !(typeof u === "string" && known.includes(u)),
+  });
+
 export type TextContentType = "text";
 export const TextContentType = /*@__PURE__*/ S.Literal("text");
 
@@ -885,4 +893,136 @@ S.Struct({
   "update": SessionUpdate,
 }),
 ).annotate({ identifier: "SessionNotification" }) as any as S.Schema<SessionNotification>;
+
+export type TerminalBlockEventCreator = "terminal";
+export const TerminalBlockEventCreator = /*@__PURE__*/ S.Literal("terminal");
+
+export interface TerminalBlockEvent {
+  creator: TerminalBlockEventCreator;
+  blockId: string;
+  cols: number;
+}
+export const TerminalBlockEvent = /*@__PURE__*/ S.suspend(() =>
+S.Struct({
+  "creator": TerminalBlockEventCreator,
+  "blockId": S.String,
+  "cols": S.Number,
+}),
+).annotate({ identifier: "TerminalBlockEvent" }) as any as S.Schema<TerminalBlockEvent>;
+
+export type EditorBlockEventCreator = "editor";
+export const EditorBlockEventCreator = /*@__PURE__*/ S.Literal("editor");
+
+export interface EditorBlockEvent {
+  creator: EditorBlockEventCreator;
+  blockId: string;
+  path: string;
+}
+export const EditorBlockEvent = /*@__PURE__*/ S.suspend(() =>
+S.Struct({
+  "creator": EditorBlockEventCreator,
+  "blockId": S.String,
+  "path": S.String,
+}),
+).annotate({ identifier: "EditorBlockEvent" }) as any as S.Schema<EditorBlockEvent>;
+
+export interface BlockEventOther {
+  /** Custom or future variant. */
+  creator?: OpenTag | undefined;
+  blockId: string;
+  [key: string]: unknown;
+}
+export const BlockEventOther = /*@__PURE__*/ S.suspend(() =>
+S.StructWithRest(S.Struct({
+  "creator": S.optional(openTag(["terminal","editor"])),
+  "blockId": S.String,
+}), [S.Record(S.String, S.Unknown)]),
+).annotate({ identifier: "BlockEventOther" }) as any as S.Schema<BlockEventOther>;
+
+export type BlockEvent = TerminalBlockEvent | EditorBlockEvent | BlockEventOther;
+export const BlockEvent = /*@__PURE__*/ S.Union([TerminalBlockEvent, EditorBlockEvent, BlockEventOther]) as any as S.Schema<BlockEvent>;
+
+export type ConfigValueBooleanType = "boolean";
+export const ConfigValueBooleanType = /*@__PURE__*/ S.Literal("boolean");
+
+export type ConfigValueBooleanMetaMap = { [key: string]: unknown | undefined };
+export const ConfigValueBooleanMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<ConfigValueBooleanMetaMap>;
+
+export interface ConfigValueBoolean {
+  type: ConfigValueBooleanType;
+  value: boolean;
+  configId: string;
+  _meta?: ConfigValueBooleanMetaMap | null | undefined;
+}
+export const ConfigValueBoolean = /*@__PURE__*/ S.suspend(() =>
+S.Struct({
+  "type": ConfigValueBooleanType,
+  "value": S.Boolean,
+  "configId": S.String,
+  "_meta": S.optional(S.NullOr(ConfigValueBooleanMetaMap)),
+}),
+).annotate({ identifier: "ConfigValueBoolean" }) as any as S.Schema<ConfigValueBoolean>;
+
+export type ConfigValueValueIdMetaMap = { [key: string]: unknown | undefined };
+export const ConfigValueValueIdMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<ConfigValueValueIdMetaMap>;
+
+export interface ConfigValueValueId {
+  value: string;
+  type?: OpenTag | number | boolean | null | object | undefined;
+  configId: string;
+  _meta?: ConfigValueValueIdMetaMap | null | undefined;
+}
+export const ConfigValueValueId = /*@__PURE__*/ S.suspend(() =>
+S.Struct({
+  "value": S.String,
+  "type": S.optional(openValue(["boolean"])),
+  "configId": S.String,
+  "_meta": S.optional(S.NullOr(ConfigValueValueIdMetaMap)),
+}),
+).annotate({ identifier: "ConfigValueValueId" }) as any as S.Schema<ConfigValueValueId>;
+
+export type ConfigValue = ConfigValueBoolean | ConfigValueValueId;
+export const ConfigValue = /*@__PURE__*/ S.Union([ConfigValueBoolean, ConfigValueValueId]) as any as S.Schema<ConfigValue>;
+
+export type ConfigValueByRefBooleanType = "boolean";
+export const ConfigValueByRefBooleanType = /*@__PURE__*/ S.Literal("boolean");
+
+export type ConfigValueByRefBooleanMetaMap = { [key: string]: unknown | undefined };
+export const ConfigValueByRefBooleanMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<ConfigValueByRefBooleanMetaMap>;
+
+export interface ConfigValueByRefBoolean {
+  type: ConfigValueByRefBooleanType;
+  value: boolean;
+  configId: string;
+  _meta?: ConfigValueByRefBooleanMetaMap | null | undefined;
+}
+export const ConfigValueByRefBoolean = /*@__PURE__*/ S.suspend(() =>
+S.Struct({
+  "type": ConfigValueByRefBooleanType,
+  "value": S.Boolean,
+  "configId": S.String,
+  "_meta": S.optional(S.NullOr(ConfigValueByRefBooleanMetaMap)),
+}),
+).annotate({ identifier: "ConfigValueByRefBoolean" }) as any as S.Schema<ConfigValueByRefBoolean>;
+
+export type ConfigValueByRefValueIdMetaMap = { [key: string]: unknown | undefined };
+export const ConfigValueByRefValueIdMetaMap = /*@__PURE__*/ S.Record(S.String, S.Unknown) as any as S.Schema<ConfigValueByRefValueIdMetaMap>;
+
+export interface ConfigValueByRefValueId {
+  value: string;
+  type?: OpenTag | number | boolean | null | object | undefined;
+  configId: string;
+  _meta?: ConfigValueByRefValueIdMetaMap | null | undefined;
+}
+export const ConfigValueByRefValueId = /*@__PURE__*/ S.suspend(() =>
+S.Struct({
+  "value": S.String,
+  "type": S.optional(openValue(["boolean"])),
+  "configId": S.String,
+  "_meta": S.optional(S.NullOr(ConfigValueByRefValueIdMetaMap)),
+}),
+).annotate({ identifier: "ConfigValueByRefValueId" }) as any as S.Schema<ConfigValueByRefValueId>;
+
+export type ConfigValueByRef = ConfigValueByRefBoolean | ConfigValueByRefValueId;
+export const ConfigValueByRef = /*@__PURE__*/ S.Union([ConfigValueByRefBoolean, ConfigValueByRefValueId]) as any as S.Schema<ConfigValueByRef>;
 

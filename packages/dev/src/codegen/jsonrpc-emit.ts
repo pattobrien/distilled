@@ -228,7 +228,8 @@ const telemetryOf = (shapes: Record<string, any>, methods: readonly Method[]): T
 /**
  * The catch-all arm's discriminator: typed `OpenTag` (core `open-tag`), and
  * checked to be a string that is none of the union's other tags, so a known
- * tag never decodes as the catch-all arm.
+ * tag never decodes as the catch-all arm. A discriminator the arm leaves
+ * untyped is `openValue`: any value but those tags.
  */
 const OPEN_TAG_IMPORTS =
   `import { fromNode } from "@distilled.cloud/core/schema-lite-impl";\n` +
@@ -241,24 +242,49 @@ const OPEN_TAG_CHECK =
   `    annotations: { identifier: "OpenTag" },\n` +
   `    check: (u) => typeof u === "string" && !known.includes(u),\n` +
   `  });\n\n`;
+const OPEN_VALUE_TYPE = "OpenTag | number | boolean | null | object";
+const OPEN_VALUE_CHECK =
+  `const openValue = (known: ReadonlyArray<string>) =>\n` +
+  `  fromNode({\n` +
+  `    _tag: "Declaration",\n` +
+  `    typeParameters: [],\n` +
+  `    annotations: { identifier: "OpenValue" },\n` +
+  `    check: (u) => !(typeof u === "string" && known.includes(u)),\n` +
+  `  });\n\n`;
 
-const openTagOf = (m: EmittedMember): readonly string[] | undefined => {
+interface OpenTagMember {
+  readonly known: readonly string[];
+  readonly anyValue: boolean;
+}
+
+const openTagOf = (
+  m: Pick<EmittedMember, "name" | "target" | "nullable" | "traits">,
+): OpenTagMember | undefined => {
   const trait = m.traits[JSONRPC_OPEN_TAG_TRAIT];
   if (trait === undefined) return undefined;
   const known = trait.known;
   if (!Array.isArray(known) || known.some((tag) => typeof tag !== "string")) {
     fail(`${m.name}: ${JSONRPC_OPEN_TAG_TRAIT} needs {known: string[]}`);
   }
-  if (m.target !== "smithy.api#String" || !m.required || m.nullable) {
-    fail(`${m.name}: an open tag is a required, non-null string`);
+  const anyValue = m.target === "smithy.api#Document";
+  if ((m.target !== "smithy.api#String" && !anyValue) || m.nullable) {
+    fail(`${m.name}: an open tag is a non-null string or an untyped value`);
   }
-  return known;
+  return { known, anyValue };
 };
 
-const hasOpenTags = (shapes: Record<string, any>): boolean =>
-  Object.values(shapes).some((shape) =>
-    Object.values<any>(shape?.members ?? {}).some(
-      (member) => member?.traits?.[JSONRPC_OPEN_TAG_TRAIT] !== undefined,
+const openTagKinds = (shapes: Record<string, any>): ReadonlySet<"string" | "any"> =>
+  new Set(
+    Object.values(shapes).flatMap((shape) =>
+      Object.entries<any>(shape?.members ?? {}).flatMap(([name, member]) => {
+        const open = openTagOf({
+          name,
+          target: member?.target,
+          nullable: false,
+          traits: member?.traits ?? {},
+        });
+        return open === undefined ? [] : [open.anyValue ? ("any" as const) : ("string" as const)];
+      }),
     ),
   );
 
@@ -299,19 +325,25 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
     options.sourceNote ? ` from ${options.sourceNote}` : ""
   }. Do not edit.\n`;
   const spec = options.shapes;
-  const open = hasOpenTags(shapesOnly.shapes);
+  const kinds = openTagKinds(shapesOnly.shapes);
+  const openHeader =
+    kinds.size === 0
+      ? ""
+      : `${OPEN_TAG_IMPORTS}\n${kinds.has("string") ? OPEN_TAG_CHECK : ""}${kinds.has("any") ? OPEN_VALUE_CHECK : ""}`;
   const header =
     spec.header ?? (() => `${banner}import * as S from "@distilled.cloud/core/schema-lite";\n\n`);
   const shapesModule = generateService(shapesOnly, {
     ...spec,
-    header: (ctx) => (open ? `${header(ctx)}${OPEN_TAG_IMPORTS}\n${OPEN_TAG_CHECK}` : header(ctx)),
-    memberTsType: (m, tsRef) =>
-      openTagOf(m) !== undefined ? "OpenTag" : spec.memberTsType?.(m, tsRef),
+    header: (ctx) => `${header(ctx)}${openHeader}`,
+    memberTsType: (m, tsRef) => {
+      const open = openTagOf(m);
+      if (open === undefined) return spec.memberTsType?.(m, tsRef);
+      return open.anyValue ? OPEN_VALUE_TYPE : "OpenTag";
+    },
     memberSchema: (m, ref) => {
-      const known = openTagOf(m);
-      return known !== undefined
-        ? `openTag(${JSON.stringify(known)})`
-        : spec.memberSchema?.(m, ref);
+      const open = openTagOf(m);
+      if (open === undefined) return spec.memberSchema?.(m, ref);
+      return `${open.anyValue ? "openValue" : "openTag"}(${JSON.stringify(open.known)})`;
     },
     extraRoots: () => roots,
   });

@@ -492,6 +492,22 @@ const countRefs = (definitions: Readonly<Record<string, unknown>>): Map<string, 
 };
 
 /**
+ * The label of an arm that only extends a catch-all definition: its title,
+ * else its name. The arm needs a definition of its own to carry the mark.
+ */
+const catchAllLabel = (
+  definitions: Readonly<Record<string, unknown>>,
+  ref: string,
+): string | undefined => {
+  const name = definitionOf(ref);
+  const body = definitions[name];
+  if (!isSchema(body) || !isSchema(body.properties)) return undefined;
+  const marked = Object.values(body.properties).some((p) => isSchema(p) && OPEN_TAG_KEY in p);
+  if (!marked) return undefined;
+  return typeof body.title === "string" ? body.title : name;
+};
+
+/**
  * Give the arms of each definition's union a definition of their own, so
  * their shapes are named after the union and the arm (`ContentBlock` arm
  * `type: "text"` → `ContentBlockText`) instead of `ContentBlockCase0`. An
@@ -521,13 +537,18 @@ const nameUnionArms = (definitions: Record<string, unknown>): void => {
           : tags.size === 1
             ? [...tags.values()][0]
             : undefined;
-      const label =
-        tag !== undefined ? String(tag) : typeof arm.title === "string" ? arm.title : undefined;
-      if (label === undefined) return arm;
+      const title = typeof arm.title === "string" ? arm.title : undefined;
       const extended = listOf(arm.allOf).flatMap((s) =>
         isSchema(s) && typeof s.$ref === "string" ? [s.$ref] : [],
       );
       const [only] = extended;
+      const label =
+        title !== undefined && arm.not !== undefined
+          ? title
+          : tag !== undefined
+            ? String(tag)
+            : (title ?? (extended.length === 1 ? catchAllLabel(definitions, only!) : undefined));
+      if (label === undefined) return arm;
       if (
         tag !== undefined &&
         only !== undefined &&
@@ -591,8 +612,10 @@ const requiredTag = (s: unknown): readonly [string, string] | undefined => {
 };
 
 /**
- * A catch-all arm: its discriminator `d` is a required, unconstrained
- * string, and `not` rules out the tags of the union's other arms.
+ * A catch-all arm: `not` rules out the tags of the union's other arms, and
+ * its discriminator `d` is otherwise unconstrained: a string, or any value
+ * when the arm leaves `d` untyped or undeclared. When `d` is optional the
+ * arm also takes a value without one.
  */
 const catchAllOf = (
   s: Schema,
@@ -608,10 +631,12 @@ const catchAllOf = (
   if (discriminator === undefined || tags.some((t) => t?.[0] !== discriminator)) return undefined;
   const prop = isSchema(s.properties) ? s.properties[discriminator] : undefined;
   if (
-    !isSchema(prop) ||
-    prop.type !== "string" ||
-    !Object.keys(prop).every((k) => k === "type" || isAnnotation(k)) ||
-    !listOf(s.required).includes(discriminator)
+    prop !== undefined &&
+    !(
+      isSchema(prop) &&
+      (prop.type === undefined || prop.type === "string") &&
+      Object.keys(prop).every((k) => k === "type" || isAnnotation(k))
+    )
   ) {
     return undefined;
   }
@@ -623,13 +648,29 @@ const catchAllOf = (
  * take ({@link OPEN_TAG_KEY}), so the mark travels with the member through
  * normalization into every shape that holds it.
  */
-const markOpenTags = (node: unknown, at: string): unknown => {
-  if (Array.isArray(node)) return node.map((sub, i) => markOpenTags(sub, `${at}[${i}]`));
+const markOpenTags = (
+  node: unknown,
+  at: string,
+  definitions: Readonly<Record<string, unknown>>,
+): unknown => {
+  if (Array.isArray(node))
+    return node.map((sub, i) => markOpenTags(sub, `${at}[${i}]`, definitions));
   if (!isSchema(node)) return node;
   const key = unionKeyOf(node);
   if (key !== undefined) {
     const arms = listOf(node[key]).filter(isSchema);
-    for (const arm of arms) {
+    for (const [i, arm] of arms.entries()) {
+      const alias = aliasOf(arm);
+      const prefix = REF_PREFIXES.find((p) => alias?.startsWith(p));
+      const body =
+        alias === undefined || prefix === undefined
+          ? arm
+          : definitions[decodePointerToken(alias.slice(prefix.length))];
+      if (isSchema(body) && body.not !== undefined && catchAllOf(body) === undefined) {
+        throw new Error(
+          `${at}.${key}[${i}]: an arm's not must rule out other arms' tags, {anyOf: [{properties: {<d>: {const}}, required: [<d>]}]} beside a <d> that is an unconstrained string, untyped or undeclared; this one would be dropped`,
+        );
+      }
       const open = catchAllOf(arm);
       if (open === undefined) continue;
       for (const sibling of arms) {
@@ -645,7 +686,7 @@ const markOpenTags = (node: unknown, at: string): unknown => {
     }
   }
   const out: Record<string, unknown> = {};
-  for (const [k, v] of Object.entries(node)) out[k] = markOpenTags(v, `${at}.${k}`);
+  for (const [k, v] of Object.entries(node)) out[k] = markOpenTags(v, `${at}.${k}`, definitions);
   const open = catchAllOf(node);
   if (open === undefined) return out;
   const extension = open.known.find((tag) => tag.startsWith("_"));
@@ -654,12 +695,13 @@ const markOpenTags = (node: unknown, at: string): unknown => {
       `${at}: the open union's tag ${JSON.stringify(extension)} starts with "_", which every unknown tag may also use`,
     );
   }
-  const properties = out.properties as Record<string, Schema>;
+  const properties = isSchema(out.properties) ? out.properties : {};
+  const tag = properties[open.discriminator];
   return {
     ...out,
     properties: {
       ...properties,
-      [open.discriminator]: { ...properties[open.discriminator], [OPEN_TAG_KEY]: open.known },
+      [open.discriminator]: { ...(isSchema(tag) ? tag : {}), [OPEN_TAG_KEY]: open.known },
     },
   };
 };
@@ -749,7 +791,7 @@ const normalizeDefinitions = (
     };
   const out: Record<string, unknown> = {};
   for (const [name, def] of Object.entries(definitions))
-    out[name] = normalizeSchema(markOpenTags(def, name), refs(name));
+    out[name] = normalizeSchema(markOpenTags(def, name, definitions), refs(name));
   distributeAllOfUnions(out);
   nameUnionArms(out);
   return out;

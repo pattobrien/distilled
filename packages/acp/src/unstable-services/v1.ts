@@ -13,6 +13,14 @@ const openTag = (known: ReadonlyArray<string>) =>
     check: (u) => typeof u === "string" && !known.includes(u),
   });
 
+const openValue = (known: ReadonlyArray<string>) =>
+  fromNode({
+    _tag: "Declaration",
+    typeParameters: [],
+    annotations: { identifier: "OpenValue" },
+    check: (u) => !(typeof u === "string" && known.includes(u)),
+  });
+
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ArchiveSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export const ArchiveSessionRequestMetaMap = /*@__PURE__*/ S.Record(
@@ -1555,6 +1563,7 @@ export const InitialSessionConfigOptionValueIdMetaMap =
 export interface InitialSessionConfigOptionValueId {
   /** The value ID. */
   value: string;
+  type?: OpenTag | number | boolean | null | object | undefined;
   /** The ID of the configuration option to set. */
   configId: string;
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
@@ -1563,6 +1572,7 @@ export interface InitialSessionConfigOptionValueId {
 export const InitialSessionConfigOptionValueId = /*@__PURE__*/ S.suspend(() =>
   S.Struct({
     value: S.String,
+    type: S.optional(openValue(["boolean"])),
     configId: S.String,
     _meta: S.optional(S.NullOr(InitialSessionConfigOptionValueIdMetaMap)),
   }),
@@ -4246,6 +4256,7 @@ export const SetSessionConfigOptionRequestValueIdMetaMap =
 export interface SetSessionConfigOptionRequestValueId {
   /** The value ID. */
   value: string;
+  type?: OpenTag | number | boolean | null | object | undefined;
   /** The ID of the session to set the configuration option for. */
   sessionId: string;
   /** The ID of the configuration option to set. */
@@ -4256,6 +4267,7 @@ export interface SetSessionConfigOptionRequestValueId {
 export const SetSessionConfigOptionRequestValueId = /*@__PURE__*/ S.suspend(() =>
   S.Struct({
     value: S.String,
+    type: S.optional(openValue(["boolean"])),
     sessionId: S.String,
     configId: S.String,
     _meta: S.optional(S.NullOr(SetSessionConfigOptionRequestValueIdMetaMap)),

@@ -49,6 +49,30 @@ const catchAll = (
   not: { anyOf: known.map((tag) => tagged(d, tag)) },
   additionalProperties: true,
 });
+const optionalCatchAll = (
+  d: string,
+  known: readonly string[],
+  properties: Record<string, unknown> = {},
+  required: string[] = [],
+) => ({ ...catchAll(d, known, properties, required), required });
+const booleanValue = {
+  type: "object",
+  properties: { type: { type: "string", const: "boolean" }, value: { type: "boolean" } },
+  required: ["type", "value"],
+};
+const valueId = {
+  title: "value_id",
+  type: "object",
+  properties: { value: str },
+  required: ["value"],
+  not: { properties: { type: { const: "boolean" } }, required: ["type"] },
+};
+const configValue = (arm: unknown) => ({
+  type: "object",
+  properties: { configId: str, _meta: meta },
+  required: ["configId"],
+  anyOf: [booleanValue, arm],
+});
 const openUnion = (
   d: string,
   arms: ReadonlyArray<readonly [string, string | undefined]>,
@@ -166,6 +190,18 @@ const DEFINITIONS = {
     "sessionId",
     "update",
   ]),
+  TerminalBlockEvent: object({ blockId: str, cols: { type: "integer" } }, ["blockId", "cols"]),
+  EditorBlockEvent: object({ blockId: str, path: str }, ["blockId", "path"]),
+  BlockEvent: {
+    anyOf: [
+      tagged("creator", "terminal", "TerminalBlockEvent"),
+      tagged("creator", "editor", "EditorBlockEvent"),
+      optionalCatchAll("creator", ["terminal", "editor"], { blockId: str }, ["blockId"]),
+    ],
+  },
+  ConfigValue: configValue(valueId),
+  ValueIdConfigValue: valueId,
+  ConfigValueByRef: configValue(ref("ValueIdConfigValue")),
   Probe: object({
     block: ref("ContentBlock"),
     replay: ref("ReplayFrom"),
@@ -212,6 +248,7 @@ const convert = (definitions: Readonly<Record<string, unknown>> = DEFINITIONS) =
     peers: ["agent", "client"],
     definitions,
     methods: METHODS,
+    roots: ["BlockEvent", "ConfigValue", "ConfigValueByRef"],
   });
 
 const generate = () =>
@@ -246,6 +283,9 @@ describe("the dialect", () => {
     expect(openTags()).toEqual({
       "AuthMethodOther.type": ["agent", "terminal"],
       "AvailableCommandOther.type": ["command"],
+      "BlockEventOther.creator": ["terminal", "editor"],
+      "ConfigValueByRefValueId.type": ["boolean"],
+      "ConfigValueValueId.type": ["boolean"],
       "ContentBlockOther.type": ["text", "image", "audio", "resource_link", "resource"],
       "ElicitationPropertySchemaOther.type": ["string", "number", "array"],
       "MultiSelectItemsOther.type": ["string"],
@@ -267,6 +307,65 @@ describe("the dialect", () => {
     const other = convert().shapes[`${NS}#AuthMethodOther`];
     expect(Object.keys(other.members)).toEqual(["type", "methodId", "name"]);
     expect(other.members.methodId.traits["smithy.api#required"]).toEqual({});
+  });
+
+  test("a catch-all arm may leave its tag optional, and the member stays optional", () => {
+    const other = convert().shapes[`${NS}#BlockEventOther`];
+    expect(other.members.creator.traits["smithy.api#required"]).toBeUndefined();
+    expect(other.members.blockId.traits["smithy.api#required"]).toEqual({});
+  });
+
+  test.each([
+    [
+      "an inline arm",
+      (arm: Record<string, unknown>) => ({ Union: { anyOf: [ref("ReplayFromStart"), arm] } }),
+    ],
+    [
+      "an arm behind a $ref",
+      (arm: Record<string, unknown>) => ({
+        Odd: arm,
+        Union: { anyOf: [ref("ReplayFromStart"), ref("Odd")] },
+      }),
+    ],
+  ])("fails when %s carries a not that is not a catch-all's", (_, place) => {
+    for (const arm of [
+      { ...catchAll("type", ["start"]), not: { required: ["type"] } },
+      { ...catchAll("type", ["start"]), properties: { type: { type: "string", minLength: 1 } } },
+      object({ type: str }, ["type"], { not: { properties: { type: { const: "start" } } } }),
+    ]) {
+      expect(() =>
+        convertJsonRpcToSmithy<Peer>({
+          namespace: NS,
+          serviceName: "Example",
+          version: "1",
+          peers: ["agent", "client"],
+          definitions: { ...DEFINITIONS, ...place(arm) },
+          methods: METHODS,
+          roots: ["Union"],
+        }),
+      ).toThrow(/Union\.anyOf\[1\]: an arm's not must rule out other arms' tags/);
+    }
+  });
+
+  test("names a catch-all arm by its title even when it carries a tag of its own", () => {
+    const fixed = { type: "string", const: "fixed" };
+    const model = convertJsonRpcToSmithy<Peer>({
+      namespace: NS,
+      serviceName: "Example",
+      version: "1",
+      peers: ["agent", "client"],
+      definitions: {
+        ...DEFINITIONS,
+        Pinned: object({ kind: fixed, name: { type: "string", const: "a" } }, ["kind", "name"]),
+        Nested: {
+          anyOf: [ref("Pinned"), catchAll("name", ["a"], { kind: fixed }, ["kind"])],
+        },
+      },
+      methods: METHODS,
+      roots: ["Nested"],
+    });
+    expect(model.shapes[`${NS}#NestedOther`]?.type).toBe("structure");
+    expect(model.shapes[`${NS}#NestedFixed`]).toBeUndefined();
   });
 
   test("fails when a known tag starts with `_`, which every unknown tag may use", () => {
@@ -309,6 +408,29 @@ describe("the emitted module", () => {
     expect(code).toMatch(/export interface ContentBlockOther \{\n(?:.*\n)?  type: OpenTag;/);
     expect(code).toContain(`"type": openTag(["text","image","audio","resource_link","resource"])`);
     expect(code.match(/: OpenTag;/g)).toHaveLength(10);
+  });
+
+  test("types a catch-all tag the arm never declares as any value but the known tags", () => {
+    const code = generate();
+    for (const name of ["ConfigValueValueId", "ConfigValueByRefValueId"]) {
+      expect(code).toMatch(
+        new RegExp(
+          `export interface ${name} \\{\\n  value: string;\\n  type\\?: OpenTag \\| number \\| boolean \\| null \\| object \\| undefined;\\n`,
+        ),
+      );
+      expect(code).toMatch(
+        new RegExp(`${name} = [^]*?"type": S\\.optional\\(openValue\\(\\["boolean"\\]\\)\\),`),
+      );
+    }
+    expect(code.match(/^const openValue = /gm)).toHaveLength(1);
+  });
+
+  test("types an optional catch-all tag as an optional OpenTag", () => {
+    const code = generate();
+    expect(code).toMatch(
+      /export interface BlockEventOther \{\n(?:.*\n)?  creator\?: OpenTag \| undefined;/,
+    );
+    expect(code).toContain(`"creator": S.optional(openTag(["terminal","editor"])),`);
   });
 
   test("the type cases compile, and the by-design gaps are errors", { timeout: 120_000 }, () => {
@@ -386,6 +508,54 @@ describe("the catch-all arm at run time", () => {
           exact,
         ),
       ).toBe("Expected a union member, got an object");
+    });
+
+    test(`${mode}: a catch-all arm with an optional tag takes no tag or an unknown one`, () => {
+      expect(validate(Example.BlockEvent, { blockId: "b", anything: 1 }, exact)).toBeUndefined();
+      expect(validate(Example.BlockEventOther, { blockId: "b" }, exact)).toBeUndefined();
+      expect(
+        validate(Example.BlockEvent, { creator: "browser", blockId: "b", url: "x" }, exact),
+      ).toBeUndefined();
+      expect(
+        validate(Example.BlockEventOther, { creator: "terminal", blockId: "b" }, exact),
+      ).toMatch(/got "terminal" at \["creator"\]$/);
+      expect(
+        validate(Example.BlockEvent, { creator: "terminal", blockId: "b", cols: "80" }, exact),
+      ).toBe("Expected a union member, got an object");
+      expect(
+        validate(Example.BlockEvent, { creator: "terminal", blockId: "b", cols: 80 }, exact),
+      ).toBeUndefined();
+      expect(
+        validate(
+          Example.TerminalBlockEvent,
+          { creator: "terminal", blockId: "b", cols: 80 },
+          exact,
+        ),
+      ).toBeUndefined();
+      expect(
+        validate(Example.BlockEventOther, { creator: "terminal", blockId: "b", cols: 80 }, exact),
+      ).toBeDefined();
+    });
+
+    test(`${mode}: a catch-all arm that never declares its tag`, () => {
+      for (const union of [Example.ConfigValue, Example.ConfigValueByRef]) {
+        expect(validate(union, { configId: "c", value: "v" }, exact)).toBeUndefined();
+        expect(
+          validate(union, { configId: "c", type: "select", value: "v" }, exact),
+        ).toBeUndefined();
+        expect(validate(union, { configId: "c", type: 7, value: "v" }, exact)).toBeUndefined();
+        expect(
+          validate(union, { configId: "c", type: "boolean", value: true }, exact),
+        ).toBeUndefined();
+        expect(validate(union, { configId: "c", type: "boolean", value: "v" }, exact)).toBe(
+          "Expected a union member, got an object",
+        );
+      }
+      for (const arm of [Example.ConfigValueValueId, Example.ConfigValueByRefValueId]) {
+        expect(validate(arm, { configId: "c", type: "boolean", value: "v" }, exact)).toMatch(
+          /got "boolean" at \["type"\]$/,
+        );
+      }
     });
 
     test(`${mode}: unknown and \`_\`-prefixed tags pass with any members`, () => {
