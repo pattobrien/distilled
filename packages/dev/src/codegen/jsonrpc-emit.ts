@@ -57,6 +57,7 @@ export interface JsonRpcEmitOptions {
   readonly shapesModule: string;
   readonly runtime: JsonRpcRuntimeNames;
   readonly sourceNote?: string;
+  readonly peers?: readonly string[];
 }
 
 export interface JsonRpcPeerModule {
@@ -87,7 +88,18 @@ const fail = (message: string): never => {
   throw new Error(`jsonrpc: ${message}`);
 };
 
+const ANY_RESULT = "smithy.api#Document";
+
 const OWN_SPEC_KEYS = ["operation", "operationDecl", "extraRoots", "footer"] as const;
+
+const definitionRoots = (shapes: Record<string, any>): readonly string[] => {
+  const service = Object.values(shapes).find((d) => d?.type === "service");
+  const roots = service?.traits?.[JSONRPC_PROTOCOL_TRAIT]?.roots ?? [];
+  if (!Array.isArray(roots) || roots.some((id) => typeof id !== "string" || !shapes[id])) {
+    fail(`${JSONRPC_PROTOCOL_TRAIT} roots must list shapes of the model`);
+  }
+  return roots;
+};
 
 const servicePeers = (shapes: Record<string, any>): readonly [string, string] => {
   const services = Object.entries(shapes).filter(([, d]) => d?.type === "service");
@@ -147,7 +159,11 @@ const methodOf = (shapes: Record<string, any>, op: OpEntry, peers: readonly stri
     notification,
     handledBy,
     input,
-    output: notification ? undefined : named(outputTarget, "Response"),
+    output: notification
+      ? undefined
+      : outputTarget === ANY_RESULT
+        ? ANY_RESULT
+        : named(outputTarget, "Response"),
     doc: oneLine(traits["smithy.api#documentation"]),
   };
 };
@@ -212,7 +228,8 @@ const telemetryOf = (shapes: Record<string, any>, methods: readonly Method[]): T
 /**
  * The catch-all arm's discriminator: typed `OpenTag` (core `open-tag`), and
  * checked to be a string that is none of the union's other tags, so a known
- * tag never decodes as the catch-all arm.
+ * tag never decodes as the catch-all arm. A discriminator the arm leaves
+ * untyped is `openValue`: any value but those tags.
  */
 const OPEN_TAG_IMPORTS =
   `import { fromNode } from "@distilled.cloud/core/schema-lite-impl";\n` +
@@ -225,24 +242,49 @@ const OPEN_TAG_CHECK =
   `    annotations: { identifier: "OpenTag" },\n` +
   `    check: (u) => typeof u === "string" && !known.includes(u),\n` +
   `  });\n\n`;
+const OPEN_VALUE_TYPE = "OpenTag | number | boolean | null | object";
+const OPEN_VALUE_CHECK =
+  `const openValue = (known: ReadonlyArray<string>) =>\n` +
+  `  fromNode({\n` +
+  `    _tag: "Declaration",\n` +
+  `    typeParameters: [],\n` +
+  `    annotations: { identifier: "OpenValue" },\n` +
+  `    check: (u) => !(typeof u === "string" && known.includes(u)),\n` +
+  `  });\n\n`;
 
-const openTagOf = (m: EmittedMember): readonly string[] | undefined => {
+interface OpenTagMember {
+  readonly known: readonly string[];
+  readonly anyValue: boolean;
+}
+
+const openTagOf = (
+  m: Pick<EmittedMember, "name" | "target" | "nullable" | "traits">,
+): OpenTagMember | undefined => {
   const trait = m.traits[JSONRPC_OPEN_TAG_TRAIT];
   if (trait === undefined) return undefined;
   const known = trait.known;
   if (!Array.isArray(known) || known.some((tag) => typeof tag !== "string")) {
     fail(`${m.name}: ${JSONRPC_OPEN_TAG_TRAIT} needs {known: string[]}`);
   }
-  if (m.target !== "smithy.api#String" || !m.required || m.nullable) {
-    fail(`${m.name}: an open tag is a required, non-null string`);
+  const anyValue = m.target === "smithy.api#Document";
+  if ((m.target !== "smithy.api#String" && !anyValue) || m.nullable) {
+    fail(`${m.name}: an open tag is a non-null string or an untyped value`);
   }
-  return known;
+  return { known, anyValue };
 };
 
-const hasOpenTags = (shapes: Record<string, any>): boolean =>
-  Object.values(shapes).some((shape) =>
-    Object.values<any>(shape?.members ?? {}).some(
-      (member) => member?.traits?.[JSONRPC_OPEN_TAG_TRAIT] !== undefined,
+const openTagKinds = (shapes: Record<string, any>): ReadonlySet<"string" | "any"> =>
+  new Set(
+    Object.values(shapes).flatMap((shape) =>
+      Object.entries<any>(shape?.members ?? {}).flatMap(([name, member]) => {
+        const open = openTagOf({
+          name,
+          target: member?.target,
+          nullable: false,
+          traits: member?.traits ?? {},
+        });
+        return open === undefined ? [] : [open.anyValue ? ("any" as const) : ("string" as const)];
+      }),
     ),
   );
 
@@ -253,6 +295,11 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
   }
   const shapes: Record<string, any> = model.shapes ?? {};
   const peers = servicePeers(shapes);
+  const emitted = options.peers ?? peers;
+  if (emitted.length === 0) fail("peers names no peer to emit");
+  for (const peer of emitted) {
+    if (!peers.includes(peer)) fail(`peers names ${peer}, not a peer of ${peers.join(", ")}`);
+  }
   const methods = collectOperations(shapes).map((op) => methodOf(shapes, op, peers));
   const exportNames = new Map<string, Method>();
   for (const m of methods) {
@@ -261,7 +308,12 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
     if (other !== undefined) fail(`${m.op.id} and ${other.op.id} both export ${exportName}`);
     exportNames.set(exportName, m);
   }
-  const roots = methods.flatMap((m) => (m.output === undefined ? [m.input] : [m.input, m.output]));
+  const roots = [
+    ...methods.flatMap((m) =>
+      m.output === undefined || m.output === ANY_RESULT ? [m.input] : [m.input, m.output],
+    ),
+    ...definitionRoots(shapes),
+  ];
 
   const shapesOnly = {
     ...model,
@@ -273,23 +325,29 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
     options.sourceNote ? ` from ${options.sourceNote}` : ""
   }. Do not edit.\n`;
   const spec = options.shapes;
-  const open = hasOpenTags(shapesOnly.shapes);
+  const kinds = openTagKinds(shapesOnly.shapes);
+  const openHeader =
+    kinds.size === 0
+      ? ""
+      : `${OPEN_TAG_IMPORTS}\n${kinds.has("string") ? OPEN_TAG_CHECK : ""}${kinds.has("any") ? OPEN_VALUE_CHECK : ""}`;
   const header =
     spec.header ?? (() => `${banner}import * as S from "@distilled.cloud/core/schema-lite";\n\n`);
   const shapesModule = generateService(shapesOnly, {
     ...spec,
-    header: (ctx) => (open ? `${header(ctx)}${OPEN_TAG_IMPORTS}\n${OPEN_TAG_CHECK}` : header(ctx)),
-    memberTsType: (m, tsRef) =>
-      openTagOf(m) !== undefined ? "OpenTag" : spec.memberTsType?.(m, tsRef),
+    header: (ctx) => `${header(ctx)}${openHeader}`,
+    memberTsType: (m, tsRef) => {
+      const open = openTagOf(m);
+      if (open === undefined) return spec.memberTsType?.(m, tsRef);
+      return open.anyValue ? OPEN_VALUE_TYPE : "OpenTag";
+    },
     memberSchema: (m, ref) => {
-      const known = openTagOf(m);
-      return known !== undefined
-        ? `openTag(${JSON.stringify(known)})`
-        : spec.memberSchema?.(m, ref);
+      const open = openTagOf(m);
+      if (open === undefined) return spec.memberSchema?.(m, ref);
+      return `${open.anyValue ? "openValue" : "openTag"}(${JSON.stringify(open.known)})`;
     },
     extraRoots: () => roots,
   });
-  if (shapesModule.code === "") fail("the model has no methods");
+  if (shapesModule.code === "") fail("the model has no methods and no root definitions");
 
   const telemetry = telemetryOf(shapes, methods);
   const rt = options.runtime;
@@ -301,6 +359,15 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
       const name = local(id);
       used.add(name);
       return name;
+    };
+    let anyResult = false;
+    const result = (id: string): { readonly type: string; readonly schema: string } => {
+      if (id !== ANY_RESULT) {
+        const name = use(id);
+        return { type: name, schema: name };
+      }
+      anyResult = true;
+      return { type: "unknown", schema: "S.Unknown" };
     };
     const handlersType = `${upperFirst(peer)}Handlers`;
 
@@ -315,11 +382,11 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
           `  method: ${q(m.wire)},\n  input: ${input},\n  protocol: ${rt.protocol},\n${span}}));\n`
         );
       }
-      const output = use(m.output);
+      const output = result(m.output);
       return (
-        `${doc}export const ${lowerFirst(m.name)}: API.OperationMethod<${input}, ${output}, ${rt.requestError}, ${rt.connection}> =\n` +
+        `${doc}export const ${lowerFirst(m.name)}: API.OperationMethod<${input}, ${output.type}, ${rt.requestError}, ${rt.connection}> =\n` +
         `  JsonRpc.request(() => ({\n` +
-        `  method: ${q(m.wire)},\n  input: ${input},\n  output: ${output},\n` +
+        `  method: ${q(m.wire)},\n  input: ${input},\n  output: ${output.schema},\n` +
         `  serviceErrors: ${rt.serviceErrors},\n  protocol: ${rt.protocol},\n${span}}));\n`
       );
     });
@@ -329,10 +396,10 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
       if (m.output === undefined) {
         return `  ${lowerFirst(m.name)}: JsonRpc.inboundNotification<${input}>(${q(m.wire)}, () => ({ input: ${input} })),`;
       }
-      const output = use(m.output);
+      const output = result(m.output);
       return (
-        `  ${lowerFirst(m.name)}: JsonRpc.inboundRequest<${input}, ${output}, ${rt.handlerError}>(${q(m.wire)}, () => ({\n` +
-        `    input: ${input},\n    output: ${output},\n  })),`
+        `  ${lowerFirst(m.name)}: JsonRpc.inboundRequest<${input}, ${output.type}, ${rt.handlerError}>(${q(m.wire)}, () => ({\n` +
+        `    input: ${input},\n    output: ${output.schema},\n  })),`
       );
     });
     const handlerFields = inbound.map((m) => {
@@ -341,7 +408,7 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
       const effect =
         m.output === undefined
           ? `Effect.Effect<void, never, R>`
-          : `Effect.Effect<${local(m.output)}, ${rt.handlerError}, R>`;
+          : `Effect.Effect<${m.output === ANY_RESULT ? "unknown" : local(m.output)}, ${rt.handlerError}, R>`;
       return `${doc}  readonly ${lowerFirst(m.name)}?: (params: ${input}) => ${effect};`;
     });
 
@@ -352,10 +419,12 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
       ...(outbound.some((m) => m.output === undefined) ? [`type ${rt.notificationError}`] : []),
       ...(inbound.some((m) => m.output !== undefined) ? [`type ${rt.handlerError}`] : []),
     ];
+    if (anyResult && used.has("S")) fail(`a shape named S hides the schema module ${peer} needs`);
     const header =
       banner +
       `import type * as API from "@distilled.cloud/core/api";\n` +
       `import * as JsonRpc from "@distilled.cloud/core/jsonrpc";\n` +
+      (anyResult ? `import * as S from "@distilled.cloud/core/schema-lite";\n` : "") +
       (inbound.length > 0 ? `import type * as Effect from "effect/Effect";\n` : "") +
       (outbound.some((m) => m.output !== undefined)
         ? `import { ${rt.serviceErrors} } from ${q(rt.errorsModule)};\n`
@@ -368,16 +437,26 @@ export const generateJsonRpc = (model: any, options: JsonRpcEmitOptions): Genera
     const body =
       (outbound.length > 0 ? telemetry.code : "") +
       sends.join("\n") +
-      `\nexport const inbound = {\n${table.join("\n")}\n};\n\n` +
-      `export interface ${handlersType}<R = never> {\n${handlerFields.join("\n")}\n}\n\n` +
-      `export const handlers = <R = never>(implementation: ${handlersType}<R>): JsonRpc.Handlers<R> =>\n` +
-      `  JsonRpc.handlers(inbound, implementation);\n`;
+      (inbound.length === 0
+        ? ""
+        : `\nexport const inbound = {\n${table.join("\n")}\n};\n\n` +
+          `export interface ${handlersType}<R = never> {\n${handlerFields.join("\n")}\n}\n\n` +
+          `export const handlers = <R = never>(implementation: ${handlersType}<R>): JsonRpc.Handlers<R> =>\n` +
+          `  JsonRpc.handlers(inbound, implementation);\n`);
     return { peer, code: header + body, outbound: outbound.length, inbound: inbound.length };
   };
 
+  const modules = peers.filter((peer) => emitted.includes(peer)).map(peerModule);
+  if (options.peers !== undefined) {
+    for (const module of modules) {
+      if (module.outbound === 0 && module.inbound === 0) {
+        fail(`peers names ${module.peer}, which neither sends nor answers a method`);
+      }
+    }
+  }
   return {
     shapes: shapesModule.code,
-    peers: peers.map(peerModule),
+    peers: modules.filter((module) => module.outbound > 0 || module.inbound > 0),
     operations: methods.length,
   };
 };

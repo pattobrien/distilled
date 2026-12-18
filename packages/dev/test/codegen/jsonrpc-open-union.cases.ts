@@ -3,6 +3,12 @@ import type {
   AudioContent,
   AuthMethod,
   AvailableCommand,
+  BlockEvent,
+  BlockEventOther,
+  ConfigValue,
+  ConfigValueByRef,
+  ConfigValueBoolean,
+  ConfigValueValueId,
   ContentBlock,
   ContentBlockOther,
   ElicitationPropertySchema,
@@ -18,6 +24,7 @@ import type {
   StateUpdate,
   StateUpdateRunning,
   StringMultiSelectItems,
+  TerminalBlockEvent,
   TextContent,
 } from "./__snapshots__/jsonrpc-open-union.example.ts";
 
@@ -435,5 +442,30 @@ export const cases = {
         expectTypeOf(update.data).toEqualTypeOf<string>();
         break;
     }
+  },
+
+  "G7 a catch-all arm with an optional tag takes no tag, and a known tag needs its arm": () => {
+    is<BlockEvent>({ blockId: "b", anything: 1 });
+    is<BlockEvent>({ creator: "_vendor/browser", blockId: "b" });
+    is<BlockEvent>({ creator: "terminal", blockId: "b", cols: 80 });
+    // @ts-expect-error
+    is<BlockEvent>({ creator: "terminal", blockId: "b" });
+    const event = {} as BlockEvent;
+    if (event.creator === "terminal") expectTypeOf(event).toEqualTypeOf<TerminalBlockEvent>();
+    if (event.creator === undefined) expectTypeOf(event).toEqualTypeOf<BlockEventOther>();
+  },
+
+  "G8 a catch-all arm that never declares its tag takes it absent or unknown, never known": () => {
+    is<ConfigValue>({ configId: "c", value: "v" });
+    is<ConfigValue>({ configId: "c", type: 7, value: "v" });
+    is<ConfigValue>({ configId: "c", type: "_vendor/select", value: "v" });
+    is<ConfigValue>({ configId: "c", type: "boolean", value: true });
+    // @ts-expect-error
+    is<ConfigValue>({ configId: "c", type: "boolean", value: "v" });
+    // @ts-expect-error
+    is<ConfigValueByRef>({ configId: "c", type: "boolean", value: "v" });
+    const config = {} as ConfigValue;
+    if (config.type === "boolean") expectTypeOf(config).toEqualTypeOf<ConfigValueBoolean>();
+    if (config.type === undefined) expectTypeOf(config).toEqualTypeOf<ConfigValueValueId>();
   },
 };
