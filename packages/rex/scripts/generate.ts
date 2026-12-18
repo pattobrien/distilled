@@ -56,7 +56,7 @@ const hasOperations = (model: { readonly shapes?: Record<string, unknown> }): bo
 const specFor = (resource: string, operations: boolean): JsonRpcEmitOptions => ({
   shapes,
   shapesModule: `../${resource}.ts`,
-  sourceNote: ".generated-specs (specs/spec-mirror-rex)",
+  sourceNote: ".generated-specs (scripts/specs)",
   ...(operations ? { peers: ["client"] } : {}),
   runtime: {
     protocolModule: "../../protocol.ts",

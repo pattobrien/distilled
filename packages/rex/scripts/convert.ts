@@ -11,11 +11,11 @@ import {
 import { clearModels, writeModel } from "@distilled.cloud/dev/codegen/models";
 import { pascal } from "@distilled.cloud/dev/codegen/openapi";
 import { finalizeConvert } from "@distilled.cloud/dev/codegen/patches";
-import { resolveSpecPath } from "@distilled.cloud/dev/codegen/spec-path";
 import { blockEvents, parseControlEvents, type JsonSchemaObject } from "./events.ts";
 
 const root = path.resolve(import.meta.dirname, "..");
 const outDir = path.join(root, ".generated-specs");
+const specsDir = path.join(import.meta.dirname, "specs");
 
 const PEERS = ["client", "server"] as const;
 type Peer = (typeof PEERS)[number];
@@ -243,8 +243,8 @@ const blockInput = (args: Schema | undefined): Schema => ({
   additionalProperties: false,
 });
 
-const help = readJson(resolveSpecPath(root, "specs/spec-mirror-rex/specs/help.json"));
-const llms = fs.readFileSync(resolveSpecPath(root, "specs/spec-mirror-rex/specs/llms.txt"), "utf8");
+const help = readJson(path.join(specsDir, "help.json"));
+const llms = fs.readFileSync(path.join(specsDir, "llms.txt"), "utf8");
 const revisions = [
   ...new Set([...llms.matchAll(/describes API revision (\d+)\./g)].map((m) => m[1])),
 ];
@@ -400,9 +400,7 @@ const openArm = (
 const eventsModel = (): void => {
   if (models.has(EVENTS_MODULE)) fail(`a method namespace is already the ${EVENTS_MODULE} module`);
   const control = parseControlEvents(llms);
-  const blocks = blockEvents(
-    readJson(resolveSpecPath(root, "specs/spec-mirror-rex/specs/block-creators.json")),
-  );
+  const blocks = blockEvents(readJson(path.join(specsDir, "block-creators.json")));
   const definitions = new Definitions();
   const define = (name: string, schema: Schema): Schema => {
     if (definitions.has(name)) fail(`two events would both be the ${name} definition`);

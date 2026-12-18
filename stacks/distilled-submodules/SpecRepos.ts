@@ -177,7 +177,6 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "render" },
   { package: "resend" },
   { package: "revenuecat" },
-  { package: "rex" },
   { package: "rivet" },
   { package: "s2" },
   { package: "scaleway" },
