@@ -29,7 +29,7 @@ import * as HttpBody from "effect/http/HttpBody";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
-import type * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Url from "effect/http/Url";
 import * as UrlParams from "effect/http/UrlParams";
 import * as Option from "effect/Option";
@@ -139,7 +139,7 @@ const redactRequest = (
     request.urlParams,
     request.hash,
     Headers.fromInput(Record.map(Headers.redact(request.headers, sensitive), String)),
-    request.body,
+    HttpBody.empty,
   );
 };
 
@@ -154,6 +154,17 @@ const responseReasons = {
   DecodeError: HttpClientError.DecodeError,
   EmptyBodyError: HttpClientError.EmptyBodyError,
 };
+
+const detachedResponse = (
+  request: HttpClientRequest.HttpClientRequest,
+  { status, headers, cookies, remoteAddress }: HttpClientResponse.HttpClientResponse,
+): HttpClientResponse.HttpClientResponse =>
+  Object.create(HttpClientResponse.fromWeb(request, new Response(null)), {
+    status: { value: status, enumerable: true },
+    headers: { value: headers, enumerable: true },
+    cookies: { value: cookies, enumerable: true },
+    remoteAddress: { value: remoteAddress, enumerable: true },
+  });
 
 const withoutCredentials = ({
   reason,
@@ -170,9 +181,7 @@ const withoutCredentials = ({
       "response" in reason
         ? new responseReasons[reason._tag]({
             ...props,
-            response: Object.create(reason.response, {
-              request: { value: request, enumerable: true },
-            }),
+            response: detachedResponse(request, reason.response),
           })
         : new requestReasons[reason._tag](props),
   });
