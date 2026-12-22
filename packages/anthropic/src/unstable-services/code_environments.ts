@@ -26,7 +26,9 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
+/** Sent in every live call; whether it is required was not tested. */
 export type CreateEnvironmentRequestKind = "anthropic_cloud" | (string & {});
+/** Sent in every live call; whether it is required was not tested. */
 export type CodeEnvironmentConfigRequestEnvironmentType = "anthropic" | (string & {});
 /** Environment variables by name. Their values may be secrets. An update replaces the stored variables with these; `{}` removes them all. */
 export type CodeEnvironmentConfigRequestEnvironmentMap = {
@@ -37,16 +39,17 @@ export interface CodeEnvironmentLanguage {
   version: string;
 }
 export type CodeEnvironmentConfigRequestLanguagesList = Array<CodeEnvironmentLanguage>;
-/** `*` allows every host. `*` was not tried. */
+/** `*` allows every host. `*` was not tried. Sent with every live `network_config`; whether it is required was not tested. */
 export type CodeEnvironmentNetworkConfigRequestAllowedHostsList = Array<string>;
-/** On an update, it is not known whether leaving it out keeps the stored one. */
+/** An update without it was accepted, but it is not known whether that keeps the stored one. A create without it was not tried. */
 export interface CodeEnvironmentNetworkConfigRequest {
-  /** `*` allows every host. `*` was not tried. */
+  /** `*` allows every host. `*` was not tried. Sent with every live `network_config`; whether it is required was not tested. */
   allowed_hosts: CodeEnvironmentNetworkConfigRequestAllowedHostsList;
-  /** Also allow Anthropic's list of package registries and similar hosts. */
+  /** Also allow Anthropic's list of package registries and similar hosts. Sent with every live `network_config`; whether it is required was not tested. */
   allow_default_hosts: boolean;
 }
 export interface CodeEnvironmentConfigRequest {
+  /** Sent in every live call; whether it is required was not tested. */
   environment_type: CodeEnvironmentConfigRequestEnvironmentType;
   cwd: string;
   /** The setup script. May hold secrets. Only seen as `null`. On an update, it is not known whether leaving it out keeps the stored one. */
@@ -57,7 +60,9 @@ export interface CodeEnvironmentConfigRequest {
   network_config?: CodeEnvironmentNetworkConfigRequest | undefined;
 }
 export interface CreateEnvironmentRequest {
+  /** Sent in every live call; whether it is required was not tested. */
   name: string;
+  /** Sent in every live call; whether it is required was not tested. */
   kind: CreateEnvironmentRequestKind;
   description?: string | undefined;
   config: CodeEnvironmentConfigRequest;
@@ -296,13 +301,14 @@ export interface CodeSelfHostedRunnerPoolList {
 }
 export interface UpdateEnvironmentRequest {
   environment_id: string;
+  /** Sent in every live call; whether it is required was not tested. */
   name: string;
   /** Kept when left out. */
   description?: string | undefined;
   config: CodeEnvironmentConfigRequest;
 }
 export type CreateEnvironmentError = AnthropicOpError;
-/** Create a cloud environment Adds it to the user's account, not to one project. Has no idempotency key, so a repeat can make a second one. To archive it, use archiveEnvironment of beta_environments. */
+/** Create a cloud environment Adds it to the user's account, not to one project. Has no idempotency key, so a repeat can make a second one. To archive it, use archiveEnvironment of beta_environments. Which fields it requires was not tested. */
 export const createEnvironment: API.OperationMethod<
   CreateEnvironmentRequest,
   CodeEnvironment,

@@ -47,19 +47,23 @@ export interface CodeMcpServer {
   display_name: string;
   url: string;
   url_reportable: boolean;
+  /** Only seen as `null`. */
   directory_entry_id: string | null;
   created_at: string;
   icon_url: string | null;
   tools: CodeMcpServerToolsList | null;
   default_max_permission: CodeMcpServerDefaultMaxPermission;
   stateless: boolean;
+  /** Only seen as `null`. */
   cached_init_response: unknown | null;
+  /** Only seen as `null`. */
   cached_discover_response: unknown | null;
   eligible: boolean;
   eligibility_reason: string;
   discover_support: string;
   enterprise_managed: boolean;
   additional_install: boolean;
+  /** Only seen as `null`. */
   label: string | null;
   /** Not seen live. */
   blocked_by_organization?: boolean | undefined;

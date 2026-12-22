@@ -20,7 +20,7 @@ const init = JSON.parse(
 
 const connectorsOf = (payload: CodeSessionEventPayload) =>
   payload.type === "system" && payload.subtype === "init"
-    ? payload.mcp_servers.map(({ name, status }) => `${name}: ${status}`)
+    ? (payload.mcp_servers ?? []).map(({ name, status }) => `${name}: ${status}`)
     : [];
 
 const payloadsOf = async (...payloads: ReadonlyArray<object>) => {
@@ -57,4 +57,13 @@ test("a status that is not in the spec is kept", async () => {
   );
   const [received] = await payloadsOf(payload);
   expect(connectorsOf(received!)).toEqual(["example: not_in_the_spec"]);
+});
+
+test("an init event may leave out the connectors", async () => {
+  const { mcp_servers: _, ...payload } = init;
+  expect(mismatch({ $ref: "#/components/schemas/CodeSessionInitPayload" }, payload)).toBe(
+    undefined,
+  );
+  const [received] = await payloadsOf(payload);
+  expect(connectorsOf(received!)).toEqual([]);
 });

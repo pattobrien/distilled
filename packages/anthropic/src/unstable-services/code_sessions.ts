@@ -971,7 +971,7 @@ export interface CodeSessionInitPayload {
   tools: CodeSessionInitPayloadToolsList;
   skills: CodeSessionInitPayloadSkillsList;
   plugins: CodeSessionInitPayloadPluginsList;
-  mcp_servers: CodeSessionInitPayloadMcpServersList;
+  mcp_servers?: CodeSessionInitPayloadMcpServersList | undefined;
   model: string;
   [key: string]: unknown;
 }

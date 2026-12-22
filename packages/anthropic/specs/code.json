@@ -4142,7 +4142,7 @@
       "post": {
         "operationId": "createEnvironment",
         "summary": "Create a cloud environment",
-        "description": "Adds it to the user's account, not to one project. Has no idempotency key, so a repeat can make a second one. To archive it, use archiveEnvironment of beta_environments.",
+        "description": "Adds it to the user's account, not to one project. Has no idempotency key, so a repeat can make a second one. To archive it, use archiveEnvironment of beta_environments. Which fields it requires was not tested.",
         "requestBody": {
           "required": true,
           "content": {
@@ -4781,7 +4781,8 @@
               {
                 "type": "string"
               }
-            ]
+            ],
+            "description": "Sent in every live call; whether it is required was not tested."
           },
           "cwd": {
             "type": "string"
@@ -4985,7 +4986,8 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Sent in every live call; whether it is required was not tested."
           },
           "kind": {
             "anyOf": [
@@ -4998,7 +5000,8 @@
               {
                 "type": "string"
               }
-            ]
+            ],
+            "description": "Sent in every live call; whether it is required was not tested."
           },
           "description": {
             "type": "string"
@@ -5017,7 +5020,8 @@
         "type": "object",
         "properties": {
           "name": {
-            "type": "string"
+            "type": "string",
+            "description": "Sent in every live call; whether it is required was not tested."
           },
           "description": {
             "type": "string",
@@ -5450,18 +5454,18 @@
             "items": {
               "type": "string"
             },
-            "description": "`*` allows every host. `*` was not tried."
+            "description": "`*` allows every host. `*` was not tried. Sent with every live `network_config`; whether it is required was not tested."
           },
           "allow_default_hosts": {
             "type": "boolean",
-            "description": "Also allow Anthropic's list of package registries and similar hosts."
+            "description": "Also allow Anthropic's list of package registries and similar hosts. Sent with every live `network_config`; whether it is required was not tested."
           }
         },
         "required": [
           "allowed_hosts",
           "allow_default_hosts"
         ],
-        "description": "On an update, it is not known whether leaving it out keeps the stored one."
+        "description": "An update without it was accepted, but it is not known whether that keeps the stored one. A create without it was not tried."
       },
       "CodeMcpServerList": {
         "type": "object",
@@ -5516,7 +5520,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Only seen as `null`."
           },
           "created_at": {
             "type": "string"
@@ -5592,7 +5597,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Only seen as `null`."
           },
           "cached_discover_response": {
             "anyOf": [
@@ -5602,7 +5608,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Only seen as `null`."
           },
           "eligible": {
             "type": "boolean"
@@ -5628,7 +5635,8 @@
               {
                 "type": "null"
               }
-            ]
+            ],
+            "description": "Only seen as `null`."
           },
           "blocked_by_organization": {
             "type": "boolean",
@@ -5761,8 +5769,7 @@
           "model",
           "tools",
           "skills",
-          "plugins",
-          "mcp_servers"
+          "plugins"
         ],
         "additionalProperties": true
       },
