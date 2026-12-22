@@ -29,10 +29,12 @@
 
 import * as Category from "@distilled.cloud/core/category";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
+import * as Send from "@distilled.cloud/core/send";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
-import type * as HttpClientError from "effect/http/HttpClientError";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Redacted from "effect/Redacted";
 import { DEFAULT_USER_AGENT } from "./credentials.ts";
 import { GithubParseError } from "./errors.ts";
@@ -147,20 +149,41 @@ export interface RefreshUserAccessTokenRequest extends Endpoint {
 const optionalNumber = (value: unknown): number | undefined =>
   typeof value === "number" ? value : undefined;
 
+const refused = (
+  request: HttpClientRequest.HttpClientRequest,
+  { status, headers }: HttpClientResponse.HttpClientResponse,
+) => {
+  const response: HttpClientResponse.HttpClientResponse = Object.create(
+    HttpClientResponse.fromWeb(request, new Response(null)),
+    { status: { value: status, enumerable: true }, headers: { value: headers, enumerable: true } },
+  );
+  return new HttpClientError.HttpClientError({
+    reason: new HttpClientError.StatusCodeError({
+      request,
+      response,
+      description: "non 2xx status code",
+    }),
+  });
+};
+
 const exchange = (
   endpoint: Endpoint,
   params: Record<string, string | undefined>,
 ): Effect.Effect<UserAccessToken, OAuthExchangeError, HttpClient.HttpClient> =>
   Effect.gen(function* () {
-    const client = (yield* HttpClient.HttpClient).pipe(HttpClient.filterStatusOk);
-    const response = yield* client.execute(
-      HttpClientRequest.post(
-        `${endpoint.webBaseUrl ?? DEFAULT_WEB_BASE_URL}/login/oauth/access_token`,
-      ).pipe(
-        HttpClientRequest.setHeaders({
-          Accept: "application/json",
-          "User-Agent": endpoint.userAgent ?? DEFAULT_USER_AGENT,
-        }),
+    const client = yield* HttpClient.HttpClient;
+    const post = HttpClientRequest.post(
+      `${endpoint.webBaseUrl ?? DEFAULT_WEB_BASE_URL}/login/oauth/access_token`,
+    ).pipe(
+      HttpClientRequest.setHeaders({
+        Accept: "application/json",
+        "User-Agent": endpoint.userAgent ?? DEFAULT_USER_AGENT,
+      }),
+    );
+    const response = yield* Send.send(
+      yield* Effect.context<HttpClient.HttpClient>(),
+      client,
+      post.pipe(
         HttpClientRequest.bodyUrlParams(
           Object.fromEntries(
             Object.entries(params).filter((entry): entry is [string, string] => !!entry[1]),
@@ -168,6 +191,9 @@ const exchange = (
         ),
       ),
     );
+    if (response.status < 200 || response.status >= 300) {
+      return yield* refused(post, response);
+    }
     const body = yield* response.json;
     const fields: Record<string, unknown> =
       body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
