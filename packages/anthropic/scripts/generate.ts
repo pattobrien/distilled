@@ -21,6 +21,7 @@ import { streamMediaTypeOf, streamsSseEvents } from "@distilled.cloud/dev/codege
 import {
   ERROR_MATCHERS_TRAIT,
   NULLABLE_TRAIT,
+  OPEN_TAG_TRAIT,
   RAW_RESPONSE_TRAIT,
 } from "@distilled.cloud/dev/codegen/openapi";
 import { JSON_PRELUDE, TS_JSON_PRELUDE } from "@distilled.cloud/dev/codegen/prelude";
@@ -69,6 +70,8 @@ const spec: SdkSpec = {
     [SENSITIVE_TRAIT]: "T.SensitiveValue",
   },
 
+  memberTsType: (member) => (OPEN_TAG_TRAIT in member.traits ? "OpenTag" : undefined),
+
   // The spec's `oneOf`s (content blocks, tools, events) are discriminated
   // by a `type` member whose wire name is the TS name, so the TS type is
   // the case union and the schema stays opaque.
@@ -108,15 +111,20 @@ const spec: SdkSpec = {
     retry: "Retry.Retry",
   },
 
-  // `effect/Redacted` is only referenced by modules with sensitive members —
-  // import it exactly there.
-  postProcess: (code) =>
-    code.includes("Redacted.Redacted<")
-      ? code.replace(
-          `import * as S from "@distilled.cloud/core/schema-lite";`,
-          `import * as S from "@distilled.cloud/core/schema-lite";\nimport * as Redacted from "effect/Redacted";`,
-        )
-      : code,
+  // `effect/Redacted` and `OpenTag` are only referenced by some modules —
+  // import each exactly there.
+  postProcess: (code) => {
+    const imports = [
+      ...(code.includes("Redacted.Redacted<")
+        ? [`import * as Redacted from "effect/Redacted";`]
+        : []),
+      ...(/: OpenTag\b/.test(code)
+        ? [`import type { OpenTag } from "@distilled.cloud/core/open-tag";`]
+        : []),
+    ];
+    const anchor = `import * as S from "@distilled.cloud/core/schema-lite";`;
+    return code.replace(anchor, [anchor, ...imports].join("\n"));
+  },
 };
 
 runGeneratorCli({

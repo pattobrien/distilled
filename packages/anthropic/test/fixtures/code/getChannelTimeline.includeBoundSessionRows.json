@@ -1,0 +1,166 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}/timeline",
+  "query": {
+    "thread_roots_only": "true",
+    "include_bound_session_rows": "true",
+    "limit": "5"
+  },
+  "status": 200,
+  "response": {
+    "data": [
+      {
+        "attached_outputs": [],
+        "attachments": [],
+        "author_account_id": "user_01Example000000000000003",
+        "body": "Start one thread session named 'schema question'. Its whole task: call AskUserQuestion once with the question 'Red or blue?' and options Red and Blue, then reply with the chosen colour and stop. Use no files or repos.",
+        "bound_sessions": [
+          {
+            "id": "cse_01ExampleSession00000007",
+            "session": {
+              "config": {
+                "autofix_on_pr_create": true,
+                "effort_level": "low",
+                "mcp_connector_ids": [],
+                "model": "claude-haiku-5-5",
+                "origin": "claude-in-hearth",
+                "outcomes": [],
+                "permission_mode": "default",
+                "sources": []
+              },
+              "connection_status": "disconnected",
+              "conversation_service_available": true,
+              "created_at": "2026-12-22T05:30:58.455357Z",
+              "environment_id": "env_01Example000000000000016",
+              "environment_kind": "ccs",
+              "external_metadata": {
+                "archive_container_keepable_epoch": "2",
+                "autocompact_state": {
+                  "effective_window": 480000,
+                  "enabled": true,
+                  "enforced": true,
+                  "source": "env",
+                  "threshold": 384000
+                },
+                "claude_reply_count": 1,
+                "context_usage": {
+                  "max_tokens": 500000,
+                  "used_tokens": 84755
+                },
+                "cross_session_inbound": "available",
+                "last_served_model": "claude-haiku-5-5",
+                "permission_mode": "default",
+                "permission_mode_seq": "37",
+                "post_turn_summary": {
+                  "needs_action": "pick Red or Blue for the open card",
+                  "recent_action": "",
+                  "status_category": "need_input",
+                  "status_detail": "Red or Blue card still open; awaiting your decision"
+                },
+                "turn": {
+                  "ended_at": 1797917823866
+                },
+                "turn_handoff": {
+                  "hydrates_carried_lines": true,
+                  "no_query_first": true,
+                  "requires_rewind_request_id": true,
+                  "shared_message_id": true,
+                  "staged_files": true,
+                  "tools": [],
+                  "v": 1,
+                  "worker_epoch": 2
+                },
+                "ultracode_unavailable": true,
+                "usage": {
+                  "cache_read_tokens": 332401,
+                  "cache_write_tokens": 84753,
+                  "cost_usd": 0.02144927,
+                  "input_tokens": 10,
+                  "output_tokens": 1341
+                }
+              },
+              "foreground_active": false,
+              "id": "cse_01ExampleSession00000007",
+              "last_event_at": "2026-12-22T05:37:03.857443Z",
+              "participants": [],
+              "relations": [],
+              "status": "archived",
+              "status_bucket": "completed",
+              "status_line": "Red or Blue card still open; awaiting your decision",
+              "tags": [
+                "config:auto-create-pr:off",
+                "config:claude-in-slack-memory-mcp",
+                "config:hearth",
+                "config:hearth-device-unlinked",
+                "config:hearth-made-for-project:00000000-0000-4000-8000-000000000001",
+                "config:hearth-owner-steered",
+                "config:hearth-project-workspace-untrusted",
+                "config:hearth-projects-session",
+                "config:hearth-rewritten-lead",
+                "config:hearth-thread-on-ccs",
+                "config:hearth-thread-own-tools",
+                "config:hearth-titled-sender",
+                "config:memory-path-prefixes",
+                "config:no-git-repo",
+                "config:session-created",
+                "config:static-sysprompt",
+                "config:unknown-creator-lineage",
+                "hearth-thread"
+              ],
+              "title": "Schema thread",
+              "unavailable_actions": [
+                "CONVERSATION_USER_ACTION_STAR_CONVERSATION",
+                "CONVERSATION_USER_ACTION_START_VOICE_CONVERSATION"
+              ],
+              "unread": true,
+              "updated_at": "2026-12-22T05:38:10.958543Z",
+              "user_message_count": "0",
+              "worker_status": "idle"
+            },
+            "share_link_offered": true,
+            "status": "archived",
+            "status_bucket": "completed",
+            "title": "Schema thread"
+          }
+        ],
+        "card_warnings": [],
+        "cards": [],
+        "channel_id": "chan_01111111114bZ6BZRUqUqZep",
+        "client_message_id": "00000000-0000-4000-8000-000000000004",
+        "created_at": "2026-12-22T05:30:54.987738Z",
+        "display_name": "Schema thread",
+        "draft_copy_presses": [],
+        "has_attachments": false,
+        "has_thread": true,
+        "has_unread": false,
+        "id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAAA6",
+        "in_timeline": true,
+        "last_reply_at": "2026-12-22T05:35:06.526497Z",
+        "links": [],
+        "mentioned_account_ids": [],
+        "mentioned_groups": [],
+        "open_decisions": [],
+        "participant_account_ids": ["user_01Example000000000000003"],
+        "participant_count": "1",
+        "reactions": [],
+        "referenced_tasks": [],
+        "referenced_thread_ids": [],
+        "remind_later_offered": true,
+        "reminder_thread_ids": [],
+        "replaces": [],
+        "reply_count": "4",
+        "sent_mark_count": 0,
+        "seq": "0",
+        "sources": [],
+        "thread_any_session_working": false,
+        "thread_preview": "Red or Blue card still open; awaiting your decision",
+        "thread_root_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAAA6",
+        "thread_status": "archived",
+        "thread_url": "https://claude.ai/code/project/chan_01111111114bZ6BZRUqUqZep?thread=cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAAA6",
+        "thread_waiting_connector_card_ids": [],
+        "unopenable_thread_ids": []
+      }
+    ],
+    "linked_sessions": []
+  }
+}

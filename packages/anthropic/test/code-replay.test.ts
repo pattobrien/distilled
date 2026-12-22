@@ -41,6 +41,8 @@ const streams = files
   .filter((file) => file.endsWith(".sse"))
   .map((file) => ({ file, operationId: basename(file).split(".")[0]!, events: read(file) }));
 
+const pathNamesDroppedFromBody = new Set(["errors/pressChannelCardAction.400.json"]);
+
 const methods = new Map<string, unknown>(
   Object.entries(Unstable)
     .filter(([module]) => module.startsWith("code"))
@@ -125,15 +127,20 @@ const armFor = (operation: Operation, event: string) => {
   return oneOf.find((arm) => Object(resolve(arm).properties).event?.enum?.includes(event));
 };
 
+test("every fixture is a recorded call or stream", () => {
+  expect(files.filter((file) => !/(^|\/)[^.]+$|\.json$|\.sse$/.test(file))).toEqual([]);
+});
+
 test("every operation of specs/code.json is generated", () => {
   expect(operationIds.filter((id) => typeof methods.get(id) !== "function")).toEqual([]);
 });
 
-describe.runIf(calls.length > 0)("recorded calls", () => {
-  test.each(calls)("$file", async ({ recording }) => {
+describe("recorded calls", () => {
+  const replay = async ({ file, recording }: (typeof calls)[number]) => {
     const { method, route, query = {}, body, status, response } = recording;
     const endpoint = endpointOf(method, route);
     const { operation } = endpoint;
+    expect(basename(file).split(".")[0]).toBe(operation.operationId);
     const { run, request } = respondingWith({ status, body: JSON.stringify(response) });
     const input = { ...labelsOf(operation), ...query, ...Object(body) };
 
@@ -157,10 +164,13 @@ describe.runIf(calls.length > 0)("recorded calls", () => {
     if (sent) expect(mismatch(sent, body)).toBeUndefined();
     const received = jsonSchemaOf(operation.responses[status]);
     if (received) expect(mismatch(received, response)).toBeUndefined();
-  });
+  };
+
+  test.each(calls.filter(({ file }) => !pathNamesDroppedFromBody.has(file)))("$file", replay);
+  test.fails.each(calls.filter(({ file }) => pathNamesDroppedFromBody.has(file)))("$file", replay);
 });
 
-describe.runIf(streams.length > 0)("recorded streams", () => {
+describe("recorded streams", () => {
   test.each(streams)("$file reaches the caller whole", async ({ operationId, events }) => {
     const { operation } = endpointNamed(operationId);
     const body = `${events}\n\nevent: not_in_the_spec\nid: 9\ndata: {"a":1}\n\n`;

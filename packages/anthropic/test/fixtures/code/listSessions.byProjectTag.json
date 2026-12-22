@@ -1,0 +1,225 @@
+{
+  "method": "GET",
+  "route": "/v1/code/sessions",
+  "query": {
+    "limit": "20",
+    "tags": "config:hearth-made-for-project:00000000-0000-4000-8000-000000000001"
+  },
+  "status": 200,
+  "response": {
+    "data": [
+      {
+        "config": {
+          "autofix_on_pr_create": true,
+          "effort_level": "low",
+          "mcp_connector_ids": [],
+          "model": "claude-haiku-5-5",
+          "origin": "claude-in-hearth",
+          "outcomes": [],
+          "permission_mode": "auto",
+          "sources": []
+        },
+        "connection_status": "connected",
+        "conversation_service_available": true,
+        "created_at": "2026-12-22T05:29:43.537670Z",
+        "environment_id": "",
+        "environment_kind": "ccs",
+        "external_metadata": {
+          "autocompact_state": {
+            "effective_window": 480000,
+            "enabled": true,
+            "enforced": true,
+            "source": "env",
+            "threshold": 384000
+          },
+          "claude_reply_count": 1,
+          "context_usage": {
+            "max_tokens": 500000,
+            "used_tokens": 85698
+          },
+          "cross_session_inbound": "available",
+          "hearth_start_seeds": {
+            "browser_card_context_event_uuids": ["00000000-0000-4000-8000-000000000011"],
+            "v": 1
+          },
+          "last_served_model": "claude-haiku-5-5",
+          "model": "claude-haiku-5-5",
+          "permission_mode": "auto",
+          "permission_mode_seq": "1",
+          "post_turn_summary": {
+            "needs_action": "choose Red or Blue on the open card",
+            "recent_action": "",
+            "standing": "toolu_01Example000000000000015",
+            "status_category": "need_input",
+            "status_detail": "touch check unverified; Red/Blue card still open"
+          },
+          "server_synced_model": "claude-haiku-5-5",
+          "turn": {
+            "ended_at": 1797917870734
+          },
+          "turn_handoff": {
+            "hydrates_carried_lines": true,
+            "no_query_first": true,
+            "requires_rewind_request_id": true,
+            "shared_message_id": true,
+            "staged_files": true,
+            "tools": [],
+            "v": 1,
+            "worker_epoch": 3
+          },
+          "ultracode_unavailable": true,
+          "usage": {
+            "cache_read_tokens": 843498,
+            "cache_write_tokens": 43963,
+            "cost_usd": 0.0196833,
+            "input_tokens": 22,
+            "output_tokens": 2887
+          }
+        },
+        "foreground_active": false,
+        "id": "cse_01ExampleSession00000001",
+        "last_event_at": "2026-12-22T05:37:50.749540Z",
+        "participants": [],
+        "relations": [],
+        "status": "active",
+        "status_bucket": "blocked",
+        "status_line": "choose Red or Blue on the open card",
+        "tags": [
+          "config:auto-create-pr:off",
+          "config:claude-in-slack-memory-mcp",
+          "config:hearth",
+          "config:hearth-ccs-reviewed-by-auto-mode",
+          "config:hearth-channel-session",
+          "config:hearth-coordinator-own-tools",
+          "config:hearth-coordinator-variant-lead",
+          "config:hearth-lead-forwards",
+          "config:hearth-lead-without-brief",
+          "config:hearth-lifted-connector-prompts",
+          "config:hearth-made-for-project:00000000-0000-4000-8000-000000000001",
+          "config:hearth-owner-steered",
+          "config:hearth-private-notes-alone",
+          "config:hearth-project-workspace-untrusted",
+          "config:hearth-projects-session",
+          "config:hearth-rewritten-lead",
+          "config:hearth-thread-owned-routines",
+          "config:hearth-titled-sender",
+          "config:hearth-tools-needing-review-withheld",
+          "config:hearth-untrusted-content-guard",
+          "config:memory-path-prefixes",
+          "config:no-git-repo",
+          "config:session-created",
+          "config:static-sysprompt",
+          "hearth-overview"
+        ],
+        "title": "Project coordinator (\"api-schema-test\")",
+        "unavailable_actions": ["CONVERSATION_USER_ACTION_STAR_CONVERSATION"],
+        "unread": true,
+        "updated_at": "2026-12-22T05:37:50.754543Z",
+        "user_message_count": "0",
+        "worker_status": "idle"
+      },
+      {
+        "config": {
+          "autofix_on_pr_create": true,
+          "effort_level": "low",
+          "mcp_connector_ids": [],
+          "model": "claude-haiku-5-5",
+          "origin": "claude-in-hearth",
+          "outcomes": [],
+          "permission_mode": "default",
+          "sources": []
+        },
+        "connection_status": "disconnected",
+        "conversation_service_available": true,
+        "created_at": "2026-12-22T05:30:58.455357Z",
+        "environment_id": "env_01Example000000000000016",
+        "environment_kind": "ccs",
+        "external_metadata": {
+          "archive_container_keepable_epoch": "2",
+          "autocompact_state": {
+            "effective_window": 480000,
+            "enabled": true,
+            "enforced": true,
+            "source": "env",
+            "threshold": 384000
+          },
+          "claude_reply_count": 1,
+          "context_usage": {
+            "max_tokens": 500000,
+            "used_tokens": 84755
+          },
+          "cross_session_inbound": "available",
+          "last_served_model": "claude-haiku-5-5",
+          "permission_mode": "default",
+          "permission_mode_seq": "37",
+          "post_turn_summary": {
+            "needs_action": "pick Red or Blue for the open card",
+            "recent_action": "",
+            "status_category": "need_input",
+            "status_detail": "Red or Blue card still open; awaiting your decision"
+          },
+          "turn": {
+            "ended_at": 1797917823866
+          },
+          "turn_handoff": {
+            "hydrates_carried_lines": true,
+            "no_query_first": true,
+            "requires_rewind_request_id": true,
+            "shared_message_id": true,
+            "staged_files": true,
+            "tools": [],
+            "v": 1,
+            "worker_epoch": 2
+          },
+          "ultracode_unavailable": true,
+          "usage": {
+            "cache_read_tokens": 332401,
+            "cache_write_tokens": 84753,
+            "cost_usd": 0.02144927,
+            "input_tokens": 10,
+            "output_tokens": 1341
+          }
+        },
+        "foreground_active": false,
+        "id": "cse_01ExampleSession00000007",
+        "last_event_at": "2026-12-22T05:37:03.857443Z",
+        "parent_session_id": "cse_01ExampleSession00000001",
+        "participants": [],
+        "relations": [],
+        "status": "archived",
+        "status_bucket": "completed",
+        "status_line": "Red or Blue card still open; awaiting your decision",
+        "tags": [
+          "config:auto-create-pr:off",
+          "config:claude-in-slack-memory-mcp",
+          "config:hearth",
+          "config:hearth-device-unlinked",
+          "config:hearth-made-for-project:00000000-0000-4000-8000-000000000001",
+          "config:hearth-owner-steered",
+          "config:hearth-project-workspace-untrusted",
+          "config:hearth-projects-session",
+          "config:hearth-rewritten-lead",
+          "config:hearth-thread-on-ccs",
+          "config:hearth-thread-own-tools",
+          "config:hearth-titled-sender",
+          "config:memory-path-prefixes",
+          "config:no-git-repo",
+          "config:session-created",
+          "config:static-sysprompt",
+          "config:unknown-creator-lineage",
+          "hearth-thread"
+        ],
+        "title": "Schema thread",
+        "unavailable_actions": [
+          "CONVERSATION_USER_ACTION_STAR_CONVERSATION",
+          "CONVERSATION_USER_ACTION_START_VOICE_CONVERSATION"
+        ],
+        "unread": true,
+        "updated_at": "2026-12-22T05:38:10.958543Z",
+        "user_message_count": "0",
+        "worker_status": "idle"
+      }
+    ],
+    "resume_token": "example-resume-token"
+  }
+}

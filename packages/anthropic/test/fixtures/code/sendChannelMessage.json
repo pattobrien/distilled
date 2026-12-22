@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/messages",
+  "body": {
+    "body": "Reply with the single word pong.",
+    "client_message_id": "00000000-0000-4000-8000-000000000010",
+    "thread_name": "ping"
+  },
+  "status": 200,
+  "response": {
+    "attestation_feedback": null,
+    "created_at": "2026-12-22T05:30:16.255698Z",
+    "deduplicated": false,
+    "message_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAA14",
+    "seq": "0",
+    "thread_root_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAA14"
+  }
+}

@@ -69,10 +69,19 @@ export const resolve = (schema: JsonSchema.JsonSchema): JsonSchema.JsonSchema =>
   return resolve(target);
 };
 
-const closeObjects = (schema: JsonSchema.JsonSchema): JsonSchema.JsonSchema =>
-  schema.properties !== undefined && schema.additionalProperties === undefined
-    ? { ...schema, additionalProperties: false }
-    : schema;
+const noneOf = (words: ReadonlyArray<string>) => `^(?!(?:${words.join("|")})$)`;
+
+const importable = (schema: JsonSchema.JsonSchema): JsonSchema.JsonSchema => {
+  const { not, ...rest } = schema;
+  const { enum: names, required } = Object(not);
+  return {
+    ...(not === undefined ? schema : rest),
+    ...(names && { pattern: noneOf(names) }),
+    ...(required && { propertyNames: { pattern: noneOf(required) } }),
+    ...(schema.properties !== undefined &&
+      schema.additionalProperties === undefined && { additionalProperties: false }),
+  };
+};
 
 export const mismatch = (schema: JsonSchema.JsonSchema, value: unknown): string | undefined => {
   const document = JsonSchema.fromSchemaOpenApi3_1({
@@ -80,7 +89,7 @@ export const mismatch = (schema: JsonSchema.JsonSchema, value: unknown): string 
     $defs: spec.components.schemas,
   });
   const decoder = SchemaRepresentation.fromJsonSchemaDocument(document, {
-    onEnter: closeObjects,
+    onEnter: importable,
     patterns: "apply",
   });
   const result = Schema.decodeUnknownResult(Schema.toType(decoder), {

@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "route": "/v1/code/aibo/channels/{channel_id}/tasks",
+  "body": {
+    "task_id": "00000000-0000-4000-8000-000000000026",
+    "title": "Schema test task"
+  },
+  "status": 400,
+  "response": {
+    "error": {
+      "message": "the request is not valid; check its fields and send it again",
+      "reason": "",
+      "type": "invalid_request_error"
+    },
+    "request_id": "req_01Example000000000000034",
+    "type": "error"
+  }
+}

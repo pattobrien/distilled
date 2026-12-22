@@ -1284,6 +1284,880 @@
         },
         "x-unverified": true
       }
+    },
+    "/v1/code/sessions": {
+      "get": {
+        "operationId": "listSessions",
+        "summary": "List sessions",
+        "description": "Unknown parameters are ignored without an error.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "description": "Repeated values mean OR; `config:hearth-made-for-project:{uuid}` selects the sessions of one project, where the uuid is the base58-decoded part of its channel id after `chan_01`.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "exclude_tags",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "statuses",
+            "in": "query",
+            "description": "Archived sessions are listed too when this is not set.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "active",
+                      "paused",
+                      "archived",
+                      "failed"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "trigger_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_trigger_sessions",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "only_trigger_sessions",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "chat_project_id",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "description": "An older chat project (`claude_proj_…`), not a channel."
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "omit_bound_device",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_marks",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_pinned_beyond_page",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/sessions/{session_id}": {
+      "get": {
+        "operationId": "getSession",
+        "summary": "Get a session",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "omit_bound_device",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_elevate_offer",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionGetResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "put": {
+        "operationId": "updateSession",
+        "summary": "Update a session",
+        "description": "Fields that are not sent keep their value.",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeSessionUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/sessions/{session_id}/archive": {
+      "post": {
+        "operationId": "archiveSession",
+        "summary": "Archive a session",
+        "description": "Archiving an archived session also returns 200.",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/sessions/{session_id}/events": {
+      "get": {
+        "operationId": "listSessionEvents",
+        "summary": "List session events",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "sort_order",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "asc",
+                "desc"
+              ]
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "description": "A `sequence_num`; `asc` returns the events after it.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "exclude_types",
+            "in": "query",
+            "description": "Event types to leave out.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionEventList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "sendSessionEvents",
+        "summary": "Send events to a session",
+        "description": "The result of a control request arrives later, as a `control_response` event. On an archived session the call fails with 409 and `error.type` `session_not_active`.",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeSessionSendEventsRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionSendEventsResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/sessions/{session_id}/events/stream": {
+      "get": {
+        "operationId": "streamSessionEvents",
+        "summary": "Stream session events",
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from_sequence_num",
+            "in": "query",
+            "description": "Replays the events after this number; 0 replays all.",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "renders",
+            "in": "query",
+            "description": "Comma-separated feature names.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "keepalive_tolerance_seconds",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionStreamEvent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/project": {
+      "post": {
+        "operationId": "ensureAiboProject",
+        "summary": "Find or create Duet",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboEnsureProjectRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboProject"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/rooms": {
+      "post": {
+        "operationId": "createAiboRoom",
+        "summary": "Create a Duet room",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboRoomCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboRoomCreateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/channels/{channel_id}/tasks": {
+      "get": {
+        "operationId": "listAiboTasks",
+        "summary": "List the tasks of a room",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_adopted",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_waiting_cards",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_chat_stack",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_decision_put_aside",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_every_decision",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_chat_stack_card_tasks",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_waiting_drafts",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_today",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "background",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_capabilities",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "owed_through",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "today_on",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboTaskList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createAiboTask",
+        "summary": "Create a task",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboTaskCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboTaskWritten"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/channels/{channel_id}/tasks/{task_id}": {
+      "post": {
+        "operationId": "updateAiboTask",
+        "summary": "Update a task",
+        "description": "Fields that are not sent keep their value.",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "task_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboTaskUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboTaskWritten"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -2929,6 +3803,9 @@
           },
           {
             "$ref": "#/components/schemas/CodeStreamPrivateThreadStartingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamOtherEvent"
           }
         ]
       },
@@ -6275,6 +7152,3346 @@
           "message",
           "undo_notice"
         ]
+      },
+      "CodeSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "paused",
+                  "archived",
+                  "failed"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "worker_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "running",
+                  "idle",
+                  "requires_action"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "connection_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "connected",
+                  "disconnected"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "status_bucket": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "working",
+                  "blocked",
+                  "completed",
+                  "review_ready",
+                  "failed"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "status_line": {
+            "type": "string"
+          },
+          "environment_id": {
+            "type": "string"
+          },
+          "environment_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ccs",
+                  "bridge",
+                  "anthropic_cloud",
+                  "byoc"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_event_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "foreground_active": {
+            "type": "boolean"
+          },
+          "foreground_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "config": {
+            "$ref": "#/components/schemas/CodeSessionConfig"
+          },
+          "external_metadata": {
+            "$ref": "#/components/schemas/CodeSessionExternalMetadata"
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unavailable_actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unread": {
+            "type": "boolean"
+          },
+          "conversation_service_available": {
+            "type": "boolean"
+          },
+          "user_message_count": {
+            "type": "string",
+            "description": "An integer sent as a string.",
+            "pattern": "^[0-9]+$"
+          },
+          "participants": {
+            "type": "array",
+            "items": {}
+          },
+          "relations": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "started_by",
+                    "participated"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "parent_session_id": {
+            "type": "string"
+          },
+          "trigger_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "agent_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "bound_device": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "display_name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "display_name"
+            ]
+          },
+          "bound_device_uuid": {
+            "type": "string"
+          },
+          "created_for_hearth_channel_id": {
+            "type": "string",
+            "description": "Sent for one session, never in a list."
+          },
+          "hearth_binding": {
+            "type": "object",
+            "description": "Sent for one session, never in a list.",
+            "properties": {
+              "channel_id": {
+                "type": "string"
+              },
+              "thread_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "channel_id",
+              "thread_id"
+            ]
+          },
+          "post_turn_summary": {
+            "$ref": "#/components/schemas/CodeSessionPostTurnSummary"
+          },
+          "task_summary": {
+            "type": "string"
+          },
+          "requires_action_details": {
+            "$ref": "#/components/schemas/CodeSessionPendingAction"
+          },
+          "requires_action_details_list": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionPendingAction"
+            }
+          },
+          "security_tier": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "standard",
+                  "elevated"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "session_url": {
+            "type": "string"
+          },
+          "spend_tags": {
+            "type": "array",
+            "items": {}
+          },
+          "client_presence": {
+            "type": "array",
+            "items": {}
+          },
+          "metadata": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "delete_stops_work": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "status",
+          "worker_status",
+          "connection_status",
+          "status_bucket",
+          "environment_id",
+          "environment_kind",
+          "created_at",
+          "updated_at",
+          "last_event_at",
+          "foreground_active",
+          "config",
+          "external_metadata",
+          "tags",
+          "unavailable_actions",
+          "unread",
+          "conversation_service_available",
+          "participants"
+        ]
+      },
+      "CodeSessionAssistantBlock": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CodeSessionTextBlock"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionThinkingBlock"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionRedactedThinkingBlock",
+            "x-unverified": true
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionToolUseBlock"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "not": {
+                  "enum": [
+                    "text",
+                    "thinking",
+                    "redacted_thinking",
+                    "tool_use"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": true,
+            "x-unverified": true
+          }
+        ]
+      },
+      "CodeSessionAssistantMessage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "message"
+            ]
+          },
+          "role": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ]
+          },
+          "model": {
+            "type": "string"
+          },
+          "content": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionAssistantBlock"
+            }
+          },
+          "stop_reason": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "end_turn",
+                      "max_tokens",
+                      "stop_sequence",
+                      "tool_use",
+                      "pause_turn",
+                      "compaction",
+                      "refusal",
+                      "model_context_window_exceeded",
+                      "schema_enforcement_failed"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stop_sequence": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "stop_details": {
+            "anyOf": [
+              {
+                "type": "object",
+                "additionalProperties": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "usage": {
+            "$ref": "#/components/schemas/CodeSessionUsage"
+          }
+        },
+        "required": [
+          "id",
+          "type",
+          "role",
+          "model",
+          "content",
+          "stop_reason",
+          "stop_sequence",
+          "usage"
+        ],
+        "additionalProperties": true
+      },
+      "CodeSessionAssistantPayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "assistant"
+            ]
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "parent_tool_use_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "message": {
+            "$ref": "#/components/schemas/CodeSessionAssistantMessage",
+            "description": "One model message can arrive as several events with the same `id`, one content block in each, and `stop_reason` still null."
+          },
+          "user_message_uuid": {
+            "type": "string"
+          },
+          "user_message_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "uuid",
+          "session_id",
+          "parent_tool_use_id",
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "CodeSessionConfig": {
+        "type": "object",
+        "properties": {
+          "model": {
+            "type": "string"
+          },
+          "effort_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "permission_mode": {
+            "type": "string"
+          },
+          "origin": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionSource"
+            }
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionOutcome"
+            }
+          },
+          "mcp_connector_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "autofix_on_pr_create": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "model",
+          "effort_level",
+          "origin",
+          "sources",
+          "outcomes",
+          "mcp_connector_ids"
+        ]
+      },
+      "CodeSessionControlRequestBody": {
+        "anyOf": [
+          {
+            "type": "object",
+            "description": "Sent by the worker; answer it by posting a `control_response` with the same `request_id`.",
+            "properties": {
+              "subtype": {
+                "type": "string",
+                "enum": [
+                  "can_use_tool"
+                ]
+              },
+              "tool_name": {
+                "type": "string"
+              },
+              "display_name": {
+                "type": "string"
+              },
+              "tool_use_id": {
+                "type": "string"
+              },
+              "input": {
+                "type": "object",
+                "additionalProperties": true
+              },
+              "description": {
+                "type": "string"
+              },
+              "decision_reason": {
+                "type": "string"
+              },
+              "decision_reason_type": {
+                "type": "string"
+              },
+              "permission_suggestions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            },
+            "required": [
+              "subtype",
+              "tool_name",
+              "tool_use_id",
+              "input"
+            ],
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "subtype": {
+                "type": "string",
+                "enum": [
+                  "interrupt"
+                ]
+              },
+              "cancel_queued": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "subtype"
+            ],
+            "x-unverified": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "subtype": {
+                "type": "string",
+                "enum": [
+                  "set_model"
+                ]
+              },
+              "model": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "subtype",
+              "model"
+            ],
+            "x-unverified": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "subtype": {
+                "type": "string",
+                "enum": [
+                  "set_permission_mode"
+                ]
+              },
+              "mode": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "default",
+                      "auto",
+                      "acceptEdits",
+                      "plan",
+                      "bypassPermissions"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "subtype",
+              "mode"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "subtype": {
+                "type": "string",
+                "enum": [
+                  "apply_flag_settings"
+                ]
+              },
+              "settings": {
+                "type": "object",
+                "properties": {
+                  "effortLevel": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "low",
+                              "medium",
+                              "high",
+                              "xhigh",
+                              "max"
+                            ]
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "x-unverified": true
+                  }
+                },
+                "additionalProperties": true
+              }
+            },
+            "required": [
+              "subtype",
+              "settings"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "subtype": {
+                "type": "string",
+                "not": {
+                  "enum": [
+                    "can_use_tool",
+                    "interrupt",
+                    "set_model",
+                    "set_permission_mode",
+                    "apply_flag_settings"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "subtype"
+            ],
+            "additionalProperties": true
+          }
+        ]
+      },
+      "CodeSessionControlRequestPayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "control_request"
+            ]
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "request_id": {
+            "type": "string"
+          },
+          "request": {
+            "$ref": "#/components/schemas/CodeSessionControlRequestBody"
+          }
+        },
+        "required": [
+          "type",
+          "uuid",
+          "request_id",
+          "request"
+        ]
+      },
+      "CodeSessionControlResponsePayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "control_response"
+            ]
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "response": {
+            "type": "object",
+            "properties": {
+              "subtype": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "success",
+                      "error"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "request_id": {
+                "type": "string"
+              },
+              "response": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/CodeSessionPermissionDecision"
+                  },
+                  {
+                    "type": "object",
+                    "not": {
+                      "required": [
+                        "behavior"
+                      ]
+                    },
+                    "additionalProperties": true
+                  }
+                ]
+              },
+              "error": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "error_code": {
+                "type": "string",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "subtype",
+              "request_id"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "uuid",
+          "response"
+        ]
+      },
+      "CodeSessionEvent": {
+        "type": "object",
+        "properties": {
+          "event_id": {
+            "type": "string"
+          },
+          "event_type": {
+            "type": "string",
+            "description": "Equal to `payload.type`."
+          },
+          "sequence_num": {
+            "type": "string",
+            "description": "An integer sent as a string.",
+            "pattern": "^[0-9]+$"
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "client",
+                  "worker"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "`client` for an app or this API, `worker` for Claude Code."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "payload": {
+            "$ref": "#/components/schemas/CodeSessionEventPayload"
+          },
+          "device_attestation_status": {
+            "type": "string"
+          },
+          "sent_by_account_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "received_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processing_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "processed_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "event_id",
+          "event_type",
+          "sequence_num",
+          "source",
+          "created_at",
+          "payload"
+        ]
+      },
+      "CodeSessionEventList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionEvent"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Can be present when no more events exist."
+          },
+          "resume_cursor": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "data",
+          "resume_cursor"
+        ]
+      },
+      "CodeSessionEventPayload": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CodeSessionUserPayload"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionAssistantPayload"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionResultPayload"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionStreamEventPayload"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionControlRequestPayload"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionControlResponsePayload"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionOtherPayload"
+          }
+        ]
+      },
+      "CodeSessionExternalMetadata": {
+        "type": "object",
+        "properties": {
+          "pending_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionPendingAction"
+            },
+            "description": "Present while the session waits for an answer to a permission prompt."
+          },
+          "post_turn_summary": {
+            "$ref": "#/components/schemas/CodeSessionPostTurnSummary"
+          },
+          "task_summary": {
+            "type": "string"
+          },
+          "permission_mode": {
+            "type": "string"
+          },
+          "model": {
+            "type": "string"
+          },
+          "last_served_model": {
+            "type": "string"
+          },
+          "effort_level": {
+            "type": "string"
+          },
+          "context_usage": {
+            "type": "object",
+            "properties": {
+              "used_tokens": {
+                "type": "integer"
+              },
+              "max_tokens": {
+                "type": "integer"
+              },
+              "after_boundary": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "used_tokens",
+              "max_tokens"
+            ]
+          },
+          "usage": {
+            "type": "object",
+            "properties": {
+              "input_tokens": {
+                "type": "integer"
+              },
+              "output_tokens": {
+                "type": "integer"
+              },
+              "cache_read_tokens": {
+                "type": "integer"
+              },
+              "cache_write_tokens": {
+                "type": "integer"
+              },
+              "cost_usd": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "input_tokens",
+              "output_tokens",
+              "cache_read_tokens",
+              "cache_write_tokens",
+              "cost_usd"
+            ]
+          },
+          "current_branches": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Keyed by `owner/repo`."
+          }
+        },
+        "additionalProperties": true
+      },
+      "CodeSessionGetResponse": {
+        "type": "object",
+        "description": "The other session routes wrap the same object in `session`.",
+        "properties": {
+          "response_shape": {
+            "$ref": "#/components/schemas/CodeSession"
+          }
+        },
+        "required": [
+          "response_shape"
+        ]
+      },
+      "CodeSessionImageBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "image"
+            ]
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "base64",
+                      "url",
+                      "file"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "media_type": {
+                "type": "string"
+              },
+              "data": {
+                "type": "string"
+              },
+              "url": {
+                "type": "string"
+              },
+              "file_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "source"
+        ],
+        "x-unverified": true
+      },
+      "CodeSessionList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSession"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "description": "Missing on the last page."
+          },
+          "resume_token": {
+            "type": "string"
+          },
+          "pinned_beyond_page": {
+            "type": "object",
+            "properties": {
+              "sessions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CodeSession"
+                }
+              }
+            },
+            "required": [
+              "sessions"
+            ],
+            "x-unverified": true
+          },
+          "parents_beyond_page": {
+            "type": "object",
+            "properties": {
+              "sessions": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CodeSession"
+                }
+              }
+            },
+            "required": [
+              "sessions"
+            ],
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "data",
+          "resume_token"
+        ]
+      },
+      "CodeSessionOtherPayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "not": {
+              "enum": [
+                "user",
+                "assistant",
+                "result",
+                "stream_event",
+                "control_request",
+                "control_response"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type"
+        ],
+        "additionalProperties": true
+      },
+      "CodeSessionOutcome": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "git_repository"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "git_info": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "github"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "repo": {
+                "type": "string"
+              },
+              "host": {
+                "type": "string"
+              },
+              "branches": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "ref": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "host": {
+                        "type": "string"
+                      },
+                      "owner": {
+                        "type": "string"
+                      },
+                      "repo": {
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "host",
+                      "owner",
+                      "repo"
+                    ]
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "repo",
+              "branches"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "git_info"
+        ]
+      },
+      "CodeSessionPendingAction": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string",
+            "description": "The `request_id` to put in the `control_response`."
+          },
+          "tool_name": {
+            "type": "string"
+          },
+          "display_tool_name": {
+            "type": "string"
+          },
+          "tool_use_id": {
+            "type": "string"
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "action_description": {
+            "type": "string"
+          },
+          "raw_command": {
+            "type": "string"
+          },
+          "decision_reason_type": {
+            "type": "string"
+          },
+          "permission_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            }
+          }
+        },
+        "required": [
+          "request_id",
+          "tool_name",
+          "tool_use_id",
+          "input"
+        ],
+        "additionalProperties": true
+      },
+      "CodeSessionPermissionDecision": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "behavior": {
+                "type": "string",
+                "enum": [
+                  "allow"
+                ]
+              },
+              "updatedInput": {
+                "type": "object",
+                "additionalProperties": true,
+                "description": "The tool's input, changed or not."
+              },
+              "updatedPermissions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "toolUseID": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "behavior"
+            ],
+            "x-unverified": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "behavior": {
+                "type": "string",
+                "enum": [
+                  "deny"
+                ]
+              },
+              "message": {
+                "type": "string"
+              },
+              "toolUseID": {
+                "type": "string",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "behavior",
+              "message"
+            ]
+          }
+        ]
+      },
+      "CodeSessionPostTurnSummary": {
+        "type": "object",
+        "properties": {
+          "status_category": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "completed",
+                  "need_input",
+                  "review_ready",
+                  "failed",
+                  "blocked"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "status_detail": {
+            "type": "string"
+          },
+          "needs_action": {
+            "type": "string"
+          },
+          "recent_action": {
+            "type": "string"
+          },
+          "standing": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "is_noteworthy": {
+            "type": "boolean"
+          },
+          "blocked_tool_name": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "status_category",
+          "status_detail",
+          "needs_action",
+          "recent_action"
+        ]
+      },
+      "CodeSessionRawStreamEvent": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "message_start"
+                ]
+              },
+              "message": {
+                "$ref": "#/components/schemas/CodeSessionAssistantMessage"
+              }
+            },
+            "required": [
+              "type",
+              "message"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "content_block_start"
+                ]
+              },
+              "index": {
+                "type": "integer"
+              },
+              "content_block": {
+                "$ref": "#/components/schemas/CodeSessionAssistantBlock"
+              }
+            },
+            "required": [
+              "type",
+              "index",
+              "content_block"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "content_block_delta"
+                ]
+              },
+              "index": {
+                "type": "integer"
+              },
+              "delta": {
+                "$ref": "#/components/schemas/CodeSessionStreamDelta"
+              }
+            },
+            "required": [
+              "type",
+              "index",
+              "delta"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "content_block_stop"
+                ]
+              },
+              "index": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "type",
+              "index"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "message_delta"
+                ]
+              },
+              "delta": {
+                "type": "object",
+                "properties": {
+                  "stop_reason": {
+                    "anyOf": [
+                      {
+                        "anyOf": [
+                          {
+                            "type": "string",
+                            "enum": [
+                              "end_turn",
+                              "max_tokens",
+                              "stop_sequence",
+                              "tool_use",
+                              "pause_turn",
+                              "compaction",
+                              "refusal",
+                              "model_context_window_exceeded",
+                              "schema_enforcement_failed"
+                            ]
+                          },
+                          {
+                            "type": "string"
+                          }
+                        ]
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "stop_sequence": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "stop_details": {
+                    "anyOf": [
+                      {
+                        "type": "object",
+                        "additionalProperties": true
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "stop_reason",
+                  "stop_sequence"
+                ],
+                "additionalProperties": true
+              },
+              "usage": {
+                "$ref": "#/components/schemas/CodeSessionStreamDeltaUsage"
+              }
+            },
+            "required": [
+              "type",
+              "delta",
+              "usage"
+            ],
+            "additionalProperties": true
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "message_stop"
+                ]
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        ]
+      },
+      "CodeSessionRedactedThinkingBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "redacted_thinking"
+            ]
+          },
+          "data": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeSessionResponse": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/CodeSession"
+          }
+        },
+        "required": [
+          "session"
+        ]
+      },
+      "CodeSessionResultPayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "result"
+            ]
+          },
+          "subtype": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "success",
+                  "error_max_turns",
+                  "error_during_execution"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "is_error": {
+            "type": "boolean"
+          },
+          "num_turns": {
+            "type": "integer"
+          },
+          "duration_ms": {
+            "type": "number"
+          },
+          "duration_api_ms": {
+            "type": "number"
+          },
+          "stop_reason": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "end_turn",
+                      "max_tokens",
+                      "stop_sequence",
+                      "tool_use",
+                      "pause_turn",
+                      "compaction",
+                      "refusal",
+                      "model_context_window_exceeded",
+                      "schema_enforcement_failed"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "terminal_reason": {
+            "type": "string"
+          },
+          "result": {
+            "type": "string"
+          },
+          "total_cost_usd": {
+            "type": "number"
+          },
+          "usage": {
+            "$ref": "#/components/schemas/CodeSessionUsage"
+          },
+          "modelUsage": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Keyed by model id."
+          },
+          "permission_denials": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool_name": {
+                  "type": "string"
+                },
+                "tool_use_id": {
+                  "type": "string"
+                },
+                "tool_input": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              },
+              "required": [
+                "tool_name",
+                "tool_use_id",
+                "tool_input"
+              ]
+            }
+          },
+          "user_message_uuid": {
+            "type": "string"
+          },
+          "user_message_uuids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "subtype",
+          "uuid",
+          "session_id",
+          "is_error",
+          "num_turns",
+          "duration_ms",
+          "duration_api_ms",
+          "stop_reason",
+          "total_cost_usd",
+          "usage",
+          "modelUsage",
+          "permission_denials"
+        ],
+        "additionalProperties": true
+      },
+      "CodeSessionSendEventsRequest": {
+        "type": "object",
+        "properties": {
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "payload": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodeSessionUserPayload"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CodeSessionControlRequestPayload"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CodeSessionControlResponsePayload"
+                    }
+                  ]
+                }
+              },
+              "required": [
+                "payload"
+              ]
+            }
+          }
+        },
+        "required": [
+          "events"
+        ]
+      },
+      "CodeSessionSendEventsResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "event_id": {
+                  "type": "string"
+                },
+                "sequence_num": {
+                  "type": "string",
+                  "description": "An integer sent as a string.",
+                  "pattern": "^[0-9]+$"
+                },
+                "duplicate": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "event_id",
+                "sequence_num",
+                "duplicate"
+              ]
+            }
+          },
+          "attestation_feedback": {}
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "CodeSessionSource": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "git_repository"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "url": {
+            "type": "string"
+          },
+          "revision": {
+            "type": "string"
+          },
+          "sparse_checkout_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sparse_checkout_exclude_patterns": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "type",
+          "url"
+        ]
+      },
+      "CodeSessionStreamCatchUpTruncated": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "catch_up_truncated"
+            ]
+          },
+          "data": {}
+        },
+        "required": [
+          "event"
+        ],
+        "x-unverified": true
+      },
+      "CodeSessionStreamClientEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "client_event"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionEvent"
+          },
+          "id": {
+            "type": "string",
+            "description": "Equal to `data.sequence_num`."
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "id"
+        ]
+      },
+      "CodeSessionStreamDeliveryUpdate": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "delivery_update"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "event_id": {
+                "type": "string"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "DELIVERY_STATUS_RECEIVED",
+                      "DELIVERY_STATUS_PROCESSING",
+                      "DELIVERY_STATUS_PROCESSED"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "event_id",
+              "status"
+            ]
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeSessionStreamDelta": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "text_delta"
+                ]
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "text"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "input_json_delta"
+                ]
+              },
+              "partial_json": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "partial_json"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "thinking_delta"
+                ]
+              },
+              "thinking": {
+                "type": "string"
+              },
+              "estimated_tokens": {
+                "anyOf": [
+                  {
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "type",
+              "thinking"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "signature_delta"
+                ]
+              },
+              "signature": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type",
+              "signature"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "not": {
+                  "enum": [
+                    "text_delta",
+                    "input_json_delta",
+                    "thinking_delta",
+                    "signature_delta"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": true,
+            "x-unverified": true
+          }
+        ]
+      },
+      "CodeSessionStreamDeltaUsage": {
+        "type": "object",
+        "properties": {
+          "output_tokens": {
+            "type": "integer"
+          },
+          "input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cache_creation_input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cache_read_input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "output_tokens"
+        ],
+        "additionalProperties": true
+      },
+      "CodeSessionStreamEphemeralEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "ephemeral_event"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "description": "Never replayed and not in the event list.",
+            "properties": {
+              "event_type": {
+                "type": "string",
+                "description": "Equal to `payload.type`."
+              },
+              "source": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "client",
+                      "worker"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "timestamp": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "payload": {
+                "$ref": "#/components/schemas/CodeSessionEventPayload"
+              }
+            },
+            "required": [
+              "event_type",
+              "source",
+              "timestamp",
+              "payload"
+            ]
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeSessionStreamError": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "data": {}
+        },
+        "required": [
+          "event"
+        ],
+        "x-unverified": true
+      },
+      "CodeSessionStreamEvent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CodeSessionStreamClientEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionStreamEphemeralEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionStreamSessionUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionStreamDeliveryUpdate"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionStreamCatchUpTruncated",
+            "x-unverified": true
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionStreamError",
+            "x-unverified": true
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionStreamOtherEvent"
+          }
+        ]
+      },
+      "CodeSessionStreamEventPayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "stream_event"
+            ]
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "parent_tool_use_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "api_message_id": {
+            "type": "string"
+          },
+          "event": {
+            "$ref": "#/components/schemas/CodeSessionRawStreamEvent"
+          },
+          "ttft_ms": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "type",
+          "uuid",
+          "session_id",
+          "parent_tool_use_id",
+          "event"
+        ],
+        "additionalProperties": true
+      },
+      "CodeSessionStreamSessionUpdate": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_update"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "connection_status": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "connected",
+                      "disconnected"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "foreground_active": {
+                "type": "boolean",
+                "x-unverified": true
+              },
+              "foreground_started_at": {
+                "type": "string",
+                "format": "date-time",
+                "x-unverified": true
+              }
+            },
+            "additionalProperties": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeSessionTextBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "text"
+            ]
+          },
+          "text": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "text"
+        ]
+      },
+      "CodeSessionThinkingBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "thinking"
+            ]
+          },
+          "thinking": {
+            "type": "string"
+          },
+          "signature": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "thinking",
+          "signature"
+        ]
+      },
+      "CodeSessionToolResultBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "tool_result"
+            ]
+          },
+          "tool_use_id": {
+            "type": "string"
+          },
+          "content": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "array",
+                "items": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodeSessionTextBlock"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CodeSessionImageBlock",
+                      "x-unverified": true
+                    },
+                    {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "not": {
+                            "enum": [
+                              "text",
+                              "image"
+                            ]
+                          }
+                        }
+                      },
+                      "required": [
+                        "type"
+                      ],
+                      "additionalProperties": true,
+                      "x-unverified": true
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "is_error": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "type",
+          "tool_use_id"
+        ]
+      },
+      "CodeSessionToolUseBlock": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "tool_use"
+            ]
+          },
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "caller": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "type"
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "name",
+          "input"
+        ]
+      },
+      "CodeSessionUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "add_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "remove_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "client_metadata": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "Merged into the stored object; a null value removes its key.",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeSessionUsage": {
+        "type": "object",
+        "properties": {
+          "input_tokens": {
+            "type": "integer"
+          },
+          "output_tokens": {
+            "type": "integer"
+          },
+          "cache_creation_input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cache_read_input_tokens": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cache_creation": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "ephemeral_1h_input_tokens": {
+                    "type": "integer"
+                  },
+                  "ephemeral_5m_input_tokens": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "ephemeral_1h_input_tokens",
+                  "ephemeral_5m_input_tokens"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "service_tier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "inference_geo": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "speed": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "input_tokens",
+          "output_tokens"
+        ],
+        "additionalProperties": true
+      },
+      "CodeSessionUserBlock": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CodeSessionTextBlock",
+            "x-unverified": true
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionImageBlock",
+            "x-unverified": true
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionToolResultBlock"
+          },
+          {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "not": {
+                  "enum": [
+                    "text",
+                    "image",
+                    "tool_result"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "additionalProperties": true,
+            "x-unverified": true
+          }
+        ]
+      },
+      "CodeSessionUserPayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "user"
+            ]
+          },
+          "uuid": {
+            "type": "string",
+            "description": "Becomes the `event_id`."
+          },
+          "message": {
+            "type": "object",
+            "properties": {
+              "role": {
+                "type": "string",
+                "enum": [
+                  "user"
+                ]
+              },
+              "content": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/CodeSessionUserBlock"
+                    }
+                  }
+                ]
+              }
+            },
+            "required": [
+              "role",
+              "content"
+            ]
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "parent_tool_use_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "timestamp": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "isSynthetic": {
+            "type": "boolean"
+          },
+          "isVisibleInTranscriptOnly": {
+            "type": "boolean"
+          },
+          "shouldQuery": {
+            "type": "boolean"
+          },
+          "inbound_origin": {
+            "type": "string"
+          },
+          "tool_use_result": {}
+        },
+        "required": [
+          "type",
+          "uuid",
+          "message"
+        ],
+        "additionalProperties": true
+      },
+      "CodeAiboEnsureProjectRequest": {
+        "type": "object",
+        "properties": {
+          "find_only": {
+            "type": "boolean",
+            "description": "Send true to look up Duet; without it, the call can create one."
+          },
+          "time_zone": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "time_zone_source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "device_stayed",
+                  "device_moved",
+                  "picked"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "quiet_hours": {
+            "$ref": "#/components/schemas/CodeAiboQuietHours",
+            "x-unverified": true
+          },
+          "language": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "agent_name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "purpose": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "check_ins_on": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "morning_brief_on": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "routines_paused": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeAiboProject": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/CodeChannel",
+            "description": "Duet's main chat."
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "settings": {
+            "type": "object",
+            "properties": {
+              "agent_name": {
+                "type": "string"
+              },
+              "icon": {
+                "type": "string"
+              },
+              "language": {
+                "type": "string"
+              },
+              "purpose": {
+                "type": "string"
+              },
+              "time_zone": {
+                "type": "string"
+              },
+              "quiet_hours": {
+                "$ref": "#/components/schemas/CodeAiboQuietHours"
+              }
+            }
+          },
+          "awaits_first_run": {
+            "type": "boolean"
+          },
+          "first_run_began_at": {
+            "type": "string"
+          },
+          "routines_paused": {
+            "type": "boolean"
+          },
+          "capabilities": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "attachment_rules": {
+            "type": "object",
+            "properties": {
+              "max_file_bytes": {
+                "type": "integer"
+              },
+              "max_files_per_message": {
+                "type": "integer"
+              },
+              "max_message_bytes": {
+                "type": "integer"
+              },
+              "refused_kinds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string"
+                    },
+                    "extensions": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "extensions"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "max_file_bytes",
+              "max_files_per_message",
+              "max_message_bytes",
+              "refused_kinds"
+            ]
+          }
+        },
+        "required": [
+          "channel",
+          "created"
+        ],
+        "additionalProperties": true
+      },
+      "CodeAiboQuietHours": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer"
+          },
+          "end": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "CodeAiboRoomCreateRequest": {
+        "type": "object",
+        "properties": {
+          "client_request_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "icon": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "color": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "name_typed": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "owner_instructions": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "client_request_id",
+          "name"
+        ]
+      },
+      "CodeAiboRoomCreateResponse": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/CodeChannel"
+          },
+          "created": {
+            "type": "boolean"
+          },
+          "client_request_id": {
+            "type": "string"
+          },
+          "claude_woken": {
+            "type": "boolean"
+          },
+          "session": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "other_channels": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel": {
+                  "$ref": "#/components/schemas/CodeChannel"
+                },
+                "session": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "channel"
+              ]
+            }
+          },
+          "other_rows": {
+            "type": "array",
+            "items": {}
+          }
+        },
+        "required": [
+          "channel",
+          "created",
+          "client_request_id",
+          "claude_woken",
+          "other_channels",
+          "other_rows"
+        ]
+      },
+      "CodeAiboTask": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string",
+            "description": "An integer sent as a string.",
+            "pattern": "^[0-9]+$"
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeAiboTaskData"
+          },
+          "task_state_task_id": {
+            "type": "string"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "lock_screen_title": {
+            "type": "string"
+          },
+          "decision": {
+            "type": "object",
+            "properties": {
+              "why": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": true
+          },
+          "thread_own_session_id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "id",
+          "version",
+          "data"
+        ],
+        "additionalProperties": true
+      },
+      "CodeAiboTaskCreateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string",
+            "description": "Leave it out, or send `u` and 32 hex digits; a UUID, dashed or not, is refused with 400.",
+            "pattern": "^u[0-9a-f]{32}$"
+          },
+          "description": {
+            "type": "string"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "agent"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "place": {
+            "$ref": "#/components/schemas/CodeAiboTaskPlacement",
+            "x-unverified": true
+          },
+          "origin_message_id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "title"
+        ]
+      },
+      "CodeAiboTaskData": {
+        "type": "object",
+        "description": "Its keys are camelCase; every other object uses snake_case.",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "section": {
+            "type": "string"
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "doneAt": {
+            "type": "string",
+            "description": "An empty string until the task is done, then a date and time."
+          },
+          "doneBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "agent"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "doneInstructionMessageId": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "agent"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "createdBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "agent"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "updatedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updatedBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "agent"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "touchedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "icon": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "order": {
+            "type": "number"
+          },
+          "lookBy": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "agent"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "threadRootId": {
+            "type": "string"
+          },
+          "threadState": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string"
+              },
+              "hasUnread": {
+                "type": "boolean"
+              },
+              "replyCount": {
+                "type": "integer"
+              },
+              "asOf": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "status",
+              "hasUnread",
+              "replyCount",
+              "asOf"
+            ]
+          },
+          "due": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "outcome": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "title",
+          "section",
+          "done",
+          "createdAt",
+          "updatedAt"
+        ],
+        "additionalProperties": true
+      },
+      "CodeAiboTaskList": {
+        "type": "object",
+        "properties": {
+          "artifact_id": {
+            "type": "string"
+          },
+          "tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeAiboTask"
+            }
+          },
+          "next_cursor": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "decisions_held_back": {
+            "type": "integer",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "artifact_id",
+          "tasks"
+        ],
+        "additionalProperties": true
+      },
+      "CodeAiboTaskPlacement": {
+        "type": "object",
+        "properties": {
+          "after_task_id": {
+            "type": "string"
+          },
+          "before_task_id": {
+            "type": "string"
+          }
+        },
+        "x-unverified": true
+      },
+      "CodeAiboTaskUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "done": {
+            "type": "boolean"
+          },
+          "assignee": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "user",
+                  "agent"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "place": {
+            "$ref": "#/components/schemas/CodeAiboTaskPlacement",
+            "x-unverified": true
+          },
+          "icon": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "color": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "archived": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "paused": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "keep_open": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "picked_option": {
+            "type": "string",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeAiboTaskWritten": {
+        "type": "object",
+        "properties": {
+          "task": {
+            "$ref": "#/components/schemas/CodeAiboTask"
+          },
+          "respaced_tasks": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeAiboTask"
+            },
+            "description": "Other tasks whose order changed."
+          }
+        },
+        "required": [
+          "task",
+          "respaced_tasks"
+        ]
+      },
+      "CodeStreamOtherEvent": {
+        "type": "object",
+        "description": "An event this description does not name.",
+        "properties": {
+          "event": {
+            "type": "string",
+            "not": {
+              "enum": [
+                "caught_up",
+                "session_snapshot_start",
+                "stream_closing",
+                "channel_message",
+                "channel_message_updated",
+                "channel_message_deleted",
+                "channel_message_reactions",
+                "channel_read",
+                "thread_resolved",
+                "thread_deleted",
+                "thread_starting",
+                "thread_session_bound",
+                "channel_session_bound",
+                "session_activity",
+                "session_requires_action",
+                "session_partial_reply",
+                "session_recent_tools",
+                "session_model_started",
+                "session_model",
+                "session_file_change",
+                "session_git_push",
+                "session_artifact_draft",
+                "member_presence",
+                "member_viewing",
+                "sign_in_requests",
+                "browser_form_request_changed",
+                "template_data_changed",
+                "session_rate_limit",
+                "task_lists_changed",
+                "private_notice_changed",
+                "browser_windows_changed",
+                "timeline_rows_hidden",
+                "private_session_activity",
+                "private_session_requires_action",
+                "private_session_partial_reply",
+                "private_session_recent_tools",
+                "private_session_model_started",
+                "private_session_model",
+                "private_thread_starting"
+              ]
+            }
+          },
+          "data": {},
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeSessionStreamOtherEvent": {
+        "type": "object",
+        "description": "An event this description does not name.",
+        "properties": {
+          "event": {
+            "type": "string",
+            "not": {
+              "enum": [
+                "client_event",
+                "ephemeral_event",
+                "session_update",
+                "delivery_update",
+                "catch_up_truncated",
+                "error"
+              ]
+            }
+          },
+          "data": {},
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
       }
     }
   }

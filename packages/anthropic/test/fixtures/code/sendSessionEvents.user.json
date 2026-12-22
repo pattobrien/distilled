@@ -1,0 +1,31 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "user",
+          "uuid": "00000000-0000-4000-8000-000000000020",
+          "session_id": "cse_01ExampleSession00000007",
+          "parent_tool_use_id": null,
+          "message": {
+            "role": "user",
+            "content": "Small separate test, leave the card alone. Run exactly `touch /tmp/schema-test.txt` with the Bash tool in your own sandbox, not on my computer. Then stop."
+          }
+        }
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "attestation_feedback": null,
+    "results": [
+      {
+        "duplicate": false,
+        "event_id": "00000000-0000-4000-8000-000000000020",
+        "sequence_num": "38"
+      }
+    ]
+  }
+}
