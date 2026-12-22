@@ -29,6 +29,7 @@ export interface FollowOptions {
 
 export interface FollowChannelMessagesInput extends FollowOptions {
   readonly channel_id: string;
+  readonly thread_id?: string | undefined;
   readonly after?: string | undefined;
 }
 
@@ -213,6 +214,7 @@ const STREAM_FROM_HEADER = "x-ccr-channel-stream-from";
 
 export const followChannelMessages = ({
   channel_id,
+  thread_id,
   after,
   ...options
 }: FollowChannelMessagesInput): Stream.Stream<
@@ -223,7 +225,14 @@ export const followChannelMessages = ({
   follow<CodeChannelStreamEvent, string | undefined>(
     {
       beginning: undefined,
-      open: (from_id) => streamChannelMessages({ channel_id, from_id, caught_up: true }),
+      open: (from_id) =>
+        streamChannelMessages({
+          channel_id,
+          from_id,
+          caught_up: true,
+          scope: thread_id === undefined ? undefined : "thread",
+          thread_id,
+        }),
       positionOf: (event) => (event.event === "channel_message" ? event.data?.id : undefined),
       skippedBefore: () => Stream.empty,
       isRepeated: (position, last) => position === last,

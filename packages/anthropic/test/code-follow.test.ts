@@ -468,6 +468,33 @@ describe("a project", () => {
       "channel_message @a",
     ]);
   });
+
+  test("keeps to the thread on every connection", async () => {
+    const { run, requests } = await serve(
+      (response, url) => {
+        messages("start", "a", "b")(response, url);
+        reset(response);
+      },
+      messagesThenEnd("from_id", "c"),
+      refuse(410),
+      messages("start", "a"),
+    );
+    expect(await run(take(7, channel({ thread_id: "thread" })))).toEqual([
+      "connected 1",
+      "channel_message @a",
+      "channel_message @b",
+      "connected 2",
+      "channel_message @c",
+      "connected 4 restarted",
+      "channel_message @a",
+    ]);
+    expect(requests).toEqual([
+      "stream?caught_up=true&scope=thread&thread_id=thread",
+      "stream?from_id=b&caught_up=true&scope=thread&thread_id=thread",
+      "stream?from_id=c&caught_up=true&scope=thread&thread_id=thread",
+      "stream?caught_up=true&scope=thread&thread_id=thread",
+    ]);
+  });
 });
 
 describe("closing the caller's stream", () => {
