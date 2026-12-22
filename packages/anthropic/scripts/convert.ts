@@ -19,6 +19,10 @@
  * all beta routes is marked `smithy.api#unstable`, so generate writes it to
  * `src/unstable-services` (`@distilled.cloud/anthropic/unstable/<module>`).
  *
+ * The `/v1/code/<area>` routes are undocumented, so their description is
+ * hand-written (`specs/code.json`). Each area is an unstable `code_<area>`
+ * module, and operation ids are used as written.
+ *
  * Header parameters are modeled (`headerParams`): `anthropic-beta` (an array,
  * sent comma-separated), `anthropic-workspace-id`, `anthropic-user-profile-id`
  * and `anthropic-version`, which overrides the version the protocol sends.
@@ -35,6 +39,7 @@
 
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { SERVER_STREAMING_TRAIT, streamsSseEvents } from "@distilled.cloud/dev/codegen/members";
 import { clearModels, writeModel } from "@distilled.cloud/dev/codegen/models";
 import { convertOpenApiToSmithy } from "@distilled.cloud/dev/codegen/openapi";
 import { finalizeConvert } from "@distilled.cloud/dev/codegen/patches";
@@ -43,8 +48,10 @@ import { resolveSpecPath } from "@distilled.cloud/dev/codegen/spec-path";
 import { markUnstable } from "@distilled.cloud/dev/codegen/stability";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
-const specPath = resolveSpecPath(rootDir, "specs/spec-mirror-anthropic/specs/openapi.json");
 const outDir = path.join(rootDir, ".generated-specs");
+
+/** Areas of `/v1/code/<area>` that belong to another area's module. */
+const CODE_AREA_MODULES: Record<string, string> = { channel_model_defaults: "channels" };
 
 const HTTP_METHODS = ["get", "post", "put", "patch", "delete"] as const;
 
@@ -112,28 +119,50 @@ const baseOperationId = (id: string): string =>
 const operationName = (id: string, route: string, method: string): string =>
   OPERATION_NAMES[`${method.toUpperCase()} ${route}`] ?? toVerbNoun(baseOperationId(id));
 
-// ---- 1. Read the full spec -------------------------------------------------
-if (!fs.existsSync(specPath)) {
-  throw new Error(
-    `${specPath} not found — run \`pnpm specs:local anthropic\` (or specs:fetch) first`,
-  );
-}
-const fullSpec = JSON.parse(fs.readFileSync(specPath, "utf-8"));
+// ---- 1. Read the specs -----------------------------------------------------
+const readSpec = (file: string): any => {
+  const specPath = resolveSpecPath(rootDir, `specs/${file}`);
+  if (!fs.existsSync(specPath)) {
+    throw new Error(
+      `${specPath} not found — run \`pnpm specs:local anthropic\` (or specs:fetch) first`,
+    );
+  }
+  return JSON.parse(fs.readFileSync(specPath, "utf-8"));
+};
+const fullSpec = readSpec("spec-mirror-anthropic/specs/openapi.json");
+const codeSpec = readSpec("code.json");
 
-/** Resolve `$ref`s against the full spec's components. */
-function deref(schema: any): any {
-  let current = schema;
-  const prefix = "#/components/schemas/";
-  while (typeof current?.$ref === "string" && current.$ref.startsWith(prefix)) {
-    current = fullSpec.components?.schemas?.[current.$ref.slice(prefix.length)];
+/** Resolve `$ref`s against the components of `spec`. */
+function deref(spec: any, node: any): any {
+  let current = node;
+  while (typeof current?.$ref === "string" && current.$ref.startsWith("#/components/")) {
+    const [kind, name] = current.$ref.slice("#/components/".length).split("/");
+    current = spec.components?.[kind]?.[name];
   }
   return current;
 }
 
 // ---- 2. Bucket paths by area -----------------------------------------------
-const buckets = new Map<string, Record<string, Record<string, unknown>>>();
-/** Whether every path key in a bucket is a `?beta=true` route. */
-const betaOnly = new Map<string, boolean>();
+interface Bucket {
+  readonly spec: any;
+  readonly paths: Record<string, Record<string, unknown>>;
+  /** Whether every path is a `?beta=true` route or a `/v1/code` route. */
+  unstable: boolean;
+}
+const buckets = new Map<string, Bucket>();
+const addPath = (
+  spec: any,
+  slug: string,
+  route: string,
+  pathItem: Record<string, unknown>,
+  unstable: boolean,
+): void => {
+  const bucket = buckets.get(slug) ?? { spec, paths: {}, unstable: true };
+  buckets.set(slug, bucket);
+  if (bucket.paths[route]) throw new Error(`${route} appears twice in ${slug}`);
+  bucket.paths[route] = pathItem;
+  bucket.unstable &&= unstable;
+};
 for (const [pathKey, pathItem] of Object.entries<Record<string, unknown>>(fullSpec.paths)) {
   const [route, literal] = pathKey.split("?") as [string, string | undefined];
   if (literal === BEDROCK_LITERAL) continue;
@@ -143,11 +172,12 @@ for (const [pathKey, pathItem] of Object.entries<Record<string, unknown>>(fullSp
   const segment = /^\/v1\/([^/]+)/.exec(route)?.[1];
   if (segment === undefined) throw new Error(`${pathKey}: not under /v1/<area>`);
   const slug = `${literal === undefined ? "" : "beta_"}${segment}`;
-  if (!buckets.has(slug)) buckets.set(slug, {});
-  const bucketPaths = buckets.get(slug)!;
-  if (bucketPaths[route]) throw new Error(`${pathKey}: ${route} appears twice in ${slug}`);
-  bucketPaths[route] = pathItem;
-  betaOnly.set(slug, (betaOnly.get(slug) ?? true) && literal === BETA_LITERAL);
+  addPath(fullSpec, slug, route, pathItem, literal === BETA_LITERAL);
+}
+for (const [route, pathItem] of Object.entries<Record<string, unknown>>(codeSpec.paths)) {
+  const area = /^\/v1\/code\/([^/:]+)/.exec(route)?.[1];
+  if (area === undefined) throw new Error(`${route}: not under /v1/code/<area>`);
+  addPath(codeSpec, `code_${CODE_AREA_MODULES[area] ?? area}`, route, pathItem, true);
 }
 
 // ---- 3. Pagination ---------------------------------------------------------
@@ -162,16 +192,39 @@ for (const [pathKey, pathItem] of Object.entries<Record<string, unknown>>(fullSp
  *   • by page token (files, skills, managed agents, admin lists):
  *     `?page=&limit=` in, `{ data, next_page }` out, with a null
  *     `next_page` on the last page — cursor mode.
+ *
+ * The `/v1/code` lists take `?cursor=&limit=` and answer `next_cursor`, absent,
+ * null or blank on the last page — cursor mode. A page with no items may still
+ * carry a `next_cursor`.
  */
-const paginationFor = (op: any): Record<string, string> | undefined => {
+const paginationFor = (spec: any, op: any): Record<string, string> | undefined => {
   const query = new Set(
-    (op.parameters ?? []).filter((p: any) => p?.in === "query").map((p: any) => p.name),
+    (op.parameters ?? [])
+      .map((p: any) => deref(spec, p))
+      .filter((p: any) => p?.in === "query")
+      .map((p: any) => p.name),
   );
-  const props = deref(op.responses?.["200"]?.content?.["application/json"]?.schema)?.properties;
-  if (!props || typeof props !== "object" || deref(props.data)?.type !== "array") {
-    return undefined;
-  }
+  const props = deref(
+    spec,
+    op.responses?.["200"]?.content?.["application/json"]?.schema,
+  )?.properties;
+  if (!props || typeof props !== "object") return undefined;
+  const lists = Object.keys(props).filter((name) => deref(spec, props[name])?.type === "array");
   const pageSize: Record<string, string> = query.has("limit") ? { pageSize: "limit" } : {};
+  if (query.has("cursor") && "next_cursor" in props) {
+    const items = lists.includes("data") ? "data" : lists.length === 1 ? lists[0] : undefined;
+    if (items === undefined) {
+      throw new Error(`${op.operationId}: no single list to page through (${lists.join(", ")})`);
+    }
+    return {
+      mode: "cursor",
+      inputToken: "cursor",
+      outputToken: "next_cursor",
+      items,
+      ...pageSize,
+    };
+  }
+  if (!lists.includes("data")) return undefined;
   if (query.has("after_id") && "last_id" in props && "has_more" in props) {
     return {
       mode: "relay",
@@ -201,9 +254,10 @@ let written = 0;
 let totalOps = 0;
 let totalPaginated = 0;
 for (const slug of [...buckets.keys()].sort()) {
-  const paths = buckets.get(slug)!;
+  const { spec, paths, unstable } = buckets.get(slug)!;
+  const isCode = spec === codeSpec;
   const model = convertOpenApiToSmithy(
-    { ...fullSpec, paths },
+    { ...spec, paths },
     {
       deferNaming: true,
       namespace: `com.anthropic.${slug}`,
@@ -213,12 +267,18 @@ for (const slug of [...buckets.keys()].sort()) {
       // Every failure is the shared error envelope — see the module docblock
       // and src/errors.ts.
       statusToErrorClass: {},
-      operationNames: (id, ctx) => operationName(id, ctx.path, ctx.method),
+      serverStreaming: isCode,
+      operationNames: (id, ctx) => (isCode ? id : operationName(id, ctx.path, ctx.method)),
     },
   );
 
   const operations = Object.entries<any>(model.shapes).filter(([, s]) => s.type === "operation");
   if (operations.length === 0) throw new Error(`${slug}: no operations converted`);
+  for (const [id, { traits }] of operations) {
+    if (traits?.[SERVER_STREAMING_TRAIT] !== undefined && !streamsSseEvents(traits)) {
+      throw new Error(`${id}: describe each streamed event as \`{ event, data, id? }\``);
+    }
+  }
 
   const byRoute = new Map<string, Record<string, string>>();
   for (const [route, pathItem] of Object.entries<any>(paths)) {
@@ -226,7 +286,7 @@ for (const slug of [...buckets.keys()].sort()) {
       const op = pathItem[method];
       // Deprecated operations are not converted (`skipDeprecated`).
       if (!op || op.deprecated === true) continue;
-      const trait = paginationFor(op);
+      const trait = paginationFor(spec, op);
       if (trait) byRoute.set(`${method.toUpperCase()} ${route}`, trait);
     }
   }
@@ -254,8 +314,9 @@ for (const slug of [...buckets.keys()].sort()) {
   }
 
   // A module of beta routes only is the API's beta surface (`client.beta`
-  // in the official SDKs): it goes to `unstable/`.
-  if (betaOnly.get(slug)) markUnstable(model);
+  // in the official SDKs), and `/v1/code` is undocumented: both go to
+  // `unstable/`.
+  if (unstable) markUnstable(model);
   writeModel(path.join(outDir, `${slug}.json`), model);
   written++;
   totalOps += operations.length;

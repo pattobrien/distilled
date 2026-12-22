@@ -17,7 +17,7 @@
 
 import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
 import { type SdkSpec } from "@distilled.cloud/dev/codegen/generator";
-import { streamMediaTypeOf } from "@distilled.cloud/dev/codegen/members";
+import { streamMediaTypeOf, streamsSseEvents } from "@distilled.cloud/dev/codegen/members";
 import {
   ERROR_MATCHERS_TRAIT,
   NULLABLE_TRAIT,
@@ -34,6 +34,9 @@ const camel = (slug: string): string =>
     .filter(Boolean)
     .map((s, i) => (i === 0 ? s : s.charAt(0).toUpperCase() + s.slice(1)))
     .join("");
+
+const isCodeModel = (model: { readonly shapes: object }): boolean =>
+  Object.keys(model.shapes).some((id) => id.startsWith("com.anthropic.code_"));
 
 const spec: SdkSpec = {
   nullableTrait: NULLABLE_TRAIT,
@@ -76,7 +79,8 @@ const spec: SdkSpec = {
 
   // Two pagination profiles, stamped in scripts/convert.ts (see
   // `paginationFor` there): `after_id` → `last_id` while `has_more` (relay),
-  // and `page` → `next_page` until it is null (cursor).
+  // and `page` → `next_page` or `cursor` → `next_cursor` until it is null
+  // (cursor).
   paginationProfiles: {
     relay: {
       strategy: "paginateRelay",
@@ -89,12 +93,14 @@ const spec: SdkSpec = {
   },
   paginationProfileFor: (trait) => trait.mode,
 
-  sourceNote: ".generated-specs (specs/spec-mirror-anthropic/specs/openapi.json)",
-
   streams: true,
   operationDecl: {
     extraConfig: (ctx) =>
-      streamMediaTypeOf(ctx.op.def.traits) === "text/event-stream" ? ["framing: T.sse"] : [],
+      streamsSseEvents(ctx.op.def.traits)
+        ? ["framing: T.sseEvents"]
+        : streamMediaTypeOf(ctx.op.def.traits) === "text/event-stream"
+          ? ["framing: T.sse"]
+          : [],
     contextType: "AnthropicOpContext",
     commonErrorType: "AnthropicOpError",
     serviceErrors: "AnthropicServiceErrors",
@@ -120,5 +126,8 @@ runGeneratorCli({
   patchesDir: false,
   unstableOutDir: "src/unstable-services",
   barrelExportName: camel,
-  spec: () => spec,
+  spec: (model) => ({
+    ...spec,
+    sourceNote: `.generated-specs (specs/${isCodeModel(model) ? "code.json" : "spec-mirror-anthropic/specs/openapi.json"})`,
+  }),
 });

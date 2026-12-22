@@ -1,0 +1,6281 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Claude Code routes (/v1/code), undocumented",
+    "version": "0"
+  },
+  "servers": [
+    {
+      "url": "https://api.anthropic.com"
+    }
+  ],
+  "security": [
+    {
+      "CodeOAuth": []
+    }
+  ],
+  "paths": {
+    "/v1/code/channels": {
+      "get": {
+        "operationId": "listChannels",
+        "summary": "List projects",
+        "parameters": [
+          {
+            "name": "scope",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "joined",
+                    "all",
+                    "space"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "required": true
+          },
+          {
+            "name": "space_id",
+            "in": "query",
+            "description": "Goes with `scope=space`.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_archived",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            }
+          },
+          {
+            "name": "include_members",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_marks",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_needs_attention_thread_count",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "template",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "x-hearth-list-no-provision",
+            "in": "header",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "1"
+              ]
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createChannel",
+        "summary": "Create a project",
+        "description": "Models and effort cannot be set here; follow up with updateChannelConfig.",
+        "parameters": [
+          {
+            "name": "Idempotency-Key",
+            "in": "header",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}": {
+      "get": {
+        "operationId": "getChannel",
+        "summary": "Get a project",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_members",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            }
+          },
+          {
+            "name": "include_marks",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_needs_attention_thread_count",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            }
+          },
+          {
+            "name": "include_open_view",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_ended_chat",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_member_photos",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateChannel",
+        "summary": "Update, pause, resume, move or share a project",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/archive": {
+      "post": {
+        "operationId": "archiveChannel",
+        "summary": "Archive a project",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/unarchive": {
+      "post": {
+        "operationId": "unarchiveChannel",
+        "summary": "Unarchive a project",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/config": {
+      "get": {
+        "operationId": "getChannelConfig",
+        "summary": "Get a project's settings",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_cleared_by_share",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelConfigResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateChannelConfig",
+        "summary": "Update a project's settings",
+        "description": "Send `clear_*` to go back to the inherited value.",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "instructions_shown",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelConfigUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelConfigUpdateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channel_model_defaults": {
+      "get": {
+        "operationId": "readSavedModels",
+        "summary": "Get the account's model defaults for new projects",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelModelDefaults"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/timeline": {
+      "get": {
+        "operationId": "getChannelTimeline",
+        "summary": "List a project's messages",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "thread_roots_only",
+            "in": "query",
+            "description": "Leaves out messages with no replies.",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            }
+          },
+          {
+            "name": "bound_only",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_replies",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            }
+          },
+          {
+            "name": "include_draft",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_channel",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_bound_session_rows",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            }
+          },
+          {
+            "name": "omit_display_fields",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "from_message_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "owner_type",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelTimeline"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/threads": {
+      "get": {
+        "operationId": "listChannelThreads",
+        "summary": "List a project's threads by status",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "status",
+            "in": "query",
+            "description": "Returns only that section; without it, every section comes back.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "needs_input",
+                    "failed",
+                    "working",
+                    "idle",
+                    "resolved",
+                    "archived"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelThreadDigest"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/threads/{thread_root_id}": {
+      "get": {
+        "operationId": "getChannelThread",
+        "summary": "Get a thread's messages",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "thread_root_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "newest_first",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_draft",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_latest_turn",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "from_message_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeThread"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "patch": {
+        "operationId": "updateChannelThread",
+        "summary": "Resolve, reopen, rename or snooze a thread",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "thread_root_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeThreadUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeThreadUpdateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/messages": {
+      "post": {
+        "operationId": "sendChannelMessage",
+        "summary": "Send a message or start a thread",
+        "description": "A 200 does not mean Claude got the message; check `delivery_blocked_reason`.",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeMessageSendRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMessageSendResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/messages/stream": {
+      "get": {
+        "operationId": "streamChannelMessages",
+        "summary": "Stream a project's events",
+        "description": "A `:keepalive` comment arrives about every 15 seconds, so treat a longer silence as a dropped connection.",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "from",
+            "in": "query",
+            "description": "`tail` skips the replay of older messages.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "tail"
+              ]
+            }
+          },
+          {
+            "name": "from_id",
+            "in": "query",
+            "description": "Replays only `channel_message` events after this id, then sends `caught_up`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "description": "Resumes like `from_id`.",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "caught_up",
+            "in": "query",
+            "description": "Asks for the `caught_up` event.",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            }
+          },
+          {
+            "name": "session_snapshot_start",
+            "in": "query",
+            "description": "Asks for the `session_snapshot_start` event.",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            }
+          },
+          {
+            "name": "scope",
+            "in": "query",
+            "description": "Goes with `thread_id`.",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "thread"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "thread_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "skip_thread_read_marks",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "skip_sleeping_threads",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "session_heal",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                false
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "template_data_changed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "session_artifact_draft",
+            "in": "query",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "doc_edits"
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "sign_in_requests",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "events",
+            "in": "query",
+            "description": "A comma-separated list of event names.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelStreamEvent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/mark_read": {
+      "post": {
+        "operationId": "markChannelRead",
+        "summary": "Mark a project or thread as read",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeMarkReadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMarkReadResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/messages/{message_id}/actions/{action_id}/press": {
+      "post": {
+        "operationId": "pressChannelCardAction",
+        "summary": "Press a button on a message's card",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "action_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeCardPressRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "additionalProperties": true
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        },
+        "x-unverified": true
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "CodeOAuth": {
+        "type": "http",
+        "scheme": "bearer"
+      }
+    },
+    "schemas": {
+      "CodeAttachedOutput": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "filename": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "file",
+                  "frame"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "path": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "listed": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "frame_slug": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "href": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "provenance_reply_id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "id",
+          "filename"
+        ]
+      },
+      "CodeBoundSession": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "status_bucket": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "device_route": {
+            "type": "string"
+          },
+          "device_state": {
+            "type": "string"
+          },
+          "share_link_offered": {
+            "type": "boolean"
+          },
+          "current_step": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "steps_completed": {
+            "x-unverified": true
+          },
+          "steps_total": {
+            "x-unverified": true
+          },
+          "reopened_over": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "session": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The full session row, only with `include_bound_session_rows`."
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "CodeCardDraftEdit": {
+        "type": "object",
+        "properties": {
+          "card_message_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "variant_index": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "subject": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "body": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "card_message_id",
+          "variant_index"
+        ]
+      },
+      "CodeCardPressRequest": {
+        "type": "object",
+        "properties": {
+          "channel_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "message_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "action_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{1,40}$",
+            "x-unverified": true
+          },
+          "press_id": {
+            "type": "string",
+            "pattern": "^[A-Za-z0-9_-]{16,64}$",
+            "description": "The idempotency key.",
+            "x-unverified": true
+          },
+          "card_edited_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "draft_edits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeCardDraftEdit"
+            },
+            "x-unverified": true
+          },
+          "device_signature": {
+            "$ref": "#/components/schemas/CodeDeviceSignature",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "channel_id",
+          "message_id",
+          "action_id",
+          "press_id"
+        ]
+      },
+      "CodeChannel": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "description": "The project's description."
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "private",
+                  "public",
+                  "members_only",
+                  "space"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "icon": {
+            "type": "string"
+          },
+          "color": {
+            "type": "string"
+          },
+          "template": {
+            "type": "string",
+            "description": "Empty for a project the user made; `aibo_room` for a Duet room."
+          },
+          "space_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "agent_id": {
+            "type": "string"
+          },
+          "overview_session_id": {
+            "type": "string"
+          },
+          "channel_session_id": {
+            "type": "string",
+            "description": "The coordinator's session."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "created_by_account_id": {
+            "type": "string"
+          },
+          "archived_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "disabled_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time",
+                "description": "Set while the project is paused."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "disabled_by_plan": {
+            "type": "boolean"
+          },
+          "badge": {
+            "type": "string"
+          },
+          "notice": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "text": {
+                "type": "string"
+              },
+              "action_label": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "kind",
+              "title",
+              "text",
+              "action_label"
+            ]
+          },
+          "pause_offered": {
+            "type": "boolean"
+          },
+          "resume_offered": {
+            "type": "boolean"
+          },
+          "last_message_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_activity_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_message_seq": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string."
+          },
+          "last_timeline_seq": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string."
+          },
+          "thread_count": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string."
+          },
+          "has_unread": {
+            "type": "boolean"
+          },
+          "unread_count": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string."
+          },
+          "needs_attention_thread_count": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string, only with `include_needs_attention_thread_count`."
+          },
+          "read_state": {
+            "$ref": "#/components/schemas/CodeReadState"
+          },
+          "caller_relations": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "owner",
+                    "member"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            }
+          },
+          "caller_own_project": {
+            "type": "boolean"
+          },
+          "caller_through_group": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "caller_can_manage_members": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "caller_chat_channel_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "view_only": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "restricted": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "account_move_locked": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "unavailable_actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "membership": {
+            "$ref": "#/components/schemas/CodeChannelMembership"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelMembership"
+            },
+            "description": "Empty on a read unless `include_members` is set."
+          },
+          "members_truncated": {
+            "type": "boolean"
+          },
+          "group_count": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string.",
+            "x-unverified": true
+          },
+          "groups": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "guests": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "in_call_account_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "context_sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelContextSource",
+              "x-unverified": true
+            }
+          },
+          "file_mounts": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "mounted_prefix": {
+                  "type": "string"
+                },
+                "path_prefix": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "mounted_prefix",
+                "path_prefix"
+              ]
+            }
+          },
+          "custom_views": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "default_plugin_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "default_skill_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "pinned_artifact_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "device_protected": {
+            "type": "boolean"
+          },
+          "device_protected_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "device_protected_by_account_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "device_protection_per_member": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "private_chat_features": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "memory_enabled": {
+            "type": "boolean"
+          },
+          "tasks_enabled": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "tasks_multiplayer": {
+            "type": "boolean"
+          },
+          "ultracode_disabled_reason": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "thread_import_refusal": {
+            "type": "string"
+          },
+          "card_draft_edits_taken": {
+            "type": "boolean"
+          },
+          "routine_feedback_available": {
+            "type": "boolean"
+          },
+          "owner_instructions_available": {
+            "type": "boolean"
+          },
+          "from_chat": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "slack_agent": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "topic",
+          "visibility",
+          "template",
+          "agent_id",
+          "overview_session_id",
+          "channel_session_id",
+          "created_at",
+          "updated_at",
+          "created_by_account_id",
+          "archived_at",
+          "disabled_at",
+          "disabled_by_plan",
+          "last_activity_at",
+          "last_message_seq",
+          "last_timeline_seq",
+          "thread_count",
+          "caller_relations",
+          "caller_own_project",
+          "unavailable_actions",
+          "membership",
+          "members",
+          "members_truncated",
+          "groups",
+          "guests",
+          "in_call_account_ids",
+          "context_sources",
+          "file_mounts",
+          "custom_views",
+          "default_plugin_ids",
+          "default_skill_ids",
+          "device_protected_at",
+          "private_chat_features",
+          "memory_enabled",
+          "tasks_multiplayer",
+          "routine_feedback_available",
+          "from_chat",
+          "slack_agent"
+        ]
+      },
+      "CodeChannelAutoModeRules": {
+        "type": "object",
+        "properties": {
+          "allow": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "allow"
+        ]
+      },
+      "CodeChannelConfig": {
+        "type": "object",
+        "properties": {
+          "agent_id": {
+            "type": "string"
+          },
+          "system_prompt_addendum": {
+            "type": "string",
+            "description": "The project's instructions."
+          },
+          "system_prompt_addendum_max_bytes": {
+            "type": "integer"
+          },
+          "default_model": {
+            "type": "string",
+            "description": "The model for new threads; an empty string means the project inherits the value in the matching `inherited_*` field."
+          },
+          "inherited_default_model": {
+            "type": "string"
+          },
+          "channel_session_model": {
+            "type": "string",
+            "description": "The coordinator's model; an empty string means the project inherits the value in the matching `inherited_*` field."
+          },
+          "inherited_channel_session_model": {
+            "type": "string"
+          },
+          "default_effort_level": {
+            "$ref": "#/components/schemas/CodeEffortLevel"
+          },
+          "default_effort_level_display_name": {
+            "type": "string"
+          },
+          "channel_session_effort_level": {
+            "$ref": "#/components/schemas/CodeEffortLevel"
+          },
+          "inherited_channel_session_effort_level": {
+            "$ref": "#/components/schemas/CodeEffortLevel",
+            "x-unverified": true
+          },
+          "channel_session_effort_offered": {
+            "type": "boolean"
+          },
+          "model_fallback_disabled": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "default_source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "default_environment_id": {
+            "type": "string",
+            "description": "An empty string means the project inherits it."
+          },
+          "auto_mode_rules": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeChannelAutoModeRules"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "can_change_auto_mode_rules": {
+            "type": "boolean"
+          },
+          "member_config_disabled": {
+            "type": "boolean"
+          },
+          "memory_enabled": {
+            "type": "boolean"
+          },
+          "memory_enabled_offered": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "use_account_memory": {
+            "type": "boolean"
+          },
+          "account_memory_limit": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "preferences_only",
+                  "withheld"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "memory_page": {
+            "type": "object",
+            "properties": {
+              "intro": {
+                "type": "string"
+              },
+              "off_note": {
+                "type": "string"
+              },
+              "switches": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "setting": {
+                      "type": "string"
+                    },
+                    "can_turn_on": {
+                      "type": "boolean"
+                    },
+                    "can_turn_off": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "setting",
+                    "can_turn_on",
+                    "can_turn_off"
+                  ]
+                }
+              }
+            },
+            "required": [
+              "intro",
+              "off_note",
+              "switches"
+            ]
+          },
+          "limit_auto_continue": {
+            "type": "boolean"
+          },
+          "agent_limit_auto_continue": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "detailed_decision_cards": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "agent_detailed_decision_cards": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "project_messaging_enabled": {
+            "type": "boolean"
+          },
+          "reads_from_elsewhere_enabled": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "cross_project_switches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "field": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                },
+                "subtitle": {
+                  "type": "string"
+                },
+                "enabled": {
+                  "type": "boolean"
+                },
+                "off_only": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "field",
+                "title",
+                "subtitle",
+                "enabled",
+                "off_only"
+              ]
+            }
+          },
+          "allow_worker_chrome": {
+            "type": "boolean"
+          },
+          "worker_chrome_connector_off": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "owner_device_disabled": {
+            "type": "boolean"
+          },
+          "tasks_enabled": {
+            "type": "boolean"
+          },
+          "made_from_outside_template": {
+            "type": "boolean"
+          },
+          "default_plugin_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "default_skill_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "member_plugin_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "mcp_servers": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "eval_feature_overrides": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "private_chat_devices_offered": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "private_chat_remote_control_offered": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "pacing": {
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "agent_id",
+          "system_prompt_addendum",
+          "system_prompt_addendum_max_bytes",
+          "default_model",
+          "inherited_default_model",
+          "channel_session_model",
+          "inherited_channel_session_model",
+          "default_effort_level",
+          "channel_session_effort_level",
+          "channel_session_effort_offered",
+          "default_source_urls",
+          "default_environment_id",
+          "auto_mode_rules",
+          "can_change_auto_mode_rules",
+          "member_config_disabled",
+          "memory_enabled",
+          "use_account_memory",
+          "memory_page",
+          "limit_auto_continue",
+          "project_messaging_enabled",
+          "cross_project_switches",
+          "allow_worker_chrome",
+          "owner_device_disabled",
+          "tasks_enabled",
+          "made_from_outside_template",
+          "default_plugin_ids",
+          "default_skill_ids",
+          "member_plugin_ids",
+          "mcp_servers",
+          "eval_feature_overrides"
+        ]
+      },
+      "CodeChannelConfigResponse": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/CodeChannelConfig"
+          },
+          "unreviewed_plugin_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "cleared_by_share": {
+            "type": "object",
+            "properties": {
+              "skills_plugins_and_connectors": {
+                "x-unverified": true
+              }
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "config",
+          "unreviewed_plugin_ids"
+        ]
+      },
+      "CodeChannelConfigUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "system_prompt_addendum": {
+            "type": "string",
+            "description": "The project's instructions."
+          },
+          "clear_system_prompt_addendum": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "default_model": {
+            "type": "string",
+            "description": "The model for new threads."
+          },
+          "clear_default_model": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "channel_session_model": {
+            "type": "string",
+            "description": "The coordinator's model."
+          },
+          "clear_channel_session_model": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "default_effort_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "ultracode"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "clear_default_effort_level": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "channel_session_effort_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max",
+                  "ultracode"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "clear_channel_session_effort_level": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "default_source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Replaces the whole list.",
+            "x-unverified": true
+          },
+          "chosen_source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "clear_default_source_urls": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "default_environment_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "clear_default_environment_id": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "add_auto_mode_rules": {
+            "$ref": "#/components/schemas/CodeChannelAutoModeRules",
+            "x-unverified": true
+          },
+          "remove_auto_mode_rules": {
+            "$ref": "#/components/schemas/CodeChannelAutoModeRules",
+            "x-unverified": true
+          },
+          "project_messaging_enabled": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "reads_from_elsewhere_enabled": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "model_fallback_disabled": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "use_account_memory": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "memory_enabled": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "limit_auto_continue": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "agent_limit_auto_continue": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "switch_threads_to_model": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "hold_thread_model_switch": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "reset_threads_to_model": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "lower_threads_above_effort": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "list_threads_above_effort": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "models_note_only": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "device_signature": {
+            "$ref": "#/components/schemas/CodeDeviceSignature",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelConfigUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "config": {
+            "$ref": "#/components/schemas/CodeChannelConfig"
+          },
+          "threads_off_model_count": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "threads_above_effort": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          }
+        },
+        "required": [
+          "config"
+        ]
+      },
+      "CodeChannelContextSource": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "google_drive_folder",
+                  "google_drive_file",
+                  "local_folder",
+                  "claude_item"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "url": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "name": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "CodeChannelCreateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "private",
+                  "public",
+                  "members_only",
+                  "space"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "space_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "topic": {
+            "type": "string",
+            "description": "The project's description.",
+            "x-unverified": true
+          },
+          "icon": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "color": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "template": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "context_sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelContextSource"
+            },
+            "x-unverified": true
+          },
+          "system_prompt_addendum": {
+            "type": "string",
+            "description": "The project's instructions.",
+            "x-unverified": true
+          },
+          "default_environment_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "default_source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "chosen_source_urls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "billing_product": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "claude_code",
+                  "cowork"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "allow_worker_chrome": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "may_start_invite_only": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "security_tier": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "device_signature": {
+            "$ref": "#/components/schemas/CodeDeviceSignature",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "name"
+        ]
+      },
+      "CodeChannelList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannel"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "A page can hold fewer rows than `limit` and still have a next page."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "offered_runtimes": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CodeChannelMembership": {
+        "type": "object",
+        "properties": {
+          "account_id": {
+            "type": "string"
+          },
+          "role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "owner",
+                  "member"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "joined_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "last_active_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "notify_level": {
+            "type": "string"
+          },
+          "notify_settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeChannelNotifySettings"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "effective_notify_settings": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeChannelNotifySettings"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "phone_notify_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "unavailable_notify_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "thread_notify": {
+            "type": "object",
+            "properties": {
+              "picked": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "every_reply",
+                      "needs_you",
+                      "never"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "offered": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "replaces": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            "required": [
+              "picked",
+              "offered",
+              "replaces"
+            ]
+          },
+          "display_name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "through_group": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "account_id",
+          "role",
+          "joined_at",
+          "last_active_at",
+          "notify_level",
+          "notify_settings",
+          "effective_notify_settings",
+          "phone_notify_kinds",
+          "unavailable_notify_kinds"
+        ]
+      },
+      "CodeChannelModelDefaults": {
+        "type": "object",
+        "properties": {
+          "defaults": {
+            "type": "object",
+            "properties": {
+              "default_model": {
+                "type": "string",
+                "description": "The model for new threads.",
+                "x-unverified": true
+              },
+              "channel_session_model": {
+                "type": "string",
+                "description": "The coordinator's model.",
+                "x-unverified": true
+              },
+              "default_effort_level": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "low",
+                      "medium",
+                      "high",
+                      "xhigh",
+                      "max",
+                      "ultracode"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "x-unverified": true
+              }
+            }
+          }
+        },
+        "required": [
+          "defaults"
+        ]
+      },
+      "CodeChannelNotifySettings": {
+        "type": "object",
+        "properties": {
+          "muted": {
+            "type": "boolean"
+          },
+          "muted_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "only_kinds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          }
+        }
+      },
+      "CodeChannelResponse": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "$ref": "#/components/schemas/CodeChannel"
+          }
+        },
+        "required": [
+          "channel"
+        ]
+      },
+      "CodeChannelStreamEvent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CodeStreamCaughtUpEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionSnapshotStartEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamStreamClosingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamChannelMessageEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamChannelMessageUpdatedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamChannelMessageDeletedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamChannelMessageReactionsEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamChannelReadEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamThreadResolvedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamThreadDeletedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamThreadStartingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamThreadSessionBoundEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamChannelSessionBoundEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionActivityEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionRequiresActionEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionPartialReplyEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionRecentToolsEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionModelStartedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionModelEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionFileChangeEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionGitPushEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionArtifactDraftEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamMemberPresenceEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamMemberViewingEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSignInRequestsEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamBrowserFormRequestChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamTemplateDataChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamSessionRateLimitEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamTaskListsChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamPrivateNoticeChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamBrowserWindowsChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamTimelineRowsHiddenEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamPrivateSessionActivityEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamPrivateSessionRequiresActionEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamPrivateSessionPartialReplyEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamPrivateSessionRecentToolsEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamPrivateSessionModelStartedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamPrivateSessionModelEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeStreamPrivateThreadStartingEvent"
+          }
+        ]
+      },
+      "CodeChannelThreadDigest": {
+        "type": "object",
+        "properties": {
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "needs_input",
+                        "failed",
+                        "working",
+                        "idle",
+                        "resolved",
+                        "archived"
+                      ]
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "count": {
+                  "type": "string",
+                  "pattern": "^[0-9]+$",
+                  "description": "An integer sent as a string."
+                },
+                "data": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CodeMessage"
+                  },
+                  "description": "The first message of each thread."
+                },
+                "next_cursor": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "description": "Pass it back with the same `status`."
+                    },
+                    {
+                      "type": "null"
+                    }
+                  ],
+                  "x-unverified": true
+                }
+              },
+              "required": [
+                "status",
+                "count",
+                "data"
+              ]
+            }
+          },
+          "truncated": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sections",
+          "truncated"
+        ]
+      },
+      "CodeChannelTimeline": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeMessage"
+            },
+            "description": "Newest first."
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "linked_sessions": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeDraft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "channel": {
+            "$ref": "#/components/schemas/CodeChannel",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "data",
+          "linked_sessions"
+        ]
+      },
+      "CodeChannelUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "topic": {
+            "type": "string",
+            "description": "The project's description."
+          },
+          "icon": {
+            "type": "string",
+            "description": "An empty string clears it.",
+            "x-unverified": true
+          },
+          "color": {
+            "type": "string",
+            "description": "An empty string clears it.",
+            "x-unverified": true
+          },
+          "context_sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelContextSource"
+            },
+            "x-unverified": true
+          },
+          "clear_context_sources": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "pinned_artifact_id": {
+            "type": "string",
+            "description": "An empty string unpins.",
+            "x-unverified": true
+          },
+          "disabled": {
+            "type": "boolean",
+            "description": "True pauses the project and false resumes it."
+          },
+          "space_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "visibility": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "private",
+                  "public",
+                  "members_only",
+                  "space"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "keep_environment_id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeDecisionCard": {
+        "type": "object",
+        "properties": {
+          "version": {
+            "type": "integer"
+          },
+          "question": {
+            "type": "string"
+          },
+          "context": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "label": {
+                  "type": "string"
+                },
+                "consequence": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string",
+                  "x-unverified": true
+                }
+              },
+              "required": [
+                "label"
+              ]
+            }
+          },
+          "recommended": {
+            "type": "integer",
+            "description": "Index into `options`."
+          },
+          "reason": {
+            "type": "string"
+          },
+          "task_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "takes_answer_text": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "takes_skip": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "takes_reply": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "question",
+          "options"
+        ]
+      },
+      "CodeDeliveryBlockedReason": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "proof_too_weak",
+              "untrusted_device",
+              "device_not_checked"
+            ]
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "When present, Claude never receives the message, even though the send returned 200."
+      },
+      "CodeDeviceSignature": {
+        "type": "object",
+        "description": "Optional: the server accepts unsigned requests.",
+        "properties": {
+          "kid": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "signature": {
+            "type": "string",
+            "description": "Base64.",
+            "x-unverified": true
+          },
+          "signed_at_ms": {
+            "type": "integer",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "kid",
+          "signature",
+          "signed_at_ms"
+        ]
+      },
+      "CodeDraft": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "CHANNEL_DRAFT_SOURCE_SELF",
+                  "CHANNEL_DRAFT_SOURCE_APP"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "client_app_name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "version": {
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "text",
+          "updated_at"
+        ]
+      },
+      "CodeEffortLevel": {
+        "anyOf": [
+          {
+            "type": "string",
+            "enum": [
+              "",
+              "low",
+              "medium",
+              "high",
+              "xhigh",
+              "max",
+              "ultracode"
+            ]
+          },
+          {
+            "type": "string"
+          }
+        ],
+        "description": "An empty string means the project inherits the value in the matching `inherited_*` field."
+      },
+      "CodeError": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "error": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string"
+              },
+              "message": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string",
+                "description": "The code to branch on; some refusals send it in `resource` instead."
+              },
+              "sub_reason": {
+                "type": "string"
+              },
+              "resource": {
+                "type": "string",
+                "description": "`credential_not_allowed` on a 403 means the route takes only the app's own login."
+              },
+              "resource_type": {
+                "type": "string"
+              },
+              "resource_id": {
+                "type": "string"
+              },
+              "blocking_routine_id": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "repositories": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "x-unverified": true
+              },
+              "account_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "x-unverified": true
+              },
+              "refusals": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "reason": {
+                      "type": "string",
+                      "x-unverified": true
+                    },
+                    "account_id": {
+                      "type": "string",
+                      "x-unverified": true
+                    },
+                    "group_id": {
+                      "type": "string",
+                      "x-unverified": true
+                    }
+                  },
+                  "required": [
+                    "reason"
+                  ]
+                },
+                "x-unverified": true
+              },
+              "details": {
+                "anyOf": [
+                  {
+                    "type": "object",
+                    "properties": {
+                      "error_visibility": {
+                        "type": "string",
+                        "x-unverified": true
+                      },
+                      "error_code": {
+                        "type": "string",
+                        "x-unverified": true
+                      },
+                      "field": {
+                        "type": "string",
+                        "x-unverified": true
+                      }
+                    }
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "type",
+              "message"
+            ]
+          },
+          "request_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "error",
+          "request_id"
+        ]
+      },
+      "CodeMarkReadRequest": {
+        "type": "object",
+        "properties": {
+          "thread_id": {
+            "type": "string",
+            "description": "Leave it out to mark the project's timeline."
+          },
+          "last_read_message_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "allow_rewind": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeMarkReadResponse": {
+        "type": "object",
+        "properties": {
+          "read_state": {
+            "$ref": "#/components/schemas/CodeReadState"
+          },
+          "thread_has_unread": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "read_state"
+        ]
+      },
+      "CodeMessage": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "channel_id": {
+            "type": "string"
+          },
+          "thread_root_id": {
+            "type": "string",
+            "description": "Equal to `id` on a thread's first message."
+          },
+          "body": {
+            "type": "string",
+            "description": "Markdown, or a JSON string of `CodeMessageNotice` when `server_notice` is true."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "edited_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "can_edit": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "seq": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string."
+          },
+          "in_timeline": {
+            "type": "boolean"
+          },
+          "client_message_id": {
+            "type": "string"
+          },
+          "server_notice": {
+            "type": "boolean"
+          },
+          "author_account_id": {
+            "type": "string",
+            "description": "Set on a person's message; an agent's message has `author_agent_id` and `author_session_id`."
+          },
+          "author_agent_id": {
+            "type": "string"
+          },
+          "author_session_id": {
+            "type": "string"
+          },
+          "author_routine_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "in_reply_to_message_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "joined_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "owner_type": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "private_to_account_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "delivery_blocked_reason": {
+            "$ref": "#/components/schemas/CodeDeliveryBlockedReason",
+            "x-unverified": true
+          },
+          "start_failure_code": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "has_attachments": {
+            "type": "boolean"
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeMessageAttachment",
+              "x-unverified": true
+            }
+          },
+          "attached_outputs": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeAttachedOutput",
+              "x-unverified": true
+            }
+          },
+          "reactions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeMessageReaction",
+              "x-unverified": true
+            }
+          },
+          "mentioned_account_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "mentioned_groups": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "decision_state": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "open",
+                      "chosen",
+                      "skipped",
+                      "closed"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              "option_index": {
+                "type": "integer",
+                "x-unverified": true
+              },
+              "reason": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "type"
+            ]
+          },
+          "card_state": {
+            "type": "object",
+            "properties": {
+              "open": {
+                "type": "boolean"
+              },
+              "status": {
+                "type": "string"
+              },
+              "answers_decision_id": {
+                "type": "string",
+                "description": "The message that holds the decision."
+              },
+              "answers_decision_thread_root_id": {
+                "type": "string"
+              }
+            }
+          },
+          "card_answer": {
+            "type": "object",
+            "properties": {
+              "answered": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "answered"
+            ]
+          },
+          "viewer_card_press": {
+            "type": "object",
+            "properties": {
+              "pressed": {
+                "type": "boolean"
+              },
+              "action_id": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "pressed_at": {
+                "type": "string",
+                "format": "date-time",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "pressed"
+            ]
+          },
+          "display_name": {
+            "type": "string",
+            "description": "The thread's name."
+          },
+          "has_thread": {
+            "type": "boolean"
+          },
+          "has_reply_since_resolved": {
+            "type": "boolean"
+          },
+          "thread_status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "needs_input",
+                  "failed",
+                  "working",
+                  "idle",
+                  "resolved",
+                  "archived"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "thread_preview": {
+            "type": "string"
+          },
+          "thread_url": {
+            "type": "string"
+          },
+          "thread_listed": {
+            "type": "boolean"
+          },
+          "thread_waits_on_live_prompt": {
+            "type": "boolean"
+          },
+          "thread_any_session_working": {
+            "type": "boolean"
+          },
+          "thread_holds_only_card_presses": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "thread_own_session_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "thread_own_session_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "bound_sessions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeBoundSession"
+            },
+            "description": "The thread's worker sessions, which the coordinator starts."
+          },
+          "last_reply_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reply_count": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string."
+          },
+          "has_unread": {
+            "type": "boolean"
+          },
+          "unread_count": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string."
+          },
+          "read_state": {
+            "$ref": "#/components/schemas/CodeReadState",
+            "x-unverified": true
+          },
+          "resolved_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "resolved_by_account_id": {
+            "type": "string"
+          },
+          "resolved_by_session_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "remind_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "remind_later_offered": {
+            "type": "boolean"
+          },
+          "participant_account_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "participant_count": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string."
+          },
+          "referenced_thread_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "reminder_thread_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "unopenable_thread_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "thread_waiting_connector_card_ids": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-unverified": true
+            }
+          },
+          "open_decisions": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "cards": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "card_warnings": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "draft_copy_presses": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "links": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "referenced_tasks": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "replaces": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "sent_mark_count": {
+            "type": "integer"
+          },
+          "replies": {
+            "type": "object",
+            "properties": {
+              "data": {
+                "type": "array",
+                "items": {
+                  "$ref": "#/components/schemas/CodeMessage"
+                },
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "data"
+            ],
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "id",
+          "channel_id",
+          "thread_root_id",
+          "body",
+          "created_at",
+          "seq",
+          "in_timeline",
+          "has_attachments",
+          "attachments",
+          "attached_outputs",
+          "reactions",
+          "mentioned_account_ids",
+          "mentioned_groups",
+          "bound_sessions",
+          "reply_count",
+          "participant_account_ids",
+          "participant_count",
+          "referenced_thread_ids",
+          "reminder_thread_ids",
+          "unopenable_thread_ids",
+          "thread_waiting_connector_card_ids",
+          "open_decisions",
+          "cards",
+          "card_warnings",
+          "draft_copy_presses",
+          "links",
+          "referenced_tasks",
+          "replaces",
+          "sources",
+          "sent_mark_count"
+        ]
+      },
+      "CodeMessageAttachment": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "filename": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "mime_type": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "file_id",
+          "filename"
+        ]
+      },
+      "CodeMessageNotice": {
+        "type": "object",
+        "description": "The JSON held as a string in `CodeMessage.body` when `server_notice` is true.",
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "activity",
+                  "attached_outputs_updated",
+                  "browser_window",
+                  "error",
+                  "message_routed",
+                  "onboarding",
+                  "queued",
+                  "recap",
+                  "status",
+                  "suggested_replies",
+                  "thread_progress",
+                  "thread_session",
+                  "thread_started",
+                  "widget"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "tool": {
+            "type": "string",
+            "description": "`ask_decision` marks a question to the user, held in `decision`."
+          },
+          "content": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "title": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "thread_root_id": {
+            "type": "string"
+          },
+          "link_thread_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "ack_message_id": {
+            "type": "string"
+          },
+          "message_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "retracted": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "by_channel_session": {
+            "type": "boolean"
+          },
+          "decision": {
+            "$ref": "#/components/schemas/CodeDecisionCard"
+          },
+          "answers_decision": {
+            "type": "object",
+            "properties": {
+              "channel": {
+                "type": "string"
+              },
+              "card": {
+                "type": "string"
+              },
+              "thread_root": {
+                "type": "string"
+              },
+              "stack": {
+                "type": "string"
+              },
+              "decision": {
+                "$ref": "#/components/schemas/CodeDecisionCard"
+              }
+            },
+            "required": [
+              "channel",
+              "card",
+              "thread_root"
+            ]
+          },
+          "direction": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "sent",
+                  "received"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "event": {
+            "type": "string"
+          },
+          "target_surface": {
+            "type": "string"
+          },
+          "family": {
+            "type": "string"
+          },
+          "widget": {
+            "type": "string"
+          },
+          "input": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "type": "string"
+              },
+              "widget_code": {
+                "type": "string",
+                "description": "HTML."
+              },
+              "blocks": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "header",
+                            "section",
+                            "context",
+                            "actions"
+                          ]
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "text": {
+                      "type": "string"
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "elements": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "type": {
+                            "type": "string"
+                          },
+                          "id": {
+                            "type": "string",
+                            "description": "The `action_id` to press."
+                          },
+                          "label": {
+                            "type": "string"
+                          },
+                          "done_label": {
+                            "type": "string"
+                          },
+                          "style": {
+                            "type": "string"
+                          }
+                        },
+                        "required": [
+                          "type"
+                        ]
+                      }
+                    }
+                  },
+                  "required": [
+                    "type"
+                  ]
+                }
+              },
+              "updated_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "CodeMessageReaction": {
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "glyph": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "count": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "reactor_account_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "reactors_truncated": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "viewer_reacted": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "emoji",
+          "count"
+        ]
+      },
+      "CodeMessageSendRequest": {
+        "type": "object",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Markdown."
+          },
+          "client_message_id": {
+            "type": "string",
+            "description": "The idempotency key: a repeat returns the first message with `deduplicated: true`."
+          },
+          "reply_to_message_id": {
+            "type": "string",
+            "description": "The thread's first message; leave it out to start a new thread."
+          },
+          "thread_name": {
+            "type": "string",
+            "maxLength": 200
+          },
+          "in_reply_to_message_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "broadcast_to_timeline": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "sender_only": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "owner_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "CHANNEL_MESSAGE_OWNER_TYPE_MEMBER"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "only_while_private": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "newest_seen_message_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "mentioned_account_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "mentioned_groups": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "everyone"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "x-unverified": true
+          },
+          "attachments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "description": "Send exactly one of `file_id` and `staged_upload_path`.",
+              "properties": {
+                "file_id": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "staged_upload_path": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "staged_revision": {
+                  "x-unverified": true
+                },
+                "direct_upload": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ],
+                  "x-unverified": true
+                },
+                "refuse_where_undeliverable": {
+                  "type": "boolean",
+                  "enum": [
+                    true
+                  ],
+                  "x-unverified": true
+                },
+                "filename": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "mime_type": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "image_width": {
+                  "type": "integer",
+                  "x-unverified": true
+                },
+                "image_height": {
+                  "type": "integer",
+                  "x-unverified": true
+                }
+              }
+            },
+            "x-unverified": true
+          },
+          "viewing": {
+            "type": "object",
+            "properties": {
+              "tab": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "thread_id": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "page": {
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "tab"
+            ],
+            "x-unverified": true
+          },
+          "sender_timezone": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "sender_device_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "card_outcome": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "sent"
+                ],
+                "x-unverified": true
+              },
+              "card_message_id": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "variant_index": {
+                "type": "integer",
+                "x-unverified": true
+              },
+              "edited": {
+                "type": "boolean",
+                "x-unverified": true
+              },
+              "card_edited_at": {
+                "type": "string",
+                "format": "date-time",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "kind",
+              "card_message_id",
+              "variant_index",
+              "edited"
+            ],
+            "x-unverified": true
+          },
+          "card_draft_edits": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeCardDraftEdit"
+            },
+            "x-unverified": true
+          },
+          "continues_original_item": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "id": {
+                "type": "string",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "kind",
+              "id"
+            ],
+            "x-unverified": true
+          },
+          "device_signature": {
+            "$ref": "#/components/schemas/CodeDeviceSignature",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "body",
+          "client_message_id"
+        ]
+      },
+      "CodeMessageSendResponse": {
+        "type": "object",
+        "properties": {
+          "message_id": {
+            "type": "string"
+          },
+          "thread_root_id": {
+            "type": "string",
+            "description": "Equal to `message_id` when the message started a thread."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "seq": {
+            "type": "string",
+            "pattern": "^[0-9]+$",
+            "description": "An integer sent as a string."
+          },
+          "deduplicated": {
+            "type": "boolean"
+          },
+          "delivery_blocked_reason": {
+            "$ref": "#/components/schemas/CodeDeliveryBlockedReason",
+            "x-unverified": true
+          },
+          "attestation_feedback": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "thread_name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "owner_type": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "private_to_account_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "private_thread_accepted": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "continues_original_item_accepted": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "message_id",
+          "thread_root_id",
+          "created_at",
+          "seq",
+          "deduplicated"
+        ]
+      },
+      "CodePendingAction": {
+        "type": "object",
+        "properties": {
+          "request_id": {
+            "type": "string"
+          },
+          "suppressed_request_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "cut_request_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "tool_name": {
+            "type": "string"
+          },
+          "display_tool_name": {
+            "type": "string"
+          },
+          "tool_use_id": {
+            "type": "string"
+          },
+          "input": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "action_description": {
+            "type": "string"
+          },
+          "permission_suggestions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true,
+              "x-unverified": true
+            }
+          },
+          "request": {
+            "type": "object",
+            "properties": {
+              "permission_suggestions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "x-unverified": true
+              }
+            },
+            "x-unverified": true
+          },
+          "raw_command": {
+            "type": "string"
+          },
+          "analytics_tool_name": {
+            "type": "string"
+          },
+          "server_heading": {
+            "type": "string"
+          },
+          "server_notification_deny_only": {
+            "type": "boolean"
+          },
+          "decision_reason": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "decision_reason_type": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "default_to_no": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "answerable_outside_card": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeReadState": {
+        "type": "object",
+        "properties": {
+          "acked_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_read_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "last_read_message_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "thread_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "acked_at",
+          "last_read_at",
+          "last_read_message_id"
+        ]
+      },
+      "CodeSessionActivity": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "thread_root_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "Null for the project's coordinator session."
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "working": {
+            "type": "boolean"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "clear": {
+            "type": "string"
+          },
+          "rested": {
+            "type": "boolean"
+          },
+          "after_prompt": {
+            "type": "boolean"
+          },
+          "ended": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "answering_message_id": {
+            "type": "string"
+          },
+          "turn_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "stoppable": {
+            "type": "boolean"
+          },
+          "stopping": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "reply_degraded": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "turn_opened": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "turn_opened_by_message": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "queued": {
+            "type": "object",
+            "properties": {
+              "message_ids": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "x-unverified": true
+              }
+            },
+            "x-unverified": true
+          },
+          "background": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "session_id",
+          "thread_root_id",
+          "working",
+          "at"
+        ]
+      },
+      "CodeSessionModel": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "thread_root_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "model": {
+            "type": "string"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "served_model": {
+            "type": "string"
+          },
+          "effort_level": {
+            "type": "string"
+          },
+          "ultracode": {
+            "type": "boolean"
+          },
+          "fallback": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "for_next_session": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "footer_indicator_changed": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "session_id",
+          "thread_root_id",
+          "model",
+          "at"
+        ]
+      },
+      "CodeSessionModelStarted": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "thread_root_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "model_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "turn_started_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "session_id",
+          "thread_root_id",
+          "model_started_at"
+        ]
+      },
+      "CodeSessionPartialReply": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "thread_root_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "text": {
+            "type": "string",
+            "description": "The whole reply so far, not a delta."
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tool_use_id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "thread_root_id",
+          "text",
+          "at"
+        ]
+      },
+      "CodeSessionRecentTools": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "thread_root_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "name": {
+                  "type": "string"
+                },
+                "input": {
+                  "type": "object",
+                  "additionalProperties": true
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "running",
+                        "completed",
+                        "error"
+                      ]
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ]
+                },
+                "started_at": {
+                  "type": "string",
+                  "format": "date-time"
+                },
+                "ended_at": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "input",
+                "status",
+                "started_at"
+              ]
+            }
+          },
+          "browser_picture_etag": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "session_id",
+          "thread_root_id",
+          "at",
+          "tools"
+        ]
+      },
+      "CodeSessionRequiresAction": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "thread_root_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "pending_actions": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodePendingAction"
+            },
+            "description": "Absent or empty once nothing waits."
+          },
+          "device_route": {
+            "type": "string"
+          },
+          "device_state": {
+            "type": "string"
+          },
+          "in_own_chat": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "caller_is_owner": {
+            "type": "boolean"
+          },
+          "runs_in_anthropic_cloud": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "session_id"
+        ]
+      },
+      "CodeStreamBrowserFormRequestChangedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "browser_form_request_changed"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "made": {
+                "type": "boolean"
+              },
+              "session_id": {
+                "type": "string"
+              },
+              "thread_root_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "session_id"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamBrowserWindowsChangedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "browser_windows_changed"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamCaughtUpEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "caught_up"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "prompts_told_at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            }
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamChannelMessageDeletedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "channel_message_deleted"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "message_id": {
+                "type": "string"
+              },
+              "thread_root_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "message_id",
+              "thread_root_id"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamChannelMessageEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "channel_message"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeMessage"
+          },
+          "id": {
+            "type": "string",
+            "description": "Pass it as `from_id` or `Last-Event-ID` to resume after this event."
+          }
+        },
+        "required": [
+          "event",
+          "data",
+          "id"
+        ]
+      },
+      "CodeStreamChannelMessageReactionsEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "channel_message_reactions"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "message_id": {
+                "type": "string"
+              },
+              "reactions": {
+                "anyOf": [
+                  {
+                    "type": "array",
+                    "items": {
+                      "$ref": "#/components/schemas/CodeMessageReaction"
+                    }
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              }
+            },
+            "required": [
+              "message_id"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamChannelMessageUpdatedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "channel_message_updated"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeMessage"
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamChannelReadEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "channel_read"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "channel_id": {
+                "type": "string"
+              },
+              "read_state": {
+                "$ref": "#/components/schemas/CodeReadState"
+              }
+            },
+            "required": [
+              "channel_id",
+              "read_state"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamChannelSessionBoundEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "channel_session_bound"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "session": {
+                "$ref": "#/components/schemas/CodeBoundSession"
+              }
+            },
+            "required": [
+              "session"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamMemberPresenceEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "member_presence"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "account_id": {
+                "type": "string"
+              },
+              "thread_root_id": {
+                "type": "string"
+              },
+              "typing": {
+                "type": "boolean"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "expires_after_seconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "account_id"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamMemberViewingEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "member_viewing"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "viewers": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "expires_after_seconds": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "viewers",
+              "expires_after_seconds"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamPrivateNoticeChangedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "private_notice_changed"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamPrivateSessionActivityEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "private_session_activity"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionActivity"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamPrivateSessionModelEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "private_session_model"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionModel"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamPrivateSessionModelStartedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "private_session_model_started"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionModelStarted"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamPrivateSessionPartialReplyEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "private_session_partial_reply"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionPartialReply"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamPrivateSessionRecentToolsEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "private_session_recent_tools"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionRecentTools"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamPrivateSessionRequiresActionEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "private_session_requires_action"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionRequiresAction"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamPrivateThreadStartingEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "private_thread_starting"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeThreadStarting"
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamSessionActivityEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_activity"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionActivity"
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamSessionArtifactDraftEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_artifact_draft"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "draft_id": {
+                "type": "string"
+              },
+              "session_id": {
+                "type": "string"
+              },
+              "thread_root_id": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              },
+              "kind": {
+                "type": "string"
+              },
+              "file": {
+                "type": "object",
+                "properties": {
+                  "path": {
+                    "type": "string"
+                  },
+                  "offset": {
+                    "type": "integer"
+                  },
+                  "text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "path",
+                  "offset",
+                  "text"
+                ]
+              }
+            },
+            "required": [
+              "draft_id",
+              "session_id",
+              "thread_root_id"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamSessionFileChangeEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_file_change"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "session_id": {
+                "type": "string"
+              },
+              "thread_root_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tool_use_id": {
+                "type": "string"
+              },
+              "file_path": {
+                "type": "string"
+              },
+              "git_diff": {},
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "session_id",
+              "file_path",
+              "git_diff"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamSessionGitPushEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_git_push"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "session_id": {
+                "type": "string"
+              },
+              "thread_root_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "tool_use_id": {
+                "type": "string"
+              },
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "session_id"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamSessionModelEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_model"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionModel"
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamSessionModelStartedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_model_started"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionModelStarted"
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamSessionPartialReplyEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_partial_reply"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionPartialReply"
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamSessionRateLimitEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_rate_limit"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamSessionRecentToolsEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_recent_tools"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionRecentTools"
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamSessionRequiresActionEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_requires_action"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSessionRequiresAction"
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamSessionSnapshotStartEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "session_snapshot_start"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "at": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "at"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamSignInRequestsEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "sign_in_requests"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "served": {
+                "type": "boolean"
+              },
+              "sessions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "session_id": {
+                      "type": "string"
+                    },
+                    "thread_root_id": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "session_id",
+                    "thread_root_id"
+                  ]
+                }
+              }
+            }
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamStreamClosingEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "stream_closing"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "last_event_id": {
+                "type": "string",
+                "description": "Pass it as `from_id` when reconnecting."
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamTaskListsChangedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "task_lists_changed"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamTemplateDataChangedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "template_data_changed"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamThreadDeletedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "thread_deleted"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "thread_root_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "thread_root_id"
+            ]
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeStreamThreadResolvedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "thread_resolved"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "thread_root_id": {
+                "type": "string"
+              },
+              "resolved_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ]
+              },
+              "resolved_by_account_id": {
+                "type": "string"
+              },
+              "resolved_by_session_id": {
+                "type": "string",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "thread_root_id"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamThreadSessionBoundEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "thread_session_bound"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "thread_root_id": {
+                "type": "string"
+              },
+              "session": {
+                "$ref": "#/components/schemas/CodeBoundSession"
+              },
+              "thread_own_session_id": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "x-unverified": true
+              },
+              "thread_own_session_at": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "format": "date-time"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "thread_root_id",
+              "session"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamThreadStartingEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "thread_starting"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeThreadStarting"
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeStreamTimelineRowsHiddenEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "timeline_rows_hidden"
+            ]
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true
+          },
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ],
+        "x-unverified": true
+      },
+      "CodeThread": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeMessage"
+            },
+            "description": "The thread's first message, then its replies, oldest first."
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "earlier_turns": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "linked_sessions": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "draft": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeDraft"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "data",
+          "earlier_turns",
+          "linked_sessions"
+        ]
+      },
+      "CodeThreadStarting": {
+        "type": "object",
+        "properties": {
+          "session_id": {
+            "type": "string"
+          },
+          "thread_root_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": {
+            "type": "string"
+          },
+          "at": {
+            "type": "number",
+            "description": "A number here, unlike `at` in every other event."
+          }
+        },
+        "required": [
+          "session_id",
+          "thread_root_id",
+          "at"
+        ]
+      },
+      "CodeThreadUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "resolved": {
+            "type": "boolean",
+            "description": "True closes the thread and false reopens it."
+          },
+          "display_name": {
+            "type": "string",
+            "description": "The thread's name."
+          },
+          "remind_in_days": {
+            "type": "number",
+            "description": "0 clears the reminder.",
+            "x-unverified": true
+          },
+          "remind_until": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeThreadUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/CodeMessage"
+          },
+          "undo_notice": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "text": {
+                    "type": "string"
+                  },
+                  "undo_label": {
+                    "type": "string"
+                  },
+                  "undone_text": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "text",
+                  "undo_label",
+                  "undone_text"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "required": [
+          "message",
+          "undo_notice"
+        ]
+      }
+    }
+  }
+}

@@ -15,6 +15,7 @@ export {
   ResponseCode,
   HttpBody,
   FormDataFile,
+  IdempotencyToken,
   KeyDictionary,
   UnionCases,
   applyErrorMatchers,
@@ -54,3 +55,10 @@ import { make as makeSse } from "@distilled.cloud/core/sse";
  * `Stream.fromSSEResponse` reads them.
  */
 export const sse = /*@__PURE__*/ makeSse({ ignore: ["ping", "message"], error: ["error"] });
+
+/**
+ * The framing of the `/v1/code` streams: each frame is the whole event,
+ * `{ event, data, id? }`, and every event reaches the caller, `error` and
+ * unknown names included.
+ */
+export const sseEvents = /*@__PURE__*/ makeSse({ envelope: true });
