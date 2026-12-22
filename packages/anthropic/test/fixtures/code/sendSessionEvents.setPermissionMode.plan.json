@@ -1,0 +1,30 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "control_request",
+          "uuid": "00000000-0000-4000-8000-000000000011",
+          "request_id": "test-00000000-0000-4000-8000-000000000012",
+          "request": {
+            "subtype": "set_permission_mode",
+            "mode": "plan"
+          }
+        }
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "attestation_feedback": null,
+    "results": [
+      {
+        "duplicate": false,
+        "event_id": "00000000-0000-4000-8000-000000000011",
+        "sequence_num": "127"
+      }
+    ]
+  }
+}

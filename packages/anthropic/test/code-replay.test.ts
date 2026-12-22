@@ -1,33 +1,54 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import * as ResponseValidation from "@distilled.cloud/core/response-validation";
+import { defaultBudget } from "@distilled.cloud/core/retry";
 import { mockHttpClient, type MockResponse } from "@distilled.cloud/dev/testing";
 import * as Effect from "effect/Effect";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Redacted from "effect/Redacted";
+import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import { credentials } from "../src/credentials.ts";
 import type { AnthropicOpContext } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
-import { listAiboFiles, listAiboTasks } from "../src/unstable-services/code_aibo.ts";
 import {
+  createAiboRoom,
+  createAiboTask,
+  ensureAiboProject,
+  listAiboFiles,
+  listAiboTasks,
+} from "../src/unstable-services/code_aibo.ts";
+import {
+  createChannel,
+  createChannelRoutine,
   getChannelThread,
   getChannelTimeline,
   listChannelArtifacts,
   listChannelAttachments,
   listChannelProjectFiles,
   listChannels,
+  sendChannelMessage,
+  setChannelOwnerDeviceDisabled,
   streamChannelMessages,
+  writeChannelProjectFiles,
 } from "../src/unstable-services/code_channels.ts";
-import { listChannelMemories } from "../src/unstable-services/code_memory.ts";
 import {
+  createChannelMemory,
+  listChannelMemories,
+  updateChannelMemory,
+} from "../src/unstable-services/code_memory.ts";
+import {
+  createSession,
+  getSession,
   listSessionEvents,
   listSessions,
+  sendSessionEvents,
   streamSessionEvents,
+  unarchiveSession,
 } from "../src/unstable-services/code_sessions.ts";
-import { listTriggers } from "../src/unstable-services/code_triggers.ts";
+import { createTrigger, listTriggers, runTrigger } from "../src/unstable-services/code_triggers.ts";
 import * as Unstable from "../src/unstable-services/index.ts";
 import {
   endpointNamed,
@@ -58,8 +79,12 @@ const readRecording = Schema.decodeUnknownSync(Schema.fromJsonString(Recording),
 const directory = new URL("./fixtures/code/", import.meta.url);
 const files = readdirSync(directory, { recursive: true, encoding: "utf8" });
 const read = (file: string) => readFileSync(new URL(file, directory), "utf8");
+const isObject = (file: string) => file.startsWith("objects/");
+const objects = files
+  .filter((file) => isObject(file) && file.endsWith(".json"))
+  .map((file) => ({ file, schema: basename(file).split(".")[0]! }));
 const calls = files
-  .filter((file) => file.endsWith(".json"))
+  .filter((file) => !isObject(file) && file.endsWith(".json"))
   .map((file) => ({ file, recording: readRecording(read(file)) }));
 const streams = files
   .filter((file) => file.endsWith(".sse"))
@@ -153,7 +178,7 @@ const armFor = (operation: Operation, event: string) => {
   return oneOf.find((arm) => Object(resolve(arm).properties).event?.enum?.includes(event));
 };
 
-test("every fixture is a recorded call or stream", () => {
+test("every fixture is a recorded call, stream or object", () => {
   expect(files.filter((file) => !/(^|\/)[^.]+$|\.json$|\.sse$/.test(file))).toEqual([]);
 });
 
@@ -197,6 +222,11 @@ describe("recorded calls", () => {
     const sent = jsonSchemaOf(operation.requestBody);
     if (sent) expect(mismatch(sent, body)).toBeUndefined();
   });
+});
+
+test.each(objects)("$file matches the spec", ({ file, schema }) => {
+  const value: unknown = JSON.parse(read(file));
+  expect(mismatch({ $ref: `#/components/schemas/${schema}` }, value)).toBeUndefined();
 });
 
 describe("recorded streams", () => {
@@ -290,4 +320,149 @@ describe("paging follows the next cursor past short and empty pages", () => {
     const cursors = await Promise.all(sent.map((request) => cursorIn(request, input)));
     expect(cursors).toEqual([null, "second", "third"]);
   });
+});
+
+describe("listTriggers", () => {
+  const anthropicBeta = ["ccr-triggers-2026-01-30"];
+  const { response } = readRecording(read("getTrigger.json"));
+  const data = [Object(response).trigger];
+
+  test.each([{ data, has_more: true, next_cursor: "cursor_1" }, { data }])(
+    "reads a page with %o",
+    async (page) => {
+      const { run, request } = respondingWith({ body: JSON.stringify(page) });
+      const result = await run(listTriggers({ anthropicBeta, limit: 1 }));
+      expect(result).toMatchObject({ _tag: "Success", success: page });
+      expect(await request()).toMatchObject({
+        method: "GET",
+        path: "/v1/code/triggers",
+        query: [["limit", "1"]],
+      });
+      const { operation } = endpointNamed("listTriggers");
+      expect(mismatch(jsonSchemaOf(operation.responses["200"])!, page)).toBeUndefined();
+    },
+  );
+});
+
+test("a question is answered with the suppressed_request_id of its pending action", async () => {
+  const session_id = "a";
+  const { response } = readRecording(read("getSession.askUserQuestion.json"));
+  const session = respondingWith({ body: JSON.stringify(response) });
+  const { response_shape } = Result.getOrThrow(await session.run(getSession({ session_id })));
+  const { suppressed_request_id: request_id = "", input } =
+    response_shape.external_metadata!.pending_actions![0]!;
+
+  const answer = readRecording(read("sendSessionEvents.answerQuestion.json"));
+  const { run, request } = respondingWith({ body: JSON.stringify(answer.response) });
+  const answers = { "Red or blue?": "Blue" };
+  const { uuid } = Object(answer.body).events[0].payload;
+  const sent = sendSessionEvents({
+    session_id,
+    events: [
+      {
+        payload: {
+          type: "control_response",
+          uuid,
+          response: {
+            subtype: "success",
+            request_id,
+            response: { behavior: "allow", updatedInput: { ...input, answers } },
+          },
+        },
+      },
+    ],
+  });
+  expect(await run(sent)).toMatchObject({ _tag: "Success" });
+  expect((await request()).body).toEqual(answer.body);
+});
+
+describe("a failed call is repeated only when the server recognizes the repeat", () => {
+  beforeEach(defaultBudget.reset);
+  const anthropicBeta = ["ccr-triggers-2026-01-30"];
+  const attemptsOf = async (effect: Effect.Effect<unknown, unknown, AnthropicOpContext>) => {
+    const sent: Array<HttpClientRequest.HttpClientRequest> = [];
+    const http = mockHttpClient((request) => {
+      sent.push(request);
+      return { status: 500, body: "{}" };
+    });
+    await effect.pipe(
+      Effect.provide([http, credentials({ authToken: Redacted.make("token") })]),
+      Effect.result,
+      Effect.runPromise,
+    );
+    return Promise.all(
+      sent.map(async (request) =>
+        (await Effect.runPromise(HttpClientRequest.toWeb(request))).text(),
+      ),
+    );
+  };
+
+  test.each([
+    ["createChannel", createChannel({ name: "a" })],
+    [
+      "createChannelRoutine",
+      createChannelRoutine({
+        channel_id: "a",
+        name: "a",
+        cron_expression: "0 0 * * *",
+        prompt: "a",
+      }),
+    ],
+    ["createAiboRoom", createAiboRoom({ client_request_id: "a", name: "a" })],
+    ["createAiboTask", createAiboTask({ channel_id: "a", title: "a" })],
+    ["createSession", createSession({ config: {}, events: [] })],
+    ["sendSessionEvents", sendSessionEvents({ session_id: "a", events: [] })],
+    ["createTrigger", createTrigger({ anthropicBeta, name: "a", session_request: {} })],
+    ["runTrigger", runTrigger({ anthropicBeta, trigger_id: "a" })],
+    [
+      "writeChannelProjectFiles",
+      writeChannelProjectFiles({
+        channel_id: "a",
+        files: [{ path: "a", content: "YQ==", keep_both: true }],
+      }),
+    ],
+    [
+      "createChannelMemory",
+      createChannelMemory({
+        channel_id: "a",
+        path: "/a",
+        content: "a",
+        precondition: { type: "not_exists" },
+      }),
+    ],
+    [
+      "updateChannelMemory",
+      updateChannelMemory({
+        channel_id: "a",
+        memory_id: "a",
+        content: "a",
+        precondition: { type: "content_sha256", content_sha256: "a" },
+      }),
+    ],
+    ["unarchiveSession", unarchiveSession({ session_id: "a" })],
+    ["ensureAiboProject", ensureAiboProject({})],
+  ] as const)("%s is sent once", async (_, effect) => {
+    expect(await attemptsOf(effect)).toHaveLength(1);
+  });
+
+  test("sendChannelMessage is repeated with the same client_message_id", async () => {
+    const effect = sendChannelMessage({ channel_id: "a", client_message_id: "id", body: "a" });
+    const bodies = await attemptsOf(effect);
+    expect(bodies).toHaveLength(3);
+    expect(new Set(bodies).size).toBe(1);
+  });
+});
+
+test("the types refuse calls that the server refuses", () => {
+  const channel_id = "a";
+  const calls = [
+    setChannelOwnerDeviceDisabled({ channel_id, disabled: true }),
+    // @ts-expect-error
+    setChannelOwnerDeviceDisabled({ channel_id, disabled: false }),
+    // @ts-expect-error
+    setChannelOwnerDeviceDisabled({ channel_id }),
+    // @ts-expect-error
+    runTrigger({ trigger_id: "a" }),
+  ];
+  expect(calls).toHaveLength(4);
 });

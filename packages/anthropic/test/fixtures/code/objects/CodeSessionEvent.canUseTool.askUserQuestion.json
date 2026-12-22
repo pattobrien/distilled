@@ -1,0 +1,77 @@
+{
+  "created_at": "2026-01-01T00:45:24.5Z",
+  "device_attestation_status": "DEVICE_ATTESTATION_STATUS_UNSPECIFIED",
+  "event_id": "00000000-0000-4000-8000-000000000015",
+  "event_type": "control_request",
+  "payload": {
+    "request": {
+      "analytics_tool_name": "AskUserQuestion",
+      "display_name": "AskUserQuestion",
+      "input": {
+        "questions": [
+          {
+            "header": "Colour",
+            "multiSelect": false,
+            "options": [
+              {
+                "description": "Choose red",
+                "label": "Red"
+              },
+              {
+                "description": "Choose blue",
+                "label": "Blue"
+              }
+            ],
+            "question": "Red or blue?"
+          }
+        ]
+      },
+      "requires_user_interaction": true,
+      "server_ask_title": "Claude has a question for you",
+      "server_rows": [
+        {
+          "at": ["questions", 0, "header"],
+          "label": "Questions #1 › Header",
+          "role": "line"
+        },
+        {
+          "at": ["questions", 0, "multiSelect"],
+          "label": "Questions #1 › Multi select",
+          "says": "No"
+        },
+        {
+          "at": ["questions", 0, "options", 0, "label"],
+          "label": "Questions #1 › Options #1 › Label",
+          "role": "line"
+        },
+        {
+          "at": ["questions", 0, "options", 0, "description"],
+          "label": "Questions #1 › Options #1 › Description"
+        },
+        {
+          "at": ["questions", 0, "options", 1, "label"],
+          "label": "Questions #1 › Options #2 › Label",
+          "role": "line"
+        },
+        {
+          "at": ["questions", 0, "options", 1, "description"],
+          "label": "Questions #1 › Options #2 › Description"
+        },
+        {
+          "at": ["questions", 0, "question"],
+          "label": "Questions #1 › Question",
+          "role": "line"
+        }
+      ],
+      "subtype": "can_use_tool",
+      "tool_name": "AskUserQuestion",
+      "tool_use_id": "toolu_01Example000000000000007"
+    },
+    "request_id": "00000000-0000-4000-8000-000000000016",
+    "type": "control_request",
+    "uuid": "00000000-0000-4000-8000-000000000015"
+  },
+  "sent_by_account_id": null,
+  "sequence_num": "115",
+  "source": "worker"
+}

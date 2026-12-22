@@ -111,14 +111,20 @@ export type CodeSessionPendingActionPermissionSuggestionsItemMap = {
 export type CodeSessionPendingActionPermissionSuggestionsList =
   Array<CodeSessionPendingActionPermissionSuggestionsItemMap>;
 export interface CodeSessionPendingAction {
-  /** The `request_id` to put in the `control_response`. */
+  /** The `request_id` to put in the `control_response`. Empty for AskUserQuestion and ExitPlanMode; use `suppressed_request_id` there. */
   request_id: string;
+  /** Set for AskUserQuestion and ExitPlanMode, where `request_id` is empty: the `request_id` to put in the `control_response`. In `external_metadata.pending_actions` only, not in `requires_action_details_list`. */
+  suppressed_request_id?: string | undefined;
   tool_name: string;
   display_tool_name?: string | undefined;
+  analytics_tool_name?: string | undefined;
+  server_ask_title?: string | undefined;
+  server_heading?: string | undefined;
   tool_use_id: string;
   input: CodeSessionPendingActionInputMap;
   action_description?: string | undefined;
   raw_command?: string | undefined;
+  asked_in_directory?: string | undefined;
   decision_reason_type?: string | undefined;
   permission_suggestions?: CodeSessionPendingActionPermissionSuggestionsList | undefined;
   [key: string]: unknown;
@@ -136,7 +142,7 @@ export interface CodeSessionPostTurnSummary {
   status_category: CodeSessionPostTurnSummaryStatusCategory;
   status_detail: string;
   needs_action: string;
-  recent_action: string;
+  recent_action?: string | undefined;
   standing?: string | undefined;
   title?: string | undefined;
   description?: string | undefined;
@@ -251,7 +257,6 @@ export type CodeSessionCreateConfigEffortLevel =
   | "xhigh"
   | "max"
   | (string & {});
-/** Not seen live. */
 export type CodeSessionCreateConfigPermissionMode =
   | "default"
   | "acceptEdits"
@@ -274,11 +279,9 @@ export interface CodeSessionCreateConfig {
   outcomes?: CodeSessionCreateConfigOutcomesList | undefined;
   /** Not seen live. */
   subdirectory?: string | undefined;
-  /** Not seen live. */
   model?: string | undefined;
   /** Not seen live. */
   effort_level?: CodeSessionCreateConfigEffortLevel | undefined;
-  /** Not seen live. */
   permission_mode?: CodeSessionCreateConfigPermissionMode | undefined;
   /** Not seen live. */
   append_system_prompt?: string | undefined;
@@ -400,28 +403,58 @@ export interface CodeSessionUserPayload {
 export type CodeSessionControlRequestPayloadType = "control_request";
 export type CodeSessionControlRequestBodyCase0Subtype = "can_use_tool";
 export type CodeSessionControlRequestBodyCase0InputMap = { [key: string]: unknown | undefined };
+export type CodeSessionControlRequestBodyCase0ServerRowsItemAtItem = string | number;
+/** Path into `input`. */
+export type CodeSessionControlRequestBodyCase0ServerRowsItemAtList =
+  Array<CodeSessionControlRequestBodyCase0ServerRowsItemAtItem>;
+export type CodeSessionControlRequestBodyCase0ServerRowsItemRole =
+  | "line"
+  | "command"
+  | (string & {});
+export interface CodeSessionControlRequestBodyCase0ServerRowsItem {
+  /** Path into `input`. */
+  at: CodeSessionControlRequestBodyCase0ServerRowsItemAtList;
+  label: string;
+  role?: CodeSessionControlRequestBodyCase0ServerRowsItemRole | undefined;
+  /** The value as text, such as `No` for `false`. */
+  says?: string | undefined;
+}
+/** Labels for the parts of `input`. */
+export type CodeSessionControlRequestBodyCase0ServerRowsList =
+  Array<CodeSessionControlRequestBodyCase0ServerRowsItem>;
 export type CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap = {
   [key: string]: unknown | undefined;
 };
 export type CodeSessionControlRequestBodyCase0PermissionSuggestionsList =
   Array<CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap>;
-/** Sent by the worker; answer it by posting a `control_response` with the same `request_id`. */
+/** Sent by the worker; answer it by posting a `control_response` with the same `request_id`. For AskUserQuestion, allow it with `updatedInput: {questions, answers: {"<question>": "<label>"}}`, where `questions` is copied from `input`. For ExitPlanMode, allow it to approve the plan. */
 export interface CodeSessionControlRequestBodyCase0 {
   subtype: CodeSessionControlRequestBodyCase0Subtype;
   tool_name: string;
   display_name?: string | undefined;
+  analytics_tool_name?: string | undefined;
   tool_use_id: string;
   input: CodeSessionControlRequestBodyCase0InputMap;
   description?: string | undefined;
+  /** True for AskUserQuestion and ExitPlanMode. */
+  requires_user_interaction?: boolean | undefined;
+  server_ask_title?: string | undefined;
+  server_heading?: string | undefined;
+  /** Labels for the parts of `input`. */
+  server_rows?: CodeSessionControlRequestBodyCase0ServerRowsList | undefined;
+  server_policy_ask_only?: boolean | undefined;
+  /** Seen on ExitPlanMode. */
+  auto_mode_offered?: boolean | undefined;
   decision_reason?: string | undefined;
   decision_reason_type?: string | undefined;
+  decision_reason_rule_source?: string | undefined;
   permission_suggestions?: CodeSessionControlRequestBodyCase0PermissionSuggestionsList | undefined;
   [key: string]: unknown;
 }
 export type CodeSessionControlRequestBodyCase1Subtype = "interrupt";
-/** Not seen live. */
 export interface CodeSessionControlRequestBodyCase1 {
   subtype: CodeSessionControlRequestBodyCase1Subtype;
+  /** Not seen live. */
   cancel_queued?: boolean | undefined;
 }
 export type CodeSessionControlRequestBodyCase2Subtype = "set_model";
@@ -450,9 +483,19 @@ export type CodeSessionControlRequestBodyCase4SettingsEffortLevel =
   | "xhigh"
   | "max"
   | (string & {});
+/** Rules such as `Bash(touch *)` that make a matching tool ask first. */
+export type CodeSessionControlRequestBodyCase4SettingsPermissionsAskList = Array<string>;
+/** Refused in a project thread, with a `control_response` of `subtype: "error"`. */
+export interface CodeSessionControlRequestBodyCase4SettingsPermissions {
+  /** Rules such as `Bash(touch *)` that make a matching tool ask first. */
+  ask?: CodeSessionControlRequestBodyCase4SettingsPermissionsAskList | undefined;
+  [key: string]: unknown;
+}
 export interface CodeSessionControlRequestBodyCase4Settings {
   /** Not seen live. */
   effortLevel?: CodeSessionControlRequestBodyCase4SettingsEffortLevel | null | undefined;
+  /** Refused in a project thread, with a `control_response` of `subtype: "error"`. */
+  permissions?: CodeSessionControlRequestBodyCase4SettingsPermissions | undefined;
   [key: string]: unknown;
 }
 export interface CodeSessionControlRequestBodyCase4 {
@@ -665,6 +708,8 @@ export type CodeSessionResultPayloadStopReason =
   | "model_context_window_exceeded"
   | "schema_enforcement_failed"
   | (string & {});
+/** Seen on an interrupted turn, whose `subtype` is `error_during_execution`. */
+export type CodeSessionResultPayloadErrorsList = Array<string>;
 export type CodeSessionResultPayloadModelUsageValueMap = { [key: string]: unknown | undefined };
 /** Keyed by model id. */
 export type CodeSessionResultPayloadModelUsageMap = {
@@ -693,6 +738,8 @@ export interface CodeSessionResultPayload {
   stop_reason: CodeSessionResultPayloadStopReason | null;
   terminal_reason?: string | undefined;
   result?: string | undefined;
+  /** Seen on an interrupted turn, whose `subtype` is `error_during_execution`. */
+  errors?: CodeSessionResultPayloadErrorsList | undefined;
   total_cost_usd: number;
   usage: CodeSessionUsage;
   /** Keyed by model id. */
@@ -812,21 +859,23 @@ export interface CodeSessionStreamEventPayload {
 export type CodeSessionControlResponsePayloadType = "control_response";
 export type CodeSessionControlResponsePayloadResponseSubtype = "success" | "error" | (string & {});
 export type CodeSessionPermissionDecisionCase0Behavior = "allow";
-/** The tool's input, changed or not. */
+/** The tool's input, changed or not. Every recorded allow sent it. For AskUserQuestion: `{questions, answers: {"<question>": "<label>"}}`. */
 export type CodeSessionPermissionDecisionCase0UpdatedInputMap = {
   [key: string]: unknown | undefined;
 };
 export type CodeSessionPermissionDecisionCase0UpdatedPermissionsItemMap = {
   [key: string]: unknown | undefined;
 };
+/** Accepted, but not shown to change later prompts. Not seen live. */
 export type CodeSessionPermissionDecisionCase0UpdatedPermissionsList =
   Array<CodeSessionPermissionDecisionCase0UpdatedPermissionsItemMap>;
-/** Not seen live. */
 export interface CodeSessionPermissionDecisionCase0 {
   behavior: CodeSessionPermissionDecisionCase0Behavior;
-  /** The tool's input, changed or not. */
+  /** The tool's input, changed or not. Every recorded allow sent it. For AskUserQuestion: `{questions, answers: {"<question>": "<label>"}}`. */
   updatedInput?: CodeSessionPermissionDecisionCase0UpdatedInputMap | undefined;
+  /** Accepted, but not shown to change later prompts. Not seen live. */
   updatedPermissions?: CodeSessionPermissionDecisionCase0UpdatedPermissionsList | undefined;
+  /** Not seen live. */
   toolUseID?: string | undefined;
 }
 export type CodeSessionPermissionDecisionCase1Behavior = "deny";
@@ -861,7 +910,6 @@ export interface CodeSessionControlResponsePayloadResponse {
   pending_user_dialog_requests?:
     | CodeSessionControlResponsePayloadResponsePendingUserDialogRequestsList
     | undefined;
-  /** Not seen live. */
   error?: string | undefined;
   /** Not seen live. */
   error_code?: string | undefined;
@@ -1128,6 +1176,7 @@ export const createSession: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateSession",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type DeleteSessionError = AnthropicOpError;
@@ -1243,7 +1292,7 @@ export const listSessions: API.PaginatedOperationMethod<
 ) as any;
 
 export type SendSessionEventsError = AnthropicOpError;
-/** Send events to a session The result of a control request arrives later, as a `control_response` event. On an archived session the call fails with 409 and `error.type` `session_not_active`. */
+/** Send events to a session A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: "error"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. */
 export const sendSessionEvents: API.OperationMethod<
   SendSessionEventsRequest,
   CodeSessionSendEventsResponse,
@@ -1258,6 +1307,7 @@ export const sendSessionEvents: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "SendSessionEvents",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type StreamSessionEventsError = AnthropicOpError;
@@ -1295,6 +1345,7 @@ export const unarchiveSession: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UnarchiveSession",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type UpdateSessionError = AnthropicOpError;
@@ -1398,12 +1449,17 @@ function __c2(j: number): any {
         S.StructWithRest(
           S.Struct({
             request_id: S.String,
+            suppressed_request_id: S.optional(S.String),
             tool_name: S.String,
             display_tool_name: S.optional(S.String),
+            analytics_tool_name: S.optional(S.String),
+            server_ask_title: S.optional(S.String),
+            server_heading: S.optional(S.String),
             tool_use_id: S.String,
             input: __S(71, __c2, 7),
             action_description: S.optional(S.String),
             raw_command: S.optional(S.String),
+            asked_in_directory: S.optional(S.String),
             decision_reason_type: S.optional(S.String),
             permission_suggestions: S.optional(__S(72, __c2, 8)),
           }),
@@ -1418,7 +1474,7 @@ function __c2(j: number): any {
           status_category: S.String,
           status_detail: S.String,
           needs_action: S.String,
-          recent_action: S.String,
+          recent_action: S.optional(S.String),
           standing: S.optional(S.String),
           title: S.optional(S.String),
           description: S.optional(S.String),

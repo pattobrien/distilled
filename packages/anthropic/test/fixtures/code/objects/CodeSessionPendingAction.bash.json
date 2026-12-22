@@ -1,0 +1,16 @@
+{
+  "action_description": "Create allow-test-3.txt in working directory and list it",
+  "analytics_tool_name": "Bash",
+  "asked_in_directory": ".",
+  "decision_reason_type": "rule",
+  "display_tool_name": "Bash",
+  "input": {
+    "command": "touch allow-test-3.txt && ls -l allow-test-3.txt",
+    "description": "Create allow-test-3.txt in working directory and list it"
+  },
+  "raw_command": "touch allow-test-3.txt && ls -l allow-test-3.txt",
+  "request_id": "00000000-0000-4000-8000-000000000014",
+  "server_heading": "Claude wants to run a command",
+  "tool_name": "Bash",
+  "tool_use_id": "toolu_01Example000000000000006"
+}

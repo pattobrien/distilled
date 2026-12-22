@@ -1,0 +1,40 @@
+{
+  "created_at": "2026-01-01T00:45:57.5Z",
+  "device_attestation_status": "DEVICE_ATTESTATION_STATUS_UNSPECIFIED",
+  "event_id": "00000000-0000-4000-8000-000000000032",
+  "event_type": "user",
+  "payload": {
+    "message": {
+      "content": [
+        {
+          "content": "User has approved your plan. You can now start coding. Start with updating your todo list if applicable\n\nYour plan has been saved to: /root/.claude/plans/example-plan.md\nYou can refer back to it if needed during implementation.\n\n## Approved Plan:\n# Plan: echo check\n\n## Context\nA peer session asked for a one-line plan to run `echo plan-approved` with Bash, submitted through ExitPlanMode. No research is needed. The command only prints text and changes nothing.\n\n## Steps\n1. Run `echo plan-approved` with Bash in the working directory.\n2. Report the output.\n\n## Verification\nThe command prints `plan-approved`.\n",
+          "tool_use_id": "toolu_01Example000000000000008",
+          "type": "tool_result"
+        }
+      ],
+      "role": "user"
+    },
+    "parent_tool_use_id": null,
+    "session_id": "00000000-0000-4000-8000-000000000018",
+    "timestamp": "2026-01-01T00:45:57.5Z",
+    "tool_result_meta": [
+      {
+        "id": "toolu_01Example000000000000008",
+        "permission_decision": {
+          "decision": "accept",
+          "source": "user_temporary"
+        }
+      }
+    ],
+    "tool_use_result": {
+      "filePath": "/root/.claude/plans/example-plan.md",
+      "isAgent": false,
+      "plan": "# Plan: echo check\n\n## Context\nA peer session asked for a one-line plan to run `echo plan-approved` with Bash, submitted through ExitPlanMode. No research is needed. The command only prints text and changes nothing.\n\n## Steps\n1. Run `echo plan-approved` with Bash in the working directory.\n2. Report the output.\n\n## Verification\nThe command prints `plan-approved`.\n"
+    },
+    "type": "user",
+    "uuid": "00000000-0000-4000-8000-000000000032"
+  },
+  "sent_by_account_id": null,
+  "sequence_num": "142",
+  "source": "worker"
+}

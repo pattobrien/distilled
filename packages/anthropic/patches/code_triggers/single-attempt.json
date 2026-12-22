@@ -1,0 +1,19 @@
+{
+  "description": "One attempt by default (`distilled.retry#policy`), as `packages/gcp` does for methods that Google does not retry: a repeat of `runTrigger` starts another run, and a repeat of `createTrigger` can make a second routine. `runTrigger` has no key that identifies the call; `createTrigger` has an optional `idempotency_key` that was never tried.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.code_triggers#CreateTrigger/traits/distilled.retry#policy",
+      "value": {
+        "maxAttempts": 1
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.code_triggers#RunTrigger/traits/distilled.retry#policy",
+      "value": {
+        "maxAttempts": 1
+      }
+    }
+  ]
+}

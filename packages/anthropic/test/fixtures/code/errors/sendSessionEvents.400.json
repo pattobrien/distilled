@@ -1,0 +1,29 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "control_request",
+          "uuid": "00000000-0000-4000-8000-000000000009",
+          "request_id": "test-00000000-0000-4000-8000-000000000010",
+          "request": {
+            "subtype": "set_permission_mode",
+            "mode": "default"
+          }
+        }
+      }
+    ]
+  },
+  "status": 400,
+  "response": {
+    "error": {
+      "message": "events[0]: this session can't switch to that permission mode",
+      "reason": "project_always_auto",
+      "type": "invalid_request_error"
+    },
+    "request_id": "req_01Example000000000000005",
+    "type": "error"
+  }
+}

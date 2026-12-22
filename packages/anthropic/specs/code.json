@@ -1733,7 +1733,7 @@
       "post": {
         "operationId": "sendSessionEvents",
         "summary": "Send events to a session",
-        "description": "The result of a control request arrives later, as a `control_response` event. On an archived session the call fails with 409 and `error.type` `session_not_active`.",
+        "description": "A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: \"error\"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`.",
         "parameters": [
           {
             "name": "session_id",
@@ -3283,13 +3283,13 @@
       "get": {
         "operationId": "listTriggers",
         "summary": "List routines",
-        "description": "No parameter selects a project; filter on `hearth_channel_id`. A routine's runs come from listSessions with `trigger_id`.",
+        "description": "No parameter selects a project; filter on `hearth_channel_id`. A routine's runs come from listSessions with `trigger_id`. `.pages()` and `.items()` stop at the first page without a `next_cursor`, even when its `has_more` is true; to go on, call listTriggers with `offset`.",
         "parameters": [
           {
             "name": "anthropic-beta",
             "in": "header",
             "required": true,
-            "description": "Without it the route answers 404.",
+            "description": "getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it.",
             "schema": {
               "type": "array",
               "items": {
@@ -3478,7 +3478,7 @@
             "name": "anthropic-beta",
             "in": "header",
             "required": true,
-            "description": "Without it the route answers 404.",
+            "description": "getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it.",
             "schema": {
               "type": "array",
               "items": {
@@ -3530,7 +3530,7 @@
             "name": "anthropic-beta",
             "in": "header",
             "required": true,
-            "description": "Without it the route answers 404.",
+            "description": "getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it.",
             "schema": {
               "type": "array",
               "items": {
@@ -3598,7 +3598,7 @@
             "name": "anthropic-beta",
             "in": "header",
             "required": true,
-            "description": "Without it the route answers 404.",
+            "description": "getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it.",
             "schema": {
               "type": "array",
               "items": {
@@ -3657,7 +3657,7 @@
             "name": "anthropic-beta",
             "in": "header",
             "required": true,
-            "description": "Without it the route answers 404.",
+            "description": "getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it.",
             "schema": {
               "type": "array",
               "items": {
@@ -3708,7 +3708,7 @@
             "name": "anthropic-beta",
             "in": "header",
             "required": true,
-            "description": "Without it the route answers 404.",
+            "description": "getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it.",
             "schema": {
               "type": "array",
               "items": {
@@ -3768,7 +3768,7 @@
             "name": "anthropic-beta",
             "in": "header",
             "required": true,
-            "description": "Without it the route answers 404.",
+            "description": "getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it.",
             "schema": {
               "type": "array",
               "items": {
@@ -9584,7 +9584,7 @@
         "anyOf": [
           {
             "type": "object",
-            "description": "Sent by the worker; answer it by posting a `control_response` with the same `request_id`.",
+            "description": "Sent by the worker; answer it by posting a `control_response` with the same `request_id`. For AskUserQuestion, allow it with `updatedInput: {questions, answers: {\"<question>\": \"<label>\"}}`, where `questions` is copied from `input`. For ExitPlanMode, allow it to approve the plan.",
             "properties": {
               "subtype": {
                 "type": "string",
@@ -9598,6 +9598,9 @@
               "display_name": {
                 "type": "string"
               },
+              "analytics_tool_name": {
+                "type": "string"
+              },
               "tool_use_id": {
                 "type": "string"
               },
@@ -9608,10 +9611,78 @@
               "description": {
                 "type": "string"
               },
+              "requires_user_interaction": {
+                "type": "boolean",
+                "description": "True for AskUserQuestion and ExitPlanMode."
+              },
+              "server_ask_title": {
+                "type": "string"
+              },
+              "server_heading": {
+                "type": "string"
+              },
+              "server_rows": {
+                "type": "array",
+                "description": "Labels for the parts of `input`.",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "at": {
+                      "type": "array",
+                      "items": {
+                        "anyOf": [
+                          {
+                            "type": "string"
+                          },
+                          {
+                            "type": "integer"
+                          }
+                        ]
+                      },
+                      "description": "Path into `input`."
+                    },
+                    "label": {
+                      "type": "string"
+                    },
+                    "role": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "line",
+                            "command"
+                          ]
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    },
+                    "says": {
+                      "type": "string",
+                      "description": "The value as text, such as `No` for `false`."
+                    }
+                  },
+                  "required": [
+                    "at",
+                    "label"
+                  ]
+                }
+              },
+              "server_policy_ask_only": {
+                "type": "boolean"
+              },
+              "auto_mode_offered": {
+                "type": "boolean",
+                "description": "Seen on ExitPlanMode."
+              },
               "decision_reason": {
                 "type": "string"
               },
               "decision_reason_type": {
+                "type": "string"
+              },
+              "decision_reason_rule_source": {
                 "type": "string"
               },
               "permission_suggestions": {
@@ -9640,13 +9711,13 @@
                 ]
               },
               "cancel_queued": {
-                "type": "boolean"
+                "type": "boolean",
+                "x-unverified": true
               }
             },
             "required": [
               "subtype"
-            ],
-            "x-unverified": true
+            ]
           },
           {
             "type": "object",
@@ -9742,6 +9813,20 @@
                       }
                     ],
                     "x-unverified": true
+                  },
+                  "permissions": {
+                    "type": "object",
+                    "description": "Refused in a project thread, with a `control_response` of `subtype: \"error\"`.",
+                    "properties": {
+                      "ask": {
+                        "type": "array",
+                        "items": {
+                          "type": "string"
+                        },
+                        "description": "Rules such as `Bash(touch *)` that make a matching tool ask first."
+                      }
+                    },
+                    "additionalProperties": true
                   }
                 },
                 "additionalProperties": true
@@ -9876,8 +9961,7 @@
                 "items": {}
               },
               "error": {
-                "type": "string",
-                "x-unverified": true
+                "type": "string"
               },
               "error_code": {
                 "type": "string",
@@ -10322,12 +10406,25 @@
         "properties": {
           "request_id": {
             "type": "string",
-            "description": "The `request_id` to put in the `control_response`."
+            "description": "The `request_id` to put in the `control_response`. Empty for AskUserQuestion and ExitPlanMode; use `suppressed_request_id` there."
+          },
+          "suppressed_request_id": {
+            "type": "string",
+            "description": "Set for AskUserQuestion and ExitPlanMode, where `request_id` is empty: the `request_id` to put in the `control_response`. In `external_metadata.pending_actions` only, not in `requires_action_details_list`."
           },
           "tool_name": {
             "type": "string"
           },
           "display_tool_name": {
+            "type": "string"
+          },
+          "analytics_tool_name": {
+            "type": "string"
+          },
+          "server_ask_title": {
+            "type": "string"
+          },
+          "server_heading": {
             "type": "string"
           },
           "tool_use_id": {
@@ -10341,6 +10438,9 @@
             "type": "string"
           },
           "raw_command": {
+            "type": "string"
+          },
+          "asked_in_directory": {
             "type": "string"
           },
           "decision_reason_type": {
@@ -10376,23 +10476,25 @@
               "updatedInput": {
                 "type": "object",
                 "additionalProperties": true,
-                "description": "The tool's input, changed or not."
+                "description": "The tool's input, changed or not. Every recorded allow sent it. For AskUserQuestion: `{questions, answers: {\"<question>\": \"<label>\"}}`."
               },
               "updatedPermissions": {
                 "type": "array",
                 "items": {
                   "type": "object",
                   "additionalProperties": true
-                }
+                },
+                "description": "Accepted, but not shown to change later prompts.",
+                "x-unverified": true
               },
               "toolUseID": {
-                "type": "string"
+                "type": "string",
+                "x-unverified": true
               }
             },
             "required": [
               "behavior"
-            ],
-            "x-unverified": true
+            ]
           },
           {
             "type": "object",
@@ -10466,8 +10568,7 @@
         "required": [
           "status_category",
           "status_detail",
-          "needs_action",
-          "recent_action"
+          "needs_action"
         ]
       },
       "CodeSessionRawStreamEvent": {
@@ -10752,6 +10853,13 @@
           },
           "result": {
             "type": "string"
+          },
+          "errors": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "Seen on an interrupted turn, whose `subtype` is `error_during_execution`."
           },
           "total_cost_usd": {
             "type": "number"
@@ -13927,8 +14035,7 @@
             "x-unverified": true
           },
           "model": {
-            "type": "string",
-            "x-unverified": true
+            "type": "string"
           },
           "effort_level": {
             "anyOf": [
@@ -13964,8 +14071,7 @@
               {
                 "type": "string"
               }
-            ],
-            "x-unverified": true
+            ]
           },
           "append_system_prompt": {
             "type": "string",
@@ -14670,7 +14776,7 @@
           },
           "has_more": {
             "type": "boolean",
-            "description": "When true without a `next_cursor`, page with `offset`."
+            "description": "When true without a `next_cursor`, `.pages()` and `.items()` stop early; get the rest with `offset`."
           },
           "review_required_ids": {
             "type": "array",

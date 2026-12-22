@@ -1,0 +1,41 @@
+{
+  "created_at": "2026-01-01T00:44:08.5Z",
+  "device_attestation_status": "DEVICE_ATTESTATION_STATUS_UNSPECIFIED",
+  "event_id": "00000000-0000-4000-8000-000000000013",
+  "event_type": "control_request",
+  "payload": {
+    "request": {
+      "analytics_tool_name": "Bash",
+      "decision_reason_rule_source": "flagSettings",
+      "decision_reason_type": "rule",
+      "description": "Create allow-test-3.txt in working directory and list it",
+      "display_name": "Bash",
+      "input": {
+        "command": "touch allow-test-3.txt && ls -l allow-test-3.txt",
+        "description": "Create allow-test-3.txt in working directory and list it"
+      },
+      "server_heading": "Claude wants to run a command",
+      "server_policy_ask_only": false,
+      "server_rows": [
+        {
+          "at": ["command"],
+          "label": "Command",
+          "role": "command"
+        },
+        {
+          "at": ["description"],
+          "label": "Description"
+        }
+      ],
+      "subtype": "can_use_tool",
+      "tool_name": "Bash",
+      "tool_use_id": "toolu_01Example000000000000006"
+    },
+    "request_id": "00000000-0000-4000-8000-000000000014",
+    "type": "control_request",
+    "uuid": "00000000-0000-4000-8000-000000000013"
+  },
+  "sent_by_account_id": null,
+  "sequence_num": "43",
+  "source": "worker"
+}

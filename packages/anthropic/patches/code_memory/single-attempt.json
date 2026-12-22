@@ -1,0 +1,19 @@
+{
+  "description": "One attempt by default (`distilled.retry#policy`), as `packages/gcp` does for methods that Google does not retry: a repeat of a call that already worked is refused with a 409, because `createChannelMemory` finds the `path` taken and `updateChannelMemory` finds the `content_sha256` out of date.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.code_memory#CreateChannelMemory/traits/distilled.retry#policy",
+      "value": {
+        "maxAttempts": 1
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.code_memory#UpdateChannelMemory/traits/distilled.retry#policy",
+      "value": {
+        "maxAttempts": 1
+      }
+    }
+  ]
+}

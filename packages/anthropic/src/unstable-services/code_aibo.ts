@@ -596,6 +596,7 @@ export const createAiboRoom: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateAiboRoom",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type CreateAiboTaskError = AnthropicOpError;
@@ -614,6 +615,7 @@ export const createAiboTask: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateAiboTask",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type EnsureAiboProjectError = AnthropicOpError;
@@ -632,6 +634,7 @@ export const ensureAiboProject: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "EnsureAiboProject",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type GetAiboFileThumbnailError = AnthropicOpError;

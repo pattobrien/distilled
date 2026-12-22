@@ -1,0 +1,54 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "control_response",
+          "uuid": "00000000-0000-4000-8000-000000000027",
+          "response": {
+            "subtype": "success",
+            "request_id": "00000000-0000-4000-8000-000000000016",
+            "response": {
+              "behavior": "allow",
+              "updatedInput": {
+                "questions": [
+                  {
+                    "header": "Colour",
+                    "multiSelect": false,
+                    "options": [
+                      {
+                        "description": "Choose red",
+                        "label": "Red"
+                      },
+                      {
+                        "description": "Choose blue",
+                        "label": "Blue"
+                      }
+                    ],
+                    "question": "Red or blue?"
+                  }
+                ],
+                "answers": {
+                  "Red or blue?": "Blue"
+                }
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "attestation_feedback": null,
+    "results": [
+      {
+        "duplicate": false,
+        "event_id": "00000000-0000-4000-8000-000000000027",
+        "sequence_num": "116"
+      }
+    ]
+  }
+}

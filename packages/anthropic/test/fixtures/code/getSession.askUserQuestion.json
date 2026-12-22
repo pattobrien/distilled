@@ -1,0 +1,213 @@
+{
+  "method": "GET",
+  "route": "/v1/code/sessions/{session_id}",
+  "status": 200,
+  "response": {
+    "response_shape": {
+      "client_presence": [],
+      "config": {
+        "mcp_connector_ids": [],
+        "model": "claude-haiku-5-5",
+        "outcomes": [],
+        "permission_mode": "default",
+        "sources": []
+      },
+      "connection_status": "connected",
+      "conversation_service_available": true,
+      "created_at": "2026-01-01T00:41:22.5Z",
+      "delete_stops_work": true,
+      "environment_id": "env_01Example000000000000002",
+      "environment_kind": "anthropic_cloud",
+      "external_metadata": {
+        "autocompact_state": {
+          "effective_window": 980000,
+          "enabled": true,
+          "enforced": true,
+          "source": "model-default",
+          "threshold": 784000
+        },
+        "container_cc_version": "2.1.355",
+        "context_usage": {
+          "max_tokens": 1000000,
+          "used_tokens": 85757
+        },
+        "cross_session_inbound": "available",
+        "flag_settings": {
+          "permissions": {
+            "ask": ["Bash(touch *)"]
+          }
+        },
+        "flag_settings_origin": "server_fold_v1",
+        "flag_settings_seq": "37",
+        "last_served_model": "claude-haiku-5-5",
+        "may_hold_unshown_tool_results": false,
+        "pending_action": {
+          "action_description": "Colour",
+          "analytics_tool_name": "AskUserQuestion",
+          "display_tool_name": "Question",
+          "input": {
+            "questions": [
+              {
+                "header": "Colour",
+                "multiSelect": false,
+                "options": [
+                  {
+                    "description": "Choose red",
+                    "label": "Red"
+                  },
+                  {
+                    "description": "Choose blue",
+                    "label": "Blue"
+                  }
+                ],
+                "question": "Red or blue?"
+              }
+            ]
+          },
+          "request_id": "",
+          "server_ask_title": "Claude has a question for you",
+          "suppressed_request_id": "00000000-0000-4000-8000-000000000016",
+          "tool_name": "AskUserQuestion",
+          "tool_use_id": "toolu_01Example000000000000007"
+        },
+        "pending_actions": [
+          {
+            "action_description": "Colour",
+            "analytics_tool_name": "AskUserQuestion",
+            "display_tool_name": "Question",
+            "input": {
+              "questions": [
+                {
+                  "header": "Colour",
+                  "multiSelect": false,
+                  "options": [
+                    {
+                      "description": "Choose red",
+                      "label": "Red"
+                    },
+                    {
+                      "description": "Choose blue",
+                      "label": "Blue"
+                    }
+                  ],
+                  "question": "Red or blue?"
+                }
+              ]
+            },
+            "request_id": "",
+            "server_ask_title": "Claude has a question for you",
+            "suppressed_request_id": "00000000-0000-4000-8000-000000000016",
+            "tool_name": "AskUserQuestion",
+            "tool_use_id": "toolu_01Example000000000000007"
+          }
+        ],
+        "post_turn_summary": {
+          "needs_action": "Approve or deny AskUserQuestion",
+          "status_category": "need_input",
+          "status_detail": "Waiting on permission: AskUserQuestion"
+        },
+        "task_summary": "Red or blue?",
+        "unpushed_work": true,
+        "usage": {
+          "cache_read_tokens": 2225880,
+          "cache_write_tokens": 89843,
+          "cost_usd": 0.0455529,
+          "input_tokens": 4372,
+          "output_tokens": 5039
+        }
+      },
+      "foreground_active": true,
+      "foreground_started_at": "2026-01-01T00:45:22.5Z",
+      "id": "cse_01ExampleSession00000001",
+      "last_event_at": "2026-01-01T00:45:22.5Z",
+      "metadata": {},
+      "participants": [],
+      "post_turn_summary": {
+        "blocked_tool_name": "",
+        "description": "",
+        "is_noteworthy": false,
+        "needs_action": "Approve or deny AskUserQuestion",
+        "recent_action": "",
+        "status_category": "need_input",
+        "status_detail": "Waiting on permission: AskUserQuestion",
+        "title": ""
+      },
+      "requires_action_details": {
+        "action_description": "Colour",
+        "display_tool_name": "Question",
+        "input": {
+          "questions": [
+            {
+              "header": "Colour",
+              "multiSelect": false,
+              "options": [
+                {
+                  "description": "Choose red",
+                  "label": "Red"
+                },
+                {
+                  "description": "Choose blue",
+                  "label": "Blue"
+                }
+              ],
+              "question": "Red or blue?"
+            }
+          ]
+        },
+        "permission_suggestions": [],
+        "raw_command": "",
+        "request_id": "",
+        "tool_name": "AskUserQuestion",
+        "tool_use_id": "toolu_01Example000000000000007"
+      },
+      "requires_action_details_list": [
+        {
+          "action_description": "Colour",
+          "display_tool_name": "Question",
+          "input": {
+            "questions": [
+              {
+                "header": "Colour",
+                "multiSelect": false,
+                "options": [
+                  {
+                    "description": "Choose red",
+                    "label": "Red"
+                  },
+                  {
+                    "description": "Choose blue",
+                    "label": "Blue"
+                  }
+                ],
+                "question": "Red or blue?"
+              }
+            ]
+          },
+          "permission_suggestions": [],
+          "raw_command": "",
+          "request_id": "",
+          "tool_name": "AskUserQuestion",
+          "tool_use_id": "toolu_01Example000000000000007"
+        }
+      ],
+      "security_tier": "standard",
+      "session_url": "https://claude.ai/code/cshk_01Example000000000000003",
+      "spend_tags": [],
+      "status": "active",
+      "status_bucket": "blocked",
+      "status_line": "Red or blue?",
+      "tags": [
+        "config:agent-config-recorded",
+        "config:auto-create-pr:off",
+        "config:meta-mcp-own-entry",
+        "config:no-git-repo"
+      ],
+      "task_summary": "Red or blue?",
+      "title": "api permission test",
+      "unavailable_actions": ["CONVERSATION_USER_ACTION_START_VOICE_CONVERSATION"],
+      "unread": true,
+      "updated_at": "2026-01-01T00:45:24.5Z",
+      "worker_status": "requires_action"
+    }
+  }
+}

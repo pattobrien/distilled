@@ -155,6 +155,7 @@ export const createChannelMemory: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateChannelMemory",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type DeleteChannelMemoryError = AnthropicOpError;
@@ -238,6 +239,7 @@ export const updateChannelMemory: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UpdateChannelMemory",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 // Schema builders: each runs one schema initializer, on that schema's first use.

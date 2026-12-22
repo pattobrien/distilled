@@ -31,7 +31,7 @@ export type CancelTriggerRunRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface CancelTriggerRunRequest {
   trigger_id: string;
   session_id: string;
-  /** Without it the route answers 404. */
+  /** getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it. */
   anthropicBeta: CancelTriggerRunRequestAnthropicBetaList;
 }
 export interface CodeTriggerCancelRunResponse {
@@ -102,7 +102,6 @@ export type CodeSessionCreateConfigEffortLevel =
   | "xhigh"
   | "max"
   | (string & {});
-/** Not seen live. */
 export type CodeSessionCreateConfigPermissionMode =
   | "default"
   | "acceptEdits"
@@ -125,11 +124,9 @@ export interface CodeSessionCreateConfig {
   outcomes?: CodeSessionCreateConfigOutcomesList | undefined;
   /** Not seen live. */
   subdirectory?: string | undefined;
-  /** Not seen live. */
   model?: string | undefined;
   /** Not seen live. */
   effort_level?: CodeSessionCreateConfigEffortLevel | undefined;
-  /** Not seen live. */
   permission_mode?: CodeSessionCreateConfigPermissionMode | undefined;
   /** Not seen live. */
   append_system_prompt?: string | undefined;
@@ -251,28 +248,58 @@ export interface CodeSessionUserPayload {
 export type CodeSessionControlRequestPayloadType = "control_request";
 export type CodeSessionControlRequestBodyCase0Subtype = "can_use_tool";
 export type CodeSessionControlRequestBodyCase0InputMap = { [key: string]: unknown | undefined };
+export type CodeSessionControlRequestBodyCase0ServerRowsItemAtItem = string | number;
+/** Path into `input`. */
+export type CodeSessionControlRequestBodyCase0ServerRowsItemAtList =
+  Array<CodeSessionControlRequestBodyCase0ServerRowsItemAtItem>;
+export type CodeSessionControlRequestBodyCase0ServerRowsItemRole =
+  | "line"
+  | "command"
+  | (string & {});
+export interface CodeSessionControlRequestBodyCase0ServerRowsItem {
+  /** Path into `input`. */
+  at: CodeSessionControlRequestBodyCase0ServerRowsItemAtList;
+  label: string;
+  role?: CodeSessionControlRequestBodyCase0ServerRowsItemRole | undefined;
+  /** The value as text, such as `No` for `false`. */
+  says?: string | undefined;
+}
+/** Labels for the parts of `input`. */
+export type CodeSessionControlRequestBodyCase0ServerRowsList =
+  Array<CodeSessionControlRequestBodyCase0ServerRowsItem>;
 export type CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap = {
   [key: string]: unknown | undefined;
 };
 export type CodeSessionControlRequestBodyCase0PermissionSuggestionsList =
   Array<CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap>;
-/** Sent by the worker; answer it by posting a `control_response` with the same `request_id`. */
+/** Sent by the worker; answer it by posting a `control_response` with the same `request_id`. For AskUserQuestion, allow it with `updatedInput: {questions, answers: {"<question>": "<label>"}}`, where `questions` is copied from `input`. For ExitPlanMode, allow it to approve the plan. */
 export interface CodeSessionControlRequestBodyCase0 {
   subtype: CodeSessionControlRequestBodyCase0Subtype;
   tool_name: string;
   display_name?: string | undefined;
+  analytics_tool_name?: string | undefined;
   tool_use_id: string;
   input: CodeSessionControlRequestBodyCase0InputMap;
   description?: string | undefined;
+  /** True for AskUserQuestion and ExitPlanMode. */
+  requires_user_interaction?: boolean | undefined;
+  server_ask_title?: string | undefined;
+  server_heading?: string | undefined;
+  /** Labels for the parts of `input`. */
+  server_rows?: CodeSessionControlRequestBodyCase0ServerRowsList | undefined;
+  server_policy_ask_only?: boolean | undefined;
+  /** Seen on ExitPlanMode. */
+  auto_mode_offered?: boolean | undefined;
   decision_reason?: string | undefined;
   decision_reason_type?: string | undefined;
+  decision_reason_rule_source?: string | undefined;
   permission_suggestions?: CodeSessionControlRequestBodyCase0PermissionSuggestionsList | undefined;
   [key: string]: unknown;
 }
 export type CodeSessionControlRequestBodyCase1Subtype = "interrupt";
-/** Not seen live. */
 export interface CodeSessionControlRequestBodyCase1 {
   subtype: CodeSessionControlRequestBodyCase1Subtype;
+  /** Not seen live. */
   cancel_queued?: boolean | undefined;
 }
 export type CodeSessionControlRequestBodyCase2Subtype = "set_model";
@@ -301,9 +328,19 @@ export type CodeSessionControlRequestBodyCase4SettingsEffortLevel =
   | "xhigh"
   | "max"
   | (string & {});
+/** Rules such as `Bash(touch *)` that make a matching tool ask first. */
+export type CodeSessionControlRequestBodyCase4SettingsPermissionsAskList = Array<string>;
+/** Refused in a project thread, with a `control_response` of `subtype: "error"`. */
+export interface CodeSessionControlRequestBodyCase4SettingsPermissions {
+  /** Rules such as `Bash(touch *)` that make a matching tool ask first. */
+  ask?: CodeSessionControlRequestBodyCase4SettingsPermissionsAskList | undefined;
+  [key: string]: unknown;
+}
 export interface CodeSessionControlRequestBodyCase4Settings {
   /** Not seen live. */
   effortLevel?: CodeSessionControlRequestBodyCase4SettingsEffortLevel | null | undefined;
+  /** Refused in a project thread, with a `control_response` of `subtype: "error"`. */
+  permissions?: CodeSessionControlRequestBodyCase4SettingsPermissions | undefined;
   [key: string]: unknown;
 }
 export interface CodeSessionControlRequestBodyCase4 {
@@ -359,7 +396,7 @@ export interface CodeTriggerSessionRequest {
   tags?: CodeTriggerSessionRequestTagsList | undefined;
 }
 export interface CreateTriggerRequest {
-  /** Without it the route answers 404. */
+  /** getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it. */
   anthropicBeta: CreateTriggerRequestAnthropicBetaList;
   name: string;
   /** True when left out. */
@@ -488,14 +525,20 @@ export type CodeSessionPendingActionPermissionSuggestionsItemMap = {
 export type CodeSessionPendingActionPermissionSuggestionsList =
   Array<CodeSessionPendingActionPermissionSuggestionsItemMap>;
 export interface CodeSessionPendingAction {
-  /** The `request_id` to put in the `control_response`. */
+  /** The `request_id` to put in the `control_response`. Empty for AskUserQuestion and ExitPlanMode; use `suppressed_request_id` there. */
   request_id: string;
+  /** Set for AskUserQuestion and ExitPlanMode, where `request_id` is empty: the `request_id` to put in the `control_response`. In `external_metadata.pending_actions` only, not in `requires_action_details_list`. */
+  suppressed_request_id?: string | undefined;
   tool_name: string;
   display_tool_name?: string | undefined;
+  analytics_tool_name?: string | undefined;
+  server_ask_title?: string | undefined;
+  server_heading?: string | undefined;
   tool_use_id: string;
   input: CodeSessionPendingActionInputMap;
   action_description?: string | undefined;
   raw_command?: string | undefined;
+  asked_in_directory?: string | undefined;
   decision_reason_type?: string | undefined;
   permission_suggestions?: CodeSessionPendingActionPermissionSuggestionsList | undefined;
   [key: string]: unknown;
@@ -513,7 +556,7 @@ export interface CodeSessionPostTurnSummary {
   status_category: CodeSessionPostTurnSummaryStatusCategory;
   status_detail: string;
   needs_action: string;
-  recent_action: string;
+  recent_action?: string | undefined;
   standing?: string | undefined;
   title?: string | undefined;
   description?: string | undefined;
@@ -708,7 +751,7 @@ export interface CodeTriggerResponse {
 export type DeleteTriggerRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface DeleteTriggerRequest {
   trigger_id: string;
-  /** Without it the route answers 404. */
+  /** getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it. */
   anthropicBeta: DeleteTriggerRequestAnthropicBetaList;
 }
 export interface CodeTriggerDeleteResponse {
@@ -720,7 +763,7 @@ export interface GetTriggerRequest {
   trigger_id: string;
   include_last_run_session?: boolean | undefined;
   include_default_model?: boolean | undefined;
-  /** Without it the route answers 404. */
+  /** getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it. */
   anthropicBeta: GetTriggerRequestAnthropicBetaList;
 }
 export interface CodeTriggerGetResponse {
@@ -765,7 +808,7 @@ export interface ListTriggersRequest {
   exclude_session_bound_one_shots?: boolean | undefined;
   /** Not seen live. */
   omit_system_prompts?: boolean | undefined;
-  /** Without it the route answers 404. */
+  /** getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it. */
   anthropicBeta: ListTriggersRequestAnthropicBetaList;
 }
 export type CodeTriggerListDataList = Array<CodeTrigger>;
@@ -774,7 +817,7 @@ export type CodeTriggerListReviewRequiredIdsList = Array<string>;
 export interface CodeTriggerList {
   data: CodeTriggerListDataList;
   next_cursor?: string | null | undefined;
-  /** When true without a `next_cursor`, page with `offset`. */
+  /** When true without a `next_cursor`, `.pages()` and `.items()` stop early; get the rest with `offset`. */
   has_more?: boolean | undefined;
   /** Not seen live. */
   review_required_ids?: CodeTriggerListReviewRequiredIdsList | undefined;
@@ -782,7 +825,7 @@ export interface CodeTriggerList {
 export type RunTriggerRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface RunTriggerRequest {
   trigger_id: string;
-  /** Without it the route answers 404. */
+  /** getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it. */
   anthropicBeta: RunTriggerRequestAnthropicBetaList;
   /** Extra text for this run. Not seen live. */
   text?: string | undefined;
@@ -805,7 +848,7 @@ export type UpdateTriggerRequestMcpConnectionsList = Array<CodeTriggerMcpConnect
 export type UpdateTriggerRequestSpendTagsList = Array<string>;
 export interface UpdateTriggerRequest {
   trigger_id: string;
-  /** Without it the route answers 404. */
+  /** getTrigger answered 404 without `ccr-triggers-2026-01-30`; the other routine calls were only tried with it. */
   anthropicBeta: UpdateTriggerRequestAnthropicBetaList;
   name?: string | undefined;
   /** Links the routine to a project; its runs still start ordinary sessions, not project threads. */
@@ -864,6 +907,7 @@ export const createTrigger: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateTrigger",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type DeleteTriggerError = AnthropicOpError;
@@ -903,7 +947,7 @@ export const getTrigger: API.OperationMethod<
 }));
 
 export type ListTriggersError = AnthropicOpError;
-/** List routines No parameter selects a project; filter on `hearth_channel_id`. A routine's runs come from listSessions with `trigger_id`. */
+/** List routines No parameter selects a project; filter on `hearth_channel_id`. A routine's runs come from listSessions with `trigger_id`. `.pages()` and `.items()` stop at the first page without a `next_cursor`, even when its `has_more` is true; to go on, call listTriggers with `offset`. */
 export const listTriggers: API.PaginatedOperationMethod<
   ListTriggersRequest,
   CodeTriggerList,
@@ -947,6 +991,7 @@ export const runTrigger: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "RunTrigger",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type UpdateTriggerError = AnthropicOpError;
@@ -1124,12 +1169,17 @@ function __c3(j: number): any {
         S.StructWithRest(
           S.Struct({
             request_id: S.String,
+            suppressed_request_id: S.optional(S.String),
             tool_name: S.String,
             display_tool_name: S.optional(S.String),
+            analytics_tool_name: S.optional(S.String),
+            server_ask_title: S.optional(S.String),
+            server_heading: S.optional(S.String),
             tool_use_id: S.String,
             input: __S(107, __c3, 11),
             action_description: S.optional(S.String),
             raw_command: S.optional(S.String),
+            asked_in_directory: S.optional(S.String),
             decision_reason_type: S.optional(S.String),
             permission_suggestions: S.optional(__S(108, __c3, 12)),
           }),
@@ -1144,7 +1194,7 @@ function __c3(j: number): any {
           status_category: S.String,
           status_detail: S.String,
           needs_action: S.String,
-          recent_action: S.String,
+          recent_action: S.optional(S.String),
           standing: S.optional(S.String),
           title: S.optional(S.String),
           description: S.optional(S.String),

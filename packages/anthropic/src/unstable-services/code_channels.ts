@@ -2269,6 +2269,7 @@ export const createChannel: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateChannel",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type CreateChannelRoutineError = AnthropicOpError;
@@ -2287,6 +2288,7 @@ export const createChannelRoutine: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateChannelRoutine",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type DeleteChannelMessageError = AnthropicOpError;
@@ -2840,6 +2842,7 @@ export const writeChannelProjectFiles: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "WriteChannelProjectFiles",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 // Schema builders: each runs one schema initializer, on that schema's first use.

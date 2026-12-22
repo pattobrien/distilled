@@ -1,0 +1,20 @@
+{
+  "created_at": "2026-01-01T00:46:40.5Z",
+  "device_attestation_status": "DEVICE_ATTESTATION_STATUS_UNSPECIFIED",
+  "event_id": "00000000-0000-4000-8000-000000000036",
+  "event_type": "control_response",
+  "payload": {
+    "response": {
+      "request_id": "test-00000000-0000-4000-8000-000000000034",
+      "response": {
+        "still_queued": []
+      },
+      "subtype": "success"
+    },
+    "type": "control_response",
+    "uuid": "00000000-0000-4000-8000-000000000036"
+  },
+  "sent_by_account_id": null,
+  "sequence_num": "161",
+  "source": "worker"
+}
