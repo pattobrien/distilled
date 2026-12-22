@@ -11968,7 +11968,7 @@
             "items": {
               "$ref": "#/components/schemas/CodeSessionPendingAction"
             },
-            "description": "Present while the session waits for an answer to a permission prompt."
+            "description": "Present while the session waits for an answer to a permission prompt. An empty list does not prove that the answer took effect: it emptied for about 2 s and the prompt returned. Wait for the matching `tool_result`."
           },
           "post_turn_summary": {
             "$ref": "#/components/schemas/CodeSessionPostTurnSummary"
@@ -12352,7 +12352,7 @@
               },
               "toolUseID": {
                 "type": "string",
-                "x-unverified": true
+                "description": "Always send the prompt's `tool_use_id`. Without it, an answer to a disconnected worker returns 200 but can be ignored."
               }
             },
             "required": [
@@ -12373,7 +12373,7 @@
               },
               "toolUseID": {
                 "type": "string",
-                "x-unverified": true
+                "description": "Always send the prompt's `tool_use_id`. Without it, an answer to a disconnected worker returns 200 but can be ignored."
               }
             },
             "required": [

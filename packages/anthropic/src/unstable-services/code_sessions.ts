@@ -129,7 +129,7 @@ export interface CodeSessionPendingAction {
   permission_suggestions?: CodeSessionPendingActionPermissionSuggestionsList | undefined;
   [key: string]: unknown;
 }
-/** Present while the session waits for an answer to a permission prompt. */
+/** Present while the session waits for an answer to a permission prompt. An empty list does not prove that the answer took effect: it emptied for about 2 s and the prompt returned. Wait for the matching `tool_result`. */
 export type CodeSessionExternalMetadataPendingActionsList = Array<CodeSessionPendingAction>;
 export type CodeSessionPostTurnSummaryStatusCategory =
   | "completed"
@@ -164,7 +164,7 @@ export interface CodeSessionExternalMetadataUsage {
 /** Keyed by `owner/repo`. */
 export type CodeSessionExternalMetadataCurrentBranchesMap = { [key: string]: string | undefined };
 export interface CodeSessionExternalMetadata {
-  /** Present while the session waits for an answer to a permission prompt. */
+  /** Present while the session waits for an answer to a permission prompt. An empty list does not prove that the answer took effect: it emptied for about 2 s and the prompt returned. Wait for the matching `tool_result`. */
   pending_actions?: CodeSessionExternalMetadataPendingActionsList | undefined;
   post_turn_summary?: CodeSessionPostTurnSummary | undefined;
   task_summary?: string | undefined;
@@ -878,14 +878,14 @@ export interface CodeSessionPermissionDecisionCase0 {
   updatedInput?: CodeSessionPermissionDecisionCase0UpdatedInputMap | undefined;
   /** Accepted, but not shown to change later prompts. Not seen live. */
   updatedPermissions?: CodeSessionPermissionDecisionCase0UpdatedPermissionsList | undefined;
-  /** Not seen live. */
+  /** Always send the prompt's `tool_use_id`. Without it, an answer to a disconnected worker returns 200 but can be ignored. */
   toolUseID?: string | undefined;
 }
 export type CodeSessionPermissionDecisionCase1Behavior = "deny";
 export interface CodeSessionPermissionDecisionCase1 {
   behavior: CodeSessionPermissionDecisionCase1Behavior;
   message: string;
-  /** Not seen live. */
+  /** Always send the prompt's `tool_use_id`. Without it, an answer to a disconnected worker returns 200 but can be ignored. */
   toolUseID?: string | undefined;
 }
 export type CodeSessionPermissionDecision =
