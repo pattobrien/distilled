@@ -220,6 +220,22 @@ describe("fromWorkloadIdentity", () => {
     expect(credentialsError.message).not.toContain("secret-oidc");
   });
 
+  test("a rejected exchange that is not JSON gives its status, without the body", async () => {
+    const proxy = Layer.succeed(HttpClient.HttpClient)(
+      HttpClient.make((request) =>
+        Effect.succeed(
+          HttpClientResponse.fromWeb(request, new Response("fake-body", { status: 502 })),
+        ),
+      ),
+    );
+    const error = await Effect.runPromise(
+      callApi({ audience, subjectToken: Redacted.make("secret-oidc") }, proxy).pipe(Effect.flip),
+    );
+    expect(error).toMatchObject({ _tag: "GCPCredentialsError", status: 502 });
+    expect(inspect(error, { depth: Infinity })).toContain("failed with status 502");
+    expect(inspect(error, { depth: Infinity, showHidden: true })).not.toContain("fake-body");
+  });
+
   test("an exchange with no answer fails without the subject token", async () => {
     const error = await Effect.runPromise(
       callApi({ audience, subjectToken: Redacted.make("secret-oidc") }, unreachable).pipe(

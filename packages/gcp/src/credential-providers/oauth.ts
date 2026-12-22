@@ -65,8 +65,9 @@ export const requestText = (
       } catch {
         body = undefined;
       }
+      const reason = errorText(body);
       return yield* new GCPCredentialsError({
-        message: `${step} failed with status ${response.status}: ${errorText(body) ?? text.slice(0, 200)}`,
+        message: `${step} failed with status ${response.status}${reason === undefined ? "" : `: ${reason}`}`,
         status: response.status,
       });
     }
