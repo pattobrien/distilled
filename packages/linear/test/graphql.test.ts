@@ -1,5 +1,6 @@
 /** Mock-transport regressions for the Linear Query SDK, using captured Linear error envelopes. */
 
+import { inspect } from "node:util";
 import {
   GqlTransport,
   GraphQLFailure,
@@ -19,6 +20,7 @@ import {
 } from "@distilled.cloud/linear";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
@@ -62,6 +64,25 @@ const notFound = (root: string, entity: string): RawGraphQLError => ({
     userPresentableMessage: `Could not find referenced ${entity}.`,
   },
 });
+
+const unreachable = Layer.succeed(
+  HttpClient.HttpClient,
+  HttpClient.make((request) =>
+    Effect.fail(
+      new HttpClientError.HttpClientError({
+        reason: new HttpClientError.TransportError({ request }),
+      }),
+    ),
+  ),
+);
+
+const answering = (status: number) =>
+  Layer.succeed(
+    HttpClient.HttpClient,
+    HttpClient.make((request) =>
+      Effect.succeed(HttpClientResponse.fromWeb(request, new Response("{}", { status }))),
+    ),
+  );
 
 const getTeam = Query.fn((id: string) => {
   const team = Linear.team({ id });
@@ -361,5 +382,29 @@ describe("Linear Query SDK", () => {
       ["https://api.linear.app/graphql", "Bearer t2"],
     ]);
     expect(seen[0]?.body).toBe("grant_type=client_credentials&scope=read%2Cwrite");
+  });
+
+  test.each([
+    ["no answer", unreachable, { _tag: "TransportError" }],
+    ["a 401", answering(401), { _tag: "StatusCodeError", response: { status: 401 } }],
+    ["a 500", answering(500), { _tag: "StatusCodeError", response: { status: 500 } }],
+  ])("a login that gets %s fails without the client secret", async (_, http, reason) => {
+    const live = GraphQLLive.pipe(
+      Layer.provideMerge(
+        CredentialsFromClientCredentials({
+          clientId: "id",
+          clientSecret: Redacted.make("fake-client-secret"),
+          scopes: ["read"],
+        }),
+      ),
+      Layer.provideMerge(http),
+    );
+    const error = await Effect.runPromise(
+      deleteLabel("l1").pipe(Effect.flip, Effect.provide(live)),
+    );
+    expect(error).toMatchObject({ _tag: "GraphQLTransportError", cause: { reason } });
+    const printed = inspect(error, { depth: Infinity, customInspect: false });
+    expect(printed).not.toContain("fake-client-secret");
+    expect(printed).not.toContain(btoa("id:fake-client-secret"));
   });
 });
