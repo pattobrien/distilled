@@ -14,9 +14,10 @@ import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as UrlParams from "effect/http/UrlParams";
-import type * as Layer from "effect/Layer";
+import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import * as GrpcTransport from "../src/grpc-transport.ts";
 import * as Send from "../src/send.ts";
 
 const token = "fake-token-123";
@@ -256,6 +257,31 @@ describe.each(clients)("%s client", (_, layer) => {
     const exit = await run(layer, request(`${origin}/ok`, `${token}\nx`), (r) => r.text);
     expect(failureOf(exit)).toMatchObject({ reason: { _tag: "EncodeError" } });
   });
+});
+
+test("trailers that can't be read fail without the credentials", async () => {
+  const sent = request(`${origin}/ok?api_key=${token}`);
+  const response = await Effect.runPromise(
+    GrpcTransport.respond(sent, {
+      status: 200,
+      headers: { "content-type": "application/grpc" },
+      body: Stream.empty,
+      trailers: Effect.fail(new Error("the stream was reset")),
+    }),
+  );
+  const client = HttpClient.make(() => Effect.succeed(response));
+  const throughSend = await run(
+    Layer.succeed(HttpClient.HttpClient, client),
+    sent,
+    GrpcTransport.trailersOf,
+  );
+  const standalone = await Effect.runPromiseExit(GrpcTransport.trailersOf(response));
+  for (const exit of [throughSend, standalone]) {
+    expect(failureOf(exit)).toMatchObject({
+      reason: { _tag: "DecodeError", cause: { message: "the stream was reset" } },
+      response: { status: 200, headers: { "content-type": "application/grpc" } },
+    });
+  }
 });
 
 test("fetch still sends a token that ends with a line break", async () => {

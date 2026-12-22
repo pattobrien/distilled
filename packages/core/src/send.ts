@@ -179,7 +179,7 @@ const detachedResponse = (
     remoteAddress: { value: remoteAddress, enumerable: true },
   });
 
-const withoutCredentials = ({
+export const redactError = ({
   reason,
 }: HttpClientError.HttpClientError): HttpClientError.HttpClientError => {
   const { cause, description } = reason;
@@ -206,12 +206,12 @@ const redactBodyErrors = (
   response: HttpClientResponse.HttpClientResponse,
 ): HttpClientResponse.HttpClientResponse =>
   Object.create(response, {
-    stream: { get: () => Stream.mapError(response.stream, withoutCredentials) },
-    arrayBuffer: { get: () => Effect.mapError(response.arrayBuffer, withoutCredentials) },
-    text: { get: () => Effect.mapError(response.text, withoutCredentials) },
-    json: { get: () => Effect.mapError(response.json, withoutCredentials) },
-    formData: { get: () => Effect.mapError(response.formData, withoutCredentials) },
-    urlParamsBody: { get: () => Effect.mapError(response.urlParamsBody, withoutCredentials) },
+    stream: { get: () => Stream.mapError(response.stream, redactError) },
+    arrayBuffer: { get: () => Effect.mapError(response.arrayBuffer, redactError) },
+    text: { get: () => Effect.mapError(response.text, redactError) },
+    json: { get: () => Effect.mapError(response.json, redactError) },
+    formData: { get: () => Effect.mapError(response.formData, redactError) },
+    urlParamsBody: { get: () => Effect.mapError(response.urlParamsBody, redactError) },
   });
 
 const unsendableHeader = (headers: Headers.Headers): string | undefined =>
@@ -257,7 +257,7 @@ export const send = (
     });
   const init = manualRedirects(context);
   const sent = Effect.mapBoth(hop(request, 0), {
-    onFailure: withoutCredentials,
+    onFailure: redactError,
     onSuccess: redactBodyErrors,
   });
   return init === undefined ? sent : Effect.provideService(sent, FetchHttpClient.RequestInit, init);
