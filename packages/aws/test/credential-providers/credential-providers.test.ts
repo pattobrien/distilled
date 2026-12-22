@@ -2,10 +2,12 @@ import { createHash, generateKeyPairSync, verify } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { inspect } from "node:util";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
@@ -638,6 +640,36 @@ describe("fromInstanceMetadata", () => {
     });
     await run(instanceMetadataSource().pipe(Effect.provide(http)));
     expect(calls[0]).toBe("PUT localhost:1338/latest/api/token");
+  });
+});
+
+describe("a dropped connection", () => {
+  const droppedAfterToken = Layer.succeed(HttpClient.HttpClient)(
+    HttpClient.make((request) =>
+      request.method === "PUT"
+        ? Effect.succeed(HttpClientResponse.fromWeb(request, new Response("fake-token")))
+        : Effect.fail(
+            new HttpClientError.HttpClientError({
+              reason: new HttpClientError.TransportError({ request }),
+            }),
+          ),
+    ),
+  );
+
+  test.each([
+    ["container", () => containerMetadataSource()],
+    ["instance metadata", () => instanceMetadataSource()],
+  ])("fails the %s source without its token", async (_, source) => {
+    process.env.AWS_CONTAINER_CREDENTIALS_FULL_URI = "http://127.0.0.1/creds";
+    process.env.AWS_CONTAINER_AUTHORIZATION_TOKEN = "fake-token";
+    const error = await runFail(source().pipe(Effect.provide(droppedAfterToken)));
+    expect(error).toMatchObject({
+      _tag: "AWS::CredentialSourceError",
+      cause: { reason: { _tag: "TransportError" } },
+    });
+    const printed = inspect(error, { depth: Infinity, customInspect: false });
+    expect(printed).toContain("<redacted>");
+    expect(printed).not.toContain("fake-token");
   });
 });
 
