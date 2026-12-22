@@ -342,7 +342,7 @@ export interface CreateChannelRoutineRequest {
   cron_expression: string;
   prompt: string;
   description?: string | undefined;
-  /** A repeat with the same key returns the first routine with `created: false`. Other content sent with a used key is dropped without an error. */
+  /** When absent, the client sends a random UUID, the same on every retry. A repeat returns the first routine with `created: false`. Never reuse a key for another request: the new content is dropped without an error. */
   idempotency_key?: string | undefined;
   /** The setup card item being accepted. Not seen live. */
   source?: CreateChannelRoutineRequestSource | undefined;
@@ -2311,7 +2311,6 @@ export const createChannelRoutine: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateChannelRoutine",
-  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type DeleteChannelMessageError = AnthropicOpError;
@@ -4130,7 +4129,7 @@ function __c37(j: number): any {
           cron_expression: S.String,
           prompt: S.String,
           description: S.optional(S.String),
-          idempotency_key: S.optional(S.String),
+          idempotency_key: S.optional(S.String.pipe(T.IdempotencyToken())),
           source: S.optional(__S(592, __c37, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/routines", code: 200 }),

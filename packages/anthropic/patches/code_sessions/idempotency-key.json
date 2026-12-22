@@ -1,0 +1,10 @@
+{
+  "description": "Fill `idempotency_key` of `createSession` once per call with a random UUID, the same on every retry. On 2026-12-22 a repeat with the same UUID key returned the first session with `deduplicated: true`, straight after, in parallel and ten minutes later. A key the caller passes wins.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.code_sessions#CreateSessionRequest/members/idempotency_key/traits/smithy.api#idempotencyToken",
+      "value": {}
+    }
+  ]
+}

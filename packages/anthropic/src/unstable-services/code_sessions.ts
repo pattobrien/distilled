@@ -555,7 +555,7 @@ export interface CreateSessionRequest {
   tags?: CreateSessionRequestTagsList | undefined;
   /** Not seen live. */
   spend_tags?: CreateSessionRequestSpendTagsList | undefined;
-  /** A repeat with the same key returns the first session with `deduplicated: true`. A used key with another request is refused with a 409. */
+  /** When absent, the client sends a random UUID, the same on every retry. A repeat returns the first session with `deduplicated: true`. Never reuse a key for another request: it is refused with a 409. */
   idempotency_key?: string | undefined;
 }
 export interface CodeSessionCreateResponse {
@@ -1177,7 +1177,6 @@ export const createSession: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateSession",
-  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type DeleteSessionError = AnthropicOpError;
@@ -1633,7 +1632,7 @@ function __c4(j: number): any {
           product_surface: S.optional(S.String),
           tags: S.optional(__S(32, __c1, 0)),
           spend_tags: S.optional(__S(32, __c1, 0)),
-          idempotency_key: S.optional(S.String),
+          idempotency_key: S.optional(S.String.pipe(T.IdempotencyToken())),
         }).pipe(T.Http({ method: "POST", uri: "/v1/code/sessions", code: 200 })),
       ).annotate({ identifier: "CreateSessionRequest" });
     case 4:

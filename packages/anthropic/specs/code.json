@@ -14240,7 +14240,7 @@
           },
           "idempotency_key": {
             "type": "string",
-            "description": "A repeat with the same key returns the first session with `deduplicated: true`. A used key with another request is refused with a 409."
+            "description": "When absent, the client sends a random UUID, the same on every retry. A repeat returns the first session with `deduplicated: true`. Never reuse a key for another request: it is refused with a 409."
           }
         },
         "required": [
@@ -14435,7 +14435,7 @@
           },
           "idempotency_key": {
             "type": "string",
-            "description": "A repeat with the same key returns the first routine. Other content sent with a used key is dropped without an error."
+            "description": "When absent, the client sends a random UUID, the same on every retry. A repeat returns the first routine. Never reuse a key for another request: the new content is dropped without an error."
           }
         },
         "required": [
@@ -14997,7 +14997,7 @@
           },
           "idempotency_key": {
             "type": "string",
-            "description": "A repeat with the same key returns the first routine with `created: false`. Other content sent with a used key is dropped without an error."
+            "description": "When absent, the client sends a random UUID, the same on every retry. A repeat returns the first routine with `created: false`. Never reuse a key for another request: the new content is dropped without an error."
           },
           "source": {
             "type": "object",

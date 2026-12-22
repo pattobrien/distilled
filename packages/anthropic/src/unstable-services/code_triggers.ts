@@ -414,7 +414,7 @@ export interface CreateTriggerRequest {
   /** Not seen live. */
   spend_tags?: CreateTriggerRequestSpendTagsList | undefined;
   session_request: CodeTriggerSessionRequest;
-  /** A repeat with the same key returns the first routine. Other content sent with a used key is dropped without an error. */
+  /** When absent, the client sends a random UUID, the same on every retry. A repeat returns the first routine. Never reuse a key for another request: the new content is dropped without an error. */
   idempotency_key?: string | undefined;
 }
 /** An empty string when unset. */
@@ -923,7 +923,6 @@ export const createTrigger: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateTrigger",
-  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type DeleteTriggerError = AnthropicOpError;
@@ -1074,7 +1073,7 @@ function __c2(j: number): any {
           notifications: S.optional(__S(97, __c3, 1)),
           spend_tags: S.optional(__S(98, __c3, 2)),
           session_request: __S(133, __c4, 5),
-          idempotency_key: S.optional(S.String),
+          idempotency_key: S.optional(S.String.pipe(T.IdempotencyToken())),
         }).pipe(T.Http({ method: "POST", uri: "/v1/code/triggers", code: 200 })),
       ).annotate({ identifier: "CreateTriggerRequest" });
   }

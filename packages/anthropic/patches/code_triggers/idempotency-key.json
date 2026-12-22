@@ -1,0 +1,10 @@
+{
+  "description": "Fill `idempotency_key` of `createTrigger` once per call with a random UUID, the same on every retry. On 2026-12-22 a repeat with the same UUID key returned the first routine with `outcome: CREATE_TRIGGER_OUTCOME_DEDUPLICATED`, straight after and in parallel. A key the caller passes wins.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.code_triggers#CreateTriggerRequest/members/idempotency_key/traits/smithy.api#idempotencyToken",
+      "value": {}
+    }
+  ]
+}
