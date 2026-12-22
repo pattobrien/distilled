@@ -36,7 +36,7 @@ import * as Effect from "effect/Effect";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
-import type * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Redacted from "effect/Redacted";
 import { Credentials } from "./credentials.ts";
 import { TelegramParseError, UnknownTelegramError, type TelegramServiceError } from "./errors.ts";
@@ -110,21 +110,42 @@ interface ReasonProps {
 }
 
 /** `/bot<token>` in a request URL. */
-const TOKEN_SEGMENT = /\/bot[^/?#]+/;
+const TOKEN_SEGMENT = /\/bot[^/?#]+/g;
+
+const redactUrl = (url: string) => url.replace(TOKEN_SEGMENT, "/bot<token>");
+
+const detachedResponse = (
+  request: HttpClientRequest.HttpClientRequest,
+  { status, headers, cookies, remoteAddress }: HttpClientResponse.HttpClientResponse,
+): HttpClientResponse.HttpClientResponse =>
+  Object.create(HttpClientResponse.fromWeb(request, new Response(null)), {
+    status: { value: status, enumerable: true },
+    headers: { value: headers, enumerable: true },
+    cookies: { value: cookies, enumerable: true },
+    remoteAddress: { value: remoteAddress, enumerable: true },
+  });
+
+const redactCause = (cause: unknown): unknown =>
+  cause instanceof Error &&
+  "path" in cause &&
+  typeof cause.path === "string" &&
+  redactUrl(cause.path) !== cause.path
+    ? Object.create(Object.getPrototypeOf(cause), {
+        ...Object.getOwnPropertyDescriptors(cause),
+        path: { value: redactUrl(cause.path), enumerable: true },
+      })
+    : cause;
 
 /** `error` with `<token>` in place of the bot token in its request URL. */
 const withoutToken = (error: HttpClientError.HttpClientError): HttpClientError.HttpClientError => {
   const reason = error.reason;
-  const url = reason.request.url;
-  if (!TOKEN_SEGMENT.test(url)) return error;
-  const request = HttpClientRequest.setUrl(
-    reason.request,
-    url.replace(TOKEN_SEGMENT, "/bot<token>"),
-  );
+  const url = redactUrl(reason.request.url);
+  if (url === reason.request.url) return error;
+  const request = HttpClientRequest.setUrl(reason.request, url);
   const props: ReasonProps = {
     request,
-    ...("response" in reason ? { response: reason.response } : {}),
-    ...(reason.cause !== undefined ? { cause: reason.cause } : {}),
+    ...("response" in reason ? { response: detachedResponse(request, reason.response) } : {}),
+    ...(reason.cause !== undefined ? { cause: redactCause(reason.cause) } : {}),
     ...(reason.description !== undefined ? { description: reason.description } : {}),
   };
   // Every reason class takes these props; the response errors also need
