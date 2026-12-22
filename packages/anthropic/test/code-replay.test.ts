@@ -22,7 +22,6 @@ import {
 } from "../src/unstable-services/code_aibo.ts";
 import {
   createChannel,
-  createChannelRoutine,
   getChannelThread,
   getChannelTimeline,
   listChannelArtifacts,
@@ -40,7 +39,6 @@ import {
   updateChannelMemory,
 } from "../src/unstable-services/code_memory.ts";
 import {
-  createSession,
   getSession,
   listSessionEvents,
   listSessions,
@@ -48,7 +46,7 @@ import {
   streamSessionEvents,
   unarchiveSession,
 } from "../src/unstable-services/code_sessions.ts";
-import { createTrigger, listTriggers, runTrigger } from "../src/unstable-services/code_triggers.ts";
+import { listTriggers, runTrigger } from "../src/unstable-services/code_triggers.ts";
 import * as Unstable from "../src/unstable-services/index.ts";
 import {
   endpointNamed,
@@ -151,6 +149,11 @@ const pathOf = ({ route }: Endpoint, input: Record<string, unknown>) =>
 const jsonSchemaOf = (content: Operation["requestBody"]) =>
   content?.content?.["application/json"]?.schema;
 
+const generatedKeyOf = (operation: Operation) => {
+  const { properties } = resolve(jsonSchemaOf(operation.requestBody) ?? {});
+  return "idempotency_key" in Object(properties) ? { idempotency_key: expect.any(String) } : {};
+};
+
 const framesOf = (events: string) =>
   events
     .split(/\r?\n\r?\n/)
@@ -208,7 +211,7 @@ describe("recorded calls", () => {
       query: Object.entries(query)
         .flatMap(([name, value]) => [value].flat().map((item) => [name, item]))
         .sort(),
-      body: body ?? {},
+      body: { ...generatedKeyOf(operation), ...Object(body) },
     });
     const received = jsonSchemaOf(operation.responses[status] ?? operation.responses.default);
     if (received) expect(mismatch(received, response)).toBeUndefined();
@@ -227,6 +230,10 @@ describe("recorded calls", () => {
 test.each(objects)("$file matches the spec", ({ file, schema }) => {
   const value: unknown = JSON.parse(read(file));
   expect(mismatch({ $ref: `#/components/schemas/${schema}` }, value)).toBeUndefined();
+  const { server_notice, body } = Object(value);
+  if (schema !== "CodeMessage" || !server_notice) return;
+  const notice = { $ref: "#/components/schemas/CodeMessageNotice" };
+  expect(mismatch(notice, JSON.parse(body))).toBeUndefined();
 });
 
 describe("recorded streams", () => {
@@ -399,20 +406,8 @@ describe("a failed call is repeated only when the server recognizes the repeat",
 
   test.each([
     ["createChannel", createChannel({ name: "a" })],
-    [
-      "createChannelRoutine",
-      createChannelRoutine({
-        channel_id: "a",
-        name: "a",
-        cron_expression: "0 0 * * *",
-        prompt: "a",
-      }),
-    ],
     ["createAiboRoom", createAiboRoom({ client_request_id: "a", name: "a" })],
     ["createAiboTask", createAiboTask({ channel_id: "a", title: "a" })],
-    ["createSession", createSession({ config: {}, events: [] })],
-    ["sendSessionEvents", sendSessionEvents({ session_id: "a", events: [] })],
-    ["createTrigger", createTrigger({ anthropicBeta, name: "a", session_request: {} })],
     ["runTrigger", runTrigger({ anthropicBeta, trigger_id: "a" })],
     [
       "writeChannelProjectFiles",
@@ -430,6 +425,26 @@ describe("a failed call is repeated only when the server recognizes the repeat",
         precondition: { type: "not_exists" },
       }),
     ],
+    ["unarchiveSession", unarchiveSession({ session_id: "a" })],
+    ["ensureAiboProject", ensureAiboProject({})],
+  ] as const)("%s is sent once", async (_, effect) => {
+    expect(await attemptsOf(effect)).toHaveLength(1);
+  });
+
+  test.each([
+    [
+      "sendChannelMessage",
+      sendChannelMessage({ channel_id: "a", client_message_id: "id", body: "a" }),
+    ],
+    [
+      "sendSessionEvents",
+      sendSessionEvents({
+        session_id: "a",
+        events: [
+          { payload: { type: "user", uuid: "id", message: { role: "user", content: "a" } } },
+        ],
+      }),
+    ],
     [
       "updateChannelMemory",
       updateChannelMemory({
@@ -439,14 +454,7 @@ describe("a failed call is repeated only when the server recognizes the repeat",
         precondition: { type: "content_sha256", content_sha256: "a" },
       }),
     ],
-    ["unarchiveSession", unarchiveSession({ session_id: "a" })],
-    ["ensureAiboProject", ensureAiboProject({})],
-  ] as const)("%s is sent once", async (_, effect) => {
-    expect(await attemptsOf(effect)).toHaveLength(1);
-  });
-
-  test("sendChannelMessage is repeated with the same client_message_id", async () => {
-    const effect = sendChannelMessage({ channel_id: "a", client_message_id: "id", body: "a" });
+  ] as const)("%s is repeated unchanged", async (_, effect) => {
     const bodies = await attemptsOf(effect);
     expect(bodies).toHaveLength(3);
     expect(new Set(bodies).size).toBe(1);

@@ -1,0 +1,39 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions",
+  "body": {
+    "title": "api-live-other-title",
+    "environment_id": "env_01Example000000000000007",
+    "idempotency_key": "00000000-0000-4000-8000-000000000015",
+    "config": {
+      "sources": [],
+      "outcomes": [],
+      "model": "claude-haiku-5-5",
+      "permission_mode": "default"
+    },
+    "events": [
+      {
+        "payload": {
+          "type": "user",
+          "uuid": "00000000-0000-4000-8000-000000000016",
+          "session_id": "",
+          "parent_tool_use_id": null,
+          "message": {
+            "role": "user",
+            "content": "Reply with one word: start"
+          }
+        }
+      }
+    ]
+  },
+  "status": 409,
+  "response": {
+    "error": {
+      "details": "",
+      "message": "idempotency_key was already used with a different request",
+      "type": "invalid_request_error"
+    },
+    "request_id": "req_01Example000000000000018",
+    "type": "error"
+  }
+}

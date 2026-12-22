@@ -26,6 +26,7 @@ import {
   RAW_RESPONSE_TRAIT,
 } from "@distilled.cloud/dev/codegen/openapi";
 import { JSON_PRELUDE, TS_JSON_PRELUDE } from "@distilled.cloud/dev/codegen/prelude";
+import { EXPORT_TRAIT } from "./export-trait.ts";
 
 const SENSITIVE_TRAIT = "smithy.api#sensitive";
 
@@ -84,6 +85,9 @@ const spec: SdkSpec = {
     `export type ${name} = ${caseTargets.map(tsRef).join(" | ") || "unknown"};`,
     `export const ${name} = /*@__PURE__*/ S.Unknown as any as S.Schema<${name}>;\n`,
   ],
+
+  extraRoots: (_operations, shapes) =>
+    Object.keys(shapes).filter((id) => shapes[id].traits?.[EXPORT_TRAIT] !== undefined),
 
   // Two pagination profiles, stamped in scripts/convert.ts (see
   // `paginationFor` there): `after_id` → `last_id` while `has_more` (relay),

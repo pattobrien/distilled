@@ -1,0 +1,78 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels",
+  "body": {
+    "name": "api-schema-test-v3",
+    "visibility": "private"
+  },
+  "status": 200,
+  "response": {
+    "channel": {
+      "agent_id": "cagt_01Example000000000000002",
+      "archived_at": null,
+      "caller_own_project": true,
+      "caller_relations": ["owner", "member"],
+      "card_draft_edits_taken": true,
+      "channel_session_id": "cse_01ExampleSession00000001",
+      "context_sources": [],
+      "created_at": "2026-01-01T01:54:49.5Z",
+      "created_by_account_id": "user_01Example000000000000003",
+      "custom_views": [],
+      "default_plugin_ids": [],
+      "default_skill_ids": [],
+      "device_protected_at": null,
+      "disabled_at": null,
+      "disabled_by_plan": false,
+      "file_mounts": [
+        {
+          "mounted_prefix": "/mnt/project-files/",
+          "path_prefix": ""
+        }
+      ],
+      "from_chat": null,
+      "groups": [],
+      "guests": [],
+      "id": "chan_01111111114bZ6BZRUqUqZep",
+      "in_call_account_ids": [],
+      "last_activity_at": "2026-01-01T01:54:49.5Z",
+      "last_message_seq": "0",
+      "last_timeline_seq": "0",
+      "members": [],
+      "members_truncated": false,
+      "membership": {
+        "account_id": "user_01Example000000000000003",
+        "effective_notify_settings": null,
+        "joined_at": "2026-01-01T01:54:49.5Z",
+        "last_active_at": null,
+        "notify_level": "CHANNEL_NOTIFY_LEVEL_UNSPECIFIED",
+        "notify_settings": null,
+        "notify_switches": [],
+        "phone_notify_kinds": [],
+        "role": "owner",
+        "unavailable_notify_kinds": []
+      },
+      "memory_enabled": true,
+      "name": "api-schema-test-v3",
+      "overview_session_id": "cse_01ExampleSession00000001",
+      "pause_offered": true,
+      "private_chat_features": ["connectors"],
+      "routine_feedback_available": false,
+      "settings_groups": [
+        {
+          "sections": ["instructions", "models"]
+        },
+        {
+          "sections": ["notifications", "memory", "environment", "usage", "advanced"]
+        }
+      ],
+      "slack_agent": null,
+      "tasks_multiplayer": false,
+      "template": "",
+      "thread_count": "0",
+      "topic": "",
+      "unavailable_actions": ["CONVERSATION_USER_ACTION_LEAVE_CONVERSATION"],
+      "updated_at": "2026-01-01T01:54:49.5Z",
+      "visibility": "private"
+    }
+  }
+}

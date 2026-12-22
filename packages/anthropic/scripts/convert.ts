@@ -22,7 +22,9 @@
  * The `/v1/code/<area>` routes are undocumented, so their description is
  * hand-written (`specs/code.json`). Each area is an unstable `code_<area>`
  * module, and operation ids are used as written. What it marks
- * `x-unverified` is documented as not seen live.
+ * `x-unverified` is documented as not seen live. A schema marked
+ * `x-export: <area>` is exported as a type from that area's module though no
+ * operation refers to it: the JSON inside a string field, or the shared error body.
  *
  * Header parameters are modeled (`headerParams`): `anthropic-beta` (an array,
  * sent comma-separated), `anthropic-workspace-id`, `anthropic-user-profile-id`
@@ -47,6 +49,7 @@ import { finalizeConvert } from "@distilled.cloud/dev/codegen/patches";
 import { toVerbNoun } from "@distilled.cloud/dev/codegen/rewrite-operation-ids";
 import { resolveSpecPath } from "@distilled.cloud/dev/codegen/spec-path";
 import { markUnstable } from "@distilled.cloud/dev/codegen/stability";
+import { EXPORT_TRAIT } from "./export-trait.ts";
 
 const rootDir = path.resolve(import.meta.dirname, "..");
 const outDir = path.join(rootDir, ".generated-specs");
@@ -263,7 +266,62 @@ const paginationFor = (spec: any, op: any): Record<string, string> | undefined =
   return undefined;
 };
 
-// ---- 4. Convert each bucket ------------------------------------------------
+// ---- 4. Exported schemas ----------------------------------------------------
+const EXPORT_ROUTE = "/__exports/";
+
+const exportsBySlug = new Map<string, string[]>();
+for (const [name, schema] of Object.entries<any>(codeSpec.components.schemas)) {
+  const area = schema["x-export"];
+  if (area === undefined) continue;
+  const slug = `code_${area}`;
+  if (!buckets.has(slug)) throw new Error(`${name}: x-export names no area (${area})`);
+  exportsBySlug.set(slug, [...(exportsBySlug.get(slug) ?? []), name]);
+}
+
+/** One operation per schema that answers with it, so the converter reaches it. */
+const exportPaths = (names: ReadonlyArray<string>): Record<string, unknown> =>
+  Object.fromEntries(
+    names.map((name) => [
+      `${EXPORT_ROUTE}${name}`,
+      {
+        get: {
+          operationId: `export${name}`,
+          responses: {
+            "200": {
+              description: name,
+              content: {
+                "application/json": {
+                  schema: {
+                    type: "object",
+                    properties: { value: { $ref: `#/components/schemas/${name}` } },
+                  },
+                },
+              },
+            },
+          },
+        },
+      },
+    ]),
+  );
+
+/** Drop the operations of {@link exportPaths} and tag the schemas they answered with. */
+const tagExports = (model: any): void => {
+  const exported = Object.entries<any>(model.shapes).filter(([, shape]) =>
+    shape.traits?.["smithy.api#http"]?.uri.startsWith(EXPORT_ROUTE),
+  );
+  const dropped = new Set(exported.map(([id]) => id));
+  for (const [id, { input, output }] of exported) {
+    const { target } = model.shapes[output.target].members.value;
+    model.shapes[target].traits = { ...model.shapes[target].traits, [EXPORT_TRAIT]: {} };
+    for (const unused of [id, input?.target, output.target]) delete model.shapes[unused];
+  }
+  for (const shape of Object.values<any>(model.shapes)) {
+    if (shape.type !== "service") continue;
+    shape.operations = shape.operations.filter((op: any) => !dropped.has(op.target));
+  }
+};
+
+// ---- 5. Convert each bucket ------------------------------------------------
 clearModels(outDir);
 
 let written = 0;
@@ -273,7 +331,7 @@ for (const slug of [...buckets.keys()].sort()) {
   const { spec, paths, unstable } = buckets.get(slug)!;
   const isCode = spec === codeSpec;
   const model = convertOpenApiToSmithy(
-    { ...spec, paths },
+    { ...spec, paths: { ...paths, ...exportPaths(exportsBySlug.get(slug) ?? []) } },
     {
       deferNaming: true,
       namespace: `com.anthropic.${slug}`,
@@ -287,6 +345,8 @@ for (const slug of [...buckets.keys()].sort()) {
       operationNames: (id, ctx) => (isCode ? id : operationName(id, ctx.path, ctx.method)),
     },
   );
+
+  tagExports(model);
 
   const operations = Object.entries<any>(model.shapes).filter(([, s]) => s.type === "operation");
   if (operations.length === 0) throw new Error(`${slug}: no operations converted`);

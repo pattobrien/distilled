@@ -97,11 +97,25 @@ export type CodeChannelMembershipThreadNotifyPicked =
   | (string & {});
 export type CodeChannelMembershipThreadNotifyOfferedList = Array<string>;
 export type CodeChannelMembershipThreadNotifyReplacesList = Array<string>;
+export interface CodeChannelMembershipThreadNotifyItemsItem {
+  choice: string;
+  title: string;
+}
+export type CodeChannelMembershipThreadNotifyItemsList =
+  Array<CodeChannelMembershipThreadNotifyItemsItem>;
 export interface CodeChannelMembershipThreadNotify {
   picked: CodeChannelMembershipThreadNotifyPicked;
   offered: CodeChannelMembershipThreadNotifyOfferedList;
   replaces: CodeChannelMembershipThreadNotifyReplacesList;
+  title?: string | undefined;
+  items?: CodeChannelMembershipThreadNotifyItemsList | undefined;
 }
+export interface CodeChannelMembershipNotifySwitchesItem {
+  kind: string;
+  title: string;
+}
+export type CodeChannelMembershipNotifySwitchesList =
+  Array<CodeChannelMembershipNotifySwitchesItem>;
 export interface CodeChannelMembership {
   account_id: string;
   role: CodeChannelMembershipRole;
@@ -119,6 +133,7 @@ export interface CodeChannelMembership {
   display_name?: string | undefined;
   /** Not seen live. */
   through_group?: boolean | undefined;
+  notify_switches?: CodeChannelMembershipNotifySwitchesList | undefined;
 }
 /** Empty on a read unless `include_members` is set. */
 export type CodeChannelMembersList = Array<CodeChannelMembership>;
@@ -150,6 +165,11 @@ export type CodeChannelCustomViewsList = Array<unknown>;
 export type CodeChannelDefaultPluginIdsList = Array<string>;
 export type CodeChannelDefaultSkillIdsList = Array<string>;
 export type CodeChannelPrivateChatFeaturesList = Array<string>;
+export type CodeChannelSettingsGroupsItemSectionsList = Array<string>;
+export interface CodeChannelSettingsGroupsItem {
+  sections: CodeChannelSettingsGroupsItemSectionsList;
+}
+export type CodeChannelSettingsGroupsList = Array<CodeChannelSettingsGroupsItem>;
 export interface CodeChannel {
   id: string;
   name: string;
@@ -163,9 +183,10 @@ export interface CodeChannel {
   /** Not seen live. */
   space_id?: string | undefined;
   agent_id: string;
-  overview_session_id: string;
-  /** The coordinator's session. */
-  channel_session_id: string;
+  /** Missing on some archived projects. */
+  overview_session_id?: string | undefined;
+  /** The coordinator's session. Missing on some archived projects. */
+  channel_session_id?: string | undefined;
   created_at: string;
   updated_at: string;
   created_by_account_id: string;
@@ -243,6 +264,7 @@ export interface CodeChannel {
   from_chat: unknown | null;
   /** Only seen as `null`. */
   slack_agent: unknown | null;
+  settings_groups?: CodeChannelSettingsGroupsList | undefined;
 }
 export interface CodeAiboRoomCreateResponseOtherChannelsItem {
   /** Not seen live. */
@@ -571,7 +593,7 @@ export const archiveAiboFile: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<ArchiveAiboFileRequest>,
-  output: __S(32, __c2, 0) as any as S.Schema<CodeAiboFileMoved>,
+  output: __S(64, __c2, 0) as any as S.Schema<CodeAiboFileMoved>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -581,15 +603,15 @@ export const archiveAiboFile: API.OperationMethod<
 }));
 
 export type CreateAiboRoomError = AnthropicOpError;
-/** Create a Duet room */
+/** Create a Duet room The Duet app lists the refusal reason `client_request_id_conflict`; how it handles it is unknown. Not seen live. */
 export const createAiboRoom: API.OperationMethod<
   CreateAiboRoomRequest,
   CodeAiboRoomCreateResponse,
   CreateAiboRoomError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(48, __c3, 0) as any as S.Schema<CreateAiboRoomRequest>,
-  output: __S(51, __c3, 3) as any as S.Schema<CodeAiboRoomCreateResponse>,
+  input: __S(96, __c3, 0) as any as S.Schema<CreateAiboRoomRequest>,
+  output: __S(99, __c3, 3) as any as S.Schema<CodeAiboRoomCreateResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -607,8 +629,8 @@ export const createAiboTask: API.OperationMethod<
   CreateAiboTaskError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(80, __c5, 0) as any as S.Schema<CreateAiboTaskRequest>,
-  output: __S(113, __c7, 1) as any as S.Schema<CodeAiboTaskWritten>,
+  input: __S(160, __c5, 0) as any as S.Schema<CreateAiboTaskRequest>,
+  output: __S(225, __c7, 1) as any as S.Schema<CodeAiboTaskWritten>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -626,8 +648,8 @@ export const ensureAiboProject: API.OperationMethod<
   EnsureAiboProjectError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c8, 0) as any as S.Schema<EnsureAiboProjectRequest>,
-  output: __S(133, __c8, 5) as any as S.Schema<CodeAiboProject>,
+  input: __S(256, __c8, 0) as any as S.Schema<EnsureAiboProjectRequest>,
+  output: __S(261, __c8, 5) as any as S.Schema<CodeAiboProject>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -645,8 +667,8 @@ export const getAiboFileThumbnail: API.OperationMethod<
   GetAiboFileThumbnailError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c10, 0) as any as S.Schema<GetAiboFileThumbnailRequest>,
-  output: __S(161, __c10, 1) as any as S.Schema<CodeAiboFileThumbnail>,
+  input: __S(320, __c10, 0) as any as S.Schema<GetAiboFileThumbnailRequest>,
+  output: __S(321, __c10, 1) as any as S.Schema<CodeAiboFileThumbnail>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -665,8 +687,8 @@ export const listAiboFiles: API.PaginatedOperationMethod<
   CodeAiboFile
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(176, __c11, 0) as any as S.Schema<ListAiboFilesRequest>,
-    output: __S(178, __c11, 2) as any as S.Schema<CodeAiboFileList>,
+    input: __S(352, __c11, 0) as any as S.Schema<ListAiboFilesRequest>,
+    output: __S(354, __c11, 2) as any as S.Schema<CodeAiboFileList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -694,8 +716,8 @@ export const listAiboTasks: API.PaginatedOperationMethod<
   CodeAiboTask
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(192, __c12, 0) as any as S.Schema<ListAiboTasksRequest>,
-    output: __S(193, __c12, 1) as any as S.Schema<CodeAiboTaskList>,
+    input: __S(384, __c12, 0) as any as S.Schema<ListAiboTasksRequest>,
+    output: __S(385, __c12, 1) as any as S.Schema<CodeAiboTaskList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -721,8 +743,8 @@ export const searchAiboTasks: API.OperationMethod<
   SearchAiboTasksError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<SearchAiboTasksRequest>,
-  output: __S(214, __c13, 6) as any as S.Schema<CodeAiboTaskSearchResponse>,
+  input: __S(416, __c13, 0) as any as S.Schema<SearchAiboTasksRequest>,
+  output: __S(422, __c13, 6) as any as S.Schema<CodeAiboTaskSearchResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -739,8 +761,8 @@ export const unarchiveAiboFile: API.OperationMethod<
   UnarchiveAiboFileError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c14, 0) as any as S.Schema<UnarchiveAiboFileRequest>,
-  output: __S(32, __c2, 0) as any as S.Schema<CodeAiboFileMoved>,
+  input: __S(448, __c14, 0) as any as S.Schema<UnarchiveAiboFileRequest>,
+  output: __S(64, __c2, 0) as any as S.Schema<CodeAiboFileMoved>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -757,8 +779,8 @@ export const updateAiboTask: API.OperationMethod<
   UpdateAiboTaskError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c15, 0) as any as S.Schema<UpdateAiboTaskRequest>,
-  output: __S(113, __c7, 1) as any as S.Schema<CodeAiboTaskWritten>,
+  input: __S(480, __c15, 0) as any as S.Schema<UpdateAiboTaskRequest>,
+  output: __S(225, __c7, 1) as any as S.Schema<CodeAiboTaskWritten>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -809,7 +831,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          file: __S(16, __c1, 0),
+          file: __S(32, __c1, 0),
         }),
       ).annotate({ identifier: "CodeAiboFileMoved" });
   }
@@ -831,22 +853,22 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          channel: __S(77, __c4, 13),
+          channel: __S(147, __c4, 19),
           session: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeAiboRoomCreateResponseOtherChannelsItem" });
     case 2:
-      return S.Array(__S(49, __c3, 1));
+      return S.Array(__S(97, __c3, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          channel: __S(77, __c4, 13),
+          channel: __S(147, __c4, 19),
           created: S.Boolean,
           client_request_id: S.String,
           claude_woken: S.Boolean,
           session: S.optional(S.String),
-          other_channels: __S(50, __c3, 2),
-          other_rows: __S(72, __c4, 8),
+          other_channels: __S(98, __c3, 2),
+          other_rows: __S(140, __c4, 12),
         }),
       ).annotate({ identifier: "CodeAiboRoomCreateResponse" });
   }
@@ -879,19 +901,39 @@ function __c4(j: number): any {
       return S.suspend(() =>
         S.Struct({
           muted: S.optional(S.Boolean),
-          muted_kinds: S.optional(__S(67, __c4, 3)),
-          only_kinds: S.optional(__S(67, __c4, 3)),
+          muted_kinds: S.optional(__S(131, __c4, 3)),
+          only_kinds: S.optional(__S(131, __c4, 3)),
         }),
       ).annotate({ identifier: "CodeChannelNotifySettings" });
     case 5:
       return S.suspend(() =>
         S.Struct({
+          choice: S.String,
+          title: S.String,
+        }),
+      ).annotate({ identifier: "CodeChannelMembershipThreadNotifyItemsItem" });
+    case 6:
+      return S.Array(__S(133, __c4, 5));
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
           picked: S.String,
-          offered: __S(67, __c4, 3),
-          replaces: __S(67, __c4, 3),
+          offered: __S(131, __c4, 3),
+          replaces: __S(131, __c4, 3),
+          title: S.optional(S.String),
+          items: S.optional(__S(134, __c4, 6)),
         }),
       ).annotate({ identifier: "CodeChannelMembershipThreadNotify" });
-    case 6:
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          title: S.String,
+        }),
+      ).annotate({ identifier: "CodeChannelMembershipNotifySwitchesItem" });
+    case 9:
+      return S.Array(__S(136, __c4, 8));
+    case 10:
       return S.suspend(() =>
         S.Struct({
           account_id: S.String,
@@ -899,20 +941,21 @@ function __c4(j: number): any {
           joined_at: S.String,
           last_active_at: S.NullOr(S.String),
           notify_level: S.String,
-          notify_settings: S.NullOr(__S(68, __c4, 4)),
-          effective_notify_settings: S.NullOr(__S(68, __c4, 4)),
-          phone_notify_kinds: __S(67, __c4, 3),
-          unavailable_notify_kinds: __S(67, __c4, 3),
-          thread_notify: S.optional(__S(69, __c4, 5)),
+          notify_settings: S.NullOr(__S(132, __c4, 4)),
+          effective_notify_settings: S.NullOr(__S(132, __c4, 4)),
+          phone_notify_kinds: __S(131, __c4, 3),
+          unavailable_notify_kinds: __S(131, __c4, 3),
+          thread_notify: S.optional(__S(135, __c4, 7)),
           display_name: S.optional(S.String),
           through_group: S.optional(S.Boolean),
+          notify_switches: S.optional(__S(137, __c4, 9)),
         }),
       ).annotate({ identifier: "CodeChannelMembership" });
-    case 7:
-      return S.Array(__S(70, __c4, 6));
-    case 8:
+    case 11:
+      return S.Array(__S(138, __c4, 10));
+    case 12:
       return S.Array(S.Unknown);
-    case 9:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           kind: S.String,
@@ -920,18 +963,26 @@ function __c4(j: number): any {
           name: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeChannelContextSource" });
-    case 10:
-      return S.Array(__S(73, __c4, 9));
-    case 11:
+    case 14:
+      return S.Array(__S(141, __c4, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           mounted_prefix: S.String,
           path_prefix: S.String,
         }),
       ).annotate({ identifier: "CodeChannelFileMountsItem" });
-    case 12:
-      return S.Array(__S(75, __c4, 11));
-    case 13:
+    case 16:
+      return S.Array(__S(143, __c4, 15));
+    case 17:
+      return S.suspend(() =>
+        S.Struct({
+          sections: __S(131, __c4, 3),
+        }),
+      ).annotate({ identifier: "CodeChannelSettingsGroupsItem" });
+    case 18:
+      return S.Array(__S(145, __c4, 17));
+    case 19:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
@@ -943,8 +994,8 @@ function __c4(j: number): any {
           template: S.String,
           space_id: S.optional(S.String),
           agent_id: S.String,
-          overview_session_id: S.String,
-          channel_session_id: S.String,
+          overview_session_id: S.optional(S.String),
+          channel_session_id: S.optional(S.String),
           created_at: S.String,
           updated_at: S.String,
           created_by_account_id: S.String,
@@ -952,7 +1003,7 @@ function __c4(j: number): any {
           disabled_at: S.NullOr(S.String),
           disabled_by_plan: S.Boolean,
           badge: S.optional(S.String),
-          notice: S.optional(__S(64, __c4, 0)),
+          notice: S.optional(__S(128, __c4, 0)),
           pause_offered: S.optional(S.Boolean),
           resume_offered: S.optional(S.Boolean),
           last_message_at: S.optional(S.String),
@@ -963,8 +1014,8 @@ function __c4(j: number): any {
           has_unread: S.optional(S.Boolean),
           unread_count: S.optional(S.String),
           needs_attention_thread_count: S.optional(S.String),
-          read_state: S.optional(__S(65, __c4, 1)),
-          caller_relations: __S(66, __c4, 2),
+          read_state: S.optional(__S(129, __c4, 1)),
+          caller_relations: __S(130, __c4, 2),
           caller_own_project: S.Boolean,
           caller_through_group: S.optional(S.Boolean),
           caller_can_manage_members: S.optional(S.Boolean),
@@ -972,25 +1023,25 @@ function __c4(j: number): any {
           view_only: S.optional(S.Boolean),
           restricted: S.optional(S.Boolean),
           account_move_locked: S.optional(S.Boolean),
-          unavailable_actions: __S(67, __c4, 3),
-          membership: __S(70, __c4, 6),
-          members: __S(71, __c4, 7),
+          unavailable_actions: __S(131, __c4, 3),
+          membership: __S(138, __c4, 10),
+          members: __S(139, __c4, 11),
           members_truncated: S.Boolean,
           group_count: S.optional(S.String),
-          groups: __S(72, __c4, 8),
-          guests: __S(72, __c4, 8),
-          in_call_account_ids: __S(67, __c4, 3),
-          context_sources: __S(74, __c4, 10),
-          file_mounts: __S(76, __c4, 12),
-          custom_views: __S(72, __c4, 8),
-          default_plugin_ids: __S(67, __c4, 3),
-          default_skill_ids: __S(67, __c4, 3),
+          groups: __S(140, __c4, 12),
+          guests: __S(140, __c4, 12),
+          in_call_account_ids: __S(131, __c4, 3),
+          context_sources: __S(142, __c4, 14),
+          file_mounts: __S(144, __c4, 16),
+          custom_views: __S(140, __c4, 12),
+          default_plugin_ids: __S(131, __c4, 3),
+          default_skill_ids: __S(131, __c4, 3),
           pinned_artifact_id: S.optional(S.String),
           device_protected: S.optional(S.Boolean),
           device_protected_at: S.NullOr(S.String),
           device_protected_by_account_id: S.optional(S.String),
           device_protection_per_member: S.optional(S.Boolean),
-          private_chat_features: __S(67, __c4, 3),
+          private_chat_features: __S(131, __c4, 3),
           memory_enabled: S.Boolean,
           tasks_enabled: S.optional(S.Boolean),
           tasks_multiplayer: S.Boolean,
@@ -1001,6 +1052,7 @@ function __c4(j: number): any {
           owner_instructions_available: S.optional(S.Boolean),
           from_chat: S.NullOr(S.Unknown),
           slack_agent: S.NullOr(S.Unknown),
+          settings_groups: S.optional(__S(146, __c4, 18)),
         }),
       ).annotate({ identifier: "CodeChannel" });
   }
@@ -1015,7 +1067,7 @@ function __c5(j: number): any {
           task_id: S.optional(S.String),
           description: S.optional(S.String),
           assignee: S.optional(S.String),
-          place: S.optional(__S(112, __c7, 0)),
+          place: S.optional(__S(224, __c7, 0)),
           origin_message_id: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/code/aibo/channels/{channel_id}/tasks", code: 200 }),
@@ -1056,7 +1108,7 @@ function __c6(j: number): any {
             order: S.optional(S.Number),
             lookBy: S.optional(S.String),
             threadRootId: S.optional(S.String),
-            threadState: S.optional(__S(96, __c6, 0)),
+            threadState: S.optional(__S(192, __c6, 0)),
             due: S.optional(S.String),
             outcome: S.optional(S.String),
           }),
@@ -1078,18 +1130,18 @@ function __c6(j: number): any {
           S.Struct({
             id: S.String,
             version: S.String,
-            data: __S(97, __c6, 1),
+            data: __S(193, __c6, 1),
             task_state_task_id: S.optional(S.String),
             updated_at: S.optional(S.String),
             lock_screen_title: S.optional(S.String),
-            decision: S.optional(__S(98, __c6, 2)),
+            decision: S.optional(__S(194, __c6, 2)),
             thread_own_session_id: S.optional(S.String),
           }),
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "CodeAiboTask" });
     case 4:
-      return S.Array(__S(99, __c6, 3));
+      return S.Array(__S(195, __c6, 3));
   }
 }
 function __c7(j: number): any {
@@ -1104,8 +1156,8 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          task: __S(99, __c6, 3),
-          respaced_tasks: __S(100, __c6, 4),
+          task: __S(195, __c6, 3),
+          respaced_tasks: __S(196, __c6, 4),
         }),
       ).annotate({ identifier: "CodeAiboTaskWritten" });
   }
@@ -1118,7 +1170,7 @@ function __c8(j: number): any {
           find_only: S.optional(S.Boolean),
           time_zone: S.optional(S.String),
           time_zone_source: S.optional(S.String),
-          quiet_hours: S.optional(__S(144, __c9, 0)),
+          quiet_hours: S.optional(__S(288, __c9, 0)),
           language: S.optional(S.String),
           agent_name: S.optional(S.String),
           purpose: S.optional(S.String),
@@ -1135,39 +1187,39 @@ function __c8(j: number): any {
           language: S.optional(S.String),
           purpose: S.optional(S.String),
           time_zone: S.optional(S.String),
-          quiet_hours: S.optional(__S(144, __c9, 0)),
+          quiet_hours: S.optional(__S(288, __c9, 0)),
         }),
       ).annotate({ identifier: "CodeAiboProjectSettings" });
     case 2:
       return S.suspend(() =>
         S.Struct({
           kind: S.String,
-          extensions: __S(67, __c4, 3),
+          extensions: __S(131, __c4, 3),
         }),
       ).annotate({ identifier: "CodeAiboProjectAttachmentRulesRefusedKindsItem" });
     case 3:
-      return S.Array(__S(130, __c8, 2));
+      return S.Array(__S(258, __c8, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           max_file_bytes: S.Number,
           max_files_per_message: S.Number,
           max_message_bytes: S.Number,
-          refused_kinds: __S(131, __c8, 3),
+          refused_kinds: __S(259, __c8, 3),
         }),
       ).annotate({ identifier: "CodeAiboProjectAttachmentRules" });
     case 5:
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
-            channel: __S(77, __c4, 13),
+            channel: __S(147, __c4, 19),
             created: S.Boolean,
-            settings: S.optional(__S(129, __c8, 1)),
+            settings: S.optional(__S(257, __c8, 1)),
             awaits_first_run: S.optional(S.Boolean),
             first_run_began_at: S.optional(S.String),
             routines_paused: S.optional(S.Boolean),
-            capabilities: S.optional(__S(67, __c4, 3)),
-            attachment_rules: S.optional(__S(132, __c8, 4)),
+            capabilities: S.optional(__S(131, __c4, 3)),
+            attachment_rules: S.optional(__S(260, __c8, 4)),
           }),
           [S.Record(S.String, S.Unknown)],
         ),
@@ -1231,11 +1283,11 @@ function __c11(j: number): any {
         ),
       ).annotate({ identifier: "ListAiboFilesRequest" });
     case 1:
-      return S.Array(__S(16, __c1, 0));
+      return S.Array(__S(32, __c1, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          files: __S(177, __c11, 1),
+          files: __S(353, __c11, 1),
           next_cursor: S.optional(S.NullOr(S.String)),
           truncated: S.optional(S.Boolean),
           channels_searched: S.optional(S.Number),
@@ -1274,7 +1326,7 @@ function __c12(j: number): any {
         S.StructWithRest(
           S.Struct({
             artifact_id: S.String,
-            tasks: __S(100, __c6, 4),
+            tasks: __S(196, __c6, 4),
             next_cursor: S.optional(S.String),
             decisions_held_back: S.optional(S.Number),
           }),
@@ -1302,36 +1354,36 @@ function __c13(j: number): any {
         ),
       ).annotate({ identifier: "SearchAiboTasksRequest" });
     case 1:
-      return S.Array(__S(144, __c9, 0));
+      return S.Array(__S(288, __c9, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           task_id: S.String,
           title: S.String,
-          title_ranges: __S(209, __c13, 1),
+          title_ranges: __S(417, __c13, 1),
           channel_id: S.optional(S.String),
           status: S.String,
         }),
       ).annotate({ identifier: "CodeAiboTaskSearchResponseHitsItem" });
     case 3:
-      return S.Array(__S(210, __c13, 2));
+      return S.Array(__S(418, __c13, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           routine_id: S.String,
           name: S.String,
-          name_ranges: S.optional(__S(209, __c13, 1)),
+          name_ranges: S.optional(__S(417, __c13, 1)),
           channel_id: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeAiboTaskSearchResponseRoutinesItem" });
     case 5:
-      return S.Array(__S(212, __c13, 4));
+      return S.Array(__S(420, __c13, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
-          hits: __S(211, __c13, 3),
+          hits: __S(419, __c13, 3),
           truncated: S.Boolean,
-          routines: S.optional(__S(213, __c13, 5)),
+          routines: S.optional(__S(421, __c13, 5)),
           channels_searched: S.optional(S.Number),
           channels_skipped: S.optional(S.Number),
         }),
@@ -1366,7 +1418,7 @@ function __c15(j: number): any {
           description: S.optional(S.String),
           done: S.optional(S.Boolean),
           assignee: S.optional(S.String),
-          place: S.optional(__S(112, __c7, 0)),
+          place: S.optional(__S(224, __c7, 0)),
           icon: S.optional(S.String),
           color: S.optional(S.String),
           archived: S.optional(S.Boolean),

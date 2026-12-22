@@ -1,0 +1,9 @@
+{
+  "connector_uuid": "00000000-0000-4000-8000-000000000002",
+  "name": "Example",
+  "url": "https://mcp1.example.com/mcp",
+  "transport_type": "example_transport",
+  "permitted_tools": [],
+  "tool_policy_overrides": [],
+  "clear_tool_policy_overrides": false
+}

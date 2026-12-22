@@ -985,7 +985,7 @@
       "post": {
         "operationId": "sendChannelMessage",
         "summary": "Send a root message or a reply",
-        "description": "A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. A reply sent with a Claude Code login to a thread whose `device_route` is `desktop_link` returned 200 with no `delivery_blocked_reason`, but did not reach the thread session as the user. This stopped once the thread was disconnected with a `detach_tool_host` control request, which gives up the thread's access to the computer. To check a delivery, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` whose `wake_envelope.messages[].id` is this `message_id`.",
+        "description": "A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. A reply sent with a Claude Code login to a thread whose `device_route` is `desktop_link` returned 200 with no `delivery_blocked_reason`, but did not reach the thread session as the user. This stopped once the thread was disconnected with a `detach_tool_host` control request, which gives up the thread's access to the computer. To check a delivery, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` whose `wake_envelope.messages[].id` is this `message_id`. The web app also handles a refusal with `client_message_id_reused`. Not seen live.",
         "parameters": [
           {
             "name": "channel_id",
@@ -1034,7 +1034,7 @@
       "get": {
         "operationId": "streamChannelMessages",
         "summary": "Stream a project's events",
-        "description": "A `:keepalive` comment arrives about every 15 seconds, so treat a longer silence as a dropped connection.",
+        "description": "A `:keepalive` comment arrives about every 15 seconds, but this client does not pass it on, so a healthy stream can be silent for minutes. A resume with `from_id` or `Last-Event-ID` replays messages and notices only. Edits and deletions of older messages, resolved or renamed threads and partial replies from the gap are lost, so read the lists again. The id of a deleted or unknown message replays the whole project without an error; a malformed id is refused with a 400. Opening streams too fast is refused with a 429.",
         "parameters": [
           {
             "name": "channel_id",
@@ -1433,7 +1433,7 @@
       "post": {
         "operationId": "createSession",
         "summary": "Start a session",
-        "description": "Starts a session outside any project.",
+        "description": "Starts a session outside any project. Each call without an `idempotency_key` gets a new one, so a caller that runs the call again must pass its own key.",
         "requestBody": {
           "required": true,
           "content": {
@@ -1673,7 +1673,8 @@
             "in": "query",
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "1 to 1000, 50 by default. Other values are refused with a 400."
           },
           {
             "name": "sort_order",
@@ -1684,7 +1685,8 @@
                 "asc",
                 "desc"
               ]
-            }
+            },
+            "description": "`desc` by default."
           },
           {
             "name": "cursor",
@@ -1703,8 +1705,7 @@
               "items": {
                 "type": "string"
               }
-            },
-            "x-unverified": true
+            }
           }
         ],
         "responses": {
@@ -1733,7 +1734,7 @@
       "post": {
         "operationId": "sendSessionEvents",
         "summary": "Send events to a session",
-        "description": "A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: \"error\"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`.",
+        "description": "The `uuid` of an event is its idempotency key: a repeat is ignored and answers `duplicate: true` with the first `sequence_num`, even when its content differs, so new content needs a new `uuid`. Repeats were tested up to about 11 minutes later, almost all on standalone sessions. In a batch, `duplicate: true` with `sequence_num: \"0\"` marked a new event that the session refused (seen once). `request_id` is not a key: an event with the same `request_id` and a new `uuid` is handled again. A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: \"error\"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live.",
         "parameters": [
           {
             "name": "session_id",
@@ -1782,6 +1783,7 @@
       "get": {
         "operationId": "streamSessionEvents",
         "summary": "Stream session events",
+        "description": "A resume replays the numbered events after the given position, then goes live. Take the position from `client_event` only. A position past the newest event answers 200 and hides every numbered event that follows, without an error, so compare it with the newest event of listSessionEvents. Partial text is never replayed: after a resume, drop it and read the complete `assistant` event that follows. A prompt is not repeated when the position is its own number or later, so also read `pending_actions` of getSession.",
         "parameters": [
           {
             "name": "session_id",
@@ -1802,10 +1804,10 @@
           {
             "name": "Last-Event-ID",
             "in": "header",
+            "description": "Resumes like `from_sequence_num`, and wins when both are sent.",
             "schema": {
               "type": "string"
-            },
-            "x-unverified": true
+            }
           },
           {
             "name": "renders",
@@ -1821,8 +1823,7 @@
             "in": "query",
             "schema": {
               "type": "integer"
-            },
-            "x-unverified": true
+            }
           }
         ],
         "responses": {
@@ -1922,7 +1923,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The Duet app lists the refusal reason `client_request_id_conflict`; how it handles it is unknown. Not seen live."
       }
     },
     "/v1/code/aibo/channels/{channel_id}/tasks": {
@@ -3222,7 +3224,7 @@
             }
           }
         },
-        "description": "A `content_sha256` that is no longer current is refused with a 409."
+        "description": "A `content_sha256` that is no longer current is refused with a 409, unless `content` is already the stored text: then the call answers 200 and changes nothing."
       },
       "delete": {
         "operationId": "deleteChannelMemory",
@@ -3472,7 +3474,7 @@
       "post": {
         "operationId": "createTrigger",
         "summary": "Create a routine",
-        "description": "Makes a routine outside any project; use createChannelRoutine for a project.",
+        "description": "Makes a routine outside any project; use createChannelRoutine for a project. Each call without an `idempotency_key` gets a new one, so a caller that runs the call again must pass its own key. The web app also handles a refusal of `idempotency_key` with `idempotency_key_disabled`. Not seen live.",
         "parameters": [
           {
             "name": "anthropic-beta",
@@ -3833,7 +3835,7 @@
       "post": {
         "operationId": "createChannelRoutine",
         "summary": "Create a project's routine",
-        "description": "The routine starts enabled, and a thread for it starts at once.",
+        "description": "The routine starts enabled, and a thread for it starts at once. Each call without an `idempotency_key` gets a new one, so a caller that runs the call again must pass its own key.",
         "parameters": [
           {
             "name": "channel_id",
@@ -3882,7 +3884,7 @@
       "post": {
         "operationId": "unarchiveSession",
         "summary": "Unarchive a session",
-        "description": "A session that is not archived is refused with a 409 and `error.type` `invalid_status_transition`.",
+        "description": "A session that is not archived is refused with a 409 and `error.type` `invalid_status_transition`. A repeat of a call that worked fails this way too, with `from_status` `active`.",
         "parameters": [
           {
             "name": "session_id",
@@ -4301,11 +4303,12 @@
             "type": "string"
           },
           "overview_session_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Missing on some archived projects."
           },
           "channel_session_id": {
             "type": "string",
-            "description": "The coordinator's session."
+            "description": "The coordinator's session. Missing on some archived projects."
           },
           "created_at": {
             "type": "string",
@@ -4624,6 +4627,23 @@
               }
             ],
             "description": "Only seen as `null`."
+          },
+          "settings_groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "sections"
+              ]
+            }
           }
         },
         "required": [
@@ -4633,8 +4653,6 @@
           "visibility",
           "template",
           "agent_id",
-          "overview_session_id",
-          "channel_session_id",
           "created_at",
           "updated_at",
           "created_by_account_id",
@@ -5472,6 +5490,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "title": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "choice": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice",
+                    "title"
+                  ]
+                }
               }
             },
             "required": [
@@ -5487,6 +5526,24 @@
           "through_group": {
             "type": "boolean",
             "x-unverified": true
+          },
+          "notify_switches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "title"
+              ]
+            }
           }
         },
         "required": [
@@ -5888,6 +5945,7 @@
       },
       "CodeDecisionCard": {
         "type": "object",
+        "x-export": "channels",
         "properties": {
           "version": {
             "type": "integer"
@@ -6051,6 +6109,7 @@
       },
       "CodeError": {
         "type": "object",
+        "x-export": "channels",
         "properties": {
           "type": {
             "type": "string",
@@ -6132,24 +6191,24 @@
                     "type": "object",
                     "properties": {
                       "error_visibility": {
-                        "type": "string",
-                        "x-unverified": true
+                        "type": "string"
                       },
                       "error_code": {
-                        "type": "string",
-                        "x-unverified": true
+                        "type": "string"
                       },
                       "field": {
                         "type": "string",
                         "x-unverified": true
+                      },
+                      "app_public_url": {
+                        "type": "string"
                       }
                     }
                   },
                   {
                     "type": "string"
                   }
-                ],
-                "x-unverified": true
+                ]
               },
               "from_status": {
                 "type": "string"
@@ -6694,6 +6753,7 @@
       },
       "CodeMessageNotice": {
         "type": "object",
+        "x-export": "channels",
         "description": "The JSON held as a string in `CodeMessage.body` when `server_notice` is true.",
         "properties": {
           "kind": {
@@ -6727,7 +6787,7 @@
           },
           "tool": {
             "type": "string",
-            "description": "`ask_decision` marks a question to the user, held in `decision`."
+            "description": "`ask_decision` marks a question to the user, held in `decision`. `decide` marks its close."
           },
           "content": {
             "type": "string"
@@ -6767,8 +6827,48 @@
           "by_channel_session": {
             "type": "boolean"
           },
+          "first_name": {
+            "type": "string"
+          },
+          "setup_turn": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string",
+            "description": "The thread root, sent with `attached_outputs_updated`."
+          },
+          "waited_for_press": {
+            "type": "boolean"
+          },
+          "had_button": {
+            "type": "boolean"
+          },
+          "buttons_off_from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "buttons_off_as": {
+            "type": "string",
+            "format": "date-time"
+          },
           "decision": {
             "$ref": "#/components/schemas/CodeDecisionCard"
+          },
+          "decision_id": {
+            "type": "string",
+            "description": "The message that holds the closed decision, sent with `decide`."
+          },
+          "option_index": {
+            "type": "integer",
+            "description": "The chosen option of a `decide`, as an index into its `options`."
+          },
+          "closed_by": {
+            "type": "string",
+            "description": "Seen as `session`."
+          },
+          "close": {
+            "type": "string",
+            "description": "Seen as `answered`."
           },
           "answers_decision": {
             "type": "object",
@@ -6787,12 +6887,36 @@
               },
               "decision": {
                 "$ref": "#/components/schemas/CodeDecisionCard"
+              },
+              "outcome": {
+                "type": "object",
+                "description": "Sent once the decision is closed. Only `answered` was seen, and it had an `option_index`.",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "description": "Seen as `answered`."
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "by": {
+                    "type": "string",
+                    "description": "Seen as `session`."
+                  },
+                  "option_index": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "label",
+                  "by"
+                ]
               }
             },
             "required": [
               "channel",
-              "card",
-              "thread_root"
+              "card"
             ]
           },
           "direction": {
@@ -6884,6 +7008,22 @@
                           "type"
                         ]
                       }
+                    },
+                    "accessory": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "description": "Seen as `badge`."
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "text"
+                      ]
                     }
                   },
                   "required": [
@@ -6963,7 +7103,7 @@
           },
           "client_message_id": {
             "type": "string",
-            "description": "The idempotency key: a repeat returns the first message with `deduplicated: true`."
+            "description": "The idempotency key: a repeat returns the first message with `deduplicated: true`, even when its `body` differs."
           },
           "reply_to_message_id": {
             "type": "string",
@@ -9184,7 +9324,8 @@
             }
           },
           "unread": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Missing on a project thread's session."
           },
           "conversation_service_available": {
             "type": "boolean"
@@ -9327,7 +9468,6 @@
           "config",
           "tags",
           "unavailable_actions",
-          "unread",
           "conversation_service_available",
           "participants"
         ]
@@ -9952,10 +10092,37 @@
               },
               "pending_permission_requests": {
                 "type": "array",
+                "description": "The prompts that still wait for an answer, in the reply to `initialize`. Unlike in `pending_actions`, a question has its real `request_id` too.",
+                "items": {
+                  "type": "object",
+                  "description": "A whole `control_request`, without its `uuid`.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "control_request"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "request": {
+                      "$ref": "#/components/schemas/CodeSessionControlRequestBody"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "request_id",
+                    "request"
+                  ]
+                }
+              },
+              "pending_user_dialog_requests": {
+                "type": "array",
                 "description": "Seen only empty.",
                 "items": {}
               },
-              "pending_user_dialog_requests": {
+              "pending_elicitation_requests": {
                 "type": "array",
                 "description": "Seen only empty.",
                 "items": {}
@@ -10974,7 +11141,8 @@
                   "pattern": "^[0-9]+$"
                 },
                 "duplicate": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "With a real `sequence_num`, a harmless repeat of a stored event. With `sequence_num: \"0\"`, a refused event (seen once, in a batch)."
                 }
               },
               "required": [
@@ -12905,8 +13073,7 @@
           },
           "staged_upload_path": {
             "type": "string",
-            "description": "A path from beginChannelFileUpload that holds the bytes.",
-            "x-unverified": true
+            "description": "A path from beginChannelFileUpload that holds the bytes."
           },
           "content": {
             "type": "string",
@@ -12928,12 +13095,11 @@
           },
           "expected_revision": {
             "type": "string",
-            "description": "Write only if the file is still at this revision.",
-            "x-unverified": true
+            "description": "Meant to write only if the file is still at this revision. Refused with a 400 in every recorded call: `expected_revision_invalid` with `content`, `expected_revision_unavailable` with `staged_upload_path`."
           },
           "staged_revision": {
             "type": "string",
-            "x-unverified": true
+            "description": "The `uuid` that the upload to `staged_upload_path` answered with. With it, a repeat returns the saved file; without it, a repeat fails with `staged_upload_not_found` although the file was saved."
           },
           "copied_from_file_id": {
             "type": "string",
@@ -14186,7 +14352,7 @@
           },
           "idempotency_key": {
             "type": "string",
-            "x-unverified": true
+            "description": "When absent, the client sends a random UUID, the same on every retry. A repeat returns the first session with `deduplicated: true`. Never reuse a key for another request: it is refused with a 409."
           }
         },
         "required": [
@@ -14299,6 +14465,44 @@
           "url"
         ]
       },
+      "CodeTriggerStoredMcpConnection": {
+        "type": "object",
+        "description": "A connector of a stored routine.",
+        "properties": {
+          "connector_uuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "transport_type": {
+            "type": "string"
+          },
+          "permitted_tools": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "tool_policy_overrides": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "clear_tool_policy_overrides": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "connector_uuid",
+          "name",
+          "url"
+        ]
+      },
       "CodeTriggerCreateRequest": {
         "type": "object",
         "description": "Send exactly one of `cron_expression` and `run_once_at`.",
@@ -14347,7 +14551,7 @@
           },
           "idempotency_key": {
             "type": "string",
-            "x-unverified": true
+            "description": "When absent, the client sends a random UUID, the same on every retry. A repeat returns the first routine. Never reuse a key for another request: the new content is dropped without an error."
           }
         },
         "required": [
@@ -14611,7 +14815,7 @@
           "mcp_connections": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CodeTriggerMcpConnection"
+              "$ref": "#/components/schemas/CodeTriggerStoredMcpConnection"
             }
           },
           "session_request": {
@@ -14821,7 +15025,7 @@
           },
           "deduplicated": {
             "type": "boolean",
-            "description": "The `idempotency_key` matched an earlier create.",
+            "description": "Missing on a repeated create; read `outcome`.",
             "x-unverified": true
           },
           "outcome": {
@@ -14829,14 +15033,15 @@
               {
                 "type": "string",
                 "enum": [
-                  "CREATE_TRIGGER_OUTCOME_CREATED"
+                  "CREATE_TRIGGER_OUTCOME_CREATED",
+                  "CREATE_TRIGGER_OUTCOME_DEDUPLICATED"
                 ]
               },
               {
                 "type": "string"
               }
             ],
-            "description": "Sent by createTrigger only."
+            "description": "Sent by createTrigger only. `CREATE_TRIGGER_OUTCOME_DEDUPLICATED` means the `idempotency_key` matched an earlier create, and `trigger` is that routine."
           }
         },
         "required": [
@@ -14907,7 +15112,8 @@
             "type": "string"
           },
           "idempotency_key": {
-            "type": "string"
+            "type": "string",
+            "description": "When absent, the client sends a random UUID, the same on every retry. A repeat returns the first routine with `created: false`. Never reuse a key for another request: the new content is dropped without an error."
           },
           "source": {
             "type": "object",

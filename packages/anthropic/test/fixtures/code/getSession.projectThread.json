@@ -1,0 +1,130 @@
+{
+  "method": "GET",
+  "route": "/v1/code/sessions/{session_id}",
+  "status": 200,
+  "response": {
+    "response_shape": {
+      "client_presence": [],
+      "config": {
+        "autofix_on_pr_create": true,
+        "effort_level": "low",
+        "mcp_connector_ids": [
+          "00000000-0000-4000-8000-000000000003",
+          "00000000-0000-4000-8000-000000000004",
+          "00000000-0000-4000-8000-000000000005",
+          "00000000-0000-4000-8000-000000000006"
+        ],
+        "model": "claude-haiku-5-5",
+        "origin": "claude-in-hearth",
+        "outcomes": [],
+        "permission_mode": "auto",
+        "sources": []
+      },
+      "connection_status": "connected",
+      "conversation_service_available": true,
+      "created_at": "2026-01-01T01:57:01.5Z",
+      "created_for_hearth_channel_id": "chan_01111111114bZ6BZRUqUqZep",
+      "environment_id": "env_01Example000000000000007",
+      "environment_kind": "ccs",
+      "external_metadata": {
+        "autocompact_state": {
+          "effective_window": 480000,
+          "enabled": true,
+          "enforced": true,
+          "source": "env",
+          "threshold": 384000
+        },
+        "claude_reply_count": 2,
+        "context_usage": {
+          "max_tokens": 500000,
+          "used_tokens": 72510
+        },
+        "cross_session_inbound": "available",
+        "folder_tools_stored": false,
+        "last_served_model": "claude-haiku-5-5",
+        "may_hold_unshown_tool_results": false,
+        "permission_mode": "auto",
+        "permission_mode_seq": "1",
+        "post_turn_summary": {
+          "needs_action": "",
+          "recent_action": "Thread reply posted; last reference is MANGO-42",
+          "status_category": "completed",
+          "status_detail": "replied in thread; referenced MANGO-42"
+        },
+        "turn": {
+          "ended_at": 1767232840000
+        },
+        "turn_handoff": {
+          "hydrates_carried_lines": true,
+          "no_query_first": true,
+          "requires_rewind_request_id": true,
+          "shared_message_id": true,
+          "staged_files": true,
+          "tools": [],
+          "v": 1,
+          "worker_epoch": 2
+        },
+        "ultracode_unavailable": true,
+        "usage": {
+          "cache_read_tokens": 259387,
+          "cache_write_tokens": 28006,
+          "cost_usd": 0.00902443,
+          "input_tokens": 8,
+          "output_tokens": 462
+        }
+      },
+      "foreground_active": false,
+      "hearth_binding": {
+        "channel_id": "chan_01111111114bZ6BZRUqUqZep",
+        "thread_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAAA5"
+      },
+      "id": "cse_01ExampleSession00000006",
+      "last_event_at": "2026-01-01T02:00:40.5Z",
+      "metadata": {},
+      "participants": [],
+      "post_turn_summary": {
+        "blocked_tool_name": "",
+        "description": "",
+        "is_noteworthy": false,
+        "needs_action": "",
+        "recent_action": "Thread reply posted; last reference is MANGO-42",
+        "status_category": "completed",
+        "status_detail": "replied in thread; referenced MANGO-42",
+        "title": ""
+      },
+      "requires_action_details_list": [],
+      "security_tier": "standard",
+      "session_url": "https://claude.ai/code/cshk_01Example",
+      "spend_tags": [],
+      "status": "active",
+      "status_bucket": "completed",
+      "status_line": "replied in thread; referenced MANGO-42",
+      "tags": [
+        "config:auto-create-pr:off",
+        "config:claude-in-slack-memory-mcp",
+        "config:hearth",
+        "config:hearth-made-for-project:00000000-0000-4000-8000-000000000001",
+        "config:hearth-owner-steered",
+        "config:hearth-project-workspace-untrusted",
+        "config:hearth-projects-session",
+        "config:hearth-rewritten-lead",
+        "config:hearth-thread-on-ccs",
+        "config:hearth-thread-own-tools",
+        "config:hearth-titled-sender",
+        "config:memory-path-prefixes",
+        "config:no-git-repo",
+        "config:session-created",
+        "config:static-sysprompt",
+        "config:unknown-creator-lineage",
+        "hearth-thread"
+      ],
+      "title": "api-live-file",
+      "unavailable_actions": [
+        "CONVERSATION_USER_ACTION_STAR_CONVERSATION",
+        "CONVERSATION_USER_ACTION_START_VOICE_CONVERSATION"
+      ],
+      "updated_at": "2026-01-01T02:00:40.5Z",
+      "worker_status": "idle"
+    }
+  }
+}

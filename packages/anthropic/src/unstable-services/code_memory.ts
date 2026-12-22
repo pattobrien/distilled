@@ -224,7 +224,7 @@ export const listChannelMemories: API.PaginatedOperationMethod<
 ) as any;
 
 export type UpdateChannelMemoryError = AnthropicOpError;
-/** Replace the text of a file in the project's memories A `content_sha256` that is no longer current is refused with a 409. */
+/** Replace the text of a file in the project's memories A `content_sha256` that is no longer current is refused with a 409, unless `content` is already the stored text: then the call answers 200 and changes nothing. */
 export const updateChannelMemory: API.OperationMethod<
   UpdateChannelMemoryRequest,
   CodeMemoryFile,
@@ -239,7 +239,6 @@ export const updateChannelMemory: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UpdateChannelMemory",
-  retryPolicy: { maxAttempts: 1 },
 }));
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
