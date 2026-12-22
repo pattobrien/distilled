@@ -157,8 +157,11 @@ const redactRequest = (
 const hasHiddenUrl = ({ url, urlParams, hash }: HttpClientRequest.HttpClientRequest): boolean =>
   redactUrl(url) !== url || urlParams.params.length > 0 || Option.isSome(hash);
 
+const MAX_CAUSES = 8;
+
 const codeOnly = (cause: unknown): Error | undefined => {
-  for (let error = cause; error instanceof Error; error = error.cause) {
+  let error = cause;
+  for (let depth = 0; depth < MAX_CAUSES && error instanceof Error; depth++, error = error.cause) {
     if ("code" in error && typeof error.code === "string") {
       return Object.assign(new Error(error.code), { code: error.code });
     }
