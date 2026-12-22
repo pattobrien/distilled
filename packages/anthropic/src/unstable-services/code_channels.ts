@@ -617,6 +617,8 @@ export interface GetChannelThreadRequest {
   /** Not seen live. */
   from_message_id?: string | undefined;
 }
+/** Sent on the first message of a task's thread; seen only as an empty object. */
+export type CodeMessageTaskThreadRootMap = { [key: string]: unknown | undefined };
 /** Not seen live. */
 export type CodeMessageJoinedIdsList = Array<string>;
 /** When present, Claude never receives the message, even though the send returned 200. */
@@ -763,7 +765,9 @@ export interface CodeMessage {
   channel_id: string;
   /** Equal to `id` on a thread's first message. */
   thread_root_id: string;
-  /** Markdown, or a JSON string of `CodeMessageNotice` when `server_notice` is true. */
+  /** Sent on the first message of a task's thread; seen only as an empty object. */
+  task_thread_root?: CodeMessageTaskThreadRootMap | undefined;
+  /** Markdown, or a JSON string of `CodeMessageNotice` when `server_notice` is true. The first message of a task's thread holds an `aibo_task_thread` notice without `server_notice`. */
   body: string;
   created_at: string;
   edited_at?: string | undefined;
@@ -812,7 +816,6 @@ export interface CodeMessage {
   thread_listed?: boolean | undefined;
   thread_waits_on_live_prompt?: boolean | undefined;
   thread_any_session_working?: boolean | undefined;
-  /** Not seen live. */
   thread_holds_only_card_presses?: boolean | undefined;
   /** Not seen live. */
   thread_own_session_id?: string | undefined;
@@ -2337,6 +2340,7 @@ export interface CodeError {
 }
 export type CodeMessageNoticeKind =
   | "activity"
+  | "aibo_task_thread"
   | "attached_outputs_updated"
   | "browser_window"
   | "error"
@@ -2353,6 +2357,8 @@ export type CodeMessageNoticeKind =
   | (string & {});
 /** Not seen live. */
 export type CodeMessageNoticeMessageIdsList = Array<string>;
+/** The replies offered by `suggested_replies`. */
+export type CodeMessageNoticeAnswersList = Array<string>;
 /** Sent once the decision is closed. Only `answered` was seen, and it had an `option_index`. */
 export interface CodeMessageNoticeAnswersDecisionOutcome {
   /** Seen as `answered`. */
@@ -2408,7 +2414,7 @@ export interface CodeMessageNoticeInput {
   blocks?: CodeMessageNoticeInputBlocksList | undefined;
   updated_at?: string | undefined;
 }
-/** The JSON held as a string in `CodeMessage.body` when `server_notice` is true. */
+/** The JSON held as a string in `CodeMessage.body` when `server_notice` is true, or on the first message of a task's thread. */
 export interface CodeMessageNotice {
   kind: CodeMessageNoticeKind;
   text?: string | undefined;
@@ -2431,8 +2437,14 @@ export interface CodeMessageNotice {
   by_channel_session?: boolean | undefined;
   first_name?: string | undefined;
   setup_turn?: string | undefined;
-  /** The thread root, sent with `attached_outputs_updated`. */
+  /** The task of the thread, sent with `aibo_task_thread`. */
+  task_id?: string | undefined;
+  /** Seen as `request`. */
+  title_from?: string | undefined;
+  /** The thread root, sent with `attached_outputs_updated` and `suggested_replies`. */
   root?: string | undefined;
+  /** The replies offered by `suggested_replies`. */
+  answers?: CodeMessageNoticeAnswersList | undefined;
   waited_for_press?: boolean | undefined;
   had_button?: boolean | undefined;
   buttons_off_from?: string | undefined;
@@ -3559,6 +3571,7 @@ function __c12(j: number): any {
           id: S.String,
           channel_id: S.String,
           thread_root_id: S.String,
+          task_thread_root: S.optional(__S(736, __c46, 0)),
           body: S.String,
           created_at: S.String,
           edited_at: S.optional(S.String),
