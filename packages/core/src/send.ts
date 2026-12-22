@@ -129,18 +129,44 @@ const nextHop = (
   );
 };
 
+const redactUrl = (url: string): string => {
+  const [beforeHash = "", ...hash] = UrlParams.redactUrl(url, []).split("#");
+  const [base = "", ...query] = beforeHash.split("?");
+  const values = query
+    .join("?")
+    .split("&")
+    .map((part) => part.replace(/^([^=]*=).*$|^.+$/s, "$1REDACTED"))
+    .join("&");
+  return `${base}${query.length > 0 ? `?${values}` : ""}${hash.length > 0 ? "#REDACTED" : ""}`;
+};
+
 const redactRequest = (
   request: HttpClientRequest.HttpClientRequest,
 ): HttpClientRequest.HttpClientRequest => {
   const sensitive = Object.keys(request.headers).filter((name) => !CROSS_ORIGIN_HEADERS.has(name));
   return HttpClientRequest.makeWith(
     request.method,
-    UrlParams.redactUrl(request.url),
-    request.urlParams,
-    request.hash,
+    redactUrl(request.url),
+    UrlParams.make(request.urlParams.params.map(([name]) => [name, "REDACTED"])),
+    Option.map(request.hash, () => "REDACTED"),
     Headers.fromInput(Record.map(Headers.redact(request.headers, sensitive), String)),
     HttpBody.empty,
   );
+};
+
+const hasHiddenUrl = ({ url, urlParams, hash }: HttpClientRequest.HttpClientRequest): boolean =>
+  redactUrl(url) !== url || urlParams.params.length > 0 || Option.isSome(hash);
+
+const MAX_CAUSES = 8;
+
+const codeOnly = (cause: unknown): Error | undefined => {
+  let error = cause;
+  for (let depth = 0; depth < MAX_CAUSES && error instanceof Error; depth++, error = error.cause) {
+    if ("code" in error && typeof error.code === "string") {
+      return Object.assign(new Error(error.code), { code: error.code });
+    }
+  }
+  return undefined;
 };
 
 const requestReasons = {
@@ -166,10 +192,14 @@ const detachedResponse = (
     remoteAddress: { value: remoteAddress, enumerable: true },
   });
 
-const withoutCredentials = ({
+export const redactError = ({
   reason,
 }: HttpClientError.HttpClientError): HttpClientError.HttpClientError => {
-  const { cause, description } = reason;
+  const { description } = reason;
+  const cause =
+    reason._tag === "InvalidUrlError" || hasHiddenUrl(reason.request)
+      ? codeOnly(reason.cause)
+      : reason.cause;
   const request = redactRequest(reason.request);
   const props = {
     request,
@@ -191,12 +221,12 @@ const redactBodyErrors = (
   response: HttpClientResponse.HttpClientResponse,
 ): HttpClientResponse.HttpClientResponse =>
   Object.create(response, {
-    stream: { get: () => Stream.mapError(response.stream, withoutCredentials) },
-    arrayBuffer: { get: () => Effect.mapError(response.arrayBuffer, withoutCredentials) },
-    text: { get: () => Effect.mapError(response.text, withoutCredentials) },
-    json: { get: () => Effect.mapError(response.json, withoutCredentials) },
-    formData: { get: () => Effect.mapError(response.formData, withoutCredentials) },
-    urlParamsBody: { get: () => Effect.mapError(response.urlParamsBody, withoutCredentials) },
+    stream: { get: () => Stream.mapError(response.stream, redactError) },
+    arrayBuffer: { get: () => Effect.mapError(response.arrayBuffer, redactError) },
+    text: { get: () => Effect.mapError(response.text, redactError) },
+    json: { get: () => Effect.mapError(response.json, redactError) },
+    formData: { get: () => Effect.mapError(response.formData, redactError) },
+    urlParamsBody: { get: () => Effect.mapError(response.urlParamsBody, redactError) },
   });
 
 const unsendableHeader = (headers: Headers.Headers): string | undefined =>
@@ -242,7 +272,7 @@ export const send = (
     });
   const init = manualRedirects(context);
   const sent = Effect.mapBoth(hop(request, 0), {
-    onFailure: withoutCredentials,
+    onFailure: redactError,
     onSuccess: redactBodyErrors,
   });
   return init === undefined ? sent : Effect.provideService(sent, FetchHttpClient.RequestInit, init);

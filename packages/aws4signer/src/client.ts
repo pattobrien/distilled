@@ -29,6 +29,7 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Option from "effect/Option";
 import type * as Redacted from "effect/Redacted";
 import * as Signer from "./index.ts";
+import { redactSigned } from "./redact.ts";
 
 /** An access key pair, plus the session token of temporary credentials. */
 export interface Credentials {
@@ -175,7 +176,9 @@ export const signRequest = <E = never, R = never>(
 export const sign =
   <E = never, R = never>(options: Options<E, R>) =>
   <E2, R2>(client: HttpClient.HttpClient.With<E2, R2>) =>
-    HttpClient.mapRequestEffect(client, (request) => signRequest(request, options));
+    HttpClient.mapRequestEffect(HttpClient.transformResponse(client, redactSigned), (request) =>
+      signRequest(request, options),
+    );
 
 /** The context's `HttpClient`, signing every request: `aws4fetch`'s `new AwsClient(...)`. */
 export const make = <E = never, R = never>(options: Options<E, R>) =>

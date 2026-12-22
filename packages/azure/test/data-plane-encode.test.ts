@@ -5,12 +5,14 @@
  * for the module's audience), the headers the operation adds, and the body.
  */
 
+import { inspect } from "node:util";
 import * as API from "@distilled.cloud/core/api";
 import * as S from "@distilled.cloud/core/schema-lite";
 import * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
@@ -119,6 +121,17 @@ const send = async <A, E>(
   expect(calls).toHaveLength(1);
   return calls[0]!;
 };
+
+const unreachable = Layer.succeed(
+  HttpClient.HttpClient,
+  HttpClient.make((request) =>
+    Effect.fail(
+      new HttpClientError.HttpClientError({
+        reason: new HttpClientError.TransportError({ request }),
+      }),
+    ),
+  ),
+);
 
 const VAULT = "https://my-vault.vault.azure.net/";
 const BLOB = "https://acct.blob.core.windows.net";
@@ -501,6 +514,17 @@ describe("data-plane protocol details", () => {
     expect(exchange.get("access_token")).toBe("aad:https://containerregistry.azure.net/.default");
     expect(new URLSearchParams(calls[1]!.body).get("refresh_token")).toBe("acr-refresh");
     expect(calls[2]!.headers.authorization).toBe("Bearer acr-access");
+  });
+
+  test("a Container Registry exchange with no answer fails without the Entra token", async () => {
+    const error = await Effect.runPromise(
+      acr
+        .CheckContainerRegistryDockerV2Support({ endpoint: "https://unreachable.azurecr.io" })
+        .pipe(Retry.none, Effect.flip, Effect.provide(credentials()), Effect.provide(unreachable)),
+    );
+    expect(error).toMatchObject({ _tag: "HttpClientError", reason: { _tag: "TransportError" } });
+    const printed = inspect(error, { depth: Infinity, customInspect: false });
+    expect(printed).not.toContain(encodeURIComponent("aad:https://containerregistry.azure.net"));
   });
 
   test("Storage pins x-ms-version as a header, never api-version", async () => {

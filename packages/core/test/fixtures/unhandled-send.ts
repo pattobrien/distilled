@@ -6,6 +6,7 @@ import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Send from "../../src/send.ts";
 
 const request = HttpClientRequest.get(process.env.TARGET_URL!).pipe(
+  HttpClientRequest.setUrlParam("api_key", process.env.FAKE_TOKEN!),
   HttpClientRequest.setHeaders({
     authorization: `Bearer ${process.env.FAKE_TOKEN}`,
     "x-organization-uuid": process.env.FAKE_ORGANIZATION!,

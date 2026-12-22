@@ -14,6 +14,7 @@
  *      the key expires, revoking the previous one.
  */
 
+import * as Send from "@distilled.cloud/core/send";
 import * as Data from "effect/Data";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
@@ -113,17 +114,28 @@ const send = <S extends Schema.Top>(
 ) =>
   Effect.gen(function* () {
     const client = yield* HttpClient.HttpClient;
-    const response = yield* client
-      .execute(request)
-      .pipe(
-        Effect.mapError(
-          (cause) => new BoatLoginError({ message: `Boat ${what}: ${cause.message}`, cause }),
-        ),
-      );
-    if (response.status < 200 || response.status >= 300) return yield* failure(what)(response);
-    return yield* HttpClientResponse.schemaBodyJson(schema)(response).pipe(
+    const response = yield* Send.send(
+      yield* Effect.context<HttpClient.HttpClient>(),
+      client,
+      request,
+    ).pipe(
       Effect.mapError(
-        (cause) => new BoatLoginError({ message: `Boat ${what}: unexpected response`, cause }),
+        (cause) => new BoatLoginError({ message: `Boat ${what}: ${cause.message}`, cause }),
+      ),
+    );
+    if (response.status < 200 || response.status >= 300) return yield* failure(what)(response);
+    const text = yield* response.text.pipe(
+      Effect.mapError(
+        (cause) => new BoatLoginError({ message: `Boat ${what}: ${cause.message}`, cause }),
+      ),
+    );
+    return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(schema))(text).pipe(
+      Effect.mapError(
+        () =>
+          new BoatLoginError({
+            message: `Boat ${what}: unexpected response`,
+            status: response.status,
+          }),
       ),
     );
   });

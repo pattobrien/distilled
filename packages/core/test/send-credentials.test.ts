@@ -11,12 +11,14 @@ import * as Exit from "effect/Exit";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as UrlParams from "effect/http/UrlParams";
-import type * as Layer from "effect/Layer";
+import * as Layer from "effect/Layer";
 import * as Stream from "effect/Stream";
 import { afterAll, beforeAll, beforeEach, describe, expect, test } from "vitest";
+import * as GrpcTransport from "../src/grpc-transport.ts";
 import * as Send from "../src/send.ts";
 
 const token = "fake-token-123";
@@ -46,7 +48,7 @@ beforeAll(async () => {
     let body = "";
     for await (const chunk of req.setEncoding("utf8")) body += chunk;
     bodies.push(body);
-    if (req.url === "/ok") {
+    if (req.url?.startsWith("/ok")) {
       res.end("ok");
       return;
     }
@@ -201,10 +203,155 @@ describe.each(clients)("%s client", (_, layer) => {
     expect(bodies[1]).toBe(bodies[0]);
   });
 
+  test.each([
+    ["a refused connection", () => refusedOrigin],
+    ["a dropped body", () => `${origin}/dropped`],
+  ])("%s fails without the query values", async (_name, target) => {
+    const sent = HttpClientRequest.get(`${target()}?api_key=${token}&page=2`).pipe(
+      HttpClientRequest.setUrlParam("access_token", token),
+    );
+    const error = failureOf(await run(layer, sent, (response) => response.text));
+    expect(error).toMatchObject({
+      message: expect.stringContaining(`GET ${target()}?api_key=REDACTED&page=REDACTED`),
+      request: { urlParams: { params: [["access_token", "REDACTED"]] } },
+    });
+  });
+
+  test.each([
+    ["a bare query", `?${token}`, "?REDACTED"],
+    ["a bare query part", `?page=2&${token}&empty=`, "?page=REDACTED&REDACTED&empty=REDACTED"],
+    ["a fragment", `#access_token=${token}`, "#REDACTED"],
+    ["a query and a fragment", `?a=${token}?b#${token}#c`, "?a=REDACTED#REDACTED"],
+  ])("a refused connection fails without %s", async (_name, suffix, redacted) => {
+    const sent = HttpClientRequest.get(`${refusedOrigin}/path${suffix}`).pipe(
+      HttpClientRequest.setHash(token),
+    );
+    const error = failureOf(await run(layer, sent, (response) => response.text));
+    expect(error).toMatchObject({ request: { url: `${refusedOrigin}/path${redacted}` } });
+  });
+
+  test("a refused connection fails without the user info", async () => {
+    const { host } = new URL(refusedOrigin);
+    const sent = HttpClientRequest.get(`http://${organization}:${token}@${host}/path`);
+    const error = failureOf(await run(layer, sent, (response) => response.text));
+    expect(error).toMatchObject({
+      reason: { _tag: "TransportError" },
+      request: { url: `http://REDACTED:REDACTED@${host}/path` },
+    });
+  });
+
+  test("a refused connection keeps its cause", async () => {
+    const error = failureOf(await run(layer, request(refusedOrigin), (r) => r.text));
+    expect(error).toMatchObject({ reason: { cause: expect.any(Error) } });
+  });
+
+  test("a URL that does not parse fails without its query values", async () => {
+    const sent = HttpClientRequest.get(`http://127.0.0.1:port/ok?api_key=${token}`);
+    const error = failureOf(await run(layer, sent, (response) => response.text));
+    expect(error).toMatchObject({
+      message: expect.stringContaining("http://127.0.0.1:port/ok?api_key=REDACTED"),
+      reason: { _tag: "InvalidUrlError" },
+    });
+  });
+
   test("a token with a line break fails without the token", async () => {
     const exit = await run(layer, request(`${origin}/ok`, `${token}\nx`), (r) => r.text);
     expect(failureOf(exit)).toMatchObject({ reason: { _tag: "EncodeError" } });
   });
+});
+
+const failingClient = (cause: (url: string) => unknown) =>
+  Layer.succeed(
+    HttpClient.HttpClient,
+    HttpClient.make((sent, url) =>
+      Effect.fail(
+        new HttpClientError.HttpClientError({
+          reason: new HttpClientError.TransportError({
+            request: sent,
+            cause: cause(url.href),
+          }),
+        }),
+      ),
+    ),
+  );
+
+const refused = (path: string) =>
+  Object.assign(new TypeError("ECONNREFUSED: Unable to connect"), { code: "ECONNREFUSED", path });
+
+const looped = () => {
+  const error = new Error(token);
+  error.cause = error;
+  return error;
+};
+
+test.each([
+  ["a query", HttpClientRequest.get(`http://127.0.0.1/path?api_key=${token}`)],
+  [
+    "URL parameters",
+    HttpClientRequest.get("http://127.0.0.1/path").pipe(
+      HttpClientRequest.setUrlParam("api_key", token),
+    ),
+  ],
+  ["a fragment", HttpClientRequest.get(`http://127.0.0.1/path#${token}`)],
+  [
+    "only a hash",
+    HttpClientRequest.get("http://127.0.0.1/path").pipe(HttpClientRequest.setHash(token)),
+  ],
+  ["user info", HttpClientRequest.get(`http://${organization}:${token}@127.0.0.1/path`)],
+])("a cause that quotes a URL with %s keeps only its code", async (_, sent) => {
+  const exit = await run(failingClient(refused), sent, (response) => response.text);
+  const error = failureOf(exit) as HttpClientError.HttpClientError;
+  expect(error.reason.cause).toEqual(
+    Object.assign(new Error("ECONNREFUSED"), { code: "ECONNREFUSED" }),
+  );
+});
+
+test("a plain URL that does not parse keeps only the code of its cause", async () => {
+  const sent = HttpClientRequest.get("http://127.0.0.1:port/path");
+  const error = failureOf(await run(FetchHttpClient.layer, sent, (response) => response.text));
+  expect((error as HttpClientError.HttpClientError).reason).toMatchObject({
+    _tag: "InvalidUrlError",
+    cause: Object.assign(new Error("ERR_INVALID_URL"), { code: "ERR_INVALID_URL" }),
+  });
+});
+
+test("a cause that loops back on itself is dropped", async () => {
+  const sent = HttpClientRequest.get("http://127.0.0.1/path?page=2");
+  const exit = await run(failingClient(looped), sent, (response) => response.text);
+  const error = failureOf(exit) as HttpClientError.HttpClientError;
+  expect(error.reason.cause).toBeUndefined();
+});
+
+test("a cause that quotes a plain URL is kept", async () => {
+  const exit = await run(failingClient(refused), request(refusedOrigin), (r) => r.text);
+  expect(failureOf(exit)).toMatchObject({
+    reason: { cause: { code: "ECONNREFUSED", path: `${refusedOrigin}/` } },
+  });
+});
+
+test("trailers that can't be read fail without the credentials", async () => {
+  const sent = request(`${origin}/ok`);
+  const response = await Effect.runPromise(
+    GrpcTransport.respond(sent, {
+      status: 200,
+      headers: { "content-type": "application/grpc" },
+      body: Stream.empty,
+      trailers: Effect.fail(new Error("the stream was reset")),
+    }),
+  );
+  const client = HttpClient.make(() => Effect.succeed(response));
+  const throughSend = await run(
+    Layer.succeed(HttpClient.HttpClient, client),
+    sent,
+    GrpcTransport.trailersOf,
+  );
+  const standalone = await Effect.runPromiseExit(GrpcTransport.trailersOf(response));
+  for (const exit of [throughSend, standalone]) {
+    expect(failureOf(exit)).toMatchObject({
+      reason: { _tag: "DecodeError", cause: { message: "the stream was reset" } },
+      response: { status: 200, headers: { "content-type": "application/grpc" } },
+    });
+  }
 });
 
 test("fetch still sends a token that ends with a line break", async () => {
@@ -224,7 +371,7 @@ test.each([
     {
       env: {
         ...process.env,
-        TARGET_URL: target(),
+        TARGET_URL: `${target()}?${token}`,
         FAKE_TOKEN: token,
         FAKE_ORGANIZATION: organization,
       },

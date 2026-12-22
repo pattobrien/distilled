@@ -11,11 +11,14 @@
 import * as EffectConfig from "@distilled.cloud/core/config";
 import { ConfigError } from "@distilled.cloud/core/errors";
 import { GraphQLTransportError } from "@distilled.cloud/core/graphql";
+import * as Send from "@distilled.cloud/core/send";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
@@ -72,6 +75,25 @@ export const CredentialsFromToken = (config: {
 
 const TokenResponse = Schema.Struct({ access_token: Schema.String, expires_in: Schema.Number });
 
+const decodeToken = Schema.decodeUnknownEffect(Schema.fromJsonString(TokenResponse));
+
+const refused = (
+  request: HttpClientRequest.HttpClientRequest,
+  { status, headers }: HttpClientResponse.HttpClientResponse,
+) => {
+  const response: HttpClientResponse.HttpClientResponse = Object.create(
+    HttpClientResponse.fromWeb(request, new Response(null)),
+    { status: { value: status, enumerable: true }, headers: { value: headers, enumerable: true } },
+  );
+  return new HttpClientError.HttpClientError({
+    reason: new HttpClientError.StatusCodeError({
+      request,
+      response,
+      description: "non 2xx status code",
+    }),
+  });
+};
+
 const renewalMargin = Duration.days(1);
 
 /**
@@ -99,27 +121,49 @@ export const CredentialsFromClientCredentials = (config: {
       );
       const lock = yield* Semaphore.make(1);
       const renew = Ref.set(held, Option.none());
-      const mint = http
-        .execute(
-          HttpClientRequest.post(`${apiBaseUrl.replace(/\/$/, "")}/oauth/token`).pipe(
-            HttpClientRequest.basicAuth(config.clientId, Redacted.value(config.clientSecret)),
-            HttpClientRequest.bodyUrlParams({
-              grant_type: "client_credentials",
-              scope: config.scopes.join(","),
-            }),
+      const endpoint = HttpClientRequest.post(`${apiBaseUrl.replace(/\/$/, "")}/oauth/token`);
+      const request = endpoint.pipe(
+        HttpClientRequest.basicAuth(config.clientId, Redacted.value(config.clientSecret)),
+        HttpClientRequest.bodyUrlParams({
+          grant_type: "client_credentials",
+          scope: config.scopes.join(","),
+        }),
+      );
+      const mint = Effect.context<never>().pipe(
+        Effect.flatMap((context) =>
+          Send.send(
+            Context.add(
+              Context.pick(FetchHttpClient.RequestInit)(context),
+              HttpClient.HttpClient,
+              http,
+            ),
+            http,
+            request,
           ),
-        )
-        .pipe(
-          Effect.flatMap(HttpClientResponse.filterStatusOk),
-          Effect.flatMap(HttpClientResponse.schemaBodyJson(TokenResponse)),
+        ),
+        Effect.flatMap((response) =>
+          response.status >= 200 && response.status < 300
+            ? Effect.succeed(response)
+            : Effect.fail(refused(endpoint, response)),
+        ),
+        Effect.flatMap((response) => response.text),
+        Effect.mapError(
+          (cause) =>
+            new GraphQLTransportError({
+              message: "Linear refused the client-credentials token request",
+              cause,
+            }),
+        ),
+        Effect.flatMap((text) =>
           Effect.mapError(
-            (cause) =>
+            decodeToken(text),
+            () =>
               new GraphQLTransportError({
-                message: "Linear refused the client-credentials token request",
-                cause,
+                message: "Linear sent a client-credentials token response that is not valid",
               }),
           ),
-        );
+        ),
+      );
       const current = Effect.gen(function* () {
         const now = yield* Clock.currentTimeMillis;
         const found = yield* Ref.get(held);

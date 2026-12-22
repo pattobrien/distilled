@@ -7,7 +7,10 @@
 import { checkLabel } from "@distilled.cloud/core/protocol-http";
 import { lenient } from "@distilled.cloud/core/response-validation";
 import { loadModule } from "@distilled.cloud/core/sdk-error";
+import * as Send from "@distilled.cloud/core/send";
+import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Option from "effect/Option";
@@ -50,7 +53,10 @@ export const requestText = (
 > =>
   Effect.gen(function* () {
     const http = yield* HttpClient.HttpClient;
-    const response = yield* http.execute(request);
+    const context = Context.pick(FetchHttpClient.RequestInit)(
+      yield* Effect.context<HttpClient.HttpClient>(),
+    );
+    const response = yield* Send.send(context, http, request);
     const text = yield* response.text;
     if (response.status < 200 || response.status >= 300) {
       let body: unknown;
@@ -59,8 +65,9 @@ export const requestText = (
       } catch {
         body = undefined;
       }
+      const reason = errorText(body);
       return yield* new GCPCredentialsError({
-        message: `${step} failed with status ${response.status}: ${errorText(body) ?? text.slice(0, 200)}`,
+        message: `${step} failed with status ${response.status}${reason === undefined ? "" : `: ${reason}`}`,
         status: response.status,
       });
     }

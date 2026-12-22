@@ -3,10 +3,13 @@
  * response.
  */
 
+import * as Send from "@distilled.cloud/core/send";
+import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as UrlParams from "effect/http/UrlParams";
 import * as Option from "effect/Option";
 import { CredentialSourceError } from "./credential-source.ts";
 
@@ -40,7 +43,11 @@ export const requestText = (
   request: HttpClientRequest.HttpClientRequest,
   timeoutMs: number,
 ): Effect.Effect<TextResponse, CredentialSourceError> =>
-  HttpClient.execute(request).pipe(
+  Effect.gen(function* () {
+    const client = yield* HttpClient.HttpClient;
+    const context = yield* Effect.context<HttpClient.HttpClient>();
+    return yield* Send.send(Context.pick(FetchHttpClient.RequestInit)(context), client, request);
+  }).pipe(
     Effect.flatMap((response) =>
       Effect.map(response.text, (text) => ({ status: response.status, text })),
     ),
@@ -51,7 +58,7 @@ export const requestText = (
           message:
             cause._tag === "TimeoutError"
               ? "TimeoutError"
-              : `Request to ${request.url} failed: ${String(cause)}`,
+              : `Request to ${UrlParams.redactUrl(request.url)} failed: ${String(cause)}`,
           cause,
         }),
     ),

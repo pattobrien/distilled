@@ -2,10 +2,12 @@ import { createHash, generateKeyPairSync, verify } from "node:crypto";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
+import { inspect } from "node:util";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
 import * as FileSystem from "effect/FileSystem";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 import * as Path from "effect/Path";
@@ -638,6 +640,95 @@ describe("fromInstanceMetadata", () => {
     });
     await run(instanceMetadataSource().pipe(Effect.provide(http)));
     expect(calls[0]).toBe("PUT localhost:1338/latest/api/token");
+  });
+});
+
+describe("a dropped connection", () => {
+  const droppedAfterToken = Layer.succeed(HttpClient.HttpClient)(
+    HttpClient.make((request) =>
+      request.method === "PUT"
+        ? Effect.succeed(HttpClientResponse.fromWeb(request, new Response("fake-token")))
+        : Effect.fail(
+            new HttpClientError.HttpClientError({
+              reason: new HttpClientError.TransportError({ request }),
+            }),
+          ),
+    ),
+  );
+
+  test.each([
+    ["container", () => containerMetadataSource()],
+    ["instance metadata", () => instanceMetadataSource()],
+  ])("fails the %s source without its token", async (_, source) => {
+    process.env.AWS_CONTAINER_CREDENTIALS_FULL_URI = "http://127.0.0.1/creds";
+    process.env.AWS_CONTAINER_AUTHORIZATION_TOKEN = "fake-token";
+    const error = await runFail(source().pipe(Effect.provide(droppedAfterToken)));
+    expect(error).toMatchObject({
+      _tag: "AWS::CredentialSourceError",
+      cause: { reason: { _tag: "TransportError" } },
+    });
+    const printed = inspect(error, { depth: Infinity, customInspect: false });
+    expect(printed).toContain("<redacted>");
+    expect(printed).not.toContain("fake-token");
+  });
+});
+
+describe("a failed credential endpoint", () => {
+  test("is named without the user info and query values of its URL", async () => {
+    process.env.AWS_CONTAINER_CREDENTIALS_FULL_URI =
+      "http://fake-user:fake-password@127.0.0.1/creds?key=fake-query";
+    const refused = Layer.succeed(HttpClient.HttpClient)(
+      HttpClient.make((request, url) =>
+        Effect.fail(
+          new HttpClientError.HttpClientError({
+            reason: new HttpClientError.TransportError({
+              request,
+              cause: new TypeError(`cannot fetch ${url}`),
+            }),
+          }),
+        ),
+      ),
+    );
+    const error = await runFail(containerMetadataSource().pipe(Effect.provide(refused)));
+    expect(error.message).toContain("127.0.0.1/creds");
+    const printed = inspect(error, { depth: Infinity, customInspect: false });
+    expect(printed).not.toMatch(/fake-(user|password|query)/);
+  });
+
+  test.each([
+    ["container metadata", containerMetadataSource],
+    ["HTTP", httpSource],
+  ])("a %s URL that does not parse is not quoted", async (_, source) => {
+    process.env.AWS_CONTAINER_CREDENTIALS_FULL_URI = "http://fake-user:fake-password@host:port/";
+    const error = await runFail(source());
+    expect(error.message).toContain("AWS_CONTAINER_CREDENTIALS_FULL_URI is not a valid");
+    expect(inspect(error, { depth: Infinity, showHidden: true })).not.toContain("fake-");
+  });
+
+  test("keeps the values of a query out of the error's cause", async () => {
+    process.env.AWS_CONTAINER_CREDENTIALS_FULL_URI = "http://127.0.0.1/creds?key=fake-query";
+    const seen: string[] = [];
+    const refused = Layer.succeed(HttpClient.HttpClient)(
+      HttpClient.make((request, url) => {
+        seen.push(url.href);
+        return Effect.fail(
+          new HttpClientError.HttpClientError({
+            reason: new HttpClientError.TransportError({ request }),
+          }),
+        );
+      }),
+    );
+    const error = await runFail(containerMetadataSource().pipe(Effect.provide(refused)));
+    expect(seen).toEqual(["http://127.0.0.1/creds?key=fake-query"]);
+    expect(error).toMatchObject({ cause: { reason: { _tag: "TransportError" } } });
+    expect(inspect(error, { depth: Infinity, customInspect: false })).not.toContain("fake-query");
+  });
+
+  test("does not quote a malformed answer", async () => {
+    const malformed = fakeHttp(() => new Response("fake-secret"));
+    const error = await runFail(instanceMetadataSource().pipe(Effect.provide(malformed)));
+    expect(error.message).toBe("Invalid response received from instance metadata service.");
+    expect(inspect(error, { depth: Infinity, customInspect: false })).not.toContain("fake");
   });
 });
 

@@ -36,6 +36,7 @@ import type * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as UrlParams from "effect/http/UrlParams";
 import * as Pull from "effect/Pull";
 import * as Result from "effect/Result";
 import * as Stream from "effect/Stream";
@@ -330,7 +331,10 @@ export const uploadResumable = (
   Effect.scoped(
     Effect.gen(function* () {
       const session = yield* sessionUriOf(opened);
-      const source = yield* sourceOf(upload.media, HttpClientRequest.put(session));
+      const source = yield* sourceOf(
+        upload.media,
+        HttpClientRequest.put(UrlParams.redactUrl(session, ["upload_id"])),
+      );
       const put = (range: string, bytes: Uint8Array) =>
         putToSession(context, client, session, {
           headers: upload.headers,

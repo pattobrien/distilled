@@ -35,7 +35,7 @@ export const containerMetadataSource = (
         } catch {
           return Effect.fail(
             new CredentialSourceError({
-              message: `${relative} is not a valid container metadata service path`,
+              message: `${ENV_CMDS_RELATIVE_URI} is not a valid container metadata service path`,
               tryNextLink: false,
             }),
           );
@@ -51,7 +51,7 @@ export const containerMetadataSource = (
         } catch {
           return Effect.fail(
             new CredentialSourceError({
-              message: `${full} is not a valid container metadata service URL`,
+              message: `${ENV_CMDS_FULL_URI} is not a valid container metadata service URL`,
               tryNextLink: false,
             }),
           );
