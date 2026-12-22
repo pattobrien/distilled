@@ -41,8 +41,6 @@ const streams = files
   .filter((file) => file.endsWith(".sse"))
   .map((file) => ({ file, operationId: basename(file).split(".")[0]!, events: read(file) }));
 
-const pathNamesDroppedFromBody = new Set(["errors/pressChannelCardAction.400.json"]);
-
 const methods = new Map<string, unknown>(
   Object.entries(Unstable)
     .filter(([module]) => module.startsWith("code"))
@@ -136,7 +134,7 @@ test("every operation of specs/code.json is generated", () => {
 });
 
 describe("recorded calls", () => {
-  const replay = async ({ file, recording }: (typeof calls)[number]) => {
+  test.each(calls)("$file", async ({ file, recording }) => {
     const { method, route, query = {}, body, status, response } = recording;
     const endpoint = endpointOf(method, route);
     const { operation } = endpoint;
@@ -164,10 +162,7 @@ describe("recorded calls", () => {
     if (sent) expect(mismatch(sent, body)).toBeUndefined();
     const received = jsonSchemaOf(operation.responses[status]);
     if (received) expect(mismatch(received, response)).toBeUndefined();
-  };
-
-  test.each(calls.filter(({ file }) => !pathNamesDroppedFromBody.has(file)))("$file", replay);
-  test.fails.each(calls.filter(({ file }) => pathNamesDroppedFromBody.has(file)))("$file", replay);
+  });
 });
 
 describe("recorded streams", () => {

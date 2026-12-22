@@ -1219,72 +1219,6 @@
         }
       }
     },
-    "/v1/code/channels/{channel_id}/messages/{message_id}/actions/{action_id}/press": {
-      "post": {
-        "operationId": "pressChannelCardAction",
-        "summary": "Press a button on a message's card",
-        "parameters": [
-          {
-            "name": "channel_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "message_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          },
-          {
-            "name": "action_id",
-            "in": "path",
-            "required": true,
-            "schema": {
-              "type": "string"
-            }
-          }
-        ],
-        "requestBody": {
-          "required": true,
-          "content": {
-            "application/json": {
-              "schema": {
-                "$ref": "#/components/schemas/CodeCardPressRequest"
-              }
-            }
-          }
-        },
-        "responses": {
-          "200": {
-            "description": "OK",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "type": "object",
-                  "additionalProperties": true
-                }
-              }
-            }
-          },
-          "default": {
-            "description": "Error",
-            "content": {
-              "application/json": {
-                "schema": {
-                  "$ref": "#/components/schemas/CodeError"
-                }
-              }
-            }
-          }
-        },
-        "x-unverified": true
-      }
-    },
     "/v1/code/sessions": {
       "get": {
         "operationId": "listSessions",
@@ -2316,52 +2250,6 @@
         "required": [
           "card_message_id",
           "variant_index"
-        ]
-      },
-      "CodeCardPressRequest": {
-        "type": "object",
-        "properties": {
-          "channel_id": {
-            "type": "string",
-            "x-unverified": true
-          },
-          "message_id": {
-            "type": "string",
-            "x-unverified": true
-          },
-          "action_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_-]{1,40}$",
-            "x-unverified": true
-          },
-          "press_id": {
-            "type": "string",
-            "pattern": "^[A-Za-z0-9_-]{16,64}$",
-            "description": "The idempotency key.",
-            "x-unverified": true
-          },
-          "card_edited_at": {
-            "type": "string",
-            "format": "date-time",
-            "x-unverified": true
-          },
-          "draft_edits": {
-            "type": "array",
-            "items": {
-              "$ref": "#/components/schemas/CodeCardDraftEdit"
-            },
-            "x-unverified": true
-          },
-          "device_signature": {
-            "$ref": "#/components/schemas/CodeDeviceSignature",
-            "x-unverified": true
-          }
-        },
-        "required": [
-          "channel_id",
-          "message_id",
-          "action_id",
-          "press_id"
         ]
       },
       "CodeChannel": {
