@@ -51,6 +51,10 @@ interface Source<Event, Position> {
   readonly beginning: Position;
   readonly open: (position: Position) => Stream.Stream<Event, AnthropicOpError, AnthropicOpContext>;
   readonly positionOf: (event: Event) => Position | undefined;
+  readonly skippedBefore: (
+    event: Event,
+    last: Position,
+  ) => Stream.Stream<Event, AnthropicOpError, AnthropicOpContext>;
   readonly isRepeated: (position: Position, last: Position) => boolean;
   readonly startedOver: (headers: Headers.Headers) => boolean;
   readonly isKnown: (
@@ -146,15 +150,25 @@ const follow = <Event, Position>(
                 (yield* Clock.currentTimeMillis) + Duration.toMillis(stallTimeout);
               yield* Queue.offer(queue, { _tag: "Connected", attempt, restarted });
             });
-          yield* source.open(resume.position).pipe(
-            Stream.runForEach((event) => {
+          const deliver = (event: Event) =>
+            Effect.suspend(() => {
               const position = source.positionOf(event);
               if (position !== undefined) {
                 if (source.isRepeated(position, resume.position)) return Effect.void;
                 resume.position = position;
               }
               return Queue.offer(queue, { _tag: "Event", event, position: resume.position });
-            }),
+            });
+          yield* source.open(resume.position).pipe(
+            Stream.runForEach((event) =>
+              source
+                .skippedBefore(event, resume.position)
+                .pipe(
+                  Stream.runForEach(deliver),
+                  Effect.provideService(HttpClient.HttpClient, client),
+                  Effect.andThen(deliver(event)),
+                ),
+            ),
             Effect.provideService(HttpClient.HttpClient, HttpClient.tap(client, announce)),
           );
         },
@@ -204,6 +218,7 @@ export const followChannelMessages = ({
       beginning: undefined,
       open: (from_id) => streamChannelMessages({ channel_id, from_id, caught_up: true }),
       positionOf: (event) => (event.event === "channel_message" ? event.id : undefined),
+      skippedBefore: () => Stream.empty,
       isRepeated: (position, last) => position === last,
       startedOver: (headers) => headers[STREAM_FROM_HEADER] === "start",
       isKnown: () => Effect.succeed(true),
@@ -211,6 +226,17 @@ export const followChannelMessages = ({
     after,
     options,
   );
+
+const storedEvents = (
+  session_id: string,
+  after: number,
+): Stream.Stream<CodeSessionStreamEvent, AnthropicOpError, AnthropicOpContext> =>
+  listSessionEvents
+    .items({ session_id, sort_order: "asc", cursor: String(after), limit: 1000 })
+    .pipe(
+      Stream.provideService(Retry.Retry, { while: () => false }),
+      Stream.map((data) => ({ event: "client_event", id: data.sequence_num, data })),
+    );
 
 const sequenceNumber = (text: string): number | undefined => {
   const number = Number(text);
@@ -232,6 +258,17 @@ export const followSessionEvents = ({
       open: (from_sequence_num) => streamSessionEvents({ session_id, from_sequence_num }),
       positionOf: (event) =>
         event.event === "client_event" ? sequenceNumber(event.id) : undefined,
+      skippedBefore: (event, last) => {
+        if (event.event === "catch_up_truncated") return storedEvents(session_id, last);
+        const next = event.event === "client_event" ? sequenceNumber(event.id) : undefined;
+        return next === undefined || next <= last + 1
+          ? Stream.empty
+          : storedEvents(session_id, last).pipe(
+              Stream.takeWhile(
+                (stored) => stored.event === "client_event" && Number(stored.id) < next,
+              ),
+            );
+      },
       isRepeated: (position, last) => position <= last,
       startedOver: () => false,
       isKnown: (position) =>

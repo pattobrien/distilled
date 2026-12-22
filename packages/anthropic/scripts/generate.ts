@@ -4,7 +4,9 @@
  * Platform (Anthropic) Effect SDK.
  *
  * Input:  .generated-specs/<area>.json  (written by scripts/convert.ts)
- * Output: src/services/<area>.ts  +  src/services/index.ts
+ * Output: src/services/<area>.ts  +  src/services/index.ts, and
+ *         src/internal/code_schemas.ts (the `x-export` schemas, which the
+ *         package's exports do not serve)
  *
  * Anthropic keeps its wire member names verbatim (snake_case — `max_tokens`,
  * `after_id`, `has_more`) on the TS surface, the spelling its docs use, so
@@ -15,8 +17,11 @@
  * never here.
  */
 
+import { mkdirSync, writeFileSync } from "node:fs";
+import * as path from "node:path";
 import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
-import { type SdkSpec } from "@distilled.cloud/dev/codegen/generator";
+import { formatGenerated } from "@distilled.cloud/dev/codegen/format";
+import { generateService, type SdkSpec } from "@distilled.cloud/dev/codegen/generator";
 import { streamMediaTypeOf, streamsSseEvents } from "@distilled.cloud/dev/codegen/members";
 import {
   BOOLEAN_CONST_TRAIT,
@@ -26,6 +31,7 @@ import {
   RAW_RESPONSE_TRAIT,
 } from "@distilled.cloud/dev/codegen/openapi";
 import { JSON_PRELUDE, TS_JSON_PRELUDE } from "@distilled.cloud/dev/codegen/prelude";
+import * as Effect from "effect/Effect";
 import { EXPORT_TRAIT } from "./export-trait.ts";
 
 const SENSITIVE_TRAIT = "smithy.api#sensitive";
@@ -40,19 +46,6 @@ const camel = (slug: string): string =>
 
 const isCodeModel = (model: { readonly shapes: object }): boolean =>
   Object.keys(model.shapes).some((id) => id.startsWith("com.anthropic.code_"));
-
-const exportedShapes = (shapes: Readonly<Record<string, any>>): string[] =>
-  Object.keys(shapes).filter((id) => shapes[id].traits?.[EXPORT_TRAIT] !== undefined);
-
-const schemaExports = (names: ReadonlyArray<string>): string =>
-  names.length === 0
-    ? ""
-    : [
-        "",
-        ...names.map((name) => `const ${name}Schema: S.Schema<${name}> = ${name};`),
-        `export { ${names.map((name) => `${name}Schema`).join(", ")} };`,
-        "",
-      ].join("\n");
 
 const spec: SdkSpec = {
   nullableTrait: NULLABLE_TRAIT,
@@ -99,7 +92,8 @@ const spec: SdkSpec = {
     `export const ${name} = /*@__PURE__*/ S.Unknown as any as S.Schema<${name}>;\n`,
   ],
 
-  extraRoots: (_operations, shapes) => exportedShapes(shapes),
+  extraRoots: (_operations, shapes) =>
+    Object.keys(shapes).filter((id) => shapes[id].traits?.[EXPORT_TRAIT] !== undefined),
 
   // Two pagination profiles, stamped in scripts/convert.ts (see
   // `paginationFor` there): `after_id` → `last_id` while `has_more` (relay),
@@ -131,37 +125,60 @@ const spec: SdkSpec = {
     protocol: "AnthropicProtocol",
     retry: "Retry.Retry",
   },
+
+  // `effect/Redacted` and `OpenTag` are only referenced by some modules —
+  // import each exactly there.
+  postProcess: (code) => {
+    const imports = [
+      ...(code.includes("Redacted.Redacted<")
+        ? [`import * as Redacted from "effect/Redacted";`]
+        : []),
+      ...(/: OpenTag\b/.test(code)
+        ? [`import type { OpenTag } from "@distilled.cloud/core/open-tag";`]
+        : []),
+    ];
+    const anchor = `import * as S from "@distilled.cloud/core/schema-lite";`;
+    return code.replace(anchor, [anchor, ...imports].join("\n"));
+  },
 };
 
-/**
- * `effect/Redacted` and `OpenTag` are only referenced by some modules —
- * import each exactly there.
- */
-const importUsed = (code: string): string => {
-  const imports = [
-    ...(code.includes("Redacted.Redacted<")
-      ? [`import * as Redacted from "effect/Redacted";`]
-      : []),
-    ...(/: OpenTag\b/.test(code)
-      ? [`import type { OpenTag } from "@distilled.cloud/core/open-tag";`]
-      : []),
-  ];
-  const anchor = `import * as S from "@distilled.cloud/core/schema-lite";`;
-  return code.replace(anchor, [anchor, ...imports].join("\n"));
+const root = path.resolve(import.meta.dirname, "..");
+
+const schemasFile = path.join(root, "src/internal/code_schemas.ts");
+const schemaModules: string[] = [];
+
+const collectExportedSchemas = (model: any, sourceNote: string): void => {
+  if (!Object.values<any>(model.shapes).some((shape) => shape.traits?.[EXPORT_TRAIT])) return;
+  const shapes = Object.fromEntries(
+    Object.entries<any>(model.shapes).filter(([, shape]) => shape.type !== "operation"),
+  );
+  for (const [id, shape] of Object.entries(shapes)) {
+    if (shape.type === "service") shapes[id] = { ...shape, operations: [] };
+  }
+  const { code } = generateService(structuredClone({ ...model, shapes }), { ...spec, sourceNote });
+  schemaModules.push(code);
 };
 
 runGeneratorCli({
   description: "Generate the Claude Platform (Anthropic) Effect SDK from the Smithy models",
   convert: () => import("./convert.ts"),
-  root: `${import.meta.dirname}/..`,
+  root,
   patchesDir: false,
   unstableOutDir: "src/unstable-services",
   barrelExportName: camel,
-  spec: (model) => ({
-    ...spec,
-    postProcess: (code) =>
-      importUsed(code) +
-      schemaExports(exportedShapes(model.shapes).map((id) => id.slice(id.indexOf("#") + 1))),
-    sourceNote: `.generated-specs (specs/${isCodeModel(model) ? "code.json" : "spec-mirror-anthropic/specs/openapi.json"})`,
-  }),
+  spec: (model) => {
+    const sourceNote = `.generated-specs (specs/${isCodeModel(model) ? "code.json" : "spec-mirror-anthropic/specs/openapi.json"})`;
+    collectExportedSchemas(model, sourceNote);
+    return { ...spec, sourceNote };
+  },
+  finalize: (dir) =>
+    Effect.gen(function* () {
+      yield* formatGenerated(dir);
+      if (schemaModules.length === 0) return;
+      yield* Effect.sync(() => {
+        mkdirSync(path.dirname(schemasFile), { recursive: true });
+        writeFileSync(schemasFile, schemaModules.splice(0).join("\n"));
+      });
+      yield* formatGenerated(path.dirname(schemasFile));
+    }),
 });

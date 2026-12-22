@@ -4,12 +4,8 @@ import { decoderFor } from "@distilled.cloud/core/response-validation-strict";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 import * as Effect from "effect/Effect";
 import type * as EffectSchema from "effect/Schema";
-import {
-  type CodeError,
-  CodeErrorSchema,
-  type CodeMessageNotice,
-  CodeMessageNoticeSchema,
-} from "./unstable-services/code_channels.ts";
+import * as Schemas from "./internal/code_schemas.ts";
+import type { CodeError, CodeMessageNotice } from "./unstable-services/code_channels.ts";
 
 export class DecodeError
   extends /*@__PURE__*/ Schema.TaggedError<DecodeError>()("DecodeError", {
@@ -38,7 +34,7 @@ export const decodeMessageNotice = (body: string): Effect.Effect<CodeMessageNoti
     try: (): unknown => JSON.parse(body),
     catch: (cause) =>
       new DecodeError({ message: "not a CodeMessageNotice: the body is not JSON", cause }),
-  }).pipe(Effect.flatMap((json) => decodeAs("CodeMessageNotice", CodeMessageNoticeSchema, json)));
+  }).pipe(Effect.flatMap((json) => decodeAs("CodeMessageNotice", Schemas.CodeMessageNotice, json)));
 
 export const decodeError = (body: unknown): Effect.Effect<CodeError, DecodeError> =>
-  decodeAs("CodeError", CodeErrorSchema, body);
+  decodeAs("CodeError", Schemas.CodeError, body);

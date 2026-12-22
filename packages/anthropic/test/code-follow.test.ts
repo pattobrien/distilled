@@ -310,6 +310,69 @@ describe("a session position that cannot be used", () => {
   });
 });
 
+describe("skipped numbered events", () => {
+  const stored =
+    (numbers: ReadonlyArray<number>, next_cursor?: string): Answer =>
+    (response) => {
+      response.writeHead(200, { "content-type": "application/json" });
+      const data = numbers.map((number) => ({ sequence_num: String(number) }));
+      response.end(JSON.stringify({ data, next_cursor }));
+    };
+
+  test("are read from the list after catch_up_truncated", async () => {
+    const { run, requests } = await serve(
+      numberedThen((response) => {
+        send(response, "catch_up_truncated", {});
+        sendNumbered(response, 3, 4, 5);
+      }, 1),
+      stored([2, 3], "3"),
+      stored([4]),
+    );
+    expect(await run(take(7, session()))).toEqual([
+      "connected 1",
+      "client_event @1",
+      "client_event @2",
+      "client_event @3",
+      "client_event @4",
+      "catch_up_truncated @4",
+      "client_event @5",
+    ]);
+    expect(requests.slice(1)).toEqual([
+      "events?limit=1000&sort_order=asc&cursor=1",
+      "events?limit=1000&sort_order=asc&cursor=3",
+    ]);
+  });
+
+  test("are read from the list after a jump in the numbers", async () => {
+    const { run } = await serve(numbered(1, 4, 5), stored([2, 3, 4, 5]));
+    expect(await run(take(6, session()))).toEqual([
+      "connected 1",
+      "client_event @1",
+      "client_event @2",
+      "client_event @3",
+      "client_event @4",
+      "client_event @5",
+    ]);
+  });
+
+  test("are not lost when the list call fails", async () => {
+    const { run, requests } = await serve(
+      numbered(1, 3),
+      (response) => response.socket?.resetAndDestroy(),
+      numbered(2, 3),
+    );
+    const following = session();
+    expect(await run(take(5, following))).toEqual([
+      "connected 1",
+      "client_event @1",
+      "connected 2",
+      "client_event @2",
+      "client_event @3",
+    ]);
+    expect(requests[2]).toBe("stream?from_sequence_num=1");
+  });
+});
+
 describe("a project", () => {
   test("resumes after the last message", async () => {
     const { run, requests } = await serve(
