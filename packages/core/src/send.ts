@@ -129,15 +129,28 @@ const nextHop = (
   );
 };
 
+const redactUserInfo = (url: string): string => UrlParams.redactUrl(url, []);
+
+const redactUrl = (url: string): string => {
+  const [beforeHash = "", ...hash] = redactUserInfo(url).split("#");
+  const [base = "", ...query] = beforeHash.split("?");
+  const values = query
+    .join("?")
+    .split("&")
+    .map((part) => part.replace(/^([^=]*=).*$|^.+$/s, "$1REDACTED"))
+    .join("&");
+  return `${base}${query.length > 0 ? `?${values}` : ""}${hash.length > 0 ? "#REDACTED" : ""}`;
+};
+
 const redactRequest = (
   request: HttpClientRequest.HttpClientRequest,
 ): HttpClientRequest.HttpClientRequest => {
   const sensitive = Object.keys(request.headers).filter((name) => !CROSS_ORIGIN_HEADERS.has(name));
   return HttpClientRequest.makeWith(
     request.method,
-    UrlParams.redactUrl(request.url),
-    request.urlParams,
-    request.hash,
+    redactUrl(request.url),
+    UrlParams.make(request.urlParams.params.map(([name]) => [name, "REDACTED"])),
+    Option.map(request.hash, () => "REDACTED"),
     Headers.fromInput(Record.map(Headers.redact(request.headers, sensitive), String)),
     HttpBody.empty,
   );
@@ -173,7 +186,7 @@ const withoutCredentials = ({
   const request = redactRequest(reason.request);
   const props = {
     request,
-    ...(cause === undefined ? {} : { cause }),
+    ...(cause === undefined || reason._tag === "InvalidUrlError" ? {} : { cause }),
     ...(description === undefined ? {} : { description }),
   };
   return new HttpClientError.HttpClientError({

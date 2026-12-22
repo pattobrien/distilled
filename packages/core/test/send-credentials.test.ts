@@ -46,7 +46,7 @@ beforeAll(async () => {
     let body = "";
     for await (const chunk of req.setEncoding("utf8")) body += chunk;
     bodies.push(body);
-    if (req.url === "/ok") {
+    if (req.url?.startsWith("/ok")) {
       res.end("ok");
       return;
     }
@@ -201,6 +201,42 @@ describe.each(clients)("%s client", (_, layer) => {
     expect(bodies[1]).toBe(bodies[0]);
   });
 
+  test.each([
+    ["a refused connection", () => refusedOrigin],
+    ["a dropped body", () => `${origin}/dropped`],
+  ])("%s fails without the query values", async (_name, target) => {
+    const sent = HttpClientRequest.get(`${target()}?api_key=${token}&page=2`).pipe(
+      HttpClientRequest.setUrlParam("access_token", token),
+    );
+    const error = failureOf(await run(layer, sent, (response) => response.text));
+    expect(error).toMatchObject({
+      message: expect.stringContaining(`GET ${target()}?api_key=REDACTED&page=REDACTED`),
+      request: { urlParams: { params: [["access_token", "REDACTED"]] } },
+    });
+  });
+
+  test.each([
+    ["a bare query", `?${token}`, "?REDACTED"],
+    ["a bare query part", `?page=2&${token}&empty=`, "?page=REDACTED&REDACTED&empty=REDACTED"],
+    ["a fragment", `#access_token=${token}`, "#REDACTED"],
+    ["a query and a fragment", `?a=${token}?b#${token}#c`, "?a=REDACTED#REDACTED"],
+  ])("a refused connection fails without %s", async (_name, suffix, redacted) => {
+    const sent = HttpClientRequest.get(`${refusedOrigin}/path${suffix}`).pipe(
+      HttpClientRequest.setHash(token),
+    );
+    const error = failureOf(await run(layer, sent, (response) => response.text));
+    expect(error).toMatchObject({ request: { url: `${refusedOrigin}/path${redacted}` } });
+  });
+
+  test("a URL that does not parse fails without its query values", async () => {
+    const sent = HttpClientRequest.get(`http://127.0.0.1:port/ok?api_key=${token}`);
+    const error = failureOf(await run(layer, sent, (response) => response.text));
+    expect(error).toMatchObject({
+      message: expect.stringContaining("http://127.0.0.1:port/ok?api_key=REDACTED"),
+      reason: { _tag: "InvalidUrlError" },
+    });
+  });
+
   test("a token with a line break fails without the token", async () => {
     const exit = await run(layer, request(`${origin}/ok`, `${token}\nx`), (r) => r.text);
     expect(failureOf(exit)).toMatchObject({ reason: { _tag: "EncodeError" } });
@@ -224,7 +260,7 @@ test.each([
     {
       env: {
         ...process.env,
-        TARGET_URL: target(),
+        TARGET_URL: `${target()}?${token}`,
         FAKE_TOKEN: token,
         FAKE_ORGANIZATION: organization,
       },
