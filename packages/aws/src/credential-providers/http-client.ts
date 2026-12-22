@@ -52,15 +52,15 @@ export const requestText = (
       Effect.map(response.text, (text) => ({ status: response.status, text })),
     ),
     Effect.timeout(timeoutMs),
-    Effect.mapError((cause) => {
-      const url = UrlParams.redactUrl(request.url);
-      return new CredentialSourceError({
-        message:
-          cause._tag === "TimeoutError"
-            ? "TimeoutError"
-            : `Request to ${url} failed: ${String(cause)}`,
-        ...(url === request.url && { cause }),
-      });
-    }),
+    Effect.mapError(
+      (cause) =>
+        new CredentialSourceError({
+          message:
+            cause._tag === "TimeoutError"
+              ? "TimeoutError"
+              : `Request to ${UrlParams.redactUrl(request.url)} failed: ${String(cause)}`,
+          cause,
+        }),
+    ),
     withHttpClient,
   );
