@@ -11,6 +11,7 @@ import * as Exit from "effect/Exit";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpBody from "effect/http/HttpBody";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as UrlParams from "effect/http/UrlParams";
@@ -259,8 +260,51 @@ describe.each(clients)("%s client", (_, layer) => {
   });
 });
 
+const quotingClient = (code: string) =>
+  Layer.succeed(
+    HttpClient.HttpClient,
+    HttpClient.make((sent, url) =>
+      Effect.fail(
+        new HttpClientError.HttpClientError({
+          reason: new HttpClientError.TransportError({
+            request: sent,
+            cause: Object.assign(new TypeError(`${code}: Unable to connect`), {
+              code,
+              path: url.href,
+            }),
+          }),
+        }),
+      ),
+    ),
+  );
+
+test.each([
+  ["a query", HttpClientRequest.get(`http://127.0.0.1/path?api_key=${token}`)],
+  [
+    "URL parameters",
+    HttpClientRequest.get("http://127.0.0.1/path").pipe(
+      HttpClientRequest.setUrlParam("api_key", token),
+    ),
+  ],
+  ["a fragment", HttpClientRequest.get(`http://127.0.0.1/path#${token}`)],
+  ["user info", HttpClientRequest.get(`http://${organization}:${token}@127.0.0.1/path`)],
+])("a cause that quotes a URL with %s keeps only its code", async (_, sent) => {
+  const exit = await run(quotingClient("ECONNREFUSED"), sent, (response) => response.text);
+  const error = failureOf(exit) as HttpClientError.HttpClientError;
+  expect(error.reason.cause).toEqual(
+    Object.assign(new Error("ECONNREFUSED"), { code: "ECONNREFUSED" }),
+  );
+});
+
+test("a cause that quotes a plain URL is kept", async () => {
+  const exit = await run(quotingClient("ECONNREFUSED"), request(refusedOrigin), (r) => r.text);
+  expect(failureOf(exit)).toMatchObject({
+    reason: { cause: { code: "ECONNREFUSED", path: `${refusedOrigin}/` } },
+  });
+});
+
 test("trailers that can't be read fail without the credentials", async () => {
-  const sent = request(`${origin}/ok?api_key=${token}`);
+  const sent = request(`${origin}/ok`);
   const response = await Effect.runPromise(
     GrpcTransport.respond(sent, {
       status: 200,

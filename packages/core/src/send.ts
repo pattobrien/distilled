@@ -129,10 +129,8 @@ const nextHop = (
   );
 };
 
-const redactUserInfo = (url: string): string => UrlParams.redactUrl(url, []);
-
 const redactUrl = (url: string): string => {
-  const [beforeHash = "", ...hash] = redactUserInfo(url).split("#");
+  const [beforeHash = "", ...hash] = UrlParams.redactUrl(url, []).split("#");
   const [base = "", ...query] = beforeHash.split("?");
   const values = query
     .join("?")
@@ -154,6 +152,18 @@ const redactRequest = (
     Headers.fromInput(Record.map(Headers.redact(request.headers, sensitive), String)),
     HttpBody.empty,
   );
+};
+
+const hasHiddenUrl = ({ url, urlParams, hash }: HttpClientRequest.HttpClientRequest): boolean =>
+  redactUrl(url) !== url || urlParams.params.length > 0 || Option.isSome(hash);
+
+const codeOnly = (cause: unknown): Error | undefined => {
+  for (let error = cause; error instanceof Error; error = error.cause) {
+    if ("code" in error && typeof error.code === "string") {
+      return Object.assign(new Error(error.code), { code: error.code });
+    }
+  }
+  return undefined;
 };
 
 const requestReasons = {
@@ -182,13 +192,15 @@ const detachedResponse = (
 export const redactError = ({
   reason,
 }: HttpClientError.HttpClientError): HttpClientError.HttpClientError => {
-  const { cause, description } = reason;
-  const { url } = reason.request;
-  const quotesUrl = reason._tag === "InvalidUrlError" || redactUserInfo(url) !== url;
+  const { description } = reason;
+  const cause =
+    reason._tag === "InvalidUrlError" || hasHiddenUrl(reason.request)
+      ? codeOnly(reason.cause)
+      : reason.cause;
   const request = redactRequest(reason.request);
   const props = {
     request,
-    ...(cause === undefined || quotesUrl ? {} : { cause }),
+    ...(cause === undefined ? {} : { cause }),
     ...(description === undefined ? {} : { description }),
   };
   return new HttpClientError.HttpClientError({
