@@ -1,0 +1,36 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "control_response",
+          "uuid": "00000000-0000-4000-8000-000000000021",
+          "response": {
+            "subtype": "success",
+            "request_id": "00000000-0000-4000-8000-000000000022",
+            "response": {
+              "behavior": "allow",
+              "updatedInput": {
+                "command": "touch allow-test-4-edited.txt",
+                "description": "Create allow-test-4.txt in working directory"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "attestation_feedback": null,
+    "results": [
+      {
+        "duplicate": false,
+        "event_id": "00000000-0000-4000-8000-000000000021",
+        "sequence_num": "54"
+      }
+    ]
+  }
+}

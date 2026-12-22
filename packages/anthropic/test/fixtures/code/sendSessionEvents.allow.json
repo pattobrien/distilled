@@ -1,0 +1,36 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "control_response",
+          "uuid": "00000000-0000-4000-8000-000000000020",
+          "response": {
+            "subtype": "success",
+            "request_id": "00000000-0000-4000-8000-000000000014",
+            "response": {
+              "behavior": "allow",
+              "updatedInput": {
+                "command": "touch allow-test-3.txt && ls -l allow-test-3.txt",
+                "description": "Create allow-test-3.txt in working directory and list it"
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "attestation_feedback": null,
+    "results": [
+      {
+        "duplicate": false,
+        "event_id": "00000000-0000-4000-8000-000000000020",
+        "sequence_num": "44"
+      }
+    ]
+  }
+}

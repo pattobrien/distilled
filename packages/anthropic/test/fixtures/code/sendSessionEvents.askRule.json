@@ -1,0 +1,34 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "control_request",
+          "uuid": "00000000-0000-4000-8000-000000000004",
+          "request_id": "test-00000000-0000-4000-8000-000000000005",
+          "request": {
+            "subtype": "apply_flag_settings",
+            "settings": {
+              "permissions": {
+                "ask": ["Bash(touch *)"]
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "attestation_feedback": null,
+    "results": [
+      {
+        "duplicate": false,
+        "event_id": "00000000-0000-4000-8000-000000000004",
+        "sequence_num": "37"
+      }
+    ]
+  }
+}

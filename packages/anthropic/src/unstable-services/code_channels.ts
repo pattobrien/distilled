@@ -2269,6 +2269,7 @@ export const createChannel: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateChannel",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type CreateChannelRoutineError = AnthropicOpError;
@@ -2287,6 +2288,7 @@ export const createChannelRoutine: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateChannelRoutine",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type DeleteChannelMessageError = AnthropicOpError;

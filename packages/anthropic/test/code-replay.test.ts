@@ -11,23 +11,34 @@ import { describe, expect, test } from "vitest";
 import { credentials } from "../src/credentials.ts";
 import type { AnthropicOpContext } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
-import { listAiboFiles, listAiboTasks } from "../src/unstable-services/code_aibo.ts";
 import {
+  createAiboRoom,
+  createAiboTask,
+  listAiboFiles,
+  listAiboTasks,
+} from "../src/unstable-services/code_aibo.ts";
+import {
+  createChannel,
+  createChannelRoutine,
   getChannelThread,
   getChannelTimeline,
   listChannelArtifacts,
   listChannelAttachments,
   listChannelProjectFiles,
   listChannels,
+  sendChannelMessage,
+  setChannelOwnerDeviceDisabled,
   streamChannelMessages,
 } from "../src/unstable-services/code_channels.ts";
 import { listChannelMemories } from "../src/unstable-services/code_memory.ts";
 import {
+  createSession,
   listSessionEvents,
   listSessions,
+  sendSessionEvents,
   streamSessionEvents,
 } from "../src/unstable-services/code_sessions.ts";
-import { listTriggers } from "../src/unstable-services/code_triggers.ts";
+import { createTrigger, listTriggers, runTrigger } from "../src/unstable-services/code_triggers.ts";
 import * as Unstable from "../src/unstable-services/index.ts";
 import {
   endpointNamed,
@@ -58,8 +69,12 @@ const readRecording = Schema.decodeUnknownSync(Schema.fromJsonString(Recording),
 const directory = new URL("./fixtures/code/", import.meta.url);
 const files = readdirSync(directory, { recursive: true, encoding: "utf8" });
 const read = (file: string) => readFileSync(new URL(file, directory), "utf8");
+const isObject = (file: string) => file.startsWith("objects/");
+const objects = files
+  .filter((file) => isObject(file) && file.endsWith(".json"))
+  .map((file) => ({ file, schema: basename(file).split(".")[0]! }));
 const calls = files
-  .filter((file) => file.endsWith(".json"))
+  .filter((file) => !isObject(file) && file.endsWith(".json"))
   .map((file) => ({ file, recording: readRecording(read(file)) }));
 const streams = files
   .filter((file) => file.endsWith(".sse"))
@@ -153,7 +168,7 @@ const armFor = (operation: Operation, event: string) => {
   return oneOf.find((arm) => Object(resolve(arm).properties).event?.enum?.includes(event));
 };
 
-test("every fixture is a recorded call or stream", () => {
+test("every fixture is a recorded call, stream or object", () => {
   expect(files.filter((file) => !/(^|\/)[^.]+$|\.json$|\.sse$/.test(file))).toEqual([]);
 });
 
@@ -197,6 +212,11 @@ describe("recorded calls", () => {
     const sent = jsonSchemaOf(operation.requestBody);
     if (sent) expect(mismatch(sent, body)).toBeUndefined();
   });
+});
+
+test.each(objects)("$file matches the spec", ({ file, schema }) => {
+  const value: unknown = JSON.parse(read(file));
+  expect(mismatch({ $ref: `#/components/schemas/${schema}` }, value)).toBeUndefined();
 });
 
 describe("recorded streams", () => {
@@ -290,4 +310,89 @@ describe("paging follows the next cursor past short and empty pages", () => {
     const cursors = await Promise.all(sent.map((request) => cursorIn(request, input)));
     expect(cursors).toEqual([null, "second", "third"]);
   });
+});
+
+describe("listTriggers", () => {
+  const anthropicBeta = ["ccr-triggers-2026-01-30"];
+  const { response } = readRecording(read("getTrigger.json"));
+  const data = [Object(response).trigger];
+
+  test.each([{ data, has_more: true, next_cursor: "cursor_1" }, { data }])(
+    "reads a page with %o",
+    async (page) => {
+      const { run, request } = respondingWith({ body: JSON.stringify(page) });
+      const result = await run(listTriggers({ anthropicBeta, limit: 1 }));
+      expect(result).toMatchObject({ _tag: "Success", success: page });
+      expect(await request()).toMatchObject({
+        method: "GET",
+        path: "/v1/code/triggers",
+        query: [["limit", "1"]],
+      });
+      const { operation } = endpointNamed("listTriggers");
+      expect(mismatch(jsonSchemaOf(operation.responses["200"])!, page)).toBeUndefined();
+    },
+  );
+});
+
+describe("a failed call is repeated only when the server recognizes the repeat", () => {
+  const anthropicBeta = ["ccr-triggers-2026-01-30"];
+  const attemptsOf = async (effect: Effect.Effect<unknown, unknown, AnthropicOpContext>) => {
+    const sent: Array<HttpClientRequest.HttpClientRequest> = [];
+    const http = mockHttpClient((request) => {
+      sent.push(request);
+      return { status: 500, body: "{}" };
+    });
+    await effect.pipe(
+      Effect.provide([http, credentials({ authToken: Redacted.make("token") })]),
+      Effect.result,
+      Effect.runPromise,
+    );
+    return Promise.all(
+      sent.map(async (request) =>
+        (await Effect.runPromise(HttpClientRequest.toWeb(request))).text(),
+      ),
+    );
+  };
+
+  test.each([
+    ["createChannel", createChannel({ name: "a" })],
+    [
+      "createChannelRoutine",
+      createChannelRoutine({
+        channel_id: "a",
+        name: "a",
+        cron_expression: "0 0 * * *",
+        prompt: "a",
+      }),
+    ],
+    ["createAiboRoom", createAiboRoom({ client_request_id: "a", name: "a" })],
+    ["createAiboTask", createAiboTask({ channel_id: "a", title: "a" })],
+    ["createSession", createSession({ config: {}, events: [] })],
+    ["sendSessionEvents", sendSessionEvents({ session_id: "a", events: [] })],
+    ["createTrigger", createTrigger({ anthropicBeta, name: "a", session_request: {} })],
+    ["runTrigger", runTrigger({ anthropicBeta, trigger_id: "a" })],
+  ] as const)("%s is sent once", async (_, effect) => {
+    expect(await attemptsOf(effect)).toHaveLength(1);
+  });
+
+  test("sendChannelMessage is repeated with the same client_message_id", async () => {
+    const effect = sendChannelMessage({ channel_id: "a", client_message_id: "id", body: "a" });
+    const bodies = await attemptsOf(effect);
+    expect(bodies).toHaveLength(3);
+    expect(new Set(bodies).size).toBe(1);
+  });
+});
+
+test("the types refuse calls that the server refuses", () => {
+  const channel_id = "a";
+  const calls = [
+    setChannelOwnerDeviceDisabled({ channel_id, disabled: true }),
+    // @ts-expect-error
+    setChannelOwnerDeviceDisabled({ channel_id, disabled: false }),
+    // @ts-expect-error
+    setChannelOwnerDeviceDisabled({ channel_id }),
+    // @ts-expect-error
+    runTrigger({ trigger_id: "a" }),
+  ];
+  expect(calls).toHaveLength(4);
 });

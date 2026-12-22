@@ -1,0 +1,49 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "control_response",
+          "uuid": "00000000-0000-4000-8000-000000000025",
+          "response": {
+            "subtype": "success",
+            "request_id": "00000000-0000-4000-8000-000000000026",
+            "response": {
+              "behavior": "allow",
+              "updatedInput": {
+                "command": "touch allow-test-5.txt",
+                "description": "Create allow-test-5.txt in working directory"
+              },
+              "updatedPermissions": [
+                {
+                  "type": "addRules",
+                  "rules": [
+                    {
+                      "toolName": "Bash",
+                      "ruleContent": "touch allow-test-5.txt"
+                    }
+                  ],
+                  "behavior": "allow",
+                  "destination": "session"
+                }
+              ]
+            }
+          }
+        }
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "attestation_feedback": null,
+    "results": [
+      {
+        "duplicate": false,
+        "event_id": "00000000-0000-4000-8000-000000000025",
+        "sequence_num": "97"
+      }
+    ]
+  }
+}

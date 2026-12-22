@@ -1,0 +1,119 @@
+{
+  "created_at": "2026-01-01T00:46:40.5Z",
+  "device_attestation_status": "DEVICE_ATTESTATION_STATUS_UNSPECIFIED",
+  "event_id": "00000000-0000-4000-8000-000000000035",
+  "event_type": "result",
+  "payload": {
+    "begun_message_ids": ["msg_01Example000000000000010"],
+    "duration_api_ms": 64994,
+    "duration_ms": 5532,
+    "errors": ["[ede_diagnostic] result_type=user last_content_type=n/a stop_reason=null"],
+    "fast_mode_disabled_reason": "sdk_opt_in_required",
+    "fast_mode_state": "off",
+    "is_error": true,
+    "modelUsage": {
+      "claude-haiku-5-5": {
+        "cacheCreationEphemeral1hInputTokens": 90780,
+        "cacheCreationEphemeral5mInputTokens": 4088,
+        "cacheCreationInputTokens": 94868,
+        "cacheReadInputTokens": 3544087,
+        "canonicalModel": "claude-haiku-5-5",
+        "contextWindow": 1000000,
+        "costBasis": "list",
+        "costUSD": 0.05857007,
+        "inputTokens": 7092,
+        "maxOutputTokens": 128000,
+        "outputTokens": 7506,
+        "provider": "firstParty",
+        "thinkingTokens": 3501,
+        "webSearchRequests": 0
+      }
+    },
+    "model_usage_since_last_result": {
+      "claude-haiku-5-5": {
+        "cacheCreationEphemeral1hInputTokens": 470,
+        "cacheCreationEphemeral5mInputTokens": 0,
+        "cacheCreationInputTokens": 470,
+        "cacheReadInputTokens": 180871,
+        "canonicalModel": "claude-haiku-5-5",
+        "contextWindow": 1000000,
+        "costBasis": "list",
+        "costUSD": 0.00240351,
+        "inputTokens": 543,
+        "maxOutputTokens": 128000,
+        "outputTokens": 893,
+        "provider": "firstParty",
+        "thinkingTokens": 38,
+        "webSearchRequests": 0
+      }
+    },
+    "num_turns": 2,
+    "origin": {
+      "from": "unknown",
+      "kind": "peer"
+    },
+    "permission_denials": [],
+    "process_start_tuning": 7,
+    "queued_turn_count": 0,
+    "result_index": 14,
+    "safety_stops": 0,
+    "session_id": "00000000-0000-4000-8000-000000000018",
+    "stop_reason": null,
+    "subagent_stats": {
+      "by_type": {
+        "web-fetch": 1
+      },
+      "completed": 1,
+      "failed": 0,
+      "killed": {
+        "parent": 0,
+        "system": 0,
+        "user": 0
+      },
+      "max_depth": 1,
+      "refused": {
+        "budget": 0,
+        "concurrency_limit": 0,
+        "depth_limit": 0
+      },
+      "requested": {
+        "background": 0,
+        "foreground": 1,
+        "unset": 0
+      },
+      "spawned": 1,
+      "spawned_by_subagents": 0,
+      "started_in_background": 0
+    },
+    "subtype": "error_during_execution",
+    "terminal_reason": "aborted_streaming",
+    "total_cost_usd": 0.05857007,
+    "type": "result",
+    "usage": {
+      "cache_creation": {
+        "ephemeral_1h_input_tokens": 0,
+        "ephemeral_5m_input_tokens": 0
+      },
+      "cache_creation_input_tokens": 0,
+      "cache_read_input_tokens": 0,
+      "fallback_credit": null,
+      "inference_geo": "",
+      "input_tokens": 0,
+      "iterations": [],
+      "output_tokens": 0,
+      "output_tokens_details": {
+        "thinking_tokens": 0
+      },
+      "server_tool_use": {
+        "web_fetch_requests": 0,
+        "web_search_requests": 0
+      },
+      "service_tier": "standard",
+      "speed": "standard"
+    },
+    "uuid": "00000000-0000-4000-8000-000000000035"
+  },
+  "sent_by_account_id": null,
+  "sequence_num": "164",
+  "source": "worker"
+}

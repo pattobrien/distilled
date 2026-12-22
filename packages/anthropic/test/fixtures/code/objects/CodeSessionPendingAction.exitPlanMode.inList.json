@@ -1,0 +1,13 @@
+{
+  "action_description": "Plan ready for review",
+  "display_tool_name": "Plan",
+  "input": {
+    "plan": "# Plan: echo check\n\n## Context\nA peer session asked for a one-line plan to run `echo plan-approved` with Bash, submitted through ExitPlanMode. No research is needed. The command only prints text and changes nothing.\n\n## Steps\n1. Run `echo plan-approved` with Bash in the working directory.\n2. Report the output.\n\n## Verification\nThe command prints `plan-approved`.\n",
+    "planFilePath": "/root/.claude/plans/example-plan.md"
+  },
+  "permission_suggestions": [],
+  "raw_command": "",
+  "request_id": "",
+  "tool_name": "ExitPlanMode",
+  "tool_use_id": "toolu_01Example000000000000008"
+}

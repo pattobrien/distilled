@@ -1,0 +1,28 @@
+{
+  "action_description": "Colour",
+  "display_tool_name": "Question",
+  "input": {
+    "questions": [
+      {
+        "header": "Colour",
+        "multiSelect": false,
+        "options": [
+          {
+            "description": "Choose red",
+            "label": "Red"
+          },
+          {
+            "description": "Choose blue",
+            "label": "Blue"
+          }
+        ],
+        "question": "Red or blue?"
+      }
+    ]
+  },
+  "permission_suggestions": [],
+  "raw_command": "",
+  "request_id": "",
+  "tool_name": "AskUserQuestion",
+  "tool_use_id": "toolu_01Example000000000000007"
+}

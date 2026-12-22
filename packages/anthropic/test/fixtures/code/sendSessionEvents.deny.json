@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "control_response",
+          "uuid": "00000000-0000-4000-8000-000000000023",
+          "response": {
+            "subtype": "success",
+            "request_id": "00000000-0000-4000-8000-000000000024",
+            "response": {
+              "behavior": "deny",
+              "message": "Not needed for this test. Do not retry it; run ls only."
+            }
+          }
+        }
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "attestation_feedback": null,
+    "results": [
+      {
+        "duplicate": false,
+        "event_id": "00000000-0000-4000-8000-000000000023",
+        "sequence_num": "66"
+      }
+    ]
+  }
+}

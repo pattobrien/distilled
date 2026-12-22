@@ -1,0 +1,29 @@
+{
+  "action_description": "Colour",
+  "analytics_tool_name": "AskUserQuestion",
+  "display_tool_name": "Question",
+  "input": {
+    "questions": [
+      {
+        "header": "Colour",
+        "multiSelect": false,
+        "options": [
+          {
+            "description": "Choose red",
+            "label": "Red"
+          },
+          {
+            "description": "Choose blue",
+            "label": "Blue"
+          }
+        ],
+        "question": "Red or blue?"
+      }
+    ]
+  },
+  "request_id": "",
+  "server_ask_title": "Claude has a question for you",
+  "suppressed_request_id": "00000000-0000-4000-8000-000000000016",
+  "tool_name": "AskUserQuestion",
+  "tool_use_id": "toolu_01Example000000000000007"
+}
