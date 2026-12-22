@@ -1,6 +1,8 @@
+import { inspect } from "node:util";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
@@ -81,6 +83,17 @@ const google = (
   );
   return { calls, layer };
 };
+
+const unreachable = Layer.succeed(
+  HttpClient.HttpClient,
+  HttpClient.make((request) =>
+    Effect.fail(
+      new HttpClientError.HttpClientError({
+        reason: new HttpClientError.TransportError({ request }),
+      }),
+    ),
+  ),
+);
 
 const callApi = (config: WorkloadIdentityConfig, layer: Layer.Layer<HttpClient.HttpClient>) =>
   getProjects({ name: "projects/1" }).pipe(
@@ -205,6 +218,19 @@ describe("fromWorkloadIdentity", () => {
     expect(credentialsError.status).toBe(400);
     expect(credentialsError.message).toContain("The audience in ID Token does not match.");
     expect(credentialsError.message).not.toContain("secret-oidc");
+  });
+
+  test("an exchange with no answer fails without the subject token", async () => {
+    const error = await Effect.runPromise(
+      callApi({ audience, subjectToken: Redacted.make("secret-oidc") }, unreachable).pipe(
+        Effect.flip,
+      ),
+    );
+    expect(error).toMatchObject({
+      _tag: "GCPCredentialsError",
+      cause: { reason: { _tag: "TransportError" } },
+    });
+    expect(inspect(error, { depth: Infinity, customInspect: false })).not.toContain("secret-oidc");
   });
 
   test("a subject token Effect that fails is a GCPCredentialsError", async () => {
