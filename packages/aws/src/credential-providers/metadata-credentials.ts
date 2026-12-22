@@ -41,10 +41,9 @@ export const parseImdsCredentials = (
 ): Effect.Effect<AwsCredentialIdentity, CredentialSourceError> =>
   Effect.try({
     try: () => JSON.parse(text) as unknown,
-    catch: (cause) =>
+    catch: () =>
       new CredentialSourceError({
         message: "Invalid response received from instance metadata service.",
-        cause,
       }),
   }).pipe(
     Effect.flatMap((parsed) =>
@@ -67,7 +66,11 @@ export const getHttpCredentials = (
   requestText(
     HttpClientRequest.get(url, {
       headers: authorization ? { Authorization: authorization } : undefined,
-    }),
+    }).pipe(
+      HttpClientRequest.setUrlParams(
+        Array.from(url.searchParams, ([name, value]) => [name, Redacted.make(value)] as const),
+      ),
+    ),
     timeoutMs,
   ).pipe(
     Effect.flatMap(({ status, text }) => {
