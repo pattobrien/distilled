@@ -935,7 +935,7 @@
     "/v1/code/channels/{channel_id}/messages": {
       "post": {
         "operationId": "sendChannelMessage",
-        "summary": "Send a message or start a thread",
+        "summary": "Send a root message or a reply",
         "description": "A 200 does not mean Claude got the message; check `delivery_blocked_reason`.",
         "parameters": [
           {
@@ -1009,7 +1009,7 @@
           {
             "name": "from_id",
             "in": "query",
-            "description": "Replays only `channel_message` events after this id, then sends `caught_up`.",
+            "description": "Replays only `channel_message` events after this id; send `caught_up=true` too to learn when the replay ends.",
             "schema": {
               "type": "string"
             }
@@ -1025,7 +1025,7 @@
           {
             "name": "caught_up",
             "in": "query",
-            "description": "Asks for the `caught_up` event.",
+            "description": "Asks for the `caught_up` event, which may not arrive without it.",
             "schema": {
               "type": "boolean",
               "enum": [
@@ -1243,7 +1243,7 @@
           {
             "name": "tags",
             "in": "query",
-            "description": "Repeated values mean OR; `config:hearth-made-for-project:{uuid}` selects the sessions of one project, where the uuid is the base58-decoded part of its channel id after `chan_01`.",
+            "description": "Repeated values mean OR; `config:hearth-made-for-project:{uuid}` selects the sessions of one project, not of a Duet thread, where the uuid is the part of its channel id after `chan_01`, base58-decoded and zero-padded to 128 bits.",
             "schema": {
               "type": "array",
               "items": {
@@ -2385,17 +2385,17 @@
           "last_message_seq": {
             "type": "string",
             "pattern": "^[0-9]+$",
-            "description": "An integer sent as a string."
+            "description": "An integer sent as a string; it was \"0\" in every recording, so order messages by `created_at`."
           },
           "last_timeline_seq": {
             "type": "string",
             "pattern": "^[0-9]+$",
-            "description": "An integer sent as a string."
+            "description": "An integer sent as a string; it was \"0\" in every recording, so order messages by `created_at`."
           },
           "thread_count": {
             "type": "string",
             "pattern": "^[0-9]+$",
-            "description": "An integer sent as a string."
+            "description": "An integer sent as a string; it was \"0\" even in a project with a thread, so count with `listChannelThreads`."
           },
           "has_unread": {
             "type": "boolean"
@@ -4229,7 +4229,7 @@
           "seq": {
             "type": "string",
             "pattern": "^[0-9]+$",
-            "description": "An integer sent as a string."
+            "description": "An integer sent as a string; it was \"0\" in every recording, so order messages by `created_at`."
           },
           "in_timeline": {
             "type": "boolean"
@@ -4962,7 +4962,7 @@
           },
           "reply_to_message_id": {
             "type": "string",
-            "description": "The thread's first message; leave it out to start a new thread."
+            "description": "The thread's first message; without it the message is a new root message, from which the coordinator may start a thread session."
           },
           "thread_name": {
             "type": "string",
@@ -5193,7 +5193,7 @@
           },
           "thread_root_id": {
             "type": "string",
-            "description": "Equal to `message_id` when the message started a thread."
+            "description": "Equal to `message_id` for a root message."
           },
           "created_at": {
             "type": "string",
@@ -5202,7 +5202,7 @@
           "seq": {
             "type": "string",
             "pattern": "^[0-9]+$",
-            "description": "An integer sent as a string."
+            "description": "An integer sent as a string; it was \"0\" in every recording, so order messages by `created_at`."
           },
           "deduplicated": {
             "type": "boolean"
@@ -7836,6 +7836,16 @@
                   }
                 ]
               },
+              "pending_permission_requests": {
+                "type": "array",
+                "description": "Seen only empty.",
+                "items": {}
+              },
+              "pending_user_dialog_requests": {
+                "type": "array",
+                "description": "Seen only empty.",
+                "items": {}
+              },
               "error": {
                 "type": "string",
                 "x-unverified": true
@@ -7939,8 +7949,7 @@
             }
           },
           "next_cursor": {
-            "type": "string",
-            "description": "Can be present when no more events exist."
+            "type": "string"
           },
           "resume_cursor": {
             "type": "string"
@@ -9898,10 +9907,12 @@
               "type": "object",
               "properties": {
                 "channel": {
-                  "$ref": "#/components/schemas/CodeChannel"
+                  "$ref": "#/components/schemas/CodeChannel",
+                  "x-unverified": true
                 },
                 "session": {
-                  "type": "string"
+                  "type": "string",
+                  "x-unverified": true
                 }
               },
               "required": [

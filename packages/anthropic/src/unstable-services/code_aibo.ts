@@ -28,10 +28,15 @@ const TELEMETRY = {
 export interface CreateAiboRoomRequest {
   client_request_id: string;
   name: string;
+  /** Not seen live. */
   topic?: string | undefined;
+  /** Not seen live. */
   icon?: string | undefined;
+  /** Not seen live. */
   color?: string | undefined;
+  /** Not seen live. */
   name_typed?: boolean | undefined;
+  /** Not seen live. */
   owner_instructions?: string | undefined;
 }
 export type CodeChannelVisibility = "private" | "public" | "members_only" | "space" | (string & {});
@@ -76,14 +81,18 @@ export interface CodeChannelMembership {
   account_id: string;
   role: CodeChannelMembershipRole;
   joined_at: string;
+  /** Not seen live. */
   last_active_at: string | null;
   notify_level: string;
+  /** Not seen live. */
   notify_settings: CodeChannelNotifySettings | null;
   effective_notify_settings: CodeChannelNotifySettings | null;
   phone_notify_kinds: CodeChannelMembershipPhoneNotifyKindsList;
   unavailable_notify_kinds: CodeChannelMembershipUnavailableNotifyKindsList;
   thread_notify?: CodeChannelMembershipThreadNotify | undefined;
+  /** Not seen live. */
   display_name?: string | undefined;
+  /** Not seen live. */
   through_group?: boolean | undefined;
 }
 /** Empty on a read unless `include_members` is set. */
@@ -91,6 +100,7 @@ export type CodeChannelMembersList = Array<CodeChannelMembership>;
 export type CodeChannelGroupsList = Array<unknown>;
 export type CodeChannelGuestsList = Array<unknown>;
 export type CodeChannelInCallAccountIdsList = Array<string>;
+/** Not seen live. */
 export type CodeChannelContextSourceKind =
   | "google_drive_folder"
   | "google_drive_file"
@@ -98,8 +108,11 @@ export type CodeChannelContextSourceKind =
   | "claude_item"
   | (string & {});
 export interface CodeChannelContextSource {
+  /** Not seen live. */
   kind: CodeChannelContextSourceKind;
+  /** Not seen live. */
   url?: string | undefined;
+  /** Not seen live. */
   name?: string | undefined;
 }
 export type CodeChannelContextSourcesList = Array<CodeChannelContextSource>;
@@ -122,6 +135,7 @@ export interface CodeChannel {
   color?: string | undefined;
   /** Empty for a project the user made; `aibo_room` for a Duet room. */
   template: string;
+  /** Not seen live. */
   space_id?: string | undefined;
   agent_id: string;
   overview_session_id: string;
@@ -139,11 +153,11 @@ export interface CodeChannel {
   resume_offered?: boolean | undefined;
   last_message_at?: string | undefined;
   last_activity_at: string;
-  /** An integer sent as a string. */
+  /** An integer sent as a string; it was "0" in every recording, so order messages by `created_at`. */
   last_message_seq: string;
-  /** An integer sent as a string. */
+  /** An integer sent as a string; it was "0" in every recording, so order messages by `created_at`. */
   last_timeline_seq: string;
-  /** An integer sent as a string. */
+  /** An integer sent as a string; it was "0" even in a project with a thread, so count with `listChannelThreads`. */
   thread_count: string;
   has_unread?: boolean | undefined;
   /** An integer sent as a string. */
@@ -153,18 +167,24 @@ export interface CodeChannel {
   read_state?: CodeReadState | undefined;
   caller_relations: CodeChannelCallerRelationsList;
   caller_own_project: boolean;
+  /** Not seen live. */
   caller_through_group?: boolean | undefined;
+  /** Not seen live. */
   caller_can_manage_members?: boolean | undefined;
+  /** Not seen live. */
   caller_chat_channel_id?: string | undefined;
+  /** Not seen live. */
   view_only?: boolean | undefined;
+  /** Not seen live. */
   restricted?: boolean | undefined;
+  /** Not seen live. */
   account_move_locked?: boolean | undefined;
   unavailable_actions: CodeChannelUnavailableActionsList;
   membership: CodeChannelMembership;
   /** Empty on a read unless `include_members` is set. */
   members: CodeChannelMembersList;
   members_truncated: boolean;
-  /** An integer sent as a string. */
+  /** An integer sent as a string. Not seen live. */
   group_count?: string | undefined;
   groups: CodeChannelGroupsList;
   guests: CodeChannelGuestsList;
@@ -174,25 +194,35 @@ export interface CodeChannel {
   custom_views: CodeChannelCustomViewsList;
   default_plugin_ids: CodeChannelDefaultPluginIdsList;
   default_skill_ids: CodeChannelDefaultSkillIdsList;
+  /** Not seen live. */
   pinned_artifact_id?: string | undefined;
   device_protected?: boolean | undefined;
+  /** Not seen live. */
   device_protected_at: string | null;
+  /** Not seen live. */
   device_protected_by_account_id?: string | undefined;
+  /** Not seen live. */
   device_protection_per_member?: boolean | undefined;
   private_chat_features: CodeChannelPrivateChatFeaturesList;
   memory_enabled: boolean;
+  /** Not seen live. */
   tasks_enabled?: boolean | undefined;
   tasks_multiplayer: boolean;
+  /** Not seen live. */
   ultracode_disabled_reason?: string | undefined;
   thread_import_refusal?: string | undefined;
   card_draft_edits_taken?: boolean | undefined;
   routine_feedback_available: boolean;
   owner_instructions_available?: boolean | undefined;
+  /** Not seen live. */
   from_chat: unknown | null;
+  /** Not seen live. */
   slack_agent: unknown | null;
 }
 export interface CodeAiboRoomCreateResponseOtherChannelsItem {
+  /** Not seen live. */
   channel: CodeChannel;
+  /** Not seen live. */
   session?: string | undefined;
 }
 export type CodeAiboRoomCreateResponseOtherChannelsList =
@@ -203,11 +233,13 @@ export interface CodeAiboRoomCreateResponse {
   created: boolean;
   client_request_id: string;
   claude_woken: boolean;
+  /** Not seen live. */
   session?: string | undefined;
   other_channels: CodeAiboRoomCreateResponseOtherChannelsList;
   other_rows: CodeAiboRoomCreateResponseOtherRowsList;
 }
 export type CreateAiboTaskRequestAssignee = "user" | "agent" | (string & {});
+/** Not seen live. */
 export interface CodeAiboTaskPlacement {
   after_task_id?: string | undefined;
   before_task_id?: string | undefined;
@@ -219,10 +251,13 @@ export interface CreateAiboTaskRequest {
   task_id?: string | undefined;
   description?: string | undefined;
   assignee?: CreateAiboTaskRequestAssignee | undefined;
+  /** Not seen live. */
   place?: CodeAiboTaskPlacement | undefined;
+  /** Not seen live. */
   origin_message_id?: string | undefined;
 }
 export type CodeAiboTaskDataDoneBy = "user" | "agent" | (string & {});
+/** Not seen live. */
 export type CodeAiboTaskDataAssignee = "user" | "agent" | (string & {});
 export type CodeAiboTaskDataCreatedBy = "user" | "agent" | (string & {});
 export type CodeAiboTaskDataUpdatedBy = "user" | "agent" | (string & {});
@@ -243,6 +278,7 @@ export interface CodeAiboTaskData {
   doneAt?: string | undefined;
   doneBy?: CodeAiboTaskDataDoneBy | undefined;
   doneInstructionMessageId?: string | null | undefined;
+  /** Not seen live. */
   assignee?: CodeAiboTaskDataAssignee | undefined;
   createdAt: string;
   createdBy?: CodeAiboTaskDataCreatedBy | undefined;
@@ -255,7 +291,9 @@ export interface CodeAiboTaskData {
   lookBy?: CodeAiboTaskDataLookBy | undefined;
   threadRootId?: string | undefined;
   threadState?: CodeAiboTaskDataThreadState | undefined;
+  /** Not seen live. */
   due?: string | undefined;
+  /** Not seen live. */
   outcome?: string | undefined;
   [key: string]: unknown;
 }
@@ -272,6 +310,7 @@ export interface CodeAiboTask {
   updated_at?: string | undefined;
   lock_screen_title?: string | undefined;
   decision?: CodeAiboTaskDecision | undefined;
+  /** Not seen live. */
   thread_own_session_id?: string | undefined;
   [key: string]: unknown;
 }
@@ -282,6 +321,7 @@ export interface CodeAiboTaskWritten {
   /** Other tasks whose order changed. */
   respaced_tasks: CodeAiboTaskWrittenRespacedTasksList;
 }
+/** Not seen live. */
 export type EnsureAiboProjectRequestTimeZoneSource =
   | "device_stayed"
   | "device_moved"
@@ -294,14 +334,23 @@ export interface CodeAiboQuietHours {
 export interface EnsureAiboProjectRequest {
   /** Send true to look up Duet; without it, the call can create one. */
   find_only?: boolean | undefined;
+  /** Not seen live. */
   time_zone?: string | undefined;
+  /** Not seen live. */
   time_zone_source?: EnsureAiboProjectRequestTimeZoneSource | undefined;
+  /** Not seen live. */
   quiet_hours?: CodeAiboQuietHours | undefined;
+  /** Not seen live. */
   language?: string | undefined;
+  /** Not seen live. */
   agent_name?: string | undefined;
+  /** Not seen live. */
   purpose?: string | undefined;
+  /** Not seen live. */
   check_ins_on?: boolean | undefined;
+  /** Not seen live. */
   morning_brief_on?: boolean | undefined;
+  /** Not seen live. */
   routines_paused?: boolean | undefined;
 }
 export interface CodeAiboProjectSettings {
@@ -341,42 +390,67 @@ export interface CodeAiboProject {
 export interface ListAiboTasksRequest {
   channel_id: string;
   limit?: number | undefined;
+  /** Not seen live. */
   cursor?: string | undefined;
+  /** Not seen live. */
   include_adopted?: boolean | undefined;
+  /** Not seen live. */
   include_waiting_cards?: boolean | undefined;
+  /** Not seen live. */
   include_chat_stack?: boolean | undefined;
+  /** Not seen live. */
   include_decision_put_aside?: boolean | undefined;
+  /** Not seen live. */
   include_every_decision?: boolean | undefined;
+  /** Not seen live. */
   include_chat_stack_card_tasks?: boolean | undefined;
+  /** Not seen live. */
   include_waiting_drafts?: boolean | undefined;
+  /** Not seen live. */
   include_today?: boolean | undefined;
+  /** Not seen live. */
   background?: boolean | undefined;
+  /** Not seen live. */
   include_capabilities?: boolean | undefined;
+  /** Not seen live. */
   owed_through?: string | undefined;
+  /** Not seen live. */
   today_on?: string | undefined;
 }
 export type CodeAiboTaskListTasksList = Array<CodeAiboTask>;
 export interface CodeAiboTaskList {
   artifact_id: string;
   tasks: CodeAiboTaskListTasksList;
+  /** Not seen live. */
   next_cursor?: string | undefined;
+  /** Not seen live. */
   decisions_held_back?: number | undefined;
   [key: string]: unknown;
 }
+/** Not seen live. */
 export type UpdateAiboTaskRequestAssignee = "user" | "agent" | (string & {});
 export interface UpdateAiboTaskRequest {
   channel_id: string;
   task_id: string;
   title?: string | undefined;
+  /** Not seen live. */
   description?: string | undefined;
   done?: boolean | undefined;
+  /** Not seen live. */
   assignee?: UpdateAiboTaskRequestAssignee | undefined;
+  /** Not seen live. */
   place?: CodeAiboTaskPlacement | undefined;
+  /** Not seen live. */
   icon?: string | undefined;
+  /** Not seen live. */
   color?: string | undefined;
+  /** Not seen live. */
   archived?: boolean | undefined;
+  /** Not seen live. */
   paused?: boolean | undefined;
+  /** Not seen live. */
   keep_open?: boolean | undefined;
+  /** Not seen live. */
   picked_option?: string | undefined;
 }
 export type CreateAiboRoomError = AnthropicOpError;

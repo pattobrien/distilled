@@ -207,7 +207,9 @@ export interface CodeSession {
   participants: CodeSessionParticipantsList;
   relations?: CodeSessionRelationsList | undefined;
   parent_session_id?: string | undefined;
+  /** Not seen live. */
   trigger_id?: string | undefined;
+  /** Not seen live. */
   agent_id?: string | undefined;
   bound_device?: CodeSessionBoundDevice | undefined;
   bound_device_uuid?: string | undefined;
@@ -231,7 +233,9 @@ export interface CodeSessionResponse {
 }
 export interface GetSessionRequest {
   session_id: string;
+  /** Not seen live. */
   omit_bound_device?: boolean | undefined;
+  /** Not seen live. */
   include_elevate_offer?: boolean | undefined;
 }
 /** The other session routes wrap the same object in `session`. */
@@ -246,7 +250,7 @@ export interface ListSessionEventsRequest {
   sort_order?: ListSessionEventsRequestSortOrder | (string & {}) | undefined;
   /** A `sequence_num`; `asc` returns the events after it. */
   cursor?: string | undefined;
-  /** Event types to leave out. */
+  /** Event types to leave out. Not seen live. */
   exclude_types?: ListSessionEventsRequestExcludeTypesList | undefined;
 }
 /** `client` for an app or this API, `worker` for Claude Code. */
@@ -267,11 +271,13 @@ export interface CodeSessionImageBlockSource {
   url?: string | undefined;
   file_id?: string | undefined;
 }
+/** Not seen live. */
 export interface CodeSessionImageBlock {
   type: CodeSessionImageBlockType;
   source: CodeSessionImageBlockSource;
 }
 export type CodeSessionToolResultBlockType = "tool_result";
+/** Not seen live. */
 export interface CodeSessionToolResultBlockContentCase1ItemCase2 {
   type: OpenTag;
   [key: string]: unknown;
@@ -289,6 +295,7 @@ export interface CodeSessionToolResultBlock {
   content?: CodeSessionToolResultBlockContent | undefined;
   is_error?: boolean | undefined;
 }
+/** Not seen live. */
 export type CodeSessionUserBlockCase3 = CodeSessionToolResultBlockContentCase1ItemCase2;
 export type CodeSessionUserBlock =
   | CodeSessionTextBlock
@@ -328,6 +335,7 @@ export interface CodeSessionThinkingBlock {
   signature: string;
 }
 export type CodeSessionRedactedThinkingBlockType = "redacted_thinking";
+/** Not seen live. */
 export interface CodeSessionRedactedThinkingBlock {
   type: CodeSessionRedactedThinkingBlockType;
   data: string;
@@ -344,6 +352,7 @@ export interface CodeSessionToolUseBlock {
   input: CodeSessionToolUseBlockInputMap;
   caller?: CodeSessionToolUseBlockCaller | undefined;
 }
+/** Not seen live. */
 export type CodeSessionAssistantBlockCase4 = CodeSessionToolResultBlockContentCase1ItemCase2;
 export type CodeSessionAssistantBlock =
   | CodeSessionTextBlock
@@ -493,6 +502,7 @@ export interface CodeSessionStreamDeltaCase3 {
   type: CodeSessionStreamDeltaCase3Type;
   signature: string;
 }
+/** Not seen live. */
 export type CodeSessionStreamDeltaCase4 = CodeSessionToolResultBlockContentCase1ItemCase2;
 export type CodeSessionStreamDelta =
   | CodeSessionStreamDeltaCase0
@@ -587,11 +597,13 @@ export interface CodeSessionControlRequestBodyCase0 {
   [key: string]: unknown;
 }
 export type CodeSessionControlRequestBodyCase1Subtype = "interrupt";
+/** Not seen live. */
 export interface CodeSessionControlRequestBodyCase1 {
   subtype: CodeSessionControlRequestBodyCase1Subtype;
   cancel_queued?: boolean | undefined;
 }
 export type CodeSessionControlRequestBodyCase2Subtype = "set_model";
+/** Not seen live. */
 export interface CodeSessionControlRequestBodyCase2 {
   subtype: CodeSessionControlRequestBodyCase2Subtype;
   model: string | null;
@@ -617,6 +629,7 @@ export type CodeSessionControlRequestBodyCase4SettingsEffortLevel =
   | "max"
   | (string & {});
 export interface CodeSessionControlRequestBodyCase4Settings {
+  /** Not seen live. */
   effortLevel?: CodeSessionControlRequestBodyCase4SettingsEffortLevel | null | undefined;
   [key: string]: unknown;
 }
@@ -653,6 +666,7 @@ export type CodeSessionPermissionDecisionCase0UpdatedPermissionsItemMap = {
 };
 export type CodeSessionPermissionDecisionCase0UpdatedPermissionsList =
   Array<CodeSessionPermissionDecisionCase0UpdatedPermissionsItemMap>;
+/** Not seen live. */
 export interface CodeSessionPermissionDecisionCase0 {
   behavior: CodeSessionPermissionDecisionCase0Behavior;
   /** The tool's input, changed or not. */
@@ -664,6 +678,7 @@ export type CodeSessionPermissionDecisionCase1Behavior = "deny";
 export interface CodeSessionPermissionDecisionCase1 {
   behavior: CodeSessionPermissionDecisionCase1Behavior;
   message: string;
+  /** Not seen live. */
   toolUseID?: string | undefined;
 }
 export type CodeSessionPermissionDecision =
@@ -675,11 +690,25 @@ export type CodeSessionControlResponsePayloadResponseResponseCase1Map = {
 export type CodeSessionControlResponsePayloadResponseResponse =
   | CodeSessionPermissionDecision
   | CodeSessionControlResponsePayloadResponseResponseCase1Map;
+/** Seen only empty. */
+export type CodeSessionControlResponsePayloadResponsePendingPermissionRequestsList = Array<unknown>;
+/** Seen only empty. */
+export type CodeSessionControlResponsePayloadResponsePendingUserDialogRequestsList = Array<unknown>;
 export interface CodeSessionControlResponsePayloadResponse {
   subtype: CodeSessionControlResponsePayloadResponseSubtype;
   request_id: string;
   response?: CodeSessionControlResponsePayloadResponseResponse | undefined;
+  /** Seen only empty. */
+  pending_permission_requests?:
+    | CodeSessionControlResponsePayloadResponsePendingPermissionRequestsList
+    | undefined;
+  /** Seen only empty. */
+  pending_user_dialog_requests?:
+    | CodeSessionControlResponsePayloadResponsePendingUserDialogRequestsList
+    | undefined;
+  /** Not seen live. */
   error?: string | undefined;
+  /** Not seen live. */
   error_code?: string | undefined;
 }
 export interface CodeSessionControlResponsePayload {
@@ -715,7 +744,6 @@ export interface CodeSessionEvent {
 export type CodeSessionEventListDataList = Array<CodeSessionEvent>;
 export interface CodeSessionEventList {
   data: CodeSessionEventListDataList;
-  /** Can be present when no more events exist. */
   next_cursor?: string | undefined;
   resume_cursor: string;
 }
@@ -730,26 +758,37 @@ export type ListSessionsRequestStatusesItem =
 export type ListSessionsRequestStatusesList = Array<ListSessionsRequestStatusesItem>;
 export interface ListSessionsRequest {
   limit?: number | undefined;
+  /** Not seen live. */
   cursor?: string | undefined;
-  /** Repeated values mean OR; `config:hearth-made-for-project:{uuid}` selects the sessions of one project, where the uuid is the base58-decoded part of its channel id after `chan_01`. */
+  /** Repeated values mean OR; `config:hearth-made-for-project:{uuid}` selects the sessions of one project, not of a Duet thread, where the uuid is the part of its channel id after `chan_01`, base58-decoded and zero-padded to 128 bits. */
   tags?: ListSessionsRequestTagsList | undefined;
+  /** Not seen live. */
   exclude_tags?: ListSessionsRequestExcludeTagsList | undefined;
-  /** Archived sessions are listed too when this is not set. */
+  /** Archived sessions are listed too when this is not set. Not seen live. */
   statuses?: ListSessionsRequestStatusesList | undefined;
+  /** Not seen live. */
   trigger_id?: string | undefined;
+  /** Not seen live. */
   include_trigger_sessions?: boolean | undefined;
+  /** Not seen live. */
   only_trigger_sessions?: boolean | undefined;
+  /** Not seen live. */
   chat_project_id?: string | undefined;
+  /** Not seen live. */
   omit_bound_device?: boolean | undefined;
+  /** Not seen live. */
   include_marks?: boolean | undefined;
+  /** Not seen live. */
   include_pinned_beyond_page?: boolean | undefined;
 }
 export type CodeSessionListDataList = Array<CodeSession>;
 export type CodeSessionListPinnedBeyondPageSessionsList = Array<CodeSession>;
+/** Not seen live. */
 export interface CodeSessionListPinnedBeyondPage {
   sessions: CodeSessionListPinnedBeyondPageSessionsList;
 }
 export type CodeSessionListParentsBeyondPageSessionsList = Array<CodeSession>;
+/** Not seen live. */
 export interface CodeSessionListParentsBeyondPage {
   sessions: CodeSessionListParentsBeyondPageSessionsList;
 }
@@ -758,7 +797,9 @@ export interface CodeSessionList {
   /** Missing on the last page. */
   next_cursor?: string | undefined;
   resume_token: string;
+  /** Not seen live. */
   pinned_beyond_page?: CodeSessionListPinnedBeyondPage | undefined;
+  /** Not seen live. */
   parents_beyond_page?: CodeSessionListParentsBeyondPage | undefined;
 }
 export type SendSessionEventsRequestEventsItemPayload =
@@ -789,9 +830,11 @@ export interface StreamSessionEventsRequest {
   session_id: string;
   /** Replays the events after this number; 0 replays all. */
   from_sequence_num?: number | undefined;
-  /** Comma-separated feature names. */
+  /** Comma-separated feature names. Not seen live. */
   renders?: string | undefined;
+  /** Not seen live. */
   keepalive_tolerance_seconds?: number | undefined;
+  /** Not seen live. */
   lastEventID?: string | undefined;
 }
 export type CodeSessionStreamClientEventEvent = "client_event";
@@ -823,7 +866,9 @@ export type CodeSessionStreamSessionUpdateDataConnectionStatus =
   | (string & {});
 export interface CodeSessionStreamSessionUpdateData {
   connection_status?: CodeSessionStreamSessionUpdateDataConnectionStatus | undefined;
+  /** Not seen live. */
   foreground_active?: boolean | undefined;
+  /** Not seen live. */
   foreground_started_at?: string | undefined;
   [key: string]: unknown;
 }
@@ -847,16 +892,18 @@ export interface CodeSessionStreamDeliveryUpdate {
   data: CodeSessionStreamDeliveryUpdateData;
 }
 export type CodeSessionStreamCatchUpTruncatedEvent = "catch_up_truncated";
+/** Not seen live. */
 export interface CodeSessionStreamCatchUpTruncated {
   event: CodeSessionStreamCatchUpTruncatedEvent;
   data?: unknown | undefined;
 }
 export type CodeSessionStreamErrorEvent = "error";
+/** Not seen live. */
 export interface CodeSessionStreamError {
   event: CodeSessionStreamErrorEvent;
   data?: unknown | undefined;
 }
-/** An event this description does not name. */
+/** An event this description does not name. Not seen live. */
 export interface CodeSessionStreamOtherEvent {
   event: OpenTag;
   data: unknown;
@@ -875,16 +922,20 @@ export interface StreamSessionEventsResponse {
   /** Every message of the stream, in order, as the server wrote them. */
   items: StreamSessionEventsResponseItemsList;
 }
+/** Not seen live. */
 export type UpdateSessionRequestAddTagsList = Array<string>;
+/** Not seen live. */
 export type UpdateSessionRequestRemoveTagsList = Array<string>;
-/** Merged into the stored object; a null value removes its key. */
+/** Merged into the stored object; a null value removes its key. Not seen live. */
 export type UpdateSessionRequestClientMetadataMap = { [key: string]: unknown | undefined };
 export interface UpdateSessionRequest {
   session_id: string;
   title?: string | undefined;
+  /** Not seen live. */
   add_tags?: UpdateSessionRequestAddTagsList | undefined;
+  /** Not seen live. */
   remove_tags?: UpdateSessionRequestRemoveTagsList | undefined;
-  /** Merged into the stored object; a null value removes its key. */
+  /** Merged into the stored object; a null value removes its key. Not seen live. */
   client_metadata?: UpdateSessionRequestClientMetadataMap | undefined;
 }
 export type ArchiveSessionError = AnthropicOpError;

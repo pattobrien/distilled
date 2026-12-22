@@ -71,14 +71,18 @@ export interface CodeChannelMembership {
   account_id: string;
   role: CodeChannelMembershipRole;
   joined_at: string;
+  /** Not seen live. */
   last_active_at: string | null;
   notify_level: string;
+  /** Not seen live. */
   notify_settings: CodeChannelNotifySettings | null;
   effective_notify_settings: CodeChannelNotifySettings | null;
   phone_notify_kinds: CodeChannelMembershipPhoneNotifyKindsList;
   unavailable_notify_kinds: CodeChannelMembershipUnavailableNotifyKindsList;
   thread_notify?: CodeChannelMembershipThreadNotify | undefined;
+  /** Not seen live. */
   display_name?: string | undefined;
+  /** Not seen live. */
   through_group?: boolean | undefined;
 }
 /** Empty on a read unless `include_members` is set. */
@@ -86,6 +90,7 @@ export type CodeChannelMembersList = Array<CodeChannelMembership>;
 export type CodeChannelGroupsList = Array<unknown>;
 export type CodeChannelGuestsList = Array<unknown>;
 export type CodeChannelInCallAccountIdsList = Array<string>;
+/** Not seen live. */
 export type CodeChannelContextSourceKind =
   | "google_drive_folder"
   | "google_drive_file"
@@ -93,8 +98,11 @@ export type CodeChannelContextSourceKind =
   | "claude_item"
   | (string & {});
 export interface CodeChannelContextSource {
+  /** Not seen live. */
   kind: CodeChannelContextSourceKind;
+  /** Not seen live. */
   url?: string | undefined;
+  /** Not seen live. */
   name?: string | undefined;
 }
 export type CodeChannelContextSourcesList = Array<CodeChannelContextSource>;
@@ -117,6 +125,7 @@ export interface CodeChannel {
   color?: string | undefined;
   /** Empty for a project the user made; `aibo_room` for a Duet room. */
   template: string;
+  /** Not seen live. */
   space_id?: string | undefined;
   agent_id: string;
   overview_session_id: string;
@@ -134,11 +143,11 @@ export interface CodeChannel {
   resume_offered?: boolean | undefined;
   last_message_at?: string | undefined;
   last_activity_at: string;
-  /** An integer sent as a string. */
+  /** An integer sent as a string; it was "0" in every recording, so order messages by `created_at`. */
   last_message_seq: string;
-  /** An integer sent as a string. */
+  /** An integer sent as a string; it was "0" in every recording, so order messages by `created_at`. */
   last_timeline_seq: string;
-  /** An integer sent as a string. */
+  /** An integer sent as a string; it was "0" even in a project with a thread, so count with `listChannelThreads`. */
   thread_count: string;
   has_unread?: boolean | undefined;
   /** An integer sent as a string. */
@@ -148,18 +157,24 @@ export interface CodeChannel {
   read_state?: CodeReadState | undefined;
   caller_relations: CodeChannelCallerRelationsList;
   caller_own_project: boolean;
+  /** Not seen live. */
   caller_through_group?: boolean | undefined;
+  /** Not seen live. */
   caller_can_manage_members?: boolean | undefined;
+  /** Not seen live. */
   caller_chat_channel_id?: string | undefined;
+  /** Not seen live. */
   view_only?: boolean | undefined;
+  /** Not seen live. */
   restricted?: boolean | undefined;
+  /** Not seen live. */
   account_move_locked?: boolean | undefined;
   unavailable_actions: CodeChannelUnavailableActionsList;
   membership: CodeChannelMembership;
   /** Empty on a read unless `include_members` is set. */
   members: CodeChannelMembersList;
   members_truncated: boolean;
-  /** An integer sent as a string. */
+  /** An integer sent as a string. Not seen live. */
   group_count?: string | undefined;
   groups: CodeChannelGroupsList;
   guests: CodeChannelGuestsList;
@@ -169,21 +184,29 @@ export interface CodeChannel {
   custom_views: CodeChannelCustomViewsList;
   default_plugin_ids: CodeChannelDefaultPluginIdsList;
   default_skill_ids: CodeChannelDefaultSkillIdsList;
+  /** Not seen live. */
   pinned_artifact_id?: string | undefined;
   device_protected?: boolean | undefined;
+  /** Not seen live. */
   device_protected_at: string | null;
+  /** Not seen live. */
   device_protected_by_account_id?: string | undefined;
+  /** Not seen live. */
   device_protection_per_member?: boolean | undefined;
   private_chat_features: CodeChannelPrivateChatFeaturesList;
   memory_enabled: boolean;
+  /** Not seen live. */
   tasks_enabled?: boolean | undefined;
   tasks_multiplayer: boolean;
+  /** Not seen live. */
   ultracode_disabled_reason?: string | undefined;
   thread_import_refusal?: string | undefined;
   card_draft_edits_taken?: boolean | undefined;
   routine_feedback_available: boolean;
   owner_instructions_available?: boolean | undefined;
+  /** Not seen live. */
   from_chat: unknown | null;
+  /** Not seen live. */
   slack_agent: unknown | null;
 }
 export interface CodeChannelResponse {
@@ -195,50 +218,75 @@ export type CreateChannelRequestVisibility =
   | "members_only"
   | "space"
   | (string & {});
+/** Not seen live. */
 export type CreateChannelRequestContextSourcesList = Array<CodeChannelContextSource>;
+/** Not seen live. */
 export type CreateChannelRequestDefaultSourceUrlsList = Array<string>;
+/** Not seen live. */
 export type CreateChannelRequestChosenSourceUrlsList = Array<string>;
+/** Not seen live. */
 export type CreateChannelRequestBillingProduct = "claude_code" | "cowork" | (string & {});
 /** Optional: the server accepts unsigned requests. */
 export interface CodeDeviceSignature {
+  /** Not seen live. */
   kid: string;
-  /** Base64. */
+  /** Base64. Not seen live. */
   signature: string;
+  /** Not seen live. */
   signed_at_ms: number;
 }
 export interface CreateChannelRequest {
+  /** Not seen live. */
   idempotencyKey?: string | undefined;
   name: string;
   visibility?: CreateChannelRequestVisibility | undefined;
+  /** Not seen live. */
   space_id?: string | undefined;
-  /** The project's description. */
+  /** The project's description. Not seen live. */
   topic?: string | undefined;
+  /** Not seen live. */
   icon?: string | undefined;
+  /** Not seen live. */
   color?: string | undefined;
+  /** Not seen live. */
   template?: string | undefined;
+  /** Not seen live. */
   context_sources?: CreateChannelRequestContextSourcesList | undefined;
-  /** The project's instructions. */
+  /** The project's instructions. Not seen live. */
   system_prompt_addendum?: string | undefined;
+  /** Not seen live. */
   default_environment_id?: string | undefined;
+  /** Not seen live. */
   default_source_urls?: CreateChannelRequestDefaultSourceUrlsList | undefined;
+  /** Not seen live. */
   chosen_source_urls?: CreateChannelRequestChosenSourceUrlsList | undefined;
+  /** Not seen live. */
   billing_product?: CreateChannelRequestBillingProduct | undefined;
+  /** Not seen live. */
   allow_worker_chrome?: boolean | undefined;
+  /** Not seen live. */
   may_start_invite_only?: boolean | undefined;
+  /** Not seen live. */
   security_tier?: string | undefined;
+  /** Not seen live. */
   device_signature?: CodeDeviceSignature | undefined;
 }
 export interface GetChannelRequest {
   channel_id: string;
   include_members?: boolean | undefined;
+  /** Not seen live. */
   include_marks?: boolean | undefined;
   include_needs_attention_thread_count?: boolean | undefined;
+  /** Not seen live. */
   include_open_view?: boolean | undefined;
+  /** Not seen live. */
   include_ended_chat?: boolean | undefined;
+  /** Not seen live. */
   include_member_photos?: boolean | undefined;
 }
 export interface GetChannelConfigRequest {
   channel_id: string;
+  /** Not seen live. */
   include_cleared_by_share?: boolean | undefined;
 }
 /** An empty string means the project inherits the value in the matching `inherited_*` field. */
@@ -252,10 +300,13 @@ export type CodeEffortLevel =
   | "ultracode"
   | (string & {});
 export type CodeChannelConfigDefaultSourceUrlsList = Array<string>;
+/** Not seen live. */
 export type CodeChannelAutoModeRulesAllowList = Array<string>;
 export interface CodeChannelAutoModeRules {
+  /** Not seen live. */
   allow: CodeChannelAutoModeRulesAllowList;
 }
+/** Not seen live. */
 export type CodeChannelConfigAccountMemoryLimit = "preferences_only" | "withheld" | (string & {});
 export interface CodeChannelConfigMemoryPageSwitchesItem {
   setting: string;
@@ -297,28 +348,38 @@ export interface CodeChannelConfig {
   default_effort_level: CodeEffortLevel;
   default_effort_level_display_name?: string | undefined;
   channel_session_effort_level: CodeEffortLevel;
+  /** Not seen live. */
   inherited_channel_session_effort_level?: CodeEffortLevel | undefined;
   channel_session_effort_offered: boolean;
+  /** Not seen live. */
   model_fallback_disabled?: boolean | undefined;
   default_source_urls: CodeChannelConfigDefaultSourceUrlsList;
   /** An empty string means the project inherits it. */
   default_environment_id: string;
+  /** Not seen live. */
   auto_mode_rules: CodeChannelAutoModeRules | null;
   can_change_auto_mode_rules: boolean;
   member_config_disabled: boolean;
   memory_enabled: boolean;
+  /** Not seen live. */
   memory_enabled_offered?: boolean | undefined;
   use_account_memory: boolean;
+  /** Not seen live. */
   account_memory_limit?: CodeChannelConfigAccountMemoryLimit | undefined;
   memory_page: CodeChannelConfigMemoryPage;
   limit_auto_continue: boolean;
+  /** Not seen live. */
   agent_limit_auto_continue?: boolean | undefined;
+  /** Not seen live. */
   detailed_decision_cards?: boolean | undefined;
+  /** Not seen live. */
   agent_detailed_decision_cards?: boolean | undefined;
   project_messaging_enabled: boolean;
+  /** Not seen live. */
   reads_from_elsewhere_enabled?: boolean | undefined;
   cross_project_switches: CodeChannelConfigCrossProjectSwitchesList;
   allow_worker_chrome: boolean;
+  /** Not seen live. */
   worker_chrome_connector_off?: boolean | undefined;
   owner_device_disabled: boolean;
   tasks_enabled: boolean;
@@ -328,29 +389,41 @@ export interface CodeChannelConfig {
   member_plugin_ids: CodeChannelConfigMemberPluginIdsList;
   mcp_servers: CodeChannelConfigMcpServersList;
   eval_feature_overrides: CodeChannelConfigEvalFeatureOverridesMap;
+  /** Not seen live. */
   private_chat_devices_offered?: boolean | undefined;
+  /** Not seen live. */
   private_chat_remote_control_offered?: boolean | undefined;
+  /** Not seen live. */
   pacing?: unknown | undefined;
 }
 export type CodeChannelConfigResponseUnreviewedPluginIdsList = Array<string>;
+/** Not seen live. */
 export interface CodeChannelConfigResponseClearedByShare {
+  /** Not seen live. */
   skills_plugins_and_connectors?: unknown | undefined;
 }
 export interface CodeChannelConfigResponse {
   config: CodeChannelConfig;
   unreviewed_plugin_ids: CodeChannelConfigResponseUnreviewedPluginIdsList;
+  /** Not seen live. */
   cleared_by_share?: CodeChannelConfigResponseClearedByShare | undefined;
 }
 export interface GetChannelThreadRequest {
   channel_id: string;
   thread_root_id: string;
   limit?: number | undefined;
+  /** Not seen live. */
   cursor?: string | undefined;
+  /** Not seen live. */
   newest_first?: boolean | undefined;
+  /** Not seen live. */
   include_draft?: boolean | undefined;
+  /** Not seen live. */
   include_latest_turn?: boolean | undefined;
+  /** Not seen live. */
   from_message_id?: string | undefined;
 }
+/** Not seen live. */
 export type CodeMessageJoinedIdsList = Array<string>;
 /** When present, Claude never receives the message, even though the send returned 200. */
 export type CodeDeliveryBlockedReason =
@@ -359,35 +432,59 @@ export type CodeDeliveryBlockedReason =
   | "device_not_checked"
   | (string & {});
 export interface CodeMessageAttachment {
+  /** Not seen live. */
   file_id: string;
+  /** Not seen live. */
   filename: string;
+  /** Not seen live. */
   mime_type?: string | undefined;
+  /** Not seen live. */
   created_at?: string | undefined;
 }
 export type CodeMessageAttachmentsList = Array<CodeMessageAttachment>;
+/** Not seen live. */
 export type CodeAttachedOutputKind = "file" | "frame" | (string & {});
+/** Not seen live. */
 export type CodeAttachedOutputSizeBytes = number | string;
 export interface CodeAttachedOutput {
+  /** Not seen live. */
   id: string;
+  /** Not seen live. */
   filename: string;
+  /** Not seen live. */
   kind?: CodeAttachedOutputKind | undefined;
+  /** Not seen live. */
   path?: string | undefined;
+  /** Not seen live. */
   size_bytes?: CodeAttachedOutputSizeBytes | undefined;
+  /** Not seen live. */
   listed?: boolean | undefined;
+  /** Not seen live. */
   frame_slug?: string | undefined;
+  /** Not seen live. */
   href?: string | undefined;
+  /** Not seen live. */
   created_at?: string | undefined;
+  /** Not seen live. */
   provenance_reply_id?: string | undefined;
 }
 export type CodeMessageAttachedOutputsList = Array<CodeAttachedOutput>;
+/** Not seen live. */
 export type CodeMessageReactionCount = number | string;
+/** Not seen live. */
 export type CodeMessageReactionReactorAccountIdsList = Array<string>;
 export interface CodeMessageReaction {
+  /** Not seen live. */
   emoji: string;
+  /** Not seen live. */
   glyph?: string | null | undefined;
+  /** Not seen live. */
   count: CodeMessageReactionCount;
+  /** Not seen live. */
   reactor_account_ids?: CodeMessageReactionReactorAccountIdsList | undefined;
+  /** Not seen live. */
   reactors_truncated?: boolean | undefined;
+  /** Not seen live. */
   viewer_reacted?: boolean | undefined;
 }
 export type CodeMessageReactionsList = Array<CodeMessageReaction>;
@@ -396,8 +493,11 @@ export type CodeMessageMentionedGroupsList = Array<string>;
 export type CodeMessageDecisionStateType = "open" | "chosen" | "skipped" | "closed" | (string & {});
 export interface CodeMessageDecisionState {
   type: CodeMessageDecisionStateType;
+  /** Not seen live. */
   option_index?: number | undefined;
+  /** Not seen live. */
   reason?: string | undefined;
+  /** Not seen live. */
   at?: string | undefined;
 }
 export interface CodeMessageCardState {
@@ -412,7 +512,9 @@ export interface CodeMessageCardAnswer {
 }
 export interface CodeMessageViewerCardPress {
   pressed: boolean;
+  /** Not seen live. */
   action_id?: string | undefined;
+  /** Not seen live. */
   pressed_at?: string | undefined;
 }
 export type CodeMessageThreadStatus =
@@ -433,9 +535,13 @@ export interface CodeBoundSession {
   device_route?: string | undefined;
   device_state?: string | undefined;
   share_link_offered?: boolean | undefined;
+  /** Not seen live. */
   current_step?: string | undefined;
+  /** Not seen live. */
   steps_completed?: unknown | undefined;
+  /** Not seen live. */
   steps_total?: unknown | undefined;
+  /** Not seen live. */
   reopened_over?: boolean | undefined;
   /** The full session row, only with `include_bound_session_rows`. */
   session?: CodeBoundSessionSessionMap | undefined;
@@ -455,8 +561,11 @@ export type CodeMessageLinksList = Array<unknown>;
 export type CodeMessageReferencedTasksList = Array<unknown>;
 export type CodeMessageReplacesList = Array<unknown>;
 export type CodeMessageSourcesList = Array<unknown>;
+/** Not seen live. */
 export type CodeMessageRepliesDataList = Array<CodeMessage>;
+/** Not seen live. */
 export interface CodeMessageReplies {
+  /** Not seen live. */
   data: CodeMessageRepliesDataList;
 }
 export interface CodeMessage {
@@ -467,9 +576,11 @@ export interface CodeMessage {
   /** Markdown, or a JSON string of `CodeMessageNotice` when `server_notice` is true. */
   body: string;
   created_at: string;
+  /** Not seen live. */
   edited_at?: string | undefined;
+  /** Not seen live. */
   can_edit?: boolean | undefined;
-  /** An integer sent as a string. */
+  /** An integer sent as a string; it was "0" in every recording, so order messages by `created_at`. */
   seq: string;
   in_timeline: boolean;
   client_message_id?: string | undefined;
@@ -478,12 +589,19 @@ export interface CodeMessage {
   author_account_id?: string | undefined;
   author_agent_id?: string | undefined;
   author_session_id?: string | undefined;
+  /** Not seen live. */
   author_routine_id?: string | undefined;
+  /** Not seen live. */
   in_reply_to_message_id?: string | undefined;
+  /** Not seen live. */
   joined_ids?: CodeMessageJoinedIdsList | undefined;
+  /** Not seen live. */
   owner_type?: string | undefined;
+  /** Not seen live. */
   private_to_account_id?: string | undefined;
+  /** Not seen live. */
   delivery_blocked_reason?: CodeDeliveryBlockedReason | undefined;
+  /** Not seen live. */
   start_failure_code?: string | undefined;
   has_attachments: boolean;
   attachments: CodeMessageAttachmentsList;
@@ -505,8 +623,11 @@ export interface CodeMessage {
   thread_listed?: boolean | undefined;
   thread_waits_on_live_prompt?: boolean | undefined;
   thread_any_session_working?: boolean | undefined;
+  /** Not seen live. */
   thread_holds_only_card_presses?: boolean | undefined;
+  /** Not seen live. */
   thread_own_session_id?: string | undefined;
+  /** Not seen live. */
   thread_own_session_at?: string | undefined;
   /** The thread's worker sessions, which the coordinator starts. */
   bound_sessions: CodeMessageBoundSessionsList;
@@ -516,10 +637,13 @@ export interface CodeMessage {
   has_unread?: boolean | undefined;
   /** An integer sent as a string. */
   unread_count?: string | undefined;
+  /** Not seen live. */
   read_state?: CodeReadState | undefined;
   resolved_at?: string | null | undefined;
   resolved_by_account_id?: string | undefined;
+  /** Not seen live. */
   resolved_by_session_id?: string | undefined;
+  /** Not seen live. */
   remind_at?: string | null | undefined;
   remind_later_offered?: boolean | undefined;
   participant_account_ids: CodeMessageParticipantAccountIdsList;
@@ -538,44 +662,60 @@ export interface CodeMessage {
   replaces: CodeMessageReplacesList;
   sources: CodeMessageSourcesList;
   sent_mark_count: number;
+  /** Not seen live. */
   replies?: CodeMessageReplies | undefined;
 }
 /** The thread's first message, then its replies, oldest first. */
 export type CodeThreadDataList = Array<CodeMessage>;
 export type CodeThreadEarlierTurnsList = Array<unknown>;
 export type CodeThreadLinkedSessionsList = Array<unknown>;
+/** Not seen live. */
 export type CodeDraftSource =
   | "CHANNEL_DRAFT_SOURCE_SELF"
   | "CHANNEL_DRAFT_SOURCE_APP"
   | (string & {});
 export interface CodeDraft {
+  /** Not seen live. */
   text: string;
+  /** Not seen live. */
   updated_at: string;
+  /** Not seen live. */
   source?: CodeDraftSource | undefined;
+  /** Not seen live. */
   client_app_name?: string | undefined;
+  /** Not seen live. */
   version?: unknown | undefined;
 }
 export interface CodeThread {
   /** The thread's first message, then its replies, oldest first. */
   data: CodeThreadDataList;
+  /** Not seen live. */
   next_cursor?: string | null | undefined;
   earlier_turns: CodeThreadEarlierTurnsList;
   linked_sessions: CodeThreadLinkedSessionsList;
+  /** Not seen live. */
   draft?: CodeDraft | null | undefined;
 }
 export interface GetChannelTimelineRequest {
   channel_id: string;
   limit?: number | undefined;
+  /** Not seen live. */
   cursor?: string | undefined;
   /** Leaves out messages with no replies. */
   thread_roots_only?: boolean | undefined;
+  /** Not seen live. */
   bound_only?: boolean | undefined;
   include_replies?: boolean | undefined;
+  /** Not seen live. */
   include_draft?: boolean | undefined;
+  /** Not seen live. */
   include_channel?: boolean | undefined;
   include_bound_session_rows?: boolean | undefined;
+  /** Not seen live. */
   omit_display_fields?: boolean | undefined;
+  /** Not seen live. */
   from_message_id?: string | undefined;
+  /** Not seen live. */
   owner_type?: string | undefined;
 }
 /** Newest first. */
@@ -586,21 +726,28 @@ export interface CodeChannelTimeline {
   data: CodeChannelTimelineDataList;
   next_cursor?: string | null | undefined;
   linked_sessions: CodeChannelTimelineLinkedSessionsList;
+  /** Not seen live. */
   draft?: CodeDraft | null | undefined;
+  /** Not seen live. */
   channel?: CodeChannel | undefined;
 }
 export type ListChannelsRequestScope = "joined" | "all" | "space" | (string & {});
 export type ListChannelsRequestXHearthListNoProvision = "1";
 export interface ListChannelsRequest {
   scope: ListChannelsRequestScope;
-  /** Goes with `scope=space`. */
+  /** Goes with `scope=space`. Not seen live. */
   space_id?: string | undefined;
   limit?: number | undefined;
+  /** Not seen live. */
   cursor?: string | undefined;
   include_archived?: boolean | undefined;
+  /** Not seen live. */
   include_members?: boolean | undefined;
+  /** Not seen live. */
   include_marks?: boolean | undefined;
+  /** Not seen live. */
   include_needs_attention_thread_count?: boolean | undefined;
+  /** Not seen live. */
   template?: string | undefined;
   xHearthListNoProvision?: ListChannelsRequestXHearthListNoProvision | (string & {}) | undefined;
 }
@@ -624,6 +771,7 @@ export interface ListChannelThreadsRequest {
   /** Returns only that section; without it, every section comes back. */
   status?: ListChannelThreadsRequestStatus | undefined;
   limit?: number | undefined;
+  /** Not seen live. */
   cursor?: string | undefined;
 }
 export type CodeChannelThreadDigestSectionsItemStatus =
@@ -642,6 +790,7 @@ export interface CodeChannelThreadDigestSectionsItem {
   count: string;
   /** The first message of each thread. */
   data: CodeChannelThreadDigestSectionsItemDataList;
+  /** Not seen live. */
   next_cursor?: string | null | undefined;
 }
 export type CodeChannelThreadDigestSectionsList = Array<CodeChannelThreadDigestSectionsItem>;
@@ -653,7 +802,9 @@ export interface MarkChannelReadRequest {
   channel_id: string;
   /** Leave it out to mark the project's timeline. */
   thread_id?: string | undefined;
+  /** Not seen live. */
   last_read_message_id?: string | undefined;
+  /** Not seen live. */
   allow_rewind?: boolean | undefined;
 }
 export interface CodeMarkReadResponse {
@@ -661,6 +812,7 @@ export interface CodeMarkReadResponse {
   thread_has_unread?: boolean | undefined;
 }
 export interface ReadSavedModelsRequest {}
+/** Not seen live. */
 export type CodeChannelModelDefaultsDefaultsDefaultEffortLevel =
   | "low"
   | "medium"
@@ -670,58 +822,91 @@ export type CodeChannelModelDefaultsDefaultsDefaultEffortLevel =
   | "ultracode"
   | (string & {});
 export interface CodeChannelModelDefaultsDefaults {
-  /** The model for new threads. */
+  /** The model for new threads. Not seen live. */
   default_model?: string | undefined;
-  /** The coordinator's model. */
+  /** The coordinator's model. Not seen live. */
   channel_session_model?: string | undefined;
+  /** Not seen live. */
   default_effort_level?: CodeChannelModelDefaultsDefaultsDefaultEffortLevel | undefined;
 }
 export interface CodeChannelModelDefaults {
   defaults: CodeChannelModelDefaultsDefaults;
 }
+/** Not seen live. */
 export type SendChannelMessageRequestOwnerType =
   | "CHANNEL_MESSAGE_OWNER_TYPE_MEMBER"
   | (string & {});
+/** Not seen live. */
 export type SendChannelMessageRequestMentionedAccountIdsList = Array<string>;
 export type SendChannelMessageRequestMentionedGroupsItem = "everyone" | (string & {});
+/** Not seen live. */
 export type SendChannelMessageRequestMentionedGroupsList =
   Array<SendChannelMessageRequestMentionedGroupsItem>;
 /** Send exactly one of `file_id` and `staged_upload_path`. */
 export interface SendChannelMessageRequestAttachmentsItem {
+  /** Not seen live. */
   file_id?: string | undefined;
+  /** Not seen live. */
   staged_upload_path?: string | undefined;
+  /** Not seen live. */
   staged_revision?: unknown | undefined;
+  /** Not seen live. */
   direct_upload?: boolean | undefined;
+  /** Not seen live. */
   refuse_where_undeliverable?: boolean | undefined;
+  /** Not seen live. */
   filename?: string | undefined;
+  /** Not seen live. */
   mime_type?: string | undefined;
+  /** Not seen live. */
   image_width?: number | undefined;
+  /** Not seen live. */
   image_height?: number | undefined;
 }
+/** Not seen live. */
 export type SendChannelMessageRequestAttachmentsList =
   Array<SendChannelMessageRequestAttachmentsItem>;
+/** Not seen live. */
 export interface SendChannelMessageRequestViewing {
+  /** Not seen live. */
   tab: string;
+  /** Not seen live. */
   thread_id?: string | undefined;
+  /** Not seen live. */
   page?: unknown | undefined;
 }
+/** Not seen live. */
 export type SendChannelMessageRequestCardOutcomeKind = "sent";
+/** Not seen live. */
 export interface SendChannelMessageRequestCardOutcome {
+  /** Not seen live. */
   kind: SendChannelMessageRequestCardOutcomeKind | (string & {});
+  /** Not seen live. */
   card_message_id: string;
+  /** Not seen live. */
   variant_index: number;
+  /** Not seen live. */
   edited: boolean;
+  /** Not seen live. */
   card_edited_at?: string | undefined;
 }
 export interface CodeCardDraftEdit {
+  /** Not seen live. */
   card_message_id: string;
+  /** Not seen live. */
   variant_index: number;
+  /** Not seen live. */
   subject?: string | undefined;
+  /** Not seen live. */
   body?: string | undefined;
 }
+/** Not seen live. */
 export type SendChannelMessageRequestCardDraftEditsList = Array<CodeCardDraftEdit>;
+/** Not seen live. */
 export interface SendChannelMessageRequestContinuesOriginalItem {
+  /** Not seen live. */
   kind: string;
+  /** Not seen live. */
   id: string;
 }
 export interface SendChannelMessageRequest {
@@ -730,40 +915,63 @@ export interface SendChannelMessageRequest {
   body: string;
   /** The idempotency key: a repeat returns the first message with `deduplicated: true`. */
   client_message_id: string;
-  /** The thread's first message; leave it out to start a new thread. */
+  /** The thread's first message; without it the message is a new root message, from which the coordinator may start a thread session. */
   reply_to_message_id?: string | undefined;
   thread_name?: string | undefined;
+  /** Not seen live. */
   in_reply_to_message_id?: string | undefined;
+  /** Not seen live. */
   broadcast_to_timeline?: boolean | undefined;
+  /** Not seen live. */
   sender_only?: boolean | undefined;
+  /** Not seen live. */
   owner_type?: SendChannelMessageRequestOwnerType | undefined;
+  /** Not seen live. */
   only_while_private?: boolean | undefined;
+  /** Not seen live. */
   newest_seen_message_id?: string | undefined;
+  /** Not seen live. */
   mentioned_account_ids?: SendChannelMessageRequestMentionedAccountIdsList | undefined;
+  /** Not seen live. */
   mentioned_groups?: SendChannelMessageRequestMentionedGroupsList | undefined;
+  /** Not seen live. */
   attachments?: SendChannelMessageRequestAttachmentsList | undefined;
+  /** Not seen live. */
   viewing?: SendChannelMessageRequestViewing | undefined;
+  /** Not seen live. */
   sender_timezone?: string | undefined;
+  /** Not seen live. */
   sender_device_id?: string | undefined;
+  /** Not seen live. */
   card_outcome?: SendChannelMessageRequestCardOutcome | undefined;
+  /** Not seen live. */
   card_draft_edits?: SendChannelMessageRequestCardDraftEditsList | undefined;
+  /** Not seen live. */
   continues_original_item?: SendChannelMessageRequestContinuesOriginalItem | undefined;
+  /** Not seen live. */
   device_signature?: CodeDeviceSignature | undefined;
 }
 export interface CodeMessageSendResponse {
   message_id: string;
-  /** Equal to `message_id` when the message started a thread. */
+  /** Equal to `message_id` for a root message. */
   thread_root_id: string;
   created_at: string;
-  /** An integer sent as a string. */
+  /** An integer sent as a string; it was "0" in every recording, so order messages by `created_at`. */
   seq: string;
   deduplicated: boolean;
+  /** Not seen live. */
   delivery_blocked_reason?: CodeDeliveryBlockedReason | undefined;
+  /** Not seen live. */
   attestation_feedback?: unknown | null | undefined;
+  /** Not seen live. */
   thread_name?: string | undefined;
+  /** Not seen live. */
   owner_type?: string | undefined;
+  /** Not seen live. */
   private_to_account_id?: string | undefined;
+  /** Not seen live. */
   private_thread_accepted?: boolean | undefined;
+  /** Not seen live. */
   continues_original_item_accepted?: boolean | undefined;
 }
 export type StreamChannelMessagesRequestFrom = "tail";
@@ -773,25 +981,32 @@ export interface StreamChannelMessagesRequest {
   channel_id: string;
   /** `tail` skips the replay of older messages. */
   from?: StreamChannelMessagesRequestFrom | (string & {}) | undefined;
-  /** Replays only `channel_message` events after this id, then sends `caught_up`. */
+  /** Replays only `channel_message` events after this id; send `caught_up=true` too to learn when the replay ends. */
   from_id?: string | undefined;
-  /** Asks for the `caught_up` event. */
+  /** Asks for the `caught_up` event, which may not arrive without it. */
   caught_up?: boolean | undefined;
   /** Asks for the `session_snapshot_start` event. */
   session_snapshot_start?: boolean | undefined;
-  /** Goes with `thread_id`. */
+  /** Goes with `thread_id`. Not seen live. */
   scope?: StreamChannelMessagesRequestScope | undefined;
+  /** Not seen live. */
   thread_id?: string | undefined;
+  /** Not seen live. */
   skip_thread_read_marks?: boolean | undefined;
+  /** Not seen live. */
   skip_sleeping_threads?: boolean | undefined;
+  /** Not seen live. */
   session_heal?: boolean | undefined;
+  /** Not seen live. */
   template_data_changed?: boolean | undefined;
+  /** Not seen live. */
   session_artifact_draft?:
     | StreamChannelMessagesRequestSessionArtifactDraft
     | (string & {})
     | undefined;
+  /** Not seen live. */
   sign_in_requests?: boolean | undefined;
-  /** A comma-separated list of event names. */
+  /** A comma-separated list of event names. Not seen live. */
   events?: string | undefined;
   /** Resumes like `from_id`. */
   lastEventID?: string | undefined;
@@ -803,6 +1018,7 @@ export interface CodeStreamCaughtUpEventData {
 export interface CodeStreamCaughtUpEvent {
   event: CodeStreamCaughtUpEventEvent;
   data: CodeStreamCaughtUpEventData;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamSessionSnapshotStartEventEvent = "session_snapshot_start";
@@ -812,6 +1028,7 @@ export interface CodeStreamSessionSnapshotStartEventData {
 export interface CodeStreamSessionSnapshotStartEvent {
   event: CodeStreamSessionSnapshotStartEventEvent;
   data: CodeStreamSessionSnapshotStartEventData;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamStreamClosingEventEvent = "stream_closing";
@@ -820,6 +1037,7 @@ export interface CodeStreamStreamClosingEventData {
   last_event_id?: string | undefined;
   reason?: string | undefined;
 }
+/** Not seen live. */
 export interface CodeStreamStreamClosingEvent {
   event: CodeStreamStreamClosingEventEvent;
   data: CodeStreamStreamClosingEventData;
@@ -836,6 +1054,7 @@ export type CodeStreamChannelMessageUpdatedEventEvent = "channel_message_updated
 export interface CodeStreamChannelMessageUpdatedEvent {
   event: CodeStreamChannelMessageUpdatedEventEvent;
   data: CodeMessage;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamChannelMessageDeletedEventEvent = "channel_message_deleted";
@@ -843,6 +1062,7 @@ export interface CodeStreamChannelMessageDeletedEventData {
   message_id: string;
   thread_root_id: string;
 }
+/** Not seen live. */
 export interface CodeStreamChannelMessageDeletedEvent {
   event: CodeStreamChannelMessageDeletedEventEvent;
   data: CodeStreamChannelMessageDeletedEventData;
@@ -854,6 +1074,7 @@ export interface CodeStreamChannelMessageReactionsEventData {
   message_id: string;
   reactions?: CodeStreamChannelMessageReactionsEventDataReactionsList | null | undefined;
 }
+/** Not seen live. */
 export interface CodeStreamChannelMessageReactionsEvent {
   event: CodeStreamChannelMessageReactionsEventEvent;
   data: CodeStreamChannelMessageReactionsEventData;
@@ -867,6 +1088,7 @@ export interface CodeStreamChannelReadEventData {
 export interface CodeStreamChannelReadEvent {
   event: CodeStreamChannelReadEventEvent;
   data: CodeStreamChannelReadEventData;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamThreadResolvedEventEvent = "thread_resolved";
@@ -874,17 +1096,20 @@ export interface CodeStreamThreadResolvedEventData {
   thread_root_id: string;
   resolved_at?: string | null | undefined;
   resolved_by_account_id?: string | undefined;
+  /** Not seen live. */
   resolved_by_session_id?: string | undefined;
 }
 export interface CodeStreamThreadResolvedEvent {
   event: CodeStreamThreadResolvedEventEvent;
   data: CodeStreamThreadResolvedEventData;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamThreadDeletedEventEvent = "thread_deleted";
 export interface CodeStreamThreadDeletedEventData {
   thread_root_id: string;
 }
+/** Not seen live. */
 export interface CodeStreamThreadDeletedEvent {
   event: CodeStreamThreadDeletedEventEvent;
   data: CodeStreamThreadDeletedEventData;
@@ -901,32 +1126,40 @@ export interface CodeThreadStarting {
 export interface CodeStreamThreadStartingEvent {
   event: CodeStreamThreadStartingEventEvent;
   data: CodeThreadStarting;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamThreadSessionBoundEventEvent = "thread_session_bound";
 export interface CodeStreamThreadSessionBoundEventData {
   thread_root_id: string;
   session: CodeBoundSession;
+  /** Not seen live. */
   thread_own_session_id?: string | null | undefined;
+  /** Not seen live. */
   thread_own_session_at?: string | null | undefined;
 }
 export interface CodeStreamThreadSessionBoundEvent {
   event: CodeStreamThreadSessionBoundEventEvent;
   data: CodeStreamThreadSessionBoundEventData;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamChannelSessionBoundEventEvent = "channel_session_bound";
 export interface CodeStreamChannelSessionBoundEventData {
   session: CodeBoundSession;
 }
+/** Not seen live. */
 export interface CodeStreamChannelSessionBoundEvent {
   event: CodeStreamChannelSessionBoundEventEvent;
   data: CodeStreamChannelSessionBoundEventData;
   id?: string | undefined;
 }
 export type CodeStreamSessionActivityEventEvent = "session_activity";
+/** Not seen live. */
 export type CodeSessionActivityQueuedMessageIdsList = Array<string>;
+/** Not seen live. */
 export interface CodeSessionActivityQueued {
+  /** Not seen live. */
   message_ids?: CodeSessionActivityQueuedMessageIdsList | undefined;
 }
 export interface CodeSessionActivity {
@@ -938,38 +1171,52 @@ export interface CodeSessionActivity {
   clear?: string | undefined;
   rested?: boolean | undefined;
   after_prompt?: boolean | undefined;
+  /** Not seen live. */
   ended?: string | undefined;
   answering_message_id?: string | undefined;
   turn_started_at?: string | undefined;
   stoppable?: boolean | undefined;
+  /** Not seen live. */
   stopping?: boolean | undefined;
+  /** Not seen live. */
   reply_degraded?: boolean | undefined;
+  /** Not seen live. */
   turn_opened?: boolean | undefined;
+  /** Not seen live. */
   turn_opened_by_message?: boolean | undefined;
+  /** Not seen live. */
   queued?: CodeSessionActivityQueued | undefined;
+  /** Not seen live. */
   background?: boolean | undefined;
 }
 export interface CodeStreamSessionActivityEvent {
   event: CodeStreamSessionActivityEventEvent;
   data: CodeSessionActivity;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamSessionRequiresActionEventEvent = "session_requires_action";
 export type CodePendingActionInputMap = { [key: string]: unknown | undefined };
+/** Not seen live. */
 export type CodePendingActionPermissionSuggestionsItemMap = { [key: string]: unknown | undefined };
 export type CodePendingActionPermissionSuggestionsList =
   Array<CodePendingActionPermissionSuggestionsItemMap>;
 export type CodePendingActionRequestPermissionSuggestionsItemMap = {
   [key: string]: unknown | undefined;
 };
+/** Not seen live. */
 export type CodePendingActionRequestPermissionSuggestionsList =
   Array<CodePendingActionRequestPermissionSuggestionsItemMap>;
+/** Not seen live. */
 export interface CodePendingActionRequest {
+  /** Not seen live. */
   permission_suggestions?: CodePendingActionRequestPermissionSuggestionsList | undefined;
 }
 export interface CodePendingAction {
   request_id?: string | undefined;
+  /** Not seen live. */
   suppressed_request_id?: string | undefined;
+  /** Not seen live. */
   cut_request_id?: string | undefined;
   tool_name?: string | undefined;
   display_tool_name?: string | undefined;
@@ -977,14 +1224,19 @@ export interface CodePendingAction {
   input?: CodePendingActionInputMap | undefined;
   action_description?: string | undefined;
   permission_suggestions?: CodePendingActionPermissionSuggestionsList | undefined;
+  /** Not seen live. */
   request?: CodePendingActionRequest | undefined;
   raw_command?: string | undefined;
   analytics_tool_name?: string | undefined;
   server_heading?: string | undefined;
   server_notification_deny_only?: boolean | undefined;
+  /** Not seen live. */
   decision_reason?: string | undefined;
+  /** Not seen live. */
   decision_reason_type?: string | undefined;
+  /** Not seen live. */
   default_to_no?: boolean | undefined;
+  /** Not seen live. */
   answerable_outside_card?: boolean | undefined;
 }
 /** Absent or empty once nothing waits. */
@@ -997,6 +1249,7 @@ export interface CodeSessionRequiresAction {
   pending_actions?: CodeSessionRequiresActionPendingActionsList | undefined;
   device_route?: string | undefined;
   device_state?: string | undefined;
+  /** Not seen live. */
   in_own_chat?: boolean | undefined;
   caller_is_owner?: boolean | undefined;
   runs_in_anthropic_cloud?: boolean | undefined;
@@ -1004,11 +1257,13 @@ export interface CodeSessionRequiresAction {
 export interface CodeStreamSessionRequiresActionEvent {
   event: CodeStreamSessionRequiresActionEventEvent;
   data: CodeSessionRequiresAction;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamSessionPartialReplyEventEvent = "session_partial_reply";
 export interface CodeSessionPartialReply {
   session_id: string;
+  /** Not seen live. */
   thread_root_id: string | null;
   /** The whole reply so far, not a delta. */
   text: string;
@@ -1018,6 +1273,7 @@ export interface CodeSessionPartialReply {
 export interface CodeStreamSessionPartialReplyEvent {
   event: CodeStreamSessionPartialReplyEventEvent;
   data: CodeSessionPartialReply;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamSessionRecentToolsEventEvent = "session_recent_tools";
@@ -1046,11 +1302,13 @@ export interface CodeSessionRecentTools {
 export interface CodeStreamSessionRecentToolsEvent {
   event: CodeStreamSessionRecentToolsEventEvent;
   data: CodeSessionRecentTools;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamSessionModelStartedEventEvent = "session_model_started";
 export interface CodeSessionModelStarted {
   session_id: string;
+  /** Not seen live. */
   thread_root_id: string | null;
   model_started_at: string;
   turn_started_at?: string | undefined;
@@ -1059,6 +1317,7 @@ export interface CodeSessionModelStarted {
 export interface CodeStreamSessionModelStartedEvent {
   event: CodeStreamSessionModelStartedEventEvent;
   data: CodeSessionModelStarted;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamSessionModelEventEvent = "session_model";
@@ -1070,13 +1329,17 @@ export interface CodeSessionModel {
   served_model?: string | undefined;
   effort_level?: string | undefined;
   ultracode?: boolean | undefined;
+  /** Not seen live. */
   fallback?: boolean | undefined;
+  /** Not seen live. */
   for_next_session?: boolean | undefined;
+  /** Not seen live. */
   footer_indicator_changed?: boolean | undefined;
 }
 export interface CodeStreamSessionModelEvent {
   event: CodeStreamSessionModelEventEvent;
   data: CodeSessionModel;
+  /** Not seen live. */
   id?: string | undefined;
 }
 export type CodeStreamSessionFileChangeEventEvent = "session_file_change";
@@ -1088,6 +1351,7 @@ export interface CodeStreamSessionFileChangeEventData {
   git_diff: unknown;
   at?: string | undefined;
 }
+/** Not seen live. */
 export interface CodeStreamSessionFileChangeEvent {
   event: CodeStreamSessionFileChangeEventEvent;
   data: CodeStreamSessionFileChangeEventData;
@@ -1100,6 +1364,7 @@ export interface CodeStreamSessionGitPushEventData {
   tool_use_id?: string | undefined;
   at?: string | undefined;
 }
+/** Not seen live. */
 export interface CodeStreamSessionGitPushEvent {
   event: CodeStreamSessionGitPushEventEvent;
   data: CodeStreamSessionGitPushEventData;
@@ -1119,6 +1384,7 @@ export interface CodeStreamSessionArtifactDraftEventData {
   kind?: string | undefined;
   file?: CodeStreamSessionArtifactDraftEventDataFile | undefined;
 }
+/** Not seen live. */
 export interface CodeStreamSessionArtifactDraftEvent {
   event: CodeStreamSessionArtifactDraftEventEvent;
   data: CodeStreamSessionArtifactDraftEventData;
@@ -1132,6 +1398,7 @@ export interface CodeStreamMemberPresenceEventData {
   at?: string | undefined;
   expires_after_seconds?: number | undefined;
 }
+/** Not seen live. */
 export interface CodeStreamMemberPresenceEvent {
   event: CodeStreamMemberPresenceEventEvent;
   data: CodeStreamMemberPresenceEventData;
@@ -1143,6 +1410,7 @@ export interface CodeStreamMemberViewingEventData {
   viewers: CodeStreamMemberViewingEventDataViewersList;
   expires_after_seconds: number;
 }
+/** Not seen live. */
 export interface CodeStreamMemberViewingEvent {
   event: CodeStreamMemberViewingEventEvent;
   data: CodeStreamMemberViewingEventData;
@@ -1159,6 +1427,7 @@ export interface CodeStreamSignInRequestsEventData {
   served?: boolean | undefined;
   sessions?: CodeStreamSignInRequestsEventDataSessionsList | undefined;
 }
+/** Not seen live. */
 export interface CodeStreamSignInRequestsEvent {
   event: CodeStreamSignInRequestsEventEvent;
   data: CodeStreamSignInRequestsEventData;
@@ -1170,6 +1439,7 @@ export interface CodeStreamBrowserFormRequestChangedEventData {
   session_id: string;
   thread_root_id?: string | undefined;
 }
+/** Not seen live. */
 export interface CodeStreamBrowserFormRequestChangedEvent {
   event: CodeStreamBrowserFormRequestChangedEventEvent;
   data: CodeStreamBrowserFormRequestChangedEventData;
@@ -1177,6 +1447,7 @@ export interface CodeStreamBrowserFormRequestChangedEvent {
 }
 export type CodeStreamTemplateDataChangedEventEvent = "template_data_changed";
 export type CodeStreamTemplateDataChangedEventDataMap = { [key: string]: unknown | undefined };
+/** Not seen live. */
 export interface CodeStreamTemplateDataChangedEvent {
   event: CodeStreamTemplateDataChangedEventEvent;
   data: CodeStreamTemplateDataChangedEventDataMap;
@@ -1184,6 +1455,7 @@ export interface CodeStreamTemplateDataChangedEvent {
 }
 export type CodeStreamSessionRateLimitEventEvent = "session_rate_limit";
 export type CodeStreamSessionRateLimitEventDataMap = { [key: string]: unknown | undefined };
+/** Not seen live. */
 export interface CodeStreamSessionRateLimitEvent {
   event: CodeStreamSessionRateLimitEventEvent;
   data: CodeStreamSessionRateLimitEventDataMap;
@@ -1191,6 +1463,7 @@ export interface CodeStreamSessionRateLimitEvent {
 }
 export type CodeStreamTaskListsChangedEventEvent = "task_lists_changed";
 export type CodeStreamTaskListsChangedEventDataMap = { [key: string]: unknown | undefined };
+/** Not seen live. */
 export interface CodeStreamTaskListsChangedEvent {
   event: CodeStreamTaskListsChangedEventEvent;
   data: CodeStreamTaskListsChangedEventDataMap;
@@ -1198,6 +1471,7 @@ export interface CodeStreamTaskListsChangedEvent {
 }
 export type CodeStreamPrivateNoticeChangedEventEvent = "private_notice_changed";
 export type CodeStreamPrivateNoticeChangedEventDataMap = { [key: string]: unknown | undefined };
+/** Not seen live. */
 export interface CodeStreamPrivateNoticeChangedEvent {
   event: CodeStreamPrivateNoticeChangedEventEvent;
   data: CodeStreamPrivateNoticeChangedEventDataMap;
@@ -1205,6 +1479,7 @@ export interface CodeStreamPrivateNoticeChangedEvent {
 }
 export type CodeStreamBrowserWindowsChangedEventEvent = "browser_windows_changed";
 export type CodeStreamBrowserWindowsChangedEventDataMap = { [key: string]: unknown | undefined };
+/** Not seen live. */
 export interface CodeStreamBrowserWindowsChangedEvent {
   event: CodeStreamBrowserWindowsChangedEventEvent;
   data: CodeStreamBrowserWindowsChangedEventDataMap;
@@ -1212,54 +1487,62 @@ export interface CodeStreamBrowserWindowsChangedEvent {
 }
 export type CodeStreamTimelineRowsHiddenEventEvent = "timeline_rows_hidden";
 export type CodeStreamTimelineRowsHiddenEventDataMap = { [key: string]: unknown | undefined };
+/** Not seen live. */
 export interface CodeStreamTimelineRowsHiddenEvent {
   event: CodeStreamTimelineRowsHiddenEventEvent;
   data: CodeStreamTimelineRowsHiddenEventDataMap;
   id?: string | undefined;
 }
 export type CodeStreamPrivateSessionActivityEventEvent = "private_session_activity";
+/** Not seen live. */
 export interface CodeStreamPrivateSessionActivityEvent {
   event: CodeStreamPrivateSessionActivityEventEvent;
   data: CodeSessionActivity;
   id?: string | undefined;
 }
 export type CodeStreamPrivateSessionRequiresActionEventEvent = "private_session_requires_action";
+/** Not seen live. */
 export interface CodeStreamPrivateSessionRequiresActionEvent {
   event: CodeStreamPrivateSessionRequiresActionEventEvent;
   data: CodeSessionRequiresAction;
   id?: string | undefined;
 }
 export type CodeStreamPrivateSessionPartialReplyEventEvent = "private_session_partial_reply";
+/** Not seen live. */
 export interface CodeStreamPrivateSessionPartialReplyEvent {
   event: CodeStreamPrivateSessionPartialReplyEventEvent;
   data: CodeSessionPartialReply;
   id?: string | undefined;
 }
 export type CodeStreamPrivateSessionRecentToolsEventEvent = "private_session_recent_tools";
+/** Not seen live. */
 export interface CodeStreamPrivateSessionRecentToolsEvent {
   event: CodeStreamPrivateSessionRecentToolsEventEvent;
   data: CodeSessionRecentTools;
   id?: string | undefined;
 }
 export type CodeStreamPrivateSessionModelStartedEventEvent = "private_session_model_started";
+/** Not seen live. */
 export interface CodeStreamPrivateSessionModelStartedEvent {
   event: CodeStreamPrivateSessionModelStartedEventEvent;
   data: CodeSessionModelStarted;
   id?: string | undefined;
 }
 export type CodeStreamPrivateSessionModelEventEvent = "private_session_model";
+/** Not seen live. */
 export interface CodeStreamPrivateSessionModelEvent {
   event: CodeStreamPrivateSessionModelEventEvent;
   data: CodeSessionModel;
   id?: string | undefined;
 }
 export type CodeStreamPrivateThreadStartingEventEvent = "private_thread_starting";
+/** Not seen live. */
 export interface CodeStreamPrivateThreadStartingEvent {
   event: CodeStreamPrivateThreadStartingEventEvent;
   data: CodeThreadStarting;
   id?: string | undefined;
 }
-/** An event this description does not name. */
+/** An event this description does not name. Not seen live. */
 export interface CodeStreamOtherEvent {
   event: OpenTag;
   data: unknown;
@@ -1314,7 +1597,9 @@ export interface StreamChannelMessagesResponse {
 export interface UnarchiveChannelRequest {
   channel_id: string;
 }
+/** Not seen live. */
 export type UpdateChannelRequestContextSourcesList = Array<CodeChannelContextSource>;
+/** Not seen live. */
 export type UpdateChannelRequestVisibility =
   | "private"
   | "public"
@@ -1326,18 +1611,23 @@ export interface UpdateChannelRequest {
   name?: string | undefined;
   /** The project's description. */
   topic?: string | undefined;
-  /** An empty string clears it. */
+  /** An empty string clears it. Not seen live. */
   icon?: string | undefined;
-  /** An empty string clears it. */
+  /** An empty string clears it. Not seen live. */
   color?: string | undefined;
+  /** Not seen live. */
   context_sources?: UpdateChannelRequestContextSourcesList | undefined;
+  /** Not seen live. */
   clear_context_sources?: boolean | undefined;
-  /** An empty string unpins. */
+  /** An empty string unpins. Not seen live. */
   pinned_artifact_id?: string | undefined;
   /** True pauses the project and false resumes it. */
   disabled?: boolean | undefined;
+  /** Not seen live. */
   space_id?: string | undefined;
+  /** Not seen live. */
   visibility?: UpdateChannelRequestVisibility | undefined;
+  /** Not seen live. */
   keep_environment_id?: string | undefined;
 }
 export type UpdateChannelConfigRequestDefaultEffortLevel =
@@ -1356,51 +1646,78 @@ export type UpdateChannelConfigRequestChannelSessionEffortLevel =
   | "max"
   | "ultracode"
   | (string & {});
-/** Replaces the whole list. */
+/** Replaces the whole list. Not seen live. */
 export type UpdateChannelConfigRequestDefaultSourceUrlsList = Array<string>;
+/** Not seen live. */
 export type UpdateChannelConfigRequestChosenSourceUrlsList = Array<string>;
 export interface UpdateChannelConfigRequest {
   channel_id: string;
+  /** Not seen live. */
   instructions_shown?: boolean | undefined;
   /** The project's instructions. */
   system_prompt_addendum?: string | undefined;
+  /** Not seen live. */
   clear_system_prompt_addendum?: boolean | undefined;
   /** The model for new threads. */
   default_model?: string | undefined;
+  /** Not seen live. */
   clear_default_model?: boolean | undefined;
   /** The coordinator's model. */
   channel_session_model?: string | undefined;
+  /** Not seen live. */
   clear_channel_session_model?: boolean | undefined;
   default_effort_level?: UpdateChannelConfigRequestDefaultEffortLevel | undefined;
   clear_default_effort_level?: boolean | undefined;
   channel_session_effort_level?: UpdateChannelConfigRequestChannelSessionEffortLevel | undefined;
+  /** Not seen live. */
   clear_channel_session_effort_level?: boolean | undefined;
-  /** Replaces the whole list. */
+  /** Replaces the whole list. Not seen live. */
   default_source_urls?: UpdateChannelConfigRequestDefaultSourceUrlsList | undefined;
+  /** Not seen live. */
   chosen_source_urls?: UpdateChannelConfigRequestChosenSourceUrlsList | undefined;
+  /** Not seen live. */
   clear_default_source_urls?: boolean | undefined;
+  /** Not seen live. */
   default_environment_id?: string | undefined;
+  /** Not seen live. */
   clear_default_environment_id?: boolean | undefined;
+  /** Not seen live. */
   add_auto_mode_rules?: CodeChannelAutoModeRules | undefined;
+  /** Not seen live. */
   remove_auto_mode_rules?: CodeChannelAutoModeRules | undefined;
+  /** Not seen live. */
   project_messaging_enabled?: boolean | undefined;
+  /** Not seen live. */
   reads_from_elsewhere_enabled?: boolean | undefined;
+  /** Not seen live. */
   model_fallback_disabled?: boolean | undefined;
+  /** Not seen live. */
   use_account_memory?: boolean | undefined;
+  /** Not seen live. */
   memory_enabled?: boolean | undefined;
+  /** Not seen live. */
   limit_auto_continue?: boolean | undefined;
+  /** Not seen live. */
   agent_limit_auto_continue?: boolean | undefined;
+  /** Not seen live. */
   switch_threads_to_model?: boolean | undefined;
+  /** Not seen live. */
   hold_thread_model_switch?: boolean | undefined;
+  /** Not seen live. */
   reset_threads_to_model?: string | undefined;
+  /** Not seen live. */
   lower_threads_above_effort?: boolean | undefined;
+  /** Not seen live. */
   list_threads_above_effort?: boolean | undefined;
+  /** Not seen live. */
   models_note_only?: boolean | undefined;
+  /** Not seen live. */
   device_signature?: CodeDeviceSignature | undefined;
 }
 export type CodeChannelConfigUpdateResponseThreadsAboveEffortList = Array<unknown>;
 export interface CodeChannelConfigUpdateResponse {
   config: CodeChannelConfig;
+  /** Not seen live. */
   threads_off_model_count?: number | undefined;
   threads_above_effort?: CodeChannelConfigUpdateResponseThreadsAboveEffortList | undefined;
 }
@@ -1411,8 +1728,9 @@ export interface UpdateChannelThreadRequest {
   resolved?: boolean | undefined;
   /** The thread's name. */
   display_name?: string | undefined;
-  /** 0 clears the reminder. */
+  /** 0 clears the reminder. Not seen live. */
   remind_in_days?: number | undefined;
+  /** Not seen live. */
   remind_until?: string | undefined;
 }
 export interface CodeThreadUpdateResponseUndoNotice {
@@ -1638,7 +1956,7 @@ export const readSavedModels: API.OperationMethod<
 }));
 
 export type SendChannelMessageError = AnthropicOpError;
-/** Send a message or start a thread A 200 does not mean Claude got the message; check `delivery_blocked_reason`. */
+/** Send a root message or a reply A 200 does not mean Claude got the message; check `delivery_blocked_reason`. */
 export const sendChannelMessage: API.OperationMethod<
   SendChannelMessageRequest,
   CodeMessageSendResponse,

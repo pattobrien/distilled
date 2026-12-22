@@ -21,7 +21,8 @@
  *
  * The `/v1/code/<area>` routes are undocumented, so their description is
  * hand-written (`specs/code.json`). Each area is an unstable `code_<area>`
- * module, and operation ids are used as written.
+ * module, and operation ids are used as written. What it marks
+ * `x-unverified` is documented as not seen live.
  *
  * Header parameters are modeled (`headerParams`): `anthropic-beta` (an array,
  * sent comma-separated), `anthropic-workspace-id`, `anthropic-user-profile-id`
@@ -129,8 +130,20 @@ const readSpec = (file: string): any => {
   }
   return JSON.parse(fs.readFileSync(specPath, "utf-8"));
 };
+
+/** Say so in the description of everything marked `x-unverified`. */
+function documentUnverified(node: any): any {
+  if (Array.isArray(node)) return node.map(documentUnverified);
+  if (typeof node !== "object" || node === null) return node;
+  const copy = Object.fromEntries(
+    Object.entries(node).map(([key, value]) => [key, documentUnverified(value)]),
+  );
+  if (node["x-unverified"] !== true) return copy;
+  return { ...copy, description: [node.description, "Not seen live."].filter(Boolean).join(" ") };
+}
+
 const fullSpec = readSpec("spec-mirror-anthropic/specs/openapi.json");
-const codeSpec = readSpec("code.json");
+const codeSpec = documentUnverified(readSpec("code.json"));
 
 /** Resolve `$ref`s against the components of `spec`. */
 function deref(spec: any, node: any): any {
