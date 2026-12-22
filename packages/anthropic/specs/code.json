@@ -985,7 +985,7 @@
       "post": {
         "operationId": "sendChannelMessage",
         "summary": "Send a root message or a reply",
-        "description": "A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. A reply sent with a Claude Code login to a thread whose `device_route` is `desktop_link` returned 200 with no `delivery_blocked_reason`, but did not reach the thread session as the user. This stopped once the thread was disconnected with a `detach_tool_host` control request, which gives up the thread's access to the computer. To check a delivery, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` whose `wake_envelope.messages[].id` is this `message_id`.",
+        "description": "A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. A reply sent with a Claude Code login to a thread whose `device_route` is `desktop_link` returned 200 with no `delivery_blocked_reason`, but did not reach the thread session as the user. This stopped once the thread was disconnected with a `detach_tool_host` control request, which gives up the thread's access to the computer. To check a delivery, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` whose `wake_envelope.messages[].id` is this `message_id`. The web app also handles a refusal with `client_message_id_reused`. Not seen live.",
         "parameters": [
           {
             "name": "channel_id",
@@ -1733,7 +1733,7 @@
       "post": {
         "operationId": "sendSessionEvents",
         "summary": "Send events to a session",
-        "description": "A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: \"error\"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`.",
+        "description": "A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: \"error\"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live.",
         "parameters": [
           {
             "name": "session_id",
@@ -1922,7 +1922,8 @@
               }
             }
           }
-        }
+        },
+        "description": "The Duet app also handles a refusal with `client_request_id_conflict`. Not seen live."
       }
     },
     "/v1/code/aibo/channels/{channel_id}/tasks": {
@@ -3222,7 +3223,7 @@
             }
           }
         },
-        "description": "A `content_sha256` that is no longer current is refused with a 409."
+        "description": "A `content_sha256` that is no longer current is refused with a 409, unless `content` is already the stored text: then the call answers 200 and changes nothing."
       },
       "delete": {
         "operationId": "deleteChannelMemory",
@@ -3472,7 +3473,7 @@
       "post": {
         "operationId": "createTrigger",
         "summary": "Create a routine",
-        "description": "Makes a routine outside any project; use createChannelRoutine for a project.",
+        "description": "Makes a routine outside any project; use createChannelRoutine for a project. The web app also handles a refusal of `idempotency_key` with `idempotency_key_disabled`. Not seen live.",
         "parameters": [
           {
             "name": "anthropic-beta",
@@ -4301,11 +4302,12 @@
             "type": "string"
           },
           "overview_session_id": {
-            "type": "string"
+            "type": "string",
+            "description": "Missing on some archived projects."
           },
           "channel_session_id": {
             "type": "string",
-            "description": "The coordinator's session."
+            "description": "The coordinator's session. Missing on some archived projects."
           },
           "created_at": {
             "type": "string",
@@ -4624,6 +4626,23 @@
               }
             ],
             "description": "Only seen as `null`."
+          },
+          "settings_groups": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sections": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                }
+              },
+              "required": [
+                "sections"
+              ]
+            }
           }
         },
         "required": [
@@ -4633,8 +4652,6 @@
           "visibility",
           "template",
           "agent_id",
-          "overview_session_id",
-          "channel_session_id",
           "created_at",
           "updated_at",
           "created_by_account_id",
@@ -5472,6 +5489,27 @@
                 "items": {
                   "type": "string"
                 }
+              },
+              "title": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "choice": {
+                      "type": "string"
+                    },
+                    "title": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "choice",
+                    "title"
+                  ]
+                }
               }
             },
             "required": [
@@ -5487,6 +5525,24 @@
           "through_group": {
             "type": "boolean",
             "x-unverified": true
+          },
+          "notify_switches": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "type": "string"
+                },
+                "title": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "kind",
+                "title"
+              ]
+            }
           }
         },
         "required": [
@@ -6963,7 +7019,7 @@
           },
           "client_message_id": {
             "type": "string",
-            "description": "The idempotency key: a repeat returns the first message with `deduplicated: true`."
+            "description": "The idempotency key: a repeat returns the first message with `deduplicated: true`, even when its `body` differs."
           },
           "reply_to_message_id": {
             "type": "string",
@@ -9184,7 +9240,8 @@
             }
           },
           "unread": {
-            "type": "boolean"
+            "type": "boolean",
+            "description": "Missing on a project thread's session."
           },
           "conversation_service_available": {
             "type": "boolean"
@@ -9327,7 +9384,6 @@
           "config",
           "tags",
           "unavailable_actions",
-          "unread",
           "conversation_service_available",
           "participants"
         ]
@@ -9952,7 +10008,7 @@
               },
               "pending_permission_requests": {
                 "type": "array",
-                "description": "Seen only empty.",
+                "description": "The prompts that still wait for an answer, each a whole `control_request` payload with its `request_id`.",
                 "items": {}
               },
               "pending_user_dialog_requests": {
@@ -12905,8 +12961,7 @@
           },
           "staged_upload_path": {
             "type": "string",
-            "description": "A path from beginChannelFileUpload that holds the bytes.",
-            "x-unverified": true
+            "description": "A path from beginChannelFileUpload that holds the bytes."
           },
           "content": {
             "type": "string",
@@ -12928,12 +12983,11 @@
           },
           "expected_revision": {
             "type": "string",
-            "description": "Write only if the file is still at this revision.",
-            "x-unverified": true
+            "description": "Meant to write only if the file is still at this revision. Refused with a 400 in every recorded call: `expected_revision_invalid` with `content`, `expected_revision_unavailable` with `staged_upload_path`."
           },
           "staged_revision": {
             "type": "string",
-            "x-unverified": true
+            "description": "The `uuid` that the upload to `staged_upload_path` answered with. With it, a repeat returns the saved file; without it, a repeat fails with `staged_upload_not_found` although the file was saved."
           },
           "copied_from_file_id": {
             "type": "string",
@@ -14299,6 +14353,40 @@
           "url"
         ]
       },
+      "CodeTriggerStoredMcpConnection": {
+        "type": "object",
+        "description": "A connector of a stored routine.",
+        "properties": {
+          "connector_uuid": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "transport_type": {},
+          "permitted_tools": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "tool_policy_overrides": {
+            "type": "array",
+            "items": {
+              "x-unverified": true
+            }
+          },
+          "clear_tool_policy_overrides": {}
+        },
+        "required": [
+          "connector_uuid",
+          "name",
+          "url"
+        ]
+      },
       "CodeTriggerCreateRequest": {
         "type": "object",
         "description": "Send exactly one of `cron_expression` and `run_once_at`.",
@@ -14347,7 +14435,7 @@
           },
           "idempotency_key": {
             "type": "string",
-            "x-unverified": true
+            "description": "A repeat with the same key returns the first routine. Other content sent with a used key is dropped without an error."
           }
         },
         "required": [
@@ -14611,7 +14699,7 @@
           "mcp_connections": {
             "type": "array",
             "items": {
-              "$ref": "#/components/schemas/CodeTriggerMcpConnection"
+              "$ref": "#/components/schemas/CodeTriggerStoredMcpConnection"
             }
           },
           "session_request": {
@@ -14821,7 +14909,7 @@
           },
           "deduplicated": {
             "type": "boolean",
-            "description": "The `idempotency_key` matched an earlier create.",
+            "description": "Missing on a repeated create; read `outcome`.",
             "x-unverified": true
           },
           "outcome": {
@@ -14829,14 +14917,15 @@
               {
                 "type": "string",
                 "enum": [
-                  "CREATE_TRIGGER_OUTCOME_CREATED"
+                  "CREATE_TRIGGER_OUTCOME_CREATED",
+                  "CREATE_TRIGGER_OUTCOME_DEDUPLICATED"
                 ]
               },
               {
                 "type": "string"
               }
             ],
-            "description": "Sent by createTrigger only."
+            "description": "Sent by createTrigger only. `CREATE_TRIGGER_OUTCOME_DEDUPLICATED` means the `idempotency_key` matched an earlier create, and `trigger` is that routine."
           }
         },
         "required": [
@@ -14907,7 +14996,8 @@
             "type": "string"
           },
           "idempotency_key": {
-            "type": "string"
+            "type": "string",
+            "description": "A repeat with the same key returns the first routine with `created: false`. Other content sent with a used key is dropped without an error."
           },
           "source": {
             "type": "object",

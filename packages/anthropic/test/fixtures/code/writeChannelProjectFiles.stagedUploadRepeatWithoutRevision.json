@@ -1,0 +1,25 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:write",
+  "body": {
+    "files": [
+      {
+        "path": "api-live/st.txt",
+        "staged_upload_path": "/uploads/.incoming/00000000-0000-4000-8000-000000000011"
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "name_taken_question": null,
+    "own_files": false,
+    "results": [
+      {
+        "entry": null,
+        "error_reason": "staged_upload_not_found",
+        "existing": null,
+        "path": "api-live/st.txt"
+      }
+    ]
+  }
+}

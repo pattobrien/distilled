@@ -62,11 +62,25 @@ export type CodeChannelMembershipThreadNotifyPicked =
   | (string & {});
 export type CodeChannelMembershipThreadNotifyOfferedList = Array<string>;
 export type CodeChannelMembershipThreadNotifyReplacesList = Array<string>;
+export interface CodeChannelMembershipThreadNotifyItemsItem {
+  choice: string;
+  title: string;
+}
+export type CodeChannelMembershipThreadNotifyItemsList =
+  Array<CodeChannelMembershipThreadNotifyItemsItem>;
 export interface CodeChannelMembershipThreadNotify {
   picked: CodeChannelMembershipThreadNotifyPicked;
   offered: CodeChannelMembershipThreadNotifyOfferedList;
   replaces: CodeChannelMembershipThreadNotifyReplacesList;
+  title?: string | undefined;
+  items?: CodeChannelMembershipThreadNotifyItemsList | undefined;
 }
+export interface CodeChannelMembershipNotifySwitchesItem {
+  kind: string;
+  title: string;
+}
+export type CodeChannelMembershipNotifySwitchesList =
+  Array<CodeChannelMembershipNotifySwitchesItem>;
 export interface CodeChannelMembership {
   account_id: string;
   role: CodeChannelMembershipRole;
@@ -84,6 +98,7 @@ export interface CodeChannelMembership {
   display_name?: string | undefined;
   /** Not seen live. */
   through_group?: boolean | undefined;
+  notify_switches?: CodeChannelMembershipNotifySwitchesList | undefined;
 }
 /** Empty on a read unless `include_members` is set. */
 export type CodeChannelMembersList = Array<CodeChannelMembership>;
@@ -115,6 +130,11 @@ export type CodeChannelCustomViewsList = Array<unknown>;
 export type CodeChannelDefaultPluginIdsList = Array<string>;
 export type CodeChannelDefaultSkillIdsList = Array<string>;
 export type CodeChannelPrivateChatFeaturesList = Array<string>;
+export type CodeChannelSettingsGroupsItemSectionsList = Array<string>;
+export interface CodeChannelSettingsGroupsItem {
+  sections: CodeChannelSettingsGroupsItemSectionsList;
+}
+export type CodeChannelSettingsGroupsList = Array<CodeChannelSettingsGroupsItem>;
 export interface CodeChannel {
   id: string;
   name: string;
@@ -128,9 +148,10 @@ export interface CodeChannel {
   /** Not seen live. */
   space_id?: string | undefined;
   agent_id: string;
-  overview_session_id: string;
-  /** The coordinator's session. */
-  channel_session_id: string;
+  /** Missing on some archived projects. */
+  overview_session_id?: string | undefined;
+  /** The coordinator's session. Missing on some archived projects. */
+  channel_session_id?: string | undefined;
   created_at: string;
   updated_at: string;
   created_by_account_id: string;
@@ -208,6 +229,7 @@ export interface CodeChannel {
   from_chat: unknown | null;
   /** Only seen as `null`. */
   slack_agent: unknown | null;
+  settings_groups?: CodeChannelSettingsGroupsList | undefined;
 }
 export interface CodeChannelResponse {
   channel: CodeChannel;
@@ -320,6 +342,7 @@ export interface CreateChannelRoutineRequest {
   cron_expression: string;
   prompt: string;
   description?: string | undefined;
+  /** A repeat with the same key returns the first routine with `created: false`. Other content sent with a used key is dropped without an error. */
   idempotency_key?: string | undefined;
   /** The setup card item being accepted. Not seen live. */
   source?: CreateChannelRoutineRequestSource | undefined;
@@ -1249,7 +1272,7 @@ export interface SendChannelMessageRequest {
   channel_id: string;
   /** Markdown. */
   body: string;
-  /** The idempotency key: a repeat returns the first message with `deduplicated: true`. */
+  /** The idempotency key: a repeat returns the first message with `deduplicated: true`, even when its `body` differs. */
   client_message_id: string;
   /** The thread's first message; without it the message is a new root message, from which the coordinator may start a thread session. */
   reply_to_message_id?: string | undefined;
@@ -2127,7 +2150,7 @@ export interface CodeChannelFileWrite {
   path: string;
   /** A file that is already uploaded, as `file_...`. */
   source_file_id?: string | undefined;
-  /** A path from beginChannelFileUpload that holds the bytes. Not seen live. */
+  /** A path from beginChannelFileUpload that holds the bytes. */
   staged_upload_path?: string | undefined;
   /** The bytes as base64. */
   content?: string | undefined;
@@ -2136,9 +2159,9 @@ export interface CodeChannelFileWrite {
   keep_both?: boolean | undefined;
   /** Meant to answer with `name_taken_question` when `path` is taken; it changed nothing in a recorded call. */
   ask_if_taken?: boolean | undefined;
-  /** Write only if the file is still at this revision. Not seen live. */
+  /** Meant to write only if the file is still at this revision. Refused with a 400 in every recorded call: `expected_revision_invalid` with `content`, `expected_revision_unavailable` with `staged_upload_path`. */
   expected_revision?: string | undefined;
-  /** Not seen live. */
+  /** The `uuid` that the upload to `staged_upload_path` answered with. With it, a repeat returns the saved file; without it, a repeat fails with `staged_upload_not_found` although the file was saved. */
   staged_revision?: string | undefined;
   /** Not seen live. */
   copied_from_file_id?: string | undefined;
@@ -2700,7 +2723,7 @@ export const readSavedModels: API.OperationMethod<
 }));
 
 export type SendChannelMessageError = AnthropicOpError;
-/** Send a root message or a reply A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. A reply sent with a Claude Code login to a thread whose `device_route` is `desktop_link` returned 200 with no `delivery_blocked_reason`, but did not reach the thread session as the user. This stopped once the thread was disconnected with a `detach_tool_host` control request, which gives up the thread's access to the computer. To check a delivery, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` whose `wake_envelope.messages[].id` is this `message_id`. */
+/** Send a root message or a reply A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. A reply sent with a Claude Code login to a thread whose `device_route` is `desktop_link` returned 200 with no `delivery_blocked_reason`, but did not reach the thread session as the user. This stopped once the thread was disconnected with a `detach_tool_host` control request, which gives up the thread's access to the computer. To check a delivery, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` whose `wake_envelope.messages[].id` is this `message_id`. The web app also handles a refusal with `client_message_id_reused`. Not seen live. */
 export const sendChannelMessage: API.OperationMethod<
   SendChannelMessageRequest,
   CodeMessageSendResponse,
@@ -2905,12 +2928,32 @@ function __c4(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
+          choice: S.String,
+          title: S.String,
+        }),
+      ).annotate({ identifier: "CodeChannelMembershipThreadNotifyItemsItem" });
+    case 3:
+      return S.Array(__S(66, __c4, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
           picked: S.String,
           offered: __S(16, __c1, 0),
           replaces: __S(16, __c1, 0),
+          title: S.optional(S.String),
+          items: S.optional(__S(67, __c4, 3)),
         }),
       ).annotate({ identifier: "CodeChannelMembershipThreadNotify" });
-    case 3:
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          title: S.String,
+        }),
+      ).annotate({ identifier: "CodeChannelMembershipNotifySwitchesItem" });
+    case 6:
+      return S.Array(__S(69, __c4, 5));
+    case 7:
       return S.suspend(() =>
         S.Struct({
           account_id: S.String,
@@ -2922,14 +2965,15 @@ function __c4(j: number): any {
           effective_notify_settings: S.NullOr(__S(65, __c4, 1)),
           phone_notify_kinds: __S(16, __c1, 0),
           unavailable_notify_kinds: __S(16, __c1, 0),
-          thread_notify: S.optional(__S(66, __c4, 2)),
+          thread_notify: S.optional(__S(68, __c4, 4)),
           display_name: S.optional(S.String),
           through_group: S.optional(S.Boolean),
+          notify_switches: S.optional(__S(70, __c4, 6)),
         }),
       ).annotate({ identifier: "CodeChannelMembership" });
-    case 4:
-      return S.Array(__S(67, __c4, 3));
-    case 5:
+    case 8:
+      return S.Array(__S(71, __c4, 7));
+    case 9:
       return S.suspend(() =>
         S.Struct({
           kind: S.String,
@@ -2937,18 +2981,26 @@ function __c4(j: number): any {
           name: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeChannelContextSource" });
-    case 6:
-      return S.Array(__S(69, __c4, 5));
-    case 7:
+    case 10:
+      return S.Array(__S(73, __c4, 9));
+    case 11:
       return S.suspend(() =>
         S.Struct({
           mounted_prefix: S.String,
           path_prefix: S.String,
         }),
       ).annotate({ identifier: "CodeChannelFileMountsItem" });
-    case 8:
-      return S.Array(__S(71, __c4, 7));
-    case 9:
+    case 12:
+      return S.Array(__S(75, __c4, 11));
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
+          sections: __S(16, __c1, 0),
+        }),
+      ).annotate({ identifier: "CodeChannelSettingsGroupsItem" });
+    case 14:
+      return S.Array(__S(77, __c4, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
@@ -2960,8 +3012,8 @@ function __c4(j: number): any {
           template: S.String,
           space_id: S.optional(S.String),
           agent_id: S.String,
-          overview_session_id: S.String,
-          channel_session_id: S.String,
+          overview_session_id: S.optional(S.String),
+          channel_session_id: S.optional(S.String),
           created_at: S.String,
           updated_at: S.String,
           created_by_account_id: S.String,
@@ -2990,15 +3042,15 @@ function __c4(j: number): any {
           restricted: S.optional(S.Boolean),
           account_move_locked: S.optional(S.Boolean),
           unavailable_actions: __S(16, __c1, 0),
-          membership: __S(67, __c4, 3),
-          members: __S(68, __c4, 4),
+          membership: __S(71, __c4, 7),
+          members: __S(72, __c4, 8),
           members_truncated: S.Boolean,
           group_count: S.optional(S.String),
           groups: __S(96, __c6, 0),
           guests: __S(96, __c6, 0),
           in_call_account_ids: __S(16, __c1, 0),
-          context_sources: __S(70, __c4, 6),
-          file_mounts: __S(72, __c4, 8),
+          context_sources: __S(74, __c4, 10),
+          file_mounts: __S(76, __c4, 12),
           custom_views: __S(96, __c6, 0),
           default_plugin_ids: __S(16, __c1, 0),
           default_skill_ids: __S(16, __c1, 0),
@@ -3018,6 +3070,7 @@ function __c4(j: number): any {
           owner_instructions_available: S.optional(S.Boolean),
           from_chat: S.NullOr(S.Unknown),
           slack_agent: S.NullOr(S.Unknown),
+          settings_groups: S.optional(__S(78, __c4, 14)),
         }),
       ).annotate({ identifier: "CodeChannel" });
   }
@@ -3027,7 +3080,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channel: __S(73, __c4, 9),
+          channel: __S(79, __c4, 15),
         }),
       ).annotate({ identifier: "CodeChannelResponse" });
   }
@@ -3340,7 +3393,7 @@ function __c12(j: number): any {
           next_cursor: S.optional(S.NullOr(S.String)),
           linked_sessions: __S(96, __c6, 0),
           draft: S.optional(S.NullOr(__S(144, __c9, 0))),
-          channel: S.optional(__S(73, __c4, 9)),
+          channel: S.optional(__S(79, __c4, 15)),
         }),
       ).annotate({ identifier: "CodeChannelTimeline" });
   }
@@ -3552,7 +3605,7 @@ function __c20(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/code/channels", code: 200 })),
       ).annotate({ identifier: "ListChannelsRequest" });
     case 1:
-      return S.Array(__S(73, __c4, 9));
+      return S.Array(__S(79, __c4, 15));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -3646,7 +3699,7 @@ function __c24(j: number): any {
           icon: S.optional(S.String),
           color: S.optional(S.String),
           template: S.optional(S.String),
-          context_sources: S.optional(__S(70, __c4, 6)),
+          context_sources: S.optional(__S(74, __c4, 10)),
           system_prompt_addendum: S.optional(S.String),
           default_environment_id: S.optional(S.String),
           default_source_urls: S.optional(__S(16, __c1, 0)),
@@ -3959,7 +4012,7 @@ function __c34(j: number): any {
           topic: S.optional(S.String),
           icon: S.optional(S.String),
           color: S.optional(S.String),
-          context_sources: S.optional(__S(70, __c4, 6)),
+          context_sources: S.optional(__S(74, __c4, 10)),
           clear_context_sources: S.optional(S.Boolean),
           pinned_artifact_id: S.optional(S.String),
           disabled: S.optional(S.Boolean),

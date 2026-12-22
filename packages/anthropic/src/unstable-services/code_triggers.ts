@@ -414,7 +414,7 @@ export interface CreateTriggerRequest {
   /** Not seen live. */
   spend_tags?: CreateTriggerRequestSpendTagsList | undefined;
   session_request: CodeTriggerSessionRequest;
-  /** Not seen live. */
+  /** A repeat with the same key returns the first routine. Other content sent with a used key is dropped without an error. */
   idempotency_key?: string | undefined;
 }
 /** An empty string when unset. */
@@ -437,7 +437,19 @@ export type CodeTriggerSuspensionReason =
   | "task_done"
   | (string & {});
 export type CodeTriggerCreatedVia = "http_api" | "meta_mcp" | "fork" | (string & {});
-export type CodeTriggerMcpConnectionsList = Array<CodeTriggerMcpConnection>;
+export type CodeTriggerStoredMcpConnectionPermittedToolsList = Array<unknown>;
+export type CodeTriggerStoredMcpConnectionToolPolicyOverridesList = Array<unknown>;
+/** A connector of a stored routine. */
+export interface CodeTriggerStoredMcpConnection {
+  connector_uuid: string;
+  name: string;
+  url: string;
+  transport_type?: unknown | undefined;
+  permitted_tools?: CodeTriggerStoredMcpConnectionPermittedToolsList | undefined;
+  tool_policy_overrides?: CodeTriggerStoredMcpConnectionToolPolicyOverridesList | undefined;
+  clear_tool_policy_overrides?: unknown | undefined;
+}
+export type CodeTriggerMcpConnectionsList = Array<CodeTriggerStoredMcpConnection>;
 /** The stored form of `session_request` in createTrigger. */
 export type CodeTriggerSessionRequestMap = { [key: string]: unknown | undefined };
 /** An older form of `session_request`. */
@@ -631,7 +643,8 @@ export interface CodeSession {
   external_metadata?: CodeSessionExternalMetadata | undefined;
   tags: CodeSessionTagsList;
   unavailable_actions: CodeSessionUnavailableActionsList;
-  unread: boolean;
+  /** Missing on a project thread's session. */
+  unread?: boolean | undefined;
   conversation_service_available: boolean;
   /** An integer sent as a string. */
   user_message_count?: string | undefined;
@@ -739,13 +752,16 @@ export interface CodeTrigger {
   hearth_channel_name?: string | undefined;
   [key: string]: unknown;
 }
-/** Sent by createTrigger only. */
-export type CodeTriggerResponseOutcome = "CREATE_TRIGGER_OUTCOME_CREATED" | (string & {});
+/** Sent by createTrigger only. `CREATE_TRIGGER_OUTCOME_DEDUPLICATED` means the `idempotency_key` matched an earlier create, and `trigger` is that routine. */
+export type CodeTriggerResponseOutcome =
+  | "CREATE_TRIGGER_OUTCOME_CREATED"
+  | "CREATE_TRIGGER_OUTCOME_DEDUPLICATED"
+  | (string & {});
 export interface CodeTriggerResponse {
   trigger: CodeTrigger;
-  /** The `idempotency_key` matched an earlier create. Not seen live. */
+  /** Missing on a repeated create; read `outcome`. Not seen live. */
   deduplicated?: boolean | undefined;
-  /** Sent by createTrigger only. */
+  /** Sent by createTrigger only. `CREATE_TRIGGER_OUTCOME_DEDUPLICATED` means the `idempotency_key` matched an earlier create, and `trigger` is that routine. */
   outcome?: CodeTriggerResponseOutcome | undefined;
 }
 export type DeleteTriggerRequestAnthropicBetaList = Array<AnthropicBeta>;
@@ -892,7 +908,7 @@ export const cancelTriggerRun: API.OperationMethod<
 }));
 
 export type CreateTriggerError = AnthropicOpError;
-/** Create a routine Makes a routine outside any project; use createChannelRoutine for a project. */
+/** Create a routine Makes a routine outside any project; use createChannelRoutine for a project. The web app also handles a refusal of `idempotency_key` with `idempotency_key_disabled`. Not seen live. */
 export const createTrigger: API.OperationMethod<
   CreateTriggerRequest,
   CodeTriggerResponse,
@@ -900,7 +916,7 @@ export const createTrigger: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c2, 0) as any as S.Schema<CreateTriggerRequest>,
-  output: __S(132, __c4, 4) as any as S.Schema<CodeTriggerResponse>,
+  output: __S(134, __c4, 6) as any as S.Schema<CodeTriggerResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1003,7 +1019,7 @@ export const updateTrigger: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(288, __c9, 0) as any as S.Schema<UpdateTriggerRequest>,
-  output: __S(132, __c4, 4) as any as S.Schema<CodeTriggerResponse>,
+  output: __S(134, __c4, 6) as any as S.Schema<CodeTriggerResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1053,11 +1069,11 @@ function __c2(j: number): any {
           enabled: S.optional(S.Boolean),
           cron_expression: S.optional(S.String),
           run_once_at: S.optional(S.String),
-          mcp_connections: S.optional(__S(97, __c3, 1)),
+          mcp_connections: S.optional(__S(129, __c4, 1)),
           clear_mcp_connections: S.optional(S.Boolean),
-          notifications: S.optional(__S(99, __c3, 3)),
-          spend_tags: S.optional(__S(100, __c3, 4)),
-          session_request: __S(131, __c4, 3),
+          notifications: S.optional(__S(97, __c3, 1)),
+          spend_tags: S.optional(__S(98, __c3, 2)),
+          session_request: __S(133, __c4, 5),
           idempotency_key: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/v1/code/triggers", code: 200 })),
       ).annotate({ identifier: "CreateTriggerRequest" });
@@ -1068,42 +1084,32 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connector_uuid: S.String,
-          name: S.String,
-          url: S.String,
-        }),
-      ).annotate({ identifier: "CodeTriggerMcpConnection" });
-    case 1:
-      return S.Array(__S(96, __c3, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
           push: S.optional(S.Boolean),
           email: S.optional(S.Boolean),
           slack: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeTriggerNotificationsChannel" });
-    case 3:
+    case 1:
       return S.suspend(() =>
         S.Struct({
-          channel: S.optional(__S(98, __c3, 2)),
+          channel: S.optional(__S(96, __c3, 0)),
         }),
       ).annotate({ identifier: "CodeTriggerNotifications" });
-    case 4:
+    case 2:
       return S.Array(S.String);
-    case 5:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
           url: S.String,
           revision: S.optional(S.String),
-          sparse_checkout_paths: S.optional(__S(100, __c3, 4)),
-          sparse_checkout_exclude_patterns: S.optional(__S(100, __c3, 4)),
+          sparse_checkout_paths: S.optional(__S(98, __c3, 2)),
+          sparse_checkout_exclude_patterns: S.optional(__S(98, __c3, 2)),
         }),
       ).annotate({ identifier: "CodeSessionSource" });
-    case 6:
-      return S.Array(__S(101, __c3, 5));
-    case 7:
+    case 4:
+      return S.Array(__S(99, __c3, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
           host: S.String,
@@ -1111,31 +1117,45 @@ function __c3(j: number): any {
           repo: S.String,
         }),
       ).annotate({ identifier: "CodeSessionOutcomeGitInfoRef" });
-    case 8:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
           repo: S.String,
           host: S.optional(S.String),
-          branches: __S(100, __c3, 4),
-          ref: S.optional(S.NullOr(__S(103, __c3, 7))),
+          branches: __S(98, __c3, 2),
+          ref: S.optional(S.NullOr(__S(101, __c3, 5))),
         }),
       ).annotate({ identifier: "CodeSessionOutcomeGitInfo" });
-    case 9:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
-          git_info: __S(104, __c3, 8),
+          git_info: __S(102, __c3, 6),
         }),
       ).annotate({ identifier: "CodeSessionOutcome" });
+    case 8:
+      return S.Array(__S(103, __c3, 7));
+    case 9:
+      return S.Record(S.String, S.Unknown);
     case 10:
       return S.Array(__S(105, __c3, 9));
     case 11:
-      return S.Record(S.String, S.Unknown);
-    case 12:
-      return S.Array(__S(107, __c3, 11));
-    case 13:
       return S.Array(S.Unknown);
+    case 12:
+      return S.suspend(() =>
+        S.Struct({
+          connector_uuid: S.String,
+          name: S.String,
+          url: S.String,
+          transport_type: S.optional(S.Unknown),
+          permitted_tools: S.optional(__S(107, __c3, 11)),
+          tool_policy_overrides: S.optional(__S(107, __c3, 11)),
+          clear_tool_policy_overrides: S.optional(S.Unknown),
+        }),
+      ).annotate({ identifier: "CodeTriggerStoredMcpConnection" });
+    case 13:
+      return S.Array(__S(108, __c3, 12));
     case 14:
       return S.suspend(() =>
         S.StructWithRest(
@@ -1143,8 +1163,8 @@ function __c3(j: number): any {
             prompt: S.optional(S.String),
             permission_mode: S.optional(S.String),
             model: S.optional(S.String),
-            files: S.optional(__S(109, __c3, 13)),
-            folders: S.optional(__S(109, __c3, 13)),
+            files: S.optional(__S(107, __c3, 11)),
+            folders: S.optional(__S(107, __c3, 11)),
             folders_state: S.optional(S.String),
           }),
           [S.Record(S.String, S.Unknown)],
@@ -1157,9 +1177,9 @@ function __c3(j: number): any {
           effort_level: S.optional(S.String),
           permission_mode: S.optional(S.String),
           origin: S.optional(S.String),
-          sources: __S(102, __c3, 6),
-          outcomes: __S(106, __c3, 10),
-          mcp_connector_ids: __S(100, __c3, 4),
+          sources: __S(100, __c3, 4),
+          outcomes: __S(104, __c3, 8),
+          mcp_connector_ids: __S(98, __c3, 2),
           autofix_on_pr_create: S.optional(S.Boolean),
           append_system_prompt: S.optional(S.String),
         }),
@@ -1176,12 +1196,12 @@ function __c3(j: number): any {
             server_ask_title: S.optional(S.String),
             server_heading: S.optional(S.String),
             tool_use_id: S.String,
-            input: __S(107, __c3, 11),
+            input: __S(105, __c3, 9),
             action_description: S.optional(S.String),
             raw_command: S.optional(S.String),
             asked_in_directory: S.optional(S.String),
             decision_reason_type: S.optional(S.String),
-            permission_suggestions: S.optional(__S(108, __c3, 12)),
+            permission_suggestions: S.optional(__S(106, __c3, 10)),
           }),
           [S.Record(S.String, S.Unknown)],
         ),
@@ -1273,12 +1293,12 @@ function __c3(j: number): any {
           foreground_started_at: S.optional(S.String),
           config: __S(111, __c3, 15),
           external_metadata: S.optional(__S(118, __c3, 22)),
-          tags: __S(100, __c3, 4),
-          unavailable_actions: __S(100, __c3, 4),
-          unread: S.Boolean,
+          tags: __S(98, __c3, 2),
+          unavailable_actions: __S(98, __c3, 2),
+          unread: S.optional(S.Boolean),
           conversation_service_available: S.Boolean,
           user_message_count: S.optional(S.String),
-          participants: __S(109, __c3, 13),
+          participants: __S(107, __c3, 11),
           relations: S.optional(__S(32, __c1, 0)),
           parent_session_id: S.optional(S.String),
           trigger_id: S.optional(S.String),
@@ -1293,9 +1313,9 @@ function __c3(j: number): any {
           requires_action_details_list: S.optional(__S(113, __c3, 17)),
           security_tier: S.optional(S.String),
           session_url: S.optional(S.String),
-          spend_tags: S.optional(__S(109, __c3, 13)),
-          client_presence: S.optional(__S(109, __c3, 13)),
-          metadata: S.optional(__S(107, __c3, 11)),
+          spend_tags: S.optional(__S(107, __c3, 11)),
+          client_presence: S.optional(__S(107, __c3, 11)),
+          metadata: S.optional(__S(105, __c3, 9)),
           delete_stops_work: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeSession" });
@@ -1345,10 +1365,10 @@ function __c3(j: number): any {
             suspension_reason: S.String,
             created_kind: S.String,
             created_via: S.String,
-            notifications: S.optional(__S(99, __c3, 3)),
-            mcp_connections: __S(97, __c3, 1),
-            session_request: __S(107, __c3, 11),
-            job_config: __S(107, __c3, 11),
+            notifications: S.optional(__S(97, __c3, 1)),
+            mcp_connections: __S(109, __c3, 13),
+            session_request: __S(105, __c3, 9),
+            job_config: __S(105, __c3, 9),
             derived_state: __S(110, __c3, 14),
             last_run: S.optional(__S(122, __c3, 26)),
             moved_to_channel_id: S.optional(S.String),
@@ -1359,11 +1379,11 @@ function __c3(j: number): any {
             default_model: S.optional(S.String),
             creator: __S(123, __c3, 27),
             api_token_hint: S.String,
-            browser_site_grants: __S(109, __c3, 13),
+            browser_site_grants: __S(107, __c3, 11),
             created_surface: S.String,
-            enabled_plugins: __S(109, __c3, 13),
-            extra_marketplaces: __S(109, __c3, 13),
-            spend_tags: __S(100, __c3, 4),
+            enabled_plugins: __S(107, __c3, 11),
+            extra_marketplaces: __S(107, __c3, 11),
+            spend_tags: __S(98, __c3, 2),
             hearth_channel_name: S.optional(S.String),
           }),
           [S.Record(S.String, S.Unknown)],
@@ -1376,40 +1396,50 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sources: S.optional(__S(102, __c3, 6)),
-          outcomes: S.optional(__S(106, __c3, 10)),
+          connector_uuid: S.String,
+          name: S.String,
+          url: S.String,
+        }),
+      ).annotate({ identifier: "CodeTriggerMcpConnection" });
+    case 1:
+      return S.Array(__S(128, __c4, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          sources: S.optional(__S(100, __c3, 4)),
+          outcomes: S.optional(__S(104, __c3, 8)),
           subdirectory: S.optional(S.String),
           model: S.optional(S.String),
           effort_level: S.optional(S.String),
           permission_mode: S.optional(S.String),
           append_system_prompt: S.optional(S.String),
-          allowed_tools: S.optional(__S(100, __c3, 4)),
-          disallowed_tools: S.optional(__S(100, __c3, 4)),
+          allowed_tools: S.optional(__S(98, __c3, 2)),
+          disallowed_tools: S.optional(__S(98, __c3, 2)),
           max_budget_usd: S.optional(S.Number),
           memory_mode: S.optional(S.String),
           reuse_outcome_branches: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeSessionCreateConfig" });
-    case 1:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           payload: S.Unknown,
         }),
       ).annotate({ identifier: "CodeTriggerSessionRequestEventsItem" });
-    case 2:
-      return S.Array(__S(129, __c4, 1));
-    case 3:
+    case 4:
+      return S.Array(__S(131, __c4, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
           environment_id: S.optional(S.String),
           self_hosted_runner_pool_id: S.optional(S.String),
-          config: S.optional(__S(128, __c4, 0)),
-          events: S.optional(__S(130, __c4, 2)),
+          config: S.optional(__S(130, __c4, 2)),
+          events: S.optional(__S(132, __c4, 4)),
           product_surface: S.optional(S.String),
-          tags: S.optional(__S(100, __c3, 4)),
+          tags: S.optional(__S(98, __c3, 2)),
         }),
       ).annotate({ identifier: "CodeTriggerSessionRequest" });
-    case 4:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           trigger: __S(124, __c3, 28),
@@ -1467,11 +1497,11 @@ function __c7(j: number): any {
           cursor: S.optional(S.String.pipe(T.Query())),
           offset: S.optional(S.Number.pipe(T.Query())),
           persistent_session_id: S.optional(S.String.pipe(T.Query())),
-          persistent_session_ids: S.optional(__S(100, __c3, 4).pipe(T.Query())),
+          persistent_session_ids: S.optional(__S(98, __c3, 2).pipe(T.Query())),
           agent_id: S.optional(S.String.pipe(T.Query())),
           kinds: S.optional(__S(32, __c1, 0).pipe(T.Query())),
-          tags: S.optional(__S(100, __c3, 4).pipe(T.Query())),
-          exclude_tags: S.optional(__S(100, __c3, 4).pipe(T.Query())),
+          tags: S.optional(__S(98, __c3, 2).pipe(T.Query())),
+          exclude_tags: S.optional(__S(98, __c3, 2).pipe(T.Query())),
           enabled: S.optional(S.Boolean.pipe(T.Query())),
           recurring: S.optional(S.Boolean.pipe(T.Query())),
           exclude_completed_run_once: S.optional(S.Boolean.pipe(T.Query())),
@@ -1488,7 +1518,7 @@ function __c7(j: number): any {
           data: __S(225, __c7, 1),
           next_cursor: S.optional(S.NullOr(S.String)),
           has_more: S.optional(S.Boolean),
-          review_required_ids: S.optional(__S(100, __c3, 4)),
+          review_required_ids: S.optional(__S(98, __c3, 2)),
         }),
       ).annotate({ identifier: "CodeTriggerList" });
   }
@@ -1526,11 +1556,11 @@ function __c9(j: number): any {
           enabled: S.optional(S.Boolean),
           cron_expression: S.optional(S.String),
           run_once_at: S.optional(S.String),
-          mcp_connections: S.optional(__S(97, __c3, 1)),
+          mcp_connections: S.optional(__S(129, __c4, 1)),
           clear_mcp_connections: S.optional(S.Boolean),
-          notifications: S.optional(__S(99, __c3, 3)),
-          spend_tags: S.optional(__S(100, __c3, 4)),
-          session_request: S.optional(__S(131, __c4, 3)),
+          notifications: S.optional(__S(97, __c3, 1)),
+          spend_tags: S.optional(__S(98, __c3, 2)),
+          session_request: S.optional(__S(133, __c4, 5)),
           permission_mode: S.optional(S.String),
           skip_until: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/v1/code/triggers/{trigger_id}", code: 200 })),

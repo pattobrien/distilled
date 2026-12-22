@@ -430,6 +430,17 @@ describe("a failed call is repeated only when the server recognizes the repeat",
         precondition: { type: "not_exists" },
       }),
     ],
+    ["unarchiveSession", unarchiveSession({ session_id: "a" })],
+    ["ensureAiboProject", ensureAiboProject({})],
+  ] as const)("%s is sent once", async (_, effect) => {
+    expect(await attemptsOf(effect)).toHaveLength(1);
+  });
+
+  test.each([
+    [
+      "sendChannelMessage",
+      sendChannelMessage({ channel_id: "a", client_message_id: "id", body: "a" }),
+    ],
     [
       "updateChannelMemory",
       updateChannelMemory({
@@ -439,14 +450,7 @@ describe("a failed call is repeated only when the server recognizes the repeat",
         precondition: { type: "content_sha256", content_sha256: "a" },
       }),
     ],
-    ["unarchiveSession", unarchiveSession({ session_id: "a" })],
-    ["ensureAiboProject", ensureAiboProject({})],
-  ] as const)("%s is sent once", async (_, effect) => {
-    expect(await attemptsOf(effect)).toHaveLength(1);
-  });
-
-  test("sendChannelMessage is repeated with the same client_message_id", async () => {
-    const effect = sendChannelMessage({ channel_id: "a", client_message_id: "id", body: "a" });
+  ] as const)("%s is repeated unchanged", async (_, effect) => {
     const bodies = await attemptsOf(effect);
     expect(bodies).toHaveLength(3);
     expect(new Set(bodies).size).toBe(1);

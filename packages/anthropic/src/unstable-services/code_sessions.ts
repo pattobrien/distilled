@@ -217,7 +217,8 @@ export interface CodeSession {
   external_metadata?: CodeSessionExternalMetadata | undefined;
   tags: CodeSessionTagsList;
   unavailable_actions: CodeSessionUnavailableActionsList;
-  unread: boolean;
+  /** Missing on a project thread's session. */
+  unread?: boolean | undefined;
   conversation_service_available: boolean;
   /** An integer sent as a string. */
   user_message_count?: string | undefined;
@@ -894,7 +895,7 @@ export type CodeSessionControlResponsePayloadResponseResponseCase1Map = {
 export type CodeSessionControlResponsePayloadResponseResponse =
   | CodeSessionPermissionDecision
   | CodeSessionControlResponsePayloadResponseResponseCase1Map;
-/** Seen only empty. */
+/** The prompts that still wait for an answer, each a whole `control_request` payload with its `request_id`. */
 export type CodeSessionControlResponsePayloadResponsePendingPermissionRequestsList = Array<unknown>;
 /** Seen only empty. */
 export type CodeSessionControlResponsePayloadResponsePendingUserDialogRequestsList = Array<unknown>;
@@ -902,7 +903,7 @@ export interface CodeSessionControlResponsePayloadResponse {
   subtype: CodeSessionControlResponsePayloadResponseSubtype;
   request_id: string;
   response?: CodeSessionControlResponsePayloadResponseResponse | undefined;
-  /** Seen only empty. */
+  /** The prompts that still wait for an answer, each a whole `control_request` payload with its `request_id`. */
   pending_permission_requests?:
     | CodeSessionControlResponsePayloadResponsePendingPermissionRequestsList
     | undefined;
@@ -1292,7 +1293,7 @@ export const listSessions: API.PaginatedOperationMethod<
 ) as any;
 
 export type SendSessionEventsError = AnthropicOpError;
-/** Send events to a session A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: "error"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. */
+/** Send events to a session A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: "error"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live. */
 export const sendSessionEvents: API.OperationMethod<
   SendSessionEventsRequest,
   CodeSessionSendEventsResponse,
@@ -1559,7 +1560,7 @@ function __c2(j: number): any {
           external_metadata: S.optional(__S(79, __c2, 15)),
           tags: __S(32, __c1, 0),
           unavailable_actions: __S(32, __c1, 0),
-          unread: S.Boolean,
+          unread: S.optional(S.Boolean),
           conversation_service_available: S.Boolean,
           user_message_count: S.optional(S.String),
           participants: __S(80, __c2, 16),

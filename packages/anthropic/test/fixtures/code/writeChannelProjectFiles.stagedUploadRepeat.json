@@ -1,0 +1,31 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:write",
+  "body": {
+    "files": [
+      {
+        "path": "api-live/st.txt",
+        "staged_upload_path": "/uploads/.incoming/00000000-0000-4000-8000-000000000011",
+        "staged_revision": "00000000-0000-4000-8000-000000000012"
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "name_taken_question": null,
+    "own_files": false,
+    "results": [
+      {
+        "entry": {
+          "created_at": "2026-01-01T01:57:22.5Z",
+          "is_directory": false,
+          "mounted_path": "/mnt/project-files/api-live/st.txt",
+          "path": "api-live/st.txt",
+          "size_bytes": "9"
+        },
+        "existing": null,
+        "path": "api-live/st.txt"
+      }
+    ]
+  }
+}
