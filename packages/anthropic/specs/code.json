@@ -3290,10 +3290,10 @@
             "required": true,
             "description": "Without it the route answers 404.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "ccr-triggers-2026-01-30"
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AnthropicBeta"
+              }
             }
           },
           {
@@ -3479,10 +3479,10 @@
             "required": true,
             "description": "Without it the route answers 404.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "ccr-triggers-2026-01-30"
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AnthropicBeta"
+              }
             }
           }
         ],
@@ -3531,10 +3531,10 @@
             "required": true,
             "description": "Without it the route answers 404.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "ccr-triggers-2026-01-30"
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AnthropicBeta"
+              }
             }
           },
           {
@@ -3599,10 +3599,10 @@
             "required": true,
             "description": "Without it the route answers 404.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "ccr-triggers-2026-01-30"
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AnthropicBeta"
+              }
             }
           },
           {
@@ -3658,10 +3658,10 @@
             "required": true,
             "description": "Without it the route answers 404.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "ccr-triggers-2026-01-30"
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AnthropicBeta"
+              }
             }
           },
           {
@@ -3709,10 +3709,10 @@
             "required": true,
             "description": "Without it the route answers 404.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "ccr-triggers-2026-01-30"
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AnthropicBeta"
+              }
             }
           },
           {
@@ -3769,10 +3769,10 @@
             "required": true,
             "description": "Without it the route answers 404.",
             "schema": {
-              "type": "string",
-              "enum": [
-                "ccr-triggers-2026-01-30"
-              ]
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AnthropicBeta"
+              }
             }
           },
           {
@@ -15238,6 +15238,19 @@
           "state",
           "unavailable_reason",
           "worktree"
+        ]
+      },
+      "AnthropicBeta": {
+        "anyOf": [
+          {
+            "type": "string"
+          },
+          {
+            "type": "string",
+            "enum": [
+              "ccr-triggers-2026-01-30"
+            ]
+          }
         ]
       }
     }

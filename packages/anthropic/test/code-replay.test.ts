@@ -169,7 +169,7 @@ describe("recorded calls", () => {
     expect(basename(file).split(".")[0]).toBe(operation.operationId);
     const { run, request } = respondingWith({ status, body: JSON.stringify(response) });
     const headerInput = Object.fromEntries(
-      Object.entries(headers).map(([name, value]) => [inputNameOf(name), value]),
+      Object.entries(headers).map(([name, value]) => [inputNameOf(name), value.split(",")]),
     );
     const input = { ...labelsOf(operation), ...query, ...headerInput, ...Object(body) };
 
@@ -264,7 +264,7 @@ describe("paging follows the next cursor past short and empty pages", () => {
       "listTriggers",
       "data",
       next,
-      listTriggers.items({ anthropicBeta: "ccr-triggers-2026-01-30" }),
+      listTriggers.items({ anthropicBeta: ["ccr-triggers-2026-01-30"] }),
     ],
     ["listAiboFiles", "files", next, listAiboFiles.items({ channel_id })],
     ["listChannelProjectFiles", "entries", sameName, listChannelProjectFiles.items({ channel_id })],
