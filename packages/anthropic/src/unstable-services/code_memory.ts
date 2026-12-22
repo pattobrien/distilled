@@ -158,7 +158,7 @@ export const createChannelMemory: API.OperationMethod<
 }));
 
 export type DeleteChannelMemoryError = AnthropicOpError;
-/** Delete a file of the project's memories */
+/** Delete a file of the project's memories Cannot be undone through this API. */
 export const deleteChannelMemory: API.OperationMethod<
   DeleteChannelMemoryRequest,
   CodeMemoryDeleteResponse,

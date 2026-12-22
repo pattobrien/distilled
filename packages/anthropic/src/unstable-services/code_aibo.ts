@@ -106,10 +106,10 @@ export interface CodeChannelMembership {
   account_id: string;
   role: CodeChannelMembershipRole;
   joined_at: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   last_active_at: string | null;
   notify_level: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   notify_settings: CodeChannelNotifySettings | null;
   effective_notify_settings: CodeChannelNotifySettings | null;
   phone_notify_kinds: CodeChannelMembershipPhoneNotifyKindsList;
@@ -222,7 +222,7 @@ export interface CodeChannel {
   /** Not seen live. */
   pinned_artifact_id?: string | undefined;
   device_protected?: boolean | undefined;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   device_protected_at: string | null;
   /** Not seen live. */
   device_protected_by_account_id?: string | undefined;
@@ -239,9 +239,9 @@ export interface CodeChannel {
   card_draft_edits_taken?: boolean | undefined;
   routine_feedback_available: boolean;
   owner_instructions_available?: boolean | undefined;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   from_chat: unknown | null;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   slack_agent: unknown | null;
 }
 export interface CodeAiboRoomCreateResponseOtherChannelsItem {

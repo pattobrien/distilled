@@ -71,10 +71,10 @@ export interface CodeChannelMembership {
   account_id: string;
   role: CodeChannelMembershipRole;
   joined_at: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   last_active_at: string | null;
   notify_level: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   notify_settings: CodeChannelNotifySettings | null;
   effective_notify_settings: CodeChannelNotifySettings | null;
   phone_notify_kinds: CodeChannelMembershipPhoneNotifyKindsList;
@@ -187,7 +187,7 @@ export interface CodeChannel {
   /** Not seen live. */
   pinned_artifact_id?: string | undefined;
   device_protected?: boolean | undefined;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   device_protected_at: string | null;
   /** Not seen live. */
   device_protected_by_account_id?: string | undefined;
@@ -204,9 +204,9 @@ export interface CodeChannel {
   card_draft_edits_taken?: boolean | undefined;
   routine_feedback_available: boolean;
   owner_instructions_available?: boolean | undefined;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   from_chat: unknown | null;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   slack_agent: unknown | null;
 }
 export interface CodeChannelResponse {
@@ -336,7 +336,7 @@ export interface CodeChannelRoutineCreateResponse {
   routine: CodeChannelRoutineCreateResponseRoutine;
   session_id: string;
   thread_id: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   source: unknown | null;
 }
 export interface DeleteChannelMessageRequest {
@@ -447,7 +447,7 @@ export interface CodeChannelConfig {
   default_source_urls: CodeChannelConfigDefaultSourceUrlsList;
   /** An empty string means the project inherits it. */
   default_environment_id: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   auto_mode_rules: CodeChannelAutoModeRules | null;
   can_change_auto_mode_rules: boolean;
   member_config_disabled: boolean;
@@ -650,6 +650,7 @@ export interface CodeBoundSession {
   status?: string | null | undefined;
   status_bucket?: string | undefined;
   title?: string | undefined;
+  /** While this is `desktop_link`, a reply sent with a Claude Code login returned 200 but did not reach the thread session as the user; see sendChannelMessage. */
   device_route?: string | undefined;
   device_state?: string | undefined;
   share_link_offered?: boolean | undefined;
@@ -862,7 +863,7 @@ export interface CodeChannelArtifact {
   title: string;
   updated_at: string;
   thread_ids: CodeChannelArtifactThreadIdsList;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   paired_channel: unknown | null;
 }
 export type CodeChannelArtifactListDataList = Array<CodeChannelArtifact>;
@@ -1296,7 +1297,7 @@ export interface CodeMessageSendResponse {
   deduplicated: boolean;
   /** Not seen live. */
   delivery_blocked_reason?: CodeDeliveryBlockedReason | undefined;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   attestation_feedback?: unknown | null | undefined;
   /** Not seen live. */
   thread_name?: string | undefined;
@@ -1324,18 +1325,18 @@ export interface CodeChannelDevicePreapproval {
   available: boolean;
   caller_is_owner: boolean;
   channel_id: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   created_at: string | null;
   default_folder_id: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   expires_at: string | null;
   folders: CodeChannelDevicePreapprovalFoldersList;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   last_activity_at: string | null;
   machine_connected: boolean;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   owner_account_id: string | null;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   revoked_at: string | null;
   state: CodeChannelDevicePreapprovalState;
   unavailable_reason: CodeChannelDevicePreapprovalUnavailableReason;
@@ -1633,7 +1634,7 @@ export interface CodeStreamSessionRequiresActionEvent {
 export type CodeStreamSessionPartialReplyEventEvent = "session_partial_reply";
 export interface CodeSessionPartialReply {
   session_id: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   thread_root_id: string | null;
   /** The whole reply so far, not a delta. */
   text: string;
@@ -1678,7 +1679,7 @@ export interface CodeStreamSessionRecentToolsEvent {
 export type CodeStreamSessionModelStartedEventEvent = "session_model_started";
 export interface CodeSessionModelStarted {
   session_id: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   thread_root_id: string | null;
   model_started_at: string;
   turn_started_at?: string | undefined;
@@ -2173,7 +2174,7 @@ export interface CodeChannelFileWriteResult {
   entry: CodeChannelFileEntry | null;
   /** Set when this file was not written. */
   error_reason?: CodeChannelFileWriteResultErrorReason | undefined;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   existing: CodeChannelFileEntry | null;
   /** Not seen live. */
   existing_revision?: string | undefined;
@@ -2212,7 +2213,7 @@ export interface CodeChannelNameTakenQuestion {
 }
 export interface CodeChannelFilesWriteResponse {
   results: CodeChannelFilesWriteResponseResultsList;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   name_taken_question: CodeChannelNameTakenQuestion | null;
   own_files: boolean;
 }
@@ -2235,7 +2236,7 @@ export const archiveChannel: API.OperationMethod<
 }));
 
 export type BeginChannelFileUploadError = AnthropicOpError;
-/** Get a grant to upload files Send the bytes to `/v1/filestore/fs/createFile` on `filestore_url` with the grant, then call writeChannelProjectFiles. */
+/** Get a grant to upload files Send the bytes to `/v1/filestore/fs/createFile` on `filestore_url` with the grant, then call writeChannelProjectFiles. That upload step was never tried. */
 export const beginChannelFileUpload: API.OperationMethod<
   BeginChannelFileUploadRequest,
   CodeChannelFileUploadGrant,
@@ -2289,7 +2290,7 @@ export const createChannelRoutine: API.OperationMethod<
 }));
 
 export type DeleteChannelMessageError = AnthropicOpError;
-/** Delete a reply, or a root message without replies A root message with replies is refused with `message_has_thread`; delete its thread instead. */
+/** Delete a reply, or a root message without replies A root message with replies is refused with `message_has_thread`; delete its thread instead. Cannot be undone through this API. */
 export const deleteChannelMessage: API.OperationMethod<
   DeleteChannelMessageRequest,
   DeleteChannelMessageResponse,
@@ -2307,7 +2308,7 @@ export const deleteChannelMessage: API.OperationMethod<
 }));
 
 export type DeleteChannelProjectFileError = AnthropicOpError;
-/** Delete a project file or folder A folder without `recursive` is refused with `project_file_is_directory`. */
+/** Delete a project file or folder A folder without `recursive` is refused with `project_file_is_directory`. Cannot be undone through this API. */
 export const deleteChannelProjectFile: API.OperationMethod<
   DeleteChannelProjectFileRequest,
   DeleteChannelProjectFileResponse,
@@ -2325,7 +2326,7 @@ export const deleteChannelProjectFile: API.OperationMethod<
 }));
 
 export type DeleteChannelThreadError = AnthropicOpError;
-/** Delete a thread with its replies Also deletes the thread's session. A message without replies or a session is refused with `not_thread_root`. */
+/** Delete a thread with its replies Also deletes the thread's session. A message without replies or a session is refused with `not_thread_root`. Cannot be undone through this API. */
 export const deleteChannelThread: API.OperationMethod<
   DeleteChannelThreadRequest,
   DeleteChannelThreadResponse,
@@ -2697,7 +2698,7 @@ export const readSavedModels: API.OperationMethod<
 }));
 
 export type SendChannelMessageError = AnthropicOpError;
-/** Send a root message or a reply A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. To check, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` and this `message_id`. */
+/** Send a root message or a reply A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. A reply sent with a Claude Code login to a thread whose `device_route` is `desktop_link` returned 200 with no `delivery_blocked_reason`, but did not reach the thread session as the user. This stopped once the thread was disconnected with a `detach_tool_host` control request, which gives up the thread's access to the computer. To check a delivery, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` whose `wake_envelope.messages[].id` is this `message_id`. */
 export const sendChannelMessage: API.OperationMethod<
   SendChannelMessageRequest,
   CodeMessageSendResponse,

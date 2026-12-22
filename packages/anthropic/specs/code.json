@@ -978,14 +978,14 @@
             }
           }
         },
-        "description": "Also deletes the thread's session. A message without replies or a session is refused with `not_thread_root`."
+        "description": "Also deletes the thread's session. A message without replies or a session is refused with `not_thread_root`. Cannot be undone through this API."
       }
     },
     "/v1/code/channels/{channel_id}/messages": {
       "post": {
         "operationId": "sendChannelMessage",
         "summary": "Send a root message or a reply",
-        "description": "A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. To check, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` and this `message_id`.",
+        "description": "A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. A reply sent with a Claude Code login to a thread whose `device_route` is `desktop_link` returned 200 with no `delivery_blocked_reason`, but did not reach the thread session as the user. This stopped once the thread was disconnected with a `detach_tool_host` control request, which gives up the thread's access to the computer. To check a delivery, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` whose `wake_envelope.messages[].id` is this `message_id`.",
         "parameters": [
           {
             "name": "channel_id",
@@ -2307,7 +2307,7 @@
       "post": {
         "operationId": "beginChannelFileUpload",
         "summary": "Get a grant to upload files",
-        "description": "Send the bytes to `/v1/filestore/fs/createFile` on `filestore_url` with the grant, then call writeChannelProjectFiles.",
+        "description": "Send the bytes to `/v1/filestore/fs/createFile` on `filestore_url` with the grant, then call writeChannelProjectFiles. That upload step was never tried.",
         "parameters": [
           {
             "name": "channel_id",
@@ -2481,7 +2481,7 @@
             }
           }
         },
-        "description": "A folder without `recursive` is refused with `project_file_is_directory`."
+        "description": "A folder without `recursive` is refused with `project_file_is_directory`. Cannot be undone through this API."
       }
     },
     "/v1/code/channels/{channel_id}/files/usage": {
@@ -2973,7 +2973,7 @@
       "delete": {
         "operationId": "deleteChannelMessage",
         "summary": "Delete a reply, or a root message without replies",
-        "description": "A root message with replies is refused with `message_has_thread`; delete its thread instead.",
+        "description": "A root message with replies is refused with `message_has_thread`; delete its thread instead. Cannot be undone through this API.",
         "parameters": [
           {
             "name": "channel_id",
@@ -3275,7 +3275,8 @@
               }
             }
           }
-        }
+        },
+        "description": "Cannot be undone through this API."
       }
     },
     "/v1/code/triggers": {
@@ -3650,7 +3651,7 @@
       "delete": {
         "operationId": "deleteTrigger",
         "summary": "Delete a routine",
-        "description": "Also deletes the sessions of the routine's runs. Cannot be undone.",
+        "description": "Cannot be undone. For a routine outside any project it also deleted the session of its run; for a project's routine `deleted_session_count` was `0` and the thread remained.",
         "parameters": [
           {
             "name": "anthropic-beta",
@@ -4191,7 +4192,8 @@
             "type": "string"
           },
           "device_route": {
-            "type": "string"
+            "type": "string",
+            "description": "While this is `desktop_link`, a reply sent with a Claude Code login returned 200 but did not reach the thread session as the user; see sendChannelMessage."
           },
           "device_state": {
             "type": "string"
@@ -4563,7 +4565,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "device_protected_by_account_id": {
             "type": "string",
@@ -4612,7 +4614,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "slack_agent": {
             "anyOf": [
@@ -4621,7 +4623,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           }
         },
         "required": [
@@ -4748,7 +4750,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "can_change_auto_mode_rules": {
             "type": "boolean"
@@ -5403,7 +5405,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "notify_level": {
             "type": "string"
@@ -5417,7 +5419,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "effective_notify_settings": {
             "anyOf": [
@@ -7227,7 +7229,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "thread_name": {
             "type": "string",
@@ -7543,7 +7545,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "model_started_at": {
             "type": "string",
@@ -7579,7 +7581,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "text": {
             "type": "string",
@@ -9762,7 +9764,8 @@
             },
             "required": [
               "subtype"
-            ]
+            ],
+            "description": "Disconnects the thread from the computer it is linked to, and gives up its access to that computer."
           },
           {
             "type": "object",
@@ -11697,7 +11700,10 @@
           "inbound_origin": {
             "type": "string"
           },
-          "tool_use_result": {}
+          "tool_use_result": {},
+          "wake_envelope": {
+            "$ref": "#/components/schemas/CodeSessionWakeEnvelope"
+          }
         },
         "required": [
           "type",
@@ -12906,7 +12912,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "existing_revision": {
             "type": "string",
@@ -12995,7 +13001,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "own_files": {
             "type": "boolean"
@@ -13364,7 +13370,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           }
         },
         "required": [
@@ -14878,7 +14884,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           }
         },
         "required": [
@@ -15132,7 +15138,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "default_folder_id": {
             "type": "string"
@@ -15147,7 +15153,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "folders": {
             "type": "array",
@@ -15165,7 +15171,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "machine_connected": {
             "type": "boolean"
@@ -15179,7 +15185,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "revoked_at": {
             "anyOf": [
@@ -15191,7 +15197,7 @@
                 "type": "null"
               }
             ],
-            "x-unverified": true
+            "description": "Only seen as `null`."
           },
           "state": {
             "anyOf": [
@@ -15251,6 +15257,106 @@
               "ccr-triggers-2026-01-30"
             ]
           }
+        ]
+      },
+      "CodeSessionWakeEnvelope": {
+        "type": "object",
+        "description": "Sent by the server on a `user` event that comes from a project.",
+        "properties": {
+          "reason": {
+            "type": "string"
+          },
+          "current_time": {
+            "type": "string"
+          },
+          "project": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "type": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "type"
+            ]
+          },
+          "thread": {
+            "type": "object",
+            "properties": {
+              "ts": {
+                "type": "string"
+              },
+              "session_id": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "ts"
+            ]
+          },
+          "messages": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "The `message_id` that sendChannelMessage returned."
+                },
+                "body": {
+                  "type": "string"
+                },
+                "from": {
+                  "type": "string"
+                },
+                "trust": {
+                  "type": "string"
+                },
+                "trigger": {
+                  "type": "boolean"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "mention": {
+                  "type": "boolean"
+                },
+                "author": {
+                  "type": "string"
+                },
+                "author_id": {
+                  "type": "string"
+                },
+                "sent_at": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "body",
+                "from",
+                "trust",
+                "trigger"
+              ]
+            }
+          },
+          "notes": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "required": [
+          "reason",
+          "current_time",
+          "project"
         ]
       }
     }

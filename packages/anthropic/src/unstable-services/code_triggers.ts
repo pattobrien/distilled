@@ -199,6 +199,39 @@ export interface CodeSessionUserPayloadMessage {
   role: CodeSessionUserPayloadMessageRole | (string & {});
   content: CodeSessionUserPayloadMessageContent;
 }
+export interface CodeSessionWakeEnvelopeProject {
+  id: string;
+  type: string;
+  name?: string | undefined;
+}
+export interface CodeSessionWakeEnvelopeThread {
+  ts: string;
+  session_id?: string | undefined;
+}
+export interface CodeSessionWakeEnvelopeMessagesItem {
+  /** The `message_id` that sendChannelMessage returned. */
+  id?: string | undefined;
+  body: string;
+  from: string;
+  trust: string;
+  trigger: boolean;
+  role?: string | undefined;
+  mention?: boolean | undefined;
+  author?: string | undefined;
+  author_id?: string | undefined;
+  sent_at?: string | undefined;
+}
+export type CodeSessionWakeEnvelopeMessagesList = Array<CodeSessionWakeEnvelopeMessagesItem>;
+export type CodeSessionWakeEnvelopeNotesList = Array<string>;
+/** Sent by the server on a `user` event that comes from a project. */
+export interface CodeSessionWakeEnvelope {
+  reason: string;
+  current_time: string;
+  project: CodeSessionWakeEnvelopeProject;
+  thread?: CodeSessionWakeEnvelopeThread | undefined;
+  messages?: CodeSessionWakeEnvelopeMessagesList | undefined;
+  notes?: CodeSessionWakeEnvelopeNotesList | undefined;
+}
 export interface CodeSessionUserPayload {
   type: CodeSessionUserPayloadType;
   /** Becomes the `event_id`. */
@@ -212,6 +245,7 @@ export interface CodeSessionUserPayload {
   shouldQuery?: boolean | undefined;
   inbound_origin?: string | undefined;
   tool_use_result?: unknown | undefined;
+  wake_envelope?: CodeSessionWakeEnvelope | undefined;
   [key: string]: unknown;
 }
 export type CodeSessionControlRequestPayloadType = "control_request";
@@ -277,6 +311,7 @@ export interface CodeSessionControlRequestBodyCase4 {
   settings: CodeSessionControlRequestBodyCase4Settings;
 }
 export type CodeSessionControlRequestBodyCase5Subtype = "detach_tool_host";
+/** Disconnects the thread from the computer it is linked to, and gives up its access to that computer. */
 export interface CodeSessionControlRequestBodyCase5 {
   subtype: CodeSessionControlRequestBodyCase5Subtype;
 }
@@ -832,7 +867,7 @@ export const createTrigger: API.OperationMethod<
 }));
 
 export type DeleteTriggerError = AnthropicOpError;
-/** Delete a routine Also deletes the sessions of the routine's runs. Cannot be undone. */
+/** Delete a routine Cannot be undone. For a routine outside any project it also deleted the session of its run; for a project's routine `deleted_session_count` was `0` and the thread remained. */
 export const deleteTrigger: API.OperationMethod<
   DeleteTriggerRequest,
   CodeTriggerDeleteResponse,
