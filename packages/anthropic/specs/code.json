@@ -4091,6 +4091,433 @@
           }
         }
       }
+    },
+    "/v1/environment_providers": {
+      "get": {
+        "operationId": "listEnvironments",
+        "summary": "List cloud environments",
+        "description": "Also returns entries of kind `bridge`: folders on a user's own computers, with the computer's name and the path.",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          },
+          {
+            "name": "after_id",
+            "in": "query",
+            "description": "The `last_id` of the page before.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeEnvironmentList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/environment_providers/cloud/create": {
+      "post": {
+        "operationId": "createEnvironment",
+        "summary": "Create a cloud environment",
+        "description": "Adds it to the user's account, not to one project. Has no idempotency key, so a repeat can make a second one. To archive it, use archiveEnvironment of beta_environments.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeEnvironmentCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeEnvironment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/environment_providers/{environment_id}": {
+      "get": {
+        "operationId": "getEnvironment",
+        "summary": "Get a cloud environment",
+        "description": "Returns the values of the environment variables and the setup script. `state` stays `active` after an archive; getEnvironment of beta_environments has `archived_at`.",
+        "parameters": [
+          {
+            "name": "environment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeEnvironment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "updateEnvironment",
+        "summary": "Update a cloud environment",
+        "description": "Replaces the whole variable map: a variable left out of `config.environment` is removed. Call getEnvironment first and send every variable back. To archive an environment, use archiveEnvironment of beta_environments.",
+        "parameters": [
+          {
+            "name": "environment_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeEnvironmentUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeEnvironment"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/environment-products": {
+      "get": {
+        "operationId": "listEnvironmentProducts",
+        "summary": "List the environments limited to some products",
+        "description": "An environment that is not listed, or has no products, is open to all of them.",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeEnvironmentProducts"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/runners/self-hosted/pools": {
+      "get": {
+        "operationId": "listSelfHostedRunnerPools",
+        "summary": "List self-hosted runner pools",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSelfHostedRunnerPoolList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        },
+        "description": "Only seen empty."
+      }
+    },
+    "/v1/code/channels/{channel_id}/remote-control-preapproval": {
+      "get": {
+        "operationId": "getChannelDevicePreapproval",
+        "summary": "Get whether a project may use the owner's computer",
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelDevicePreapprovalResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        },
+        "description": "`machines` names the user's computers and folders, also when the project may not use them."
+      }
+    },
+    "/api/oauth/organizations/{organization_id}/code/repos/{owner}/{repo}": {
+      "get": {
+        "operationId": "getRepositoryAccess",
+        "summary": "Check whether Claude can reach a GitHub repository",
+        "description": "A repository out of reach is a 404 with `github_resource_not_found` in `error.details.error_code`. Not seen live: a 401 with `auth_required` when GitHub is not connected.",
+        "parameters": [
+          {
+            "name": "organization_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "owner",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "repo",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeRepositoryAccess"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/github/installation-repos": {
+      "get": {
+        "operationId": "listInstallationRepositories",
+        "summary": "List repositories that the Claude GitHub App can reach",
+        "parameters": [
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeInstallationRepositoryList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/mcp_servers": {
+      "get": {
+        "operationId": "listMcpServers",
+        "summary": "List the user's connectors",
+        "description": "Has no field that says whether a connector is signed in. `limit` is not exact, and the query parameter that takes `next_page` is not known.",
+        "parameters": [
+          {
+            "name": "anthropic-beta",
+            "in": "header",
+            "required": true,
+            "description": "`mcp-servers-2025-12-04`.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "$ref": "#/components/schemas/AnthropicBeta"
+              }
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "description": "Not exact: `limit=1` returned two connectors."
+          },
+          {
+            "name": "include_additional_installs",
+            "in": "query",
+            "schema": {
+              "type": "boolean"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMcpServerList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -4101,6 +4528,1268 @@
       }
     },
     "schemas": {
+      "CodeEnvironmentList": {
+        "type": "object",
+        "properties": {
+          "environments": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeEnvironment"
+            }
+          },
+          "has_more": {
+            "type": "boolean"
+          },
+          "first_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` was not seen."
+          },
+          "last_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Goes in `after_id` for the next page. `null` was not seen."
+          }
+        },
+        "required": [
+          "environments",
+          "has_more",
+          "first_id",
+          "last_id"
+        ]
+      },
+      "CodeEnvironment": {
+        "type": "object",
+        "properties": {
+          "environment_id": {
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "anthropic_cloud",
+                  "bridge"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "`byoc` is in app code only."
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "active"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Stays `active` after an archive."
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "owner_account_uuid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only seen as `null`."
+          },
+          "config": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeEnvironmentConfig"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` in listEnvironments."
+          },
+          "bridge_info": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CodeEnvironmentBridgeInfo"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Set when `kind` is `bridge`."
+          },
+          "scope": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "account",
+                  "organization"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Who can use it.",
+            "x-unverified": true
+          },
+          "is_ccr_default": {
+            "type": "boolean",
+            "description": "True for the default Claude Code environment.",
+            "x-unverified": true
+          },
+          "can_start_sessions": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "can_edit": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "can_archive": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "environment_id",
+          "kind",
+          "name",
+          "description",
+          "state",
+          "created_at",
+          "owner_account_uuid",
+          "config",
+          "bridge_info"
+        ]
+      },
+      "CodeEnvironmentConfig": {
+        "type": "object",
+        "properties": {
+          "environment_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "anthropic"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "init_script": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "May hold secrets."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The setup script. May hold secrets. Only seen as `null`.",
+            "x-sensitive": true
+          },
+          "environment": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Environment variables by name. Their values may be secrets.",
+            "x-sensitive": true
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeEnvironmentLanguage"
+            }
+          },
+          "sub_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ccr"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "network_config": {
+            "$ref": "#/components/schemas/CodeEnvironmentNetworkConfig"
+          }
+        },
+        "required": [
+          "environment_type",
+          "sub_type",
+          "cwd",
+          "init_script",
+          "environment",
+          "languages",
+          "network_config"
+        ]
+      },
+      "CodeEnvironmentConfigRequest": {
+        "type": "object",
+        "properties": {
+          "environment_type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "anthropic"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "cwd": {
+            "type": "string"
+          },
+          "init_script": {
+            "anyOf": [
+              {
+                "type": "string",
+                "description": "May hold secrets."
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The setup script. May hold secrets. Only seen as `null`. On an update, it is not known whether leaving it out keeps the stored one.",
+            "x-sensitive": true
+          },
+          "environment": {
+            "type": "object",
+            "additionalProperties": {
+              "type": "string"
+            },
+            "description": "Environment variables by name. Their values may be secrets. An update replaces the stored variables with these; `{}` removes them all.",
+            "x-sensitive": true
+          },
+          "languages": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeEnvironmentLanguage"
+            }
+          },
+          "network_config": {
+            "$ref": "#/components/schemas/CodeEnvironmentNetworkConfigRequest"
+          }
+        },
+        "required": [
+          "environment_type",
+          "cwd",
+          "environment",
+          "languages"
+        ]
+      },
+      "CodeEnvironmentLanguage": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "name",
+          "version"
+        ]
+      },
+      "CodeEnvironmentNetworkConfig": {
+        "type": "object",
+        "properties": {
+          "allowed_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "`*` allows every host. `*` was not tried."
+          },
+          "allow_default_hosts": {
+            "type": "boolean",
+            "description": "Also allow Anthropic's list of package registries and similar hosts."
+          },
+          "allow_mcp_servers": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` in the answer to a create or an update."
+          },
+          "network_access": {
+            "anyOf": [
+              {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "restricted"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` in the answer to a create or an update."
+          }
+        },
+        "required": [
+          "allowed_hosts",
+          "allow_default_hosts",
+          "allow_mcp_servers",
+          "network_access"
+        ]
+      },
+      "CodeEnvironmentBridgeInfo": {
+        "type": "object",
+        "properties": {
+          "machine_name": {
+            "type": "string",
+            "description": "Names the user's computer."
+          },
+          "machine_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only seen as `null`."
+          },
+          "directory": {
+            "type": "string",
+            "description": "A path on the user's computer."
+          },
+          "branch": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only seen as `null`."
+          },
+          "git_repo_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only seen as `null`."
+          },
+          "online": {
+            "type": "boolean"
+          },
+          "max_sessions": {
+            "type": "integer"
+          },
+          "spawn_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "single-session",
+                  "worktree",
+                  "same-dir"
+                ]
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Only seen as `null`."
+          },
+          "cli_version": {
+            "type": "string"
+          },
+          "runner": {
+            "type": "string"
+          },
+          "device_uuid": {
+            "type": "string"
+          },
+          "dir_browse": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "machine_name",
+          "directory",
+          "online"
+        ]
+      },
+      "CodeEnvironmentCreateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "anthropic_cloud"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "description": {
+            "type": "string"
+          },
+          "config": {
+            "$ref": "#/components/schemas/CodeEnvironmentConfigRequest"
+          }
+        },
+        "required": [
+          "name",
+          "kind",
+          "config"
+        ]
+      },
+      "CodeEnvironmentUpdateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string",
+            "description": "Kept when left out."
+          },
+          "config": {
+            "$ref": "#/components/schemas/CodeEnvironmentConfigRequest"
+          }
+        },
+        "required": [
+          "name",
+          "config"
+        ]
+      },
+      "CodeEnvironmentProducts": {
+        "type": "object",
+        "properties": {
+          "environments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "environment_id": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "products": {
+                  "type": "array",
+                  "items": {
+                    "anyOf": [
+                      {
+                        "type": "string",
+                        "enum": [
+                          "claude_code",
+                          "cowork"
+                        ]
+                      },
+                      {
+                        "type": "string"
+                      }
+                    ]
+                  },
+                  "x-unverified": true
+                }
+              },
+              "required": [
+                "environment_id"
+              ]
+            },
+            "description": "Only seen empty."
+          },
+          "offered": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "product": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "product",
+                "label"
+              ]
+            }
+          }
+        },
+        "required": [
+          "environments",
+          "offered"
+        ]
+      },
+      "CodeSelfHostedRunnerPoolList": {
+        "type": "object",
+        "properties": {
+          "pools": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSelfHostedRunnerPool"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The query parameter that takes it is not known.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "pools"
+        ]
+      },
+      "CodeSelfHostedRunnerPool": {
+        "type": "object",
+        "properties": {
+          "pool_id": {
+            "type": "string",
+            "description": "Goes in `self_hosted_runner_pool_id` of createSession.",
+            "x-unverified": true
+          },
+          "name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "created_at": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "alive_runner_count": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "caller_can_enqueue": {
+            "type": "boolean",
+            "description": "Whether the caller may start sessions on it.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "pool_id"
+        ]
+      },
+      "CodeChannelDevicePreapprovalResponse": {
+        "type": "object",
+        "properties": {
+          "preapproval": {
+            "$ref": "#/components/schemas/CodeChannelDevicePreapproval"
+          },
+          "machines": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelDeviceMachine"
+            }
+          }
+        },
+        "required": [
+          "preapproval",
+          "machines"
+        ]
+      },
+      "CodeChannelDeviceMachine": {
+        "type": "object",
+        "properties": {
+          "environment_id": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "machine_name": {
+            "type": "string",
+            "description": "Names the user's computer."
+          },
+          "machine_folder": {
+            "type": "string",
+            "description": "A path on the user's computer."
+          },
+          "awaits_computer_confirm": {
+            "type": "boolean"
+          },
+          "folder_preapprovable": {
+            "type": "boolean"
+          },
+          "repo": {
+            "type": "string"
+          },
+          "branch": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "environment_id",
+          "name",
+          "machine_name",
+          "machine_folder",
+          "awaits_computer_confirm",
+          "folder_preapprovable"
+        ]
+      },
+      "CodeRepositoryAccess": {
+        "type": "object",
+        "properties": {
+          "repo": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "integer"
+              },
+              "name": {
+                "type": "string"
+              },
+              "owner": {
+                "type": "object",
+                "properties": {
+                  "login": {
+                    "type": "string"
+                  },
+                  "type": {
+                    "type": "string"
+                  },
+                  "id": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "login"
+                ]
+              },
+              "default_branch": {
+                "type": "string"
+              },
+              "visibility": {
+                "type": "string"
+              },
+              "private": {
+                "type": "boolean"
+              },
+              "archived": {
+                "type": "boolean"
+              },
+              "disabled": {
+                "type": "boolean"
+              },
+              "fork": {
+                "type": "boolean"
+              },
+              "permissions": {
+                "type": "object",
+                "properties": {
+                  "admin": {
+                    "type": "boolean"
+                  },
+                  "maintain": {
+                    "type": "boolean"
+                  },
+                  "push": {
+                    "type": "boolean"
+                  },
+                  "triage": {
+                    "type": "boolean"
+                  },
+                  "pull": {
+                    "type": "boolean"
+                  }
+                }
+              },
+              "size": {
+                "type": "integer"
+              },
+              "description": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "`null` was not seen."
+              },
+              "language": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "description": "`null` was not seen."
+              },
+              "pushed_at": {
+                "type": "string"
+              },
+              "topics": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "description": "Only seen empty."
+              },
+              "github_link_optional": {
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "name",
+              "owner",
+              "default_branch",
+              "private"
+            ]
+          },
+          "status": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "app_installed": {
+                    "type": "boolean",
+                    "description": "Whether the Claude GitHub App is installed on it."
+                  },
+                  "workflow_enabled": {
+                    "type": "boolean"
+                  },
+                  "reason": {
+                    "anyOf": [
+                      {
+                        "type": "string"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ],
+                    "description": "Only seen as `null`."
+                  }
+                },
+                "required": [
+                  "app_installed",
+                  "workflow_enabled"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "`null` in app code while GitHub has not been checked yet; not seen live."
+          },
+          "ghe": {
+            "description": "Only seen as `null`."
+          },
+          "gitlab": {
+            "description": "Only seen as `null`."
+          },
+          "source_url": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "repo",
+          "status",
+          "source_url"
+        ]
+      },
+      "CodeInstallationRepositoryList": {
+        "type": "object",
+        "properties": {
+          "repos": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeInstallationRepository"
+            }
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "The query parameter that takes it is not known. `null` was not seen."
+          }
+        },
+        "required": [
+          "repos"
+        ]
+      },
+      "CodeInstallationRepository": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "node_id": {
+            "type": "string"
+          },
+          "github_installation_id": {
+            "type": "string"
+          },
+          "owner": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "full_name": {
+            "type": "string"
+          },
+          "default_branch": {
+            "type": "string"
+          },
+          "private": {
+            "type": "boolean"
+          },
+          "archived": {
+            "type": "boolean"
+          },
+          "pushed_at": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "node_id",
+          "github_installation_id",
+          "owner",
+          "name",
+          "full_name",
+          "default_branch",
+          "private",
+          "archived",
+          "pushed_at"
+        ]
+      },
+      "CodeEnvironmentNetworkConfigRequest": {
+        "type": "object",
+        "properties": {
+          "allowed_hosts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "`*` allows every host. `*` was not tried."
+          },
+          "allow_default_hosts": {
+            "type": "boolean",
+            "description": "Also allow Anthropic's list of package registries and similar hosts."
+          }
+        },
+        "required": [
+          "allowed_hosts",
+          "allow_default_hosts"
+        ],
+        "description": "On an update, it is not known whether leaving it out keeps the stored one."
+      },
+      "CodeMcpServerList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeMcpServer"
+            }
+          },
+          "next_page": {
+            "type": "string",
+            "description": "The query parameter that takes it is not known."
+          },
+          "has_more": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CodeMcpServer": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "mcp_server"
+            ]
+          },
+          "id": {
+            "type": "string",
+            "description": "`mcpsrv_` and the base58 form of the connector's UUID."
+          },
+          "display_name": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "url_reportable": {
+            "type": "boolean"
+          },
+          "directory_entry_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "x-unverified": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "created_at": {
+            "type": "string"
+          },
+          "icon_url": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tools": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "name": {
+                      "type": "string"
+                    },
+                    "effective_max_permission": {
+                      "anyOf": [
+                        {
+                          "type": "string",
+                          "enum": [
+                            "allow",
+                            "ask"
+                          ]
+                        },
+                        {
+                          "type": "string"
+                        }
+                      ]
+                    }
+                  },
+                  "required": [
+                    "name",
+                    "effective_max_permission"
+                  ]
+                }
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "default_max_permission": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "allow",
+                  "ask"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ]
+          },
+          "stateless": {
+            "type": "boolean"
+          },
+          "cached_init_response": {
+            "anyOf": [
+              {
+                "x-unverified": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "cached_discover_response": {
+            "anyOf": [
+              {
+                "x-unverified": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "eligible": {
+            "type": "boolean"
+          },
+          "eligibility_reason": {
+            "type": "string"
+          },
+          "discover_support": {
+            "type": "string"
+          },
+          "enterprise_managed": {
+            "type": "boolean"
+          },
+          "additional_install": {
+            "type": "boolean"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string",
+                "x-unverified": true
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "blocked_by_organization": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "type",
+          "id",
+          "display_name",
+          "url",
+          "url_reportable",
+          "directory_entry_id",
+          "created_at",
+          "icon_url",
+          "tools",
+          "default_max_permission",
+          "stateless",
+          "cached_init_response",
+          "cached_discover_response",
+          "eligible",
+          "eligibility_reason",
+          "discover_support",
+          "enterprise_managed",
+          "additional_install",
+          "label"
+        ]
+      },
+      "CodeSessionInitPayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "system"
+            ]
+          },
+          "subtype": {
+            "type": "string",
+            "enum": [
+              "init"
+            ]
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "session_id": {
+            "type": "string"
+          },
+          "tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "skills": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "plugins": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "path": {
+                  "type": "string"
+                },
+                "source": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "path",
+                "source"
+              ]
+            }
+          },
+          "mcp_servers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "name": {
+                  "type": "string"
+                },
+                "status": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "connected",
+                        "failed",
+                        "needs-auth",
+                        "pending",
+                        "disabled"
+                      ]
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "description": "Only `connected` and `pending` were seen. `pending` servers can already have tools."
+                },
+                "source": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name",
+                "status",
+                "source"
+              ]
+            }
+          },
+          "model": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "type",
+          "subtype",
+          "uuid",
+          "session_id",
+          "model",
+          "tools",
+          "skills",
+          "plugins",
+          "mcp_servers"
+        ],
+        "additionalProperties": true
+      },
+      "CodeSessionOtherSystemPayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "system"
+            ]
+          },
+          "subtype": {
+            "type": "string",
+            "not": {
+              "enum": [
+                "init"
+              ]
+            }
+          }
+        },
+        "required": [
+          "type",
+          "subtype"
+        ],
+        "additionalProperties": true
+      },
       "CodeAttachedOutput": {
         "type": "object",
         "properties": {
@@ -10261,6 +11950,12 @@
             "$ref": "#/components/schemas/CodeSessionControlResponsePayload"
           },
           {
+            "$ref": "#/components/schemas/CodeSessionInitPayload"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionOtherSystemPayload"
+          },
+          {
             "$ref": "#/components/schemas/CodeSessionOtherPayload"
           }
         ]
@@ -10475,7 +12170,8 @@
                 "result",
                 "stream_event",
                 "control_request",
-                "control_response"
+                "control_response",
+                "system"
               ]
             }
           }
@@ -15566,7 +17262,8 @@
           {
             "type": "string",
             "enum": [
-              "ccr-triggers-2026-01-30"
+              "ccr-triggers-2026-01-30",
+              "mcp-servers-2025-12-04"
             ]
           }
         ]

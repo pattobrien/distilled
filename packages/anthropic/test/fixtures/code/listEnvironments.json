@@ -1,0 +1,39 @@
+{
+  "method": "GET",
+  "route": "/v1/environment_providers",
+  "query": {
+    "limit": "1"
+  },
+  "status": 200,
+  "response": {
+    "environments": [
+      {
+        "kind": "bridge",
+        "environment_id": "env_example_bridge",
+        "name": "example",
+        "description": "",
+        "created_at": "2026-01-01T00:00:00Z",
+        "state": "active",
+        "owner_account_uuid": null,
+        "config": null,
+        "bridge_info": {
+          "max_sessions": 1,
+          "machine_name": "example-mac",
+          "machine_id": null,
+          "directory": "/Users/example/project",
+          "branch": null,
+          "git_repo_url": null,
+          "online": false,
+          "spawn_mode": null,
+          "cli_version": "0.0.0",
+          "runner": "example",
+          "device_uuid": "00000000-0000-4000-8000-000000000001",
+          "dir_browse": false
+        }
+      }
+    ],
+    "has_more": true,
+    "first_id": "env_example_bridge",
+    "last_id": "env_example_bridge"
+  }
+}

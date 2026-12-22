@@ -1,0 +1,67 @@
+{
+  "method": "POST",
+  "route": "/v1/environment_providers/cloud/create",
+  "body": {
+    "name": "example-env",
+    "kind": "anthropic_cloud",
+    "description": "Example",
+    "config": {
+      "environment_type": "anthropic",
+      "cwd": "/home/user",
+      "init_script": null,
+      "environment": {
+        "EXAMPLE": "one"
+      },
+      "languages": [
+        {
+          "name": "python",
+          "version": "3.11"
+        },
+        {
+          "name": "node",
+          "version": "20"
+        }
+      ],
+      "network_config": {
+        "allowed_hosts": [],
+        "allow_default_hosts": true
+      }
+    }
+  },
+  "status": 200,
+  "response": {
+    "kind": "anthropic_cloud",
+    "environment_id": "env_example_cloud",
+    "name": "example-env",
+    "description": "Example",
+    "created_at": "2026-01-01T00:00:00Z",
+    "state": "active",
+    "owner_account_uuid": null,
+    "config": {
+      "environment_type": "anthropic",
+      "sub_type": "ccr",
+      "cwd": "/home/user",
+      "init_script": null,
+      "environment": {
+        "EXAMPLE": "one"
+      },
+      "languages": [
+        {
+          "name": "python",
+          "version": "3.11"
+        },
+        {
+          "name": "node",
+          "version": "20"
+        }
+      ],
+      "network_config": {
+        "allowed_hosts": [],
+        "allow_default_hosts": true,
+        "allow_mcp_servers": null,
+        "network_access": null
+      }
+    },
+    "bridge_info": null
+  }
+}

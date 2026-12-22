@@ -938,6 +938,49 @@ export interface CodeSessionControlResponsePayload {
   uuid: string;
   response: CodeSessionControlResponsePayloadResponse;
 }
+export type CodeSessionInitPayloadType = "system";
+export type CodeSessionInitPayloadSubtype = "init";
+export type CodeSessionInitPayloadToolsList = Array<string>;
+export type CodeSessionInitPayloadSkillsList = Array<string>;
+export interface CodeSessionInitPayloadPluginsItem {
+  name: string;
+  path: string;
+  source: string;
+}
+export type CodeSessionInitPayloadPluginsList = Array<CodeSessionInitPayloadPluginsItem>;
+/** Only `connected` and `pending` were seen. `pending` servers can already have tools. */
+export type CodeSessionInitPayloadMcpServersItemStatus =
+  | "connected"
+  | "failed"
+  | "needs-auth"
+  | "pending"
+  | "disabled"
+  | (string & {});
+export interface CodeSessionInitPayloadMcpServersItem {
+  name: string;
+  /** Only `connected` and `pending` were seen. `pending` servers can already have tools. */
+  status: CodeSessionInitPayloadMcpServersItemStatus;
+  source: string;
+}
+export type CodeSessionInitPayloadMcpServersList = Array<CodeSessionInitPayloadMcpServersItem>;
+export interface CodeSessionInitPayload {
+  type: CodeSessionInitPayloadType;
+  subtype: CodeSessionInitPayloadSubtype;
+  uuid: string;
+  session_id: string;
+  tools: CodeSessionInitPayloadToolsList;
+  skills: CodeSessionInitPayloadSkillsList;
+  plugins: CodeSessionInitPayloadPluginsList;
+  mcp_servers: CodeSessionInitPayloadMcpServersList;
+  model: string;
+  [key: string]: unknown;
+}
+export type CodeSessionOtherSystemPayloadType = "system";
+export interface CodeSessionOtherSystemPayload {
+  type: CodeSessionOtherSystemPayloadType;
+  subtype: OpenTag;
+  [key: string]: unknown;
+}
 export type CodeSessionOtherPayload = CodeSessionToolResultBlockContentCase1ItemCase2;
 export type CodeSessionEventPayload =
   | CodeSessionUserPayload
@@ -946,6 +989,8 @@ export type CodeSessionEventPayload =
   | CodeSessionStreamEventPayload
   | CodeSessionControlRequestPayload
   | CodeSessionControlResponsePayload
+  | CodeSessionInitPayload
+  | CodeSessionOtherSystemPayload
   | CodeSessionToolResultBlockContentCase1ItemCase2;
 export interface CodeSessionEvent {
   event_id: string;

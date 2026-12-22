@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "route": "/v1/code/environment-products",
+  "status": 200,
+  "response": {
+    "environments": [],
+    "offered": [
+      {
+        "label": "Example A",
+        "product": "example_a"
+      },
+      {
+        "label": "Example B",
+        "product": "example_b"
+      }
+    ]
+  }
+}

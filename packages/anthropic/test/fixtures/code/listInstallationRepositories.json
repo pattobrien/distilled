@@ -1,0 +1,25 @@
+{
+  "method": "GET",
+  "route": "/v1/code/github/installation-repos",
+  "query": {
+    "limit": "1"
+  },
+  "status": 200,
+  "response": {
+    "next_cursor": "example",
+    "repos": [
+      {
+        "archived": false,
+        "default_branch": "main",
+        "full_name": "example/repo",
+        "github_installation_id": "1",
+        "id": "1",
+        "name": "repo",
+        "node_id": "example",
+        "owner": "example",
+        "private": false,
+        "pushed_at": "2026-01-01T00:00:00Z"
+      }
+    ]
+  }
+}

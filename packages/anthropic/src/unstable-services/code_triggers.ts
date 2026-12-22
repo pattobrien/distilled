@@ -26,7 +26,7 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
-export type AnthropicBeta = "ccr-triggers-2026-01-30" | (string & {});
+export type AnthropicBeta = "ccr-triggers-2026-01-30" | "mcp-servers-2025-12-04" | (string & {});
 export type CancelTriggerRunRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface CancelTriggerRunRequest {
   trigger_id: string;

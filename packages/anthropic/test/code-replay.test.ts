@@ -33,6 +33,8 @@ import {
   streamChannelMessages,
   writeChannelProjectFiles,
 } from "../src/unstable-services/code_channels.ts";
+import { createEnvironment } from "../src/unstable-services/code_environments.ts";
+import { listMcpServers } from "../src/unstable-services/code_mcp_servers.ts";
 import {
   createChannelMemory,
   listChannelMemories,
@@ -154,6 +156,13 @@ const generatedKeyOf = (operation: Operation) => {
   return "idempotency_key" in Object(properties) ? { idempotency_key: expect.any(String) } : {};
 };
 
+const reveal = (value: unknown): unknown => {
+  if (Redacted.isRedacted(value)) return Redacted.value(value);
+  if (Array.isArray(value)) return value.map(reveal);
+  if (typeof value !== "object" || value === null) return value;
+  return Object.fromEntries(Object.entries(value).map(([key, item]) => [key, reveal(item)]));
+};
+
 const framesOf = (events: string) =>
   events
     .split(/\r?\n\r?\n/)
@@ -221,7 +230,8 @@ describe("recorded calls", () => {
       expect(result).not.toMatchObject({ failure: { _tag: "AnthropicParseError" } });
       return;
     }
-    expect(result).toMatchObject({ _tag: "Success", success: response });
+    if (Result.isFailure(result)) throw result.failure;
+    expect(reveal(result.success)).toMatchObject(Object(response));
     const sent = jsonSchemaOf(operation.requestBody);
     if (sent) expect(mismatch(sent, body)).toBeUndefined();
   });
@@ -410,6 +420,19 @@ describe("a failed call is repeated only when the server recognizes the repeat",
     ["createAiboTask", createAiboTask({ channel_id: "a", title: "a" })],
     ["runTrigger", runTrigger({ anthropicBeta, trigger_id: "a" })],
     [
+      "createEnvironment",
+      createEnvironment({
+        name: "a",
+        kind: "anthropic_cloud",
+        config: {
+          environment_type: "anthropic",
+          cwd: "/home/user",
+          environment: {},
+          languages: [],
+        },
+      }),
+    ],
+    [
       "writeChannelProjectFiles",
       writeChannelProjectFiles({
         channel_id: "a",
@@ -471,6 +494,8 @@ test("the types refuse calls that the server refuses", () => {
     setChannelOwnerDeviceDisabled({ channel_id }),
     // @ts-expect-error
     runTrigger({ trigger_id: "a" }),
+    // @ts-expect-error
+    listMcpServers({}),
   ];
-  expect(calls).toHaveLength(4);
+  expect(calls).toHaveLength(5);
 });

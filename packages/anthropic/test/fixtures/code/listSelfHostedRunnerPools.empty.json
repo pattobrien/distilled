@@ -1,0 +1,11 @@
+{
+  "method": "GET",
+  "route": "/v1/code/runners/self-hosted/pools",
+  "query": {
+    "limit": "1"
+  },
+  "status": 200,
+  "response": {
+    "pools": []
+  }
+}
