@@ -194,7 +194,12 @@ const exchange = (
     if (response.status < 200 || response.status >= 300) {
       return yield* refused(post, response);
     }
-    const body = yield* response.json;
+    const text = yield* response.text;
+    const body = yield* Effect.try({
+      try: (): unknown => JSON.parse(text),
+      catch: () =>
+        new GithubParseError({ body: "[REDACTED]", cause: "The response is not valid JSON" }),
+    });
     const fields: Record<string, unknown> =
       body !== null && typeof body === "object" ? (body as Record<string, unknown>) : {};
     if (typeof fields.error === "string") {

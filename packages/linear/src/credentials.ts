@@ -75,6 +75,8 @@ export const CredentialsFromToken = (config: {
 
 const TokenResponse = Schema.Struct({ access_token: Schema.String, expires_in: Schema.Number });
 
+const decodeToken = Schema.decodeUnknownEffect(Schema.fromJsonString(TokenResponse));
+
 const refused = (
   request: HttpClientRequest.HttpClientRequest,
   { status, headers }: HttpClientResponse.HttpClientResponse,
@@ -144,13 +146,22 @@ export const CredentialsFromClientCredentials = (config: {
             ? Effect.succeed(response)
             : Effect.fail(refused(endpoint, response)),
         ),
-        Effect.flatMap(HttpClientResponse.schemaBodyJson(TokenResponse)),
+        Effect.flatMap((response) => response.text),
         Effect.mapError(
           (cause) =>
             new GraphQLTransportError({
               message: "Linear refused the client-credentials token request",
               cause,
             }),
+        ),
+        Effect.flatMap((text) =>
+          Effect.mapError(
+            decodeToken(text),
+            () =>
+              new GraphQLTransportError({
+                message: "Linear sent a client-credentials token response that is not valid",
+              }),
+          ),
         ),
       );
       const current = Effect.gen(function* () {

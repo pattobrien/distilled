@@ -407,4 +407,28 @@ describe("Linear Query SDK", () => {
     expect(printed).not.toContain("fake-client-secret");
     expect(printed).not.toContain(btoa("id:fake-client-secret"));
   });
+
+  test("a login whose answer is not JSON does not quote the answer", async () => {
+    const http = Layer.succeed(
+      HttpClient.HttpClient,
+      HttpClient.make((request) =>
+        Effect.succeed(HttpClientResponse.fromWeb(request, new Response("fake-token"))),
+      ),
+    );
+    const live = GraphQLLive.pipe(
+      Layer.provideMerge(
+        CredentialsFromClientCredentials({
+          clientId: "id",
+          clientSecret: Redacted.make("secret"),
+          scopes: ["read"],
+        }),
+      ),
+      Layer.provideMerge(http),
+    );
+    const error = await Effect.runPromise(
+      deleteLabel("l1").pipe(Effect.flip, Effect.provide(live)),
+    );
+    expect(error).toBeInstanceOf(GraphQLTransportError);
+    expect(inspect(error, { depth: Infinity, showHidden: true })).not.toContain("fake");
+  });
 });

@@ -124,9 +124,18 @@ const send = <S extends Schema.Top>(
       ),
     );
     if (response.status < 200 || response.status >= 300) return yield* failure(what)(response);
-    return yield* HttpClientResponse.schemaBodyJson(schema)(response).pipe(
+    const text = yield* response.text.pipe(
       Effect.mapError(
-        (cause) => new BoatLoginError({ message: `Boat ${what}: unexpected response`, cause }),
+        (cause) => new BoatLoginError({ message: `Boat ${what}: ${cause.message}`, cause }),
+      ),
+    );
+    return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(schema))(text).pipe(
+      Effect.mapError(
+        () =>
+          new BoatLoginError({
+            message: `Boat ${what}: unexpected response`,
+            status: response.status,
+          }),
       ),
     );
   });
