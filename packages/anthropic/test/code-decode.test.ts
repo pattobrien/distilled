@@ -47,11 +47,11 @@ describe("decodeError", () => {
 });
 
 test.each<[string, Effect.Effect<unknown, DecodeError>]>([
-  ["a body that is not JSON", decodeMessageNotice("private words")],
-  ["a notice of another shape", decodeMessageNotice('{"kind":["private words"]}')],
-  ["a string in place of a notice", decodeMessageNotice('"private words"')],
-  ["an error of another shape", decodeError({ type: "error", error: "private words" })],
+  ["a body that is not JSON", decodeMessageNotice("marmalade")],
+  ["a notice of another shape", decodeMessageNotice('{"kind":["marmalade"]}')],
+  ["a string in place of a notice", decodeMessageNotice('"marmalade"')],
+  ["an error of another shape", decodeError({ type: "error", error: "marmalade" })],
 ])("a failure on %s does not hold its content", async (_, decoding) => {
   const error = await failureOf(decoding);
-  expect(inspect(error, { depth: null, showHidden: true })).not.toContain("private");
+  expect(inspect(error, { depth: null, showHidden: true })).not.toContain("marmalade");
 });
