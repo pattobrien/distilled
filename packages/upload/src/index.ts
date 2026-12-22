@@ -67,8 +67,6 @@ const concat = (pieces: ReadonlyArray<Uint8Array>, size: number): Uint8Array => 
   return out;
 };
 
-const END = "end";
-
 /**
  * `stream` cut into chunks of exactly `size` bytes (the last can be
  * smaller). A chunk is held back until the next one starts, so the last
@@ -105,10 +103,10 @@ export const chunksOf = <E, R>(
     return out;
   };
   return Stream.mapAccum(
-    Stream.concat(stream, Stream.succeed(END)),
+    Stream.concat(stream, Stream.succeed(undefined)),
     (): State => ({ pieces: [], filled: 0, held: undefined, count: 0 }),
     (state, piece) => {
-      if (piece === END) return [state, lastChunks(state)];
+      if (piece === undefined) return [state, lastChunks(state)];
       const out: Chunk[] = [];
       let rest = piece;
       while (rest.byteLength > 0) {
