@@ -1,0 +1,22 @@
+{
+  "type": "system",
+  "subtype": "init",
+  "uuid": "00000000-0000-4000-8000-000000000001",
+  "session_id": "cse_EXAMPLE",
+  "model": "claude-haiku-5-5",
+  "tools": ["Bash", "mcp__example__example_tool"],
+  "skills": ["example-skill"],
+  "plugins": [],
+  "mcp_servers": [
+    {
+      "name": "example",
+      "status": "connected",
+      "source": "example-source"
+    },
+    {
+      "name": "example two",
+      "status": "pending",
+      "source": "example-source"
+    }
+  ]
+}

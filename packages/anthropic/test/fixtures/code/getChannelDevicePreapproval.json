@@ -1,0 +1,43 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}/remote-control-preapproval",
+  "status": 200,
+  "response": {
+    "machines": [
+      {
+        "awaits_computer_confirm": false,
+        "environment_id": "env_example_bridge",
+        "folder_preapprovable": false,
+        "machine_folder": "/Users/example/project",
+        "machine_name": "example-mac",
+        "name": "example"
+      },
+      {
+        "awaits_computer_confirm": false,
+        "environment_id": "env_example_bridge2",
+        "folder_preapprovable": false,
+        "machine_folder": "/Users/example/project",
+        "machine_name": "example-mac",
+        "name": "example",
+        "repo": "example/repo",
+        "branch": "main"
+      }
+    ],
+    "preapproval": {
+      "available": false,
+      "caller_is_owner": true,
+      "channel_id": "chan_example",
+      "created_at": null,
+      "default_folder_id": "",
+      "expires_at": null,
+      "folders": [],
+      "last_activity_at": null,
+      "machine_connected": false,
+      "owner_account_id": null,
+      "revoked_at": null,
+      "state": "CHANNEL_REMOTE_CONTROL_PREAPPROVAL_STATE_NONE",
+      "unavailable_reason": "CHANNEL_REMOTE_CONTROL_UNAVAILABLE_REASON_UNSPECIFIED",
+      "worktree": false
+    }
+  }
+}

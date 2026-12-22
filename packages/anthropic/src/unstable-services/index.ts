@@ -17,6 +17,8 @@ export * as betaUserProfiles from "./beta_user_profiles.ts";
 export * as betaVaults from "./beta_vaults.ts";
 export * as codeAibo from "./code_aibo.ts";
 export * as codeChannels from "./code_channels.ts";
+export * as codeEnvironments from "./code_environments.ts";
+export * as codeMcpServers from "./code_mcp_servers.ts";
 export * as codeMemory from "./code_memory.ts";
 export * as codeSessions from "./code_sessions.ts";
 export * as codeTriggers from "./code_triggers.ts";

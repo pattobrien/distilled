@@ -129,7 +129,7 @@ export interface CodeSessionPendingAction {
   permission_suggestions?: CodeSessionPendingActionPermissionSuggestionsList | undefined;
   [key: string]: unknown;
 }
-/** Present while the session waits for an answer to a permission prompt. */
+/** Present while the session waits for an answer to a permission prompt. An empty list does not prove that the answer took effect: it emptied for about 2 s and the prompt returned. Wait for the matching `tool_result`. */
 export type CodeSessionExternalMetadataPendingActionsList = Array<CodeSessionPendingAction>;
 export type CodeSessionPostTurnSummaryStatusCategory =
   | "completed"
@@ -164,7 +164,7 @@ export interface CodeSessionExternalMetadataUsage {
 /** Keyed by `owner/repo`. */
 export type CodeSessionExternalMetadataCurrentBranchesMap = { [key: string]: string | undefined };
 export interface CodeSessionExternalMetadata {
-  /** Present while the session waits for an answer to a permission prompt. */
+  /** Present while the session waits for an answer to a permission prompt. An empty list does not prove that the answer took effect: it emptied for about 2 s and the prompt returned. Wait for the matching `tool_result`. */
   pending_actions?: CodeSessionExternalMetadataPendingActionsList | undefined;
   post_turn_summary?: CodeSessionPostTurnSummary | undefined;
   task_summary?: string | undefined;
@@ -878,14 +878,14 @@ export interface CodeSessionPermissionDecisionCase0 {
   updatedInput?: CodeSessionPermissionDecisionCase0UpdatedInputMap | undefined;
   /** Accepted, but not shown to change later prompts. Not seen live. */
   updatedPermissions?: CodeSessionPermissionDecisionCase0UpdatedPermissionsList | undefined;
-  /** Not seen live. */
+  /** Always send the prompt's `tool_use_id`. Without it, an answer to a disconnected worker returns 200 but can be ignored. */
   toolUseID?: string | undefined;
 }
 export type CodeSessionPermissionDecisionCase1Behavior = "deny";
 export interface CodeSessionPermissionDecisionCase1 {
   behavior: CodeSessionPermissionDecisionCase1Behavior;
   message: string;
-  /** Not seen live. */
+  /** Always send the prompt's `tool_use_id`. Without it, an answer to a disconnected worker returns 200 but can be ignored. */
   toolUseID?: string | undefined;
 }
 export type CodeSessionPermissionDecision =
@@ -938,6 +938,49 @@ export interface CodeSessionControlResponsePayload {
   uuid: string;
   response: CodeSessionControlResponsePayloadResponse;
 }
+export type CodeSessionInitPayloadType = "system";
+export type CodeSessionInitPayloadSubtype = "init";
+export type CodeSessionInitPayloadToolsList = Array<string>;
+export type CodeSessionInitPayloadSkillsList = Array<string>;
+export interface CodeSessionInitPayloadPluginsItem {
+  name: string;
+  path: string;
+  source: string;
+}
+export type CodeSessionInitPayloadPluginsList = Array<CodeSessionInitPayloadPluginsItem>;
+/** Only `connected` and `pending` were seen. `pending` servers can already have tools. */
+export type CodeSessionInitPayloadMcpServersItemStatus =
+  | "connected"
+  | "failed"
+  | "needs-auth"
+  | "pending"
+  | "disabled"
+  | (string & {});
+export interface CodeSessionInitPayloadMcpServersItem {
+  name: string;
+  /** Only `connected` and `pending` were seen. `pending` servers can already have tools. */
+  status: CodeSessionInitPayloadMcpServersItemStatus;
+  source: string;
+}
+export type CodeSessionInitPayloadMcpServersList = Array<CodeSessionInitPayloadMcpServersItem>;
+export interface CodeSessionInitPayload {
+  type: CodeSessionInitPayloadType;
+  subtype: CodeSessionInitPayloadSubtype;
+  uuid: string;
+  session_id: string;
+  tools: CodeSessionInitPayloadToolsList;
+  skills: CodeSessionInitPayloadSkillsList;
+  plugins: CodeSessionInitPayloadPluginsList;
+  mcp_servers?: CodeSessionInitPayloadMcpServersList | undefined;
+  model: string;
+  [key: string]: unknown;
+}
+export type CodeSessionOtherSystemPayloadType = "system";
+export interface CodeSessionOtherSystemPayload {
+  type: CodeSessionOtherSystemPayloadType;
+  subtype: OpenTag;
+  [key: string]: unknown;
+}
 export type CodeSessionOtherPayload = CodeSessionToolResultBlockContentCase1ItemCase2;
 export type CodeSessionEventPayload =
   | CodeSessionUserPayload
@@ -946,6 +989,8 @@ export type CodeSessionEventPayload =
   | CodeSessionStreamEventPayload
   | CodeSessionControlRequestPayload
   | CodeSessionControlResponsePayload
+  | CodeSessionInitPayload
+  | CodeSessionOtherSystemPayload
   | CodeSessionToolResultBlockContentCase1ItemCase2;
 export interface CodeSessionEvent {
   event_id: string;

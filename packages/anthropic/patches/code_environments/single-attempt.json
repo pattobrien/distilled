@@ -1,0 +1,12 @@
+{
+  "description": "One attempt by default (`distilled.retry#policy`), as `packages/gcp` does for methods that Google does not retry: a repeat of `createEnvironment` can make a second environment, and it has no key that identifies the call. `updateEnvironment` keeps its retries: a repeat sends the same whole `config`.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.code_environments#CreateEnvironment/traits/distilled.retry#policy",
+      "value": {
+        "maxAttempts": 1
+      }
+    }
+  ]
+}

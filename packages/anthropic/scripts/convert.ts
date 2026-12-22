@@ -55,7 +55,18 @@ const rootDir = path.resolve(import.meta.dirname, "..");
 const outDir = path.join(rootDir, ".generated-specs");
 
 /** Areas of `/v1/code/<area>` that belong to another area's module. */
-const CODE_AREA_MODULES: Record<string, string> = { channel_model_defaults: "channels" };
+const CODE_AREA_MODULES: Record<string, string> = {
+  channel_model_defaults: "channels",
+  "environment-products": "environments",
+  github: "environments",
+  runners: "environments",
+};
+
+const CODE_ROUTE_AREAS: Record<string, string> = {
+  "/v1/environment_providers": "environments",
+  "/v1/mcp_servers": "mcp_servers",
+  "/api/oauth/organizations/{organization_id}/code/repos": "environments",
+};
 
 const HTTP_METHODS = ["get", "post", "put", "patch", "delete"] as const;
 
@@ -190,10 +201,17 @@ for (const [pathKey, pathItem] of Object.entries<Record<string, unknown>>(fullSp
   const slug = `${literal === undefined ? "" : "beta_"}${segment}`;
   addPath(fullSpec, slug, route, pathItem, literal === BETA_LITERAL);
 }
-for (const [route, pathItem] of Object.entries<Record<string, unknown>>(codeSpec.paths)) {
+const codeAreaOf = (route: string): string => {
   const area = /^\/v1\/code\/([^/:]+)/.exec(route)?.[1];
-  if (area === undefined) throw new Error(`${route}: not under /v1/code/<area>`);
-  addPath(codeSpec, `code_${CODE_AREA_MODULES[area] ?? area}`, route, pathItem, true);
+  if (area !== undefined) return CODE_AREA_MODULES[area] ?? area;
+  const prefix = Object.keys(CODE_ROUTE_AREAS).find(
+    (known) => route === known || route.startsWith(`${known}/`),
+  );
+  if (prefix === undefined) throw new Error(`${route}: in no area of specs/code.json`);
+  return CODE_ROUTE_AREAS[prefix]!;
+};
+for (const [route, pathItem] of Object.entries<Record<string, unknown>>(codeSpec.paths)) {
+  addPath(codeSpec, `code_${codeAreaOf(route)}`, route, pathItem, true);
 }
 
 // ---- 3. Pagination ---------------------------------------------------------
@@ -204,7 +222,8 @@ for (const [route, pathItem] of Object.entries<Record<string, unknown>>(codeSpec
  *
  *   • by id (models, message batches): `?after_id=&limit=` in,
  *     `{ data, has_more, first_id, last_id }` out — relay mode, following
- *     `last_id` while `has_more` is true;
+ *     `last_id` while `has_more` is true; the `/v1/environment_providers`
+ *     list names its items `environments`;
  *   • by page token (files, skills, managed agents, admin lists):
  *     `?page=&limit=` in, `{ data, next_page }` out, with a null
  *     `next_page` on the last page — cursor mode.
@@ -228,10 +247,10 @@ const paginationFor = (spec: any, op: any): Record<string, string> | undefined =
   )?.properties;
   if (!props || typeof props !== "object") return undefined;
   const lists = Object.keys(props).filter((name) => deref(spec, props[name])?.type === "array");
+  const items = lists.includes("data") ? "data" : lists.length === 1 ? lists[0] : undefined;
   const pageSize: Record<string, string> = input.has("limit") ? { pageSize: "limit" } : {};
   const nextCursor = ["next_cursor", "cursor"].find((name) => name in props);
   if (input.has("cursor") && nextCursor !== undefined) {
-    const items = lists.includes("data") ? "data" : lists.length === 1 ? lists[0] : undefined;
     if (items === undefined) {
       throw new Error(`${op.operationId}: no single list to page through (${lists.join(", ")})`);
     }
@@ -243,14 +262,14 @@ const paginationFor = (spec: any, op: any): Record<string, string> | undefined =
       ...pageSize,
     };
   }
-  if (!lists.includes("data")) return undefined;
+  if (items === undefined) return undefined;
   if (input.has("after_id") && "last_id" in props && "has_more" in props) {
     return {
       mode: "relay",
       inputToken: "after_id",
       outputToken: "last_id",
       hasNextPage: "has_more",
-      items: "data",
+      items,
       ...pageSize,
     };
   }
@@ -259,7 +278,7 @@ const paginationFor = (spec: any, op: any): Record<string, string> | undefined =
       mode: "cursor",
       inputToken: "page",
       outputToken: "next_page",
-      items: "data",
+      items,
       ...pageSize,
     };
   }

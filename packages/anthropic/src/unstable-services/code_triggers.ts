@@ -26,7 +26,7 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
-export type AnthropicBeta = "ccr-triggers-2026-01-30" | (string & {});
+export type AnthropicBeta = "ccr-triggers-2026-01-30" | "mcp-servers-2025-12-04" | (string & {});
 export type CancelTriggerRunRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface CancelTriggerRunRequest {
   trigger_id: string;
@@ -555,7 +555,7 @@ export interface CodeSessionPendingAction {
   permission_suggestions?: CodeSessionPendingActionPermissionSuggestionsList | undefined;
   [key: string]: unknown;
 }
-/** Present while the session waits for an answer to a permission prompt. */
+/** Present while the session waits for an answer to a permission prompt. An empty list does not prove that the answer took effect: it emptied for about 2 s and the prompt returned. Wait for the matching `tool_result`. */
 export type CodeSessionExternalMetadataPendingActionsList = Array<CodeSessionPendingAction>;
 export type CodeSessionPostTurnSummaryStatusCategory =
   | "completed"
@@ -590,7 +590,7 @@ export interface CodeSessionExternalMetadataUsage {
 /** Keyed by `owner/repo`. */
 export type CodeSessionExternalMetadataCurrentBranchesMap = { [key: string]: string | undefined };
 export interface CodeSessionExternalMetadata {
-  /** Present while the session waits for an answer to a permission prompt. */
+  /** Present while the session waits for an answer to a permission prompt. An empty list does not prove that the answer took effect: it emptied for about 2 s and the prompt returned. Wait for the matching `tool_result`. */
   pending_actions?: CodeSessionExternalMetadataPendingActionsList | undefined;
   post_turn_summary?: CodeSessionPostTurnSummary | undefined;
   task_summary?: string | undefined;

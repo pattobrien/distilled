@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "route": "/api/oauth/organizations/{organization_id}/code/repos/{owner}/{repo}",
+  "status": 404,
+  "response": {
+    "type": "error",
+    "error": {
+      "type": "not_found_error",
+      "message": "The requested GitHub resource was not found",
+      "details": {
+        "app_public_url": "https://example.com",
+        "error_visibility": "example",
+        "error_code": "github_resource_not_found"
+      }
+    },
+    "request_id": "req_example"
+  }
+}

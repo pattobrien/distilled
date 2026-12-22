@@ -1,0 +1,43 @@
+{
+  "method": "GET",
+  "route": "/api/oauth/organizations/{organization_id}/code/repos/{owner}/{repo}",
+  "status": 200,
+  "response": {
+    "repo": {
+      "id": 1,
+      "name": "repo",
+      "owner": {
+        "login": "example",
+        "type": "User",
+        "id": 1
+      },
+      "default_branch": "main",
+      "visibility": "public",
+      "private": false,
+      "archived": false,
+      "disabled": false,
+      "fork": false,
+      "permissions": {
+        "admin": true,
+        "maintain": true,
+        "push": true,
+        "triage": true,
+        "pull": true
+      },
+      "size": 1,
+      "description": "Example",
+      "language": "TypeScript",
+      "pushed_at": "2026-01-01T00:00:00Z",
+      "topics": [],
+      "github_link_optional": false
+    },
+    "status": {
+      "workflow_enabled": false,
+      "app_installed": false,
+      "reason": null
+    },
+    "ghe": null,
+    "gitlab": null,
+    "source_url": "https://github.com/example/repo"
+  }
+}
