@@ -178,6 +178,7 @@ export const CodeError = /*@__PURE__*/ S.suspend(() =>
 
 export type CodeMessageNoticeKind =
   | "activity"
+  | "aibo_task_thread"
   | "attached_outputs_updated"
   | "browser_window"
   | "error"
@@ -199,6 +200,12 @@ export type CodeMessageNoticeMessageIdsList = Array<string>;
 export const CodeMessageNoticeMessageIdsList = /*@__PURE__*/ S.Array(
   S.String,
 ) as any as S.Schema<CodeMessageNoticeMessageIdsList>;
+
+/** The replies offered by `suggested_replies`. */
+export type CodeMessageNoticeAnswersList = Array<string>;
+export const CodeMessageNoticeAnswersList = /*@__PURE__*/ S.Array(
+  S.String,
+) as any as S.Schema<CodeMessageNoticeAnswersList>;
 
 /** Sent once the decision is closed. Only `answered` was seen, and it had an `option_index`. */
 export interface CodeMessageNoticeAnswersDecisionOutcome {
@@ -333,7 +340,7 @@ export const CodeMessageNoticeInput = /*@__PURE__*/ S.suspend(() =>
   }),
 ).annotate({ identifier: "CodeMessageNoticeInput" }) as any as S.Schema<CodeMessageNoticeInput>;
 
-/** The JSON held as a string in `CodeMessage.body` when `server_notice` is true. */
+/** The JSON held as a string in `CodeMessage.body` when `server_notice` is true, or on the first message of a task's thread. */
 export interface CodeMessageNotice {
   kind: CodeMessageNoticeKind;
   text?: string | undefined;
@@ -356,8 +363,14 @@ export interface CodeMessageNotice {
   by_channel_session?: boolean | undefined;
   first_name?: string | undefined;
   setup_turn?: string | undefined;
-  /** The thread root, sent with `attached_outputs_updated`. */
+  /** The task of the thread, sent with `aibo_task_thread`. */
+  task_id?: string | undefined;
+  /** Seen as `request`. */
+  title_from?: string | undefined;
+  /** The thread root, sent with `attached_outputs_updated` and `suggested_replies`. */
   root?: string | undefined;
+  /** The replies offered by `suggested_replies`. */
+  answers?: CodeMessageNoticeAnswersList | undefined;
   waited_for_press?: boolean | undefined;
   had_button?: boolean | undefined;
   buttons_off_from?: string | undefined;
@@ -396,7 +409,10 @@ export const CodeMessageNotice = /*@__PURE__*/ S.suspend(() =>
     by_channel_session: S.optional(S.Boolean),
     first_name: S.optional(S.String),
     setup_turn: S.optional(S.String),
+    task_id: S.optional(S.String),
+    title_from: S.optional(S.String),
     root: S.optional(S.String),
+    answers: S.optional(CodeMessageNoticeAnswersList),
     waited_for_press: S.optional(S.Boolean),
     had_button: S.optional(S.Boolean),
     buttons_off_from: S.optional(S.String),

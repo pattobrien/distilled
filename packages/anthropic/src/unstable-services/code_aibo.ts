@@ -314,6 +314,7 @@ export interface CodeAiboTaskDataThreadState {
   hasUnread: boolean;
   replyCount: number;
   asOf: string;
+  readAt?: string | undefined;
 }
 /** Its keys are camelCase; every other object uses snake_case. */
 export interface CodeAiboTaskData {
@@ -338,6 +339,8 @@ export interface CodeAiboTaskData {
   lookBy?: CodeAiboTaskDataLookBy | undefined;
   threadRootId?: string | undefined;
   threadState?: CodeAiboTaskDataThreadState | undefined;
+  /** Set once the question in the task's `card` is answered. */
+  waitAnsweredAt?: string | undefined;
   /** Not seen live. */
   due?: string | undefined;
   /** Not seen live. */
@@ -346,6 +349,25 @@ export interface CodeAiboTaskData {
 }
 export interface CodeAiboTaskDecision {
   why?: string | undefined;
+  [key: string]: unknown;
+}
+export interface CodeAiboTaskCardOptionsItem {
+  id: string;
+  label: string;
+  [key: string]: unknown;
+}
+export type CodeAiboTaskCardOptionsList = Array<CodeAiboTaskCardOptionsItem>;
+/** The question a task waits on; it is absent once answered. */
+export interface CodeAiboTaskCard {
+  id: string;
+  question: string;
+  question_sealed?: boolean | undefined;
+  facts?: string | undefined;
+  options?: CodeAiboTaskCardOptionsList | undefined;
+  /** Seen as `pick_one`. */
+  state: string;
+  since?: string | undefined;
+  worded_at?: string | undefined;
   [key: string]: unknown;
 }
 export interface CodeAiboTask {
@@ -357,7 +379,7 @@ export interface CodeAiboTask {
   updated_at?: string | undefined;
   lock_screen_title?: string | undefined;
   decision?: CodeAiboTaskDecision | undefined;
-  /** Not seen live. */
+  card?: CodeAiboTaskCard | undefined;
   thread_own_session_id?: string | undefined;
   [key: string]: unknown;
 }
@@ -478,13 +500,11 @@ export interface ListAiboTasksRequest {
   cursor?: string | undefined;
   /** Not seen live. */
   include_adopted?: boolean | undefined;
-  /** Not seen live. */
   include_waiting_cards?: boolean | undefined;
   /** Not seen live. */
   include_chat_stack?: boolean | undefined;
   /** Not seen live. */
   include_decision_put_aside?: boolean | undefined;
-  /** Not seen live. */
   include_every_decision?: boolean | undefined;
   /** Not seen live. */
   include_chat_stack_card_tasks?: boolean | undefined;
@@ -1084,6 +1104,7 @@ function __c6(j: number): any {
           hasUnread: S.Boolean,
           replyCount: S.Number,
           asOf: S.String,
+          readAt: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeAiboTaskDataThreadState" });
     case 1:
@@ -1109,6 +1130,7 @@ function __c6(j: number): any {
             lookBy: S.optional(S.String),
             threadRootId: S.optional(S.String),
             threadState: S.optional(__S(192, __c6, 0)),
+            waitAnsweredAt: S.optional(S.String),
             due: S.optional(S.String),
             outcome: S.optional(S.String),
           }),
@@ -1129,19 +1151,48 @@ function __c6(j: number): any {
         S.StructWithRest(
           S.Struct({
             id: S.String,
+            label: S.String,
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "CodeAiboTaskCardOptionsItem" });
+    case 4:
+      return S.Array(__S(195, __c6, 3));
+    case 5:
+      return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            id: S.String,
+            question: S.String,
+            question_sealed: S.optional(S.Boolean),
+            facts: S.optional(S.String),
+            options: S.optional(__S(196, __c6, 4)),
+            state: S.String,
+            since: S.optional(S.String),
+            worded_at: S.optional(S.String),
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "CodeAiboTaskCard" });
+    case 6:
+      return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            id: S.String,
             version: S.String,
             data: __S(193, __c6, 1),
             task_state_task_id: S.optional(S.String),
             updated_at: S.optional(S.String),
             lock_screen_title: S.optional(S.String),
             decision: S.optional(__S(194, __c6, 2)),
+            card: S.optional(__S(197, __c6, 5)),
             thread_own_session_id: S.optional(S.String),
           }),
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "CodeAiboTask" });
-    case 4:
-      return S.Array(__S(195, __c6, 3));
+    case 7:
+      return S.Array(__S(198, __c6, 6));
   }
 }
 function __c7(j: number): any {
@@ -1156,8 +1207,8 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          task: __S(195, __c6, 3),
-          respaced_tasks: __S(196, __c6, 4),
+          task: __S(198, __c6, 6),
+          respaced_tasks: __S(199, __c6, 7),
         }),
       ).annotate({ identifier: "CodeAiboTaskWritten" });
   }
@@ -1326,7 +1377,7 @@ function __c12(j: number): any {
         S.StructWithRest(
           S.Struct({
             artifact_id: S.String,
-            tasks: __S(196, __c6, 4),
+            tasks: __S(199, __c6, 7),
             next_cursor: S.optional(S.String),
             decisions_held_back: S.optional(S.Number),
           }),

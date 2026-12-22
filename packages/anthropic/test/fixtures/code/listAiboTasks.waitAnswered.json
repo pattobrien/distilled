@@ -1,0 +1,60 @@
+{
+  "method": "GET",
+  "route": "/v1/code/aibo/channels/{channel_id}/tasks",
+  "query": {
+    "limit": "50"
+  },
+  "status": 200,
+  "response": {
+    "artifact_id": "00000000-0000-4000-8000-000000000024",
+    "tasks": [
+      {
+        "data": {
+          "color": "rose",
+          "createdAt": "2026-12-22T10:40:51.596Z",
+          "createdBy": "user",
+          "done": false,
+          "doneAt": "",
+          "icon": "Aibo2_checklist",
+          "noted": {
+            "at": "2026-12-22T10:42:38.297Z",
+            "updates": [
+              {
+                "at": "2026-12-22T10:42:38.297Z",
+                "text": "You chose blue, so the decision is settled."
+              }
+            ]
+          },
+          "order": 1797936051596,
+          "resultMessage": {
+            "messageId": "cmsg_example14"
+          },
+          "section": "now",
+          "syncedAt": "2026-12-22T10:42:38.297Z",
+          "threadOwnSessionId": "cse_example3",
+          "threadRootId": "cmsg_example5",
+          "threadState": {
+            "asOf": "2026-12-22T10:43:43.058Z",
+            "hasUnread": true,
+            "readAt": "2026-12-22T10:42:35.142Z",
+            "replyCount": 4,
+            "status": "idle"
+          },
+          "title": "v4-duet-cards",
+          "touchedAt": "2026-12-22T10:42:35.142Z",
+          "updatedAt": "2026-12-22T10:40:51.596Z",
+          "updatedBy": "user",
+          "waitAnsweredAt": "2026-12-22T10:42:35.107Z"
+        },
+        "decision": {
+          "why": "none"
+        },
+        "id": "u00000000000000000000000000000007",
+        "task_state_task_id": "k00000000000000000000000000000013",
+        "thread_own_session_id": "cse_example3",
+        "updated_at": "2026-12-22T10:42:40.411658Z",
+        "version": "5"
+      }
+    ]
+  }
+}

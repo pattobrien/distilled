@@ -9,11 +9,12 @@ import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { beforeEach, describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, expectTypeOf, test } from "vitest";
 import { credentials } from "../src/credentials.ts";
 import type { AnthropicOpContext } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
 import {
+  type CodeAiboTaskCard,
   createAiboRoom,
   createAiboTask,
   ensureAiboProject,
@@ -240,8 +241,8 @@ describe("recorded calls", () => {
 test.each(objects)("$file matches the spec", ({ file, schema }) => {
   const value: unknown = JSON.parse(read(file));
   expect(mismatch({ $ref: `#/components/schemas/${schema}` }, value)).toBeUndefined();
-  const { server_notice, body } = Object(value);
-  if (schema !== "CodeMessage" || !server_notice) return;
+  const { body } = Object(value);
+  if (schema !== "CodeMessage" || !body.startsWith("{")) return;
   const notice = { $ref: "#/components/schemas/CodeMessageNotice" };
   expect(mismatch(notice, JSON.parse(body))).toBeUndefined();
 });
@@ -359,6 +360,31 @@ describe("listTriggers", () => {
       expect(mismatch(jsonSchemaOf(operation.responses["200"])!, page)).toBeUndefined();
     },
   );
+});
+
+describe("listAiboTasks types the question a task waits on", () => {
+  const taskIn = async (file: string) => {
+    const { response } = readRecording(read(file));
+    const { run } = respondingWith({ body: JSON.stringify(response) });
+    const { tasks } = Result.getOrThrow(await run(listAiboTasks({ channel_id: "a" })));
+    return tasks[0]!;
+  };
+
+  test("while it is open", async () => {
+    const { card, data } = await taskIn("listAiboTasks.waitingCard.json");
+    expectTypeOf(card).toEqualTypeOf<CodeAiboTaskCard | undefined>();
+    expect(card?.question).toBe("Red or blue?");
+    expect(card?.options?.map(({ label }) => label)).toEqual(["Red", "Blue"]);
+    expect(card?.state).toBe("pick_one");
+    expect(data.waitAnsweredAt).toBeUndefined();
+  });
+
+  test("once it is answered", async () => {
+    const { card, data } = await taskIn("listAiboTasks.waitAnswered.json");
+    expect(card).toBeUndefined();
+    expectTypeOf(data.waitAnsweredAt).toEqualTypeOf<string | undefined>();
+    expect(data.waitAnsweredAt).toBe("2026-12-22T10:42:35.107Z");
+  });
 });
 
 test("a question is answered with the suppressed_request_id of its pending action", async () => {

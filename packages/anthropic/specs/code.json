@@ -1974,8 +1974,7 @@
               "enum": [
                 true
               ]
-            },
-            "x-unverified": true
+            }
           },
           {
             "name": "include_chat_stack",
@@ -2007,8 +2006,7 @@
               "enum": [
                 true
               ]
-            },
-            "x-unverified": true
+            }
           },
           {
             "name": "include_chat_stack_card_tasks",
@@ -7974,9 +7972,14 @@
             "type": "string",
             "description": "Equal to `id` on a thread's first message."
           },
+          "task_thread_root": {
+            "type": "object",
+            "description": "Sent on the first message of a task's thread; seen only as an empty object.",
+            "additionalProperties": true
+          },
           "body": {
             "type": "string",
-            "description": "Markdown, or a JSON string of `CodeMessageNotice` when `server_notice` is true."
+            "description": "Markdown, or a JSON string of `CodeMessageNotice` when `server_notice` is true. The first message of a task's thread holds an `aibo_task_thread` notice without `server_notice`."
           },
           "created_at": {
             "type": "string",
@@ -8210,8 +8213,7 @@
             "type": "boolean"
           },
           "thread_holds_only_card_presses": {
-            "type": "boolean",
-            "x-unverified": true
+            "type": "boolean"
           },
           "thread_own_session_id": {
             "type": "string",
@@ -8450,7 +8452,7 @@
       "CodeMessageNotice": {
         "type": "object",
         "x-export": "channels",
-        "description": "The JSON held as a string in `CodeMessage.body` when `server_notice` is true.",
+        "description": "The JSON held as a string in `CodeMessage.body` when `server_notice` is true, or on the first message of a task's thread.",
         "properties": {
           "kind": {
             "anyOf": [
@@ -8458,6 +8460,7 @@
                 "type": "string",
                 "enum": [
                   "activity",
+                  "aibo_task_thread",
                   "attached_outputs_updated",
                   "browser_window",
                   "error",
@@ -8529,9 +8532,24 @@
           "setup_turn": {
             "type": "string"
           },
+          "task_id": {
+            "type": "string",
+            "description": "The task of the thread, sent with `aibo_task_thread`."
+          },
+          "title_from": {
+            "type": "string",
+            "description": "Seen as `request`."
+          },
           "root": {
             "type": "string",
-            "description": "The thread root, sent with `attached_outputs_updated`."
+            "description": "The thread root, sent with `attached_outputs_updated` and `suggested_replies`."
+          },
+          "answers": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The replies offered by `suggested_replies`."
           },
           "waited_for_press": {
             "type": "boolean"
@@ -13979,15 +13997,72 @@
             },
             "additionalProperties": true
           },
+          "card": {
+            "$ref": "#/components/schemas/CodeAiboTaskCard"
+          },
           "thread_own_session_id": {
-            "type": "string",
-            "x-unverified": true
+            "type": "string"
           }
         },
         "required": [
           "id",
           "version",
           "data"
+        ],
+        "additionalProperties": true
+      },
+      "CodeAiboTaskCard": {
+        "type": "object",
+        "description": "The question a task waits on; it is absent once answered.",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "question": {
+            "type": "string"
+          },
+          "question_sealed": {
+            "type": "boolean"
+          },
+          "facts": {
+            "type": "string"
+          },
+          "options": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "label": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "label"
+              ],
+              "additionalProperties": true
+            }
+          },
+          "state": {
+            "type": "string",
+            "description": "Seen as `pick_one`."
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "worded_at": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "question",
+          "state"
         ],
         "additionalProperties": true
       },
@@ -14172,6 +14247,10 @@
               "asOf": {
                 "type": "string",
                 "format": "date-time"
+              },
+              "readAt": {
+                "type": "string",
+                "format": "date-time"
               }
             },
             "required": [
@@ -14180,6 +14259,11 @@
               "replyCount",
               "asOf"
             ]
+          },
+          "waitAnsweredAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Set once the question in the task's `card` is answered."
           },
           "due": {
             "type": "string",
