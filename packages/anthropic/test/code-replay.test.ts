@@ -411,7 +411,6 @@ describe("a failed call is repeated only when the server recognizes the repeat",
     ["createAiboRoom", createAiboRoom({ client_request_id: "a", name: "a" })],
     ["createAiboTask", createAiboTask({ channel_id: "a", title: "a" })],
     ["createSession", createSession({ config: {}, events: [] })],
-    ["sendSessionEvents", sendSessionEvents({ session_id: "a", events: [] })],
     ["createTrigger", createTrigger({ anthropicBeta, name: "a", session_request: {} })],
     ["runTrigger", runTrigger({ anthropicBeta, trigger_id: "a" })],
     [
@@ -440,6 +439,15 @@ describe("a failed call is repeated only when the server recognizes the repeat",
     [
       "sendChannelMessage",
       sendChannelMessage({ channel_id: "a", client_message_id: "id", body: "a" }),
+    ],
+    [
+      "sendSessionEvents",
+      sendSessionEvents({
+        session_id: "a",
+        events: [
+          { payload: { type: "user", uuid: "id", message: { role: "user", content: "a" } } },
+        ],
+      }),
     ],
     [
       "updateChannelMemory",

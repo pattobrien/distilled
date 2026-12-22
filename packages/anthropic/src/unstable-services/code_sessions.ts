@@ -555,7 +555,7 @@ export interface CreateSessionRequest {
   tags?: CreateSessionRequestTagsList | undefined;
   /** Not seen live. */
   spend_tags?: CreateSessionRequestSpendTagsList | undefined;
-  /** Not seen live. */
+  /** A repeat with the same key returns the first session with `deduplicated: true`. A used key with another request is refused with a 409. */
   idempotency_key?: string | undefined;
 }
 export interface CodeSessionCreateResponse {
@@ -1293,7 +1293,7 @@ export const listSessions: API.PaginatedOperationMethod<
 ) as any;
 
 export type SendSessionEventsError = AnthropicOpError;
-/** Send events to a session A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: "error"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live. */
+/** Send events to a session The `uuid` of an event is its idempotency key: a repeat is ignored and answers `duplicate: true`, even when its content differs, so new content needs a new `uuid`. `request_id` is not a key: an event with the same `request_id` and a new `uuid` is handled again. A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: "error"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live. */
 export const sendSessionEvents: API.OperationMethod<
   SendSessionEventsRequest,
   CodeSessionSendEventsResponse,
@@ -1308,7 +1308,6 @@ export const sendSessionEvents: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "SendSessionEvents",
-  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type StreamSessionEventsError = AnthropicOpError;
@@ -1331,7 +1330,7 @@ export const streamSessionEvents: API.StreamingOperationMethod<
 }));
 
 export type UnarchiveSessionError = AnthropicOpError;
-/** Unarchive a session A session that is not archived is refused with a 409 and `error.type` `invalid_status_transition`. */
+/** Unarchive a session A session that is not archived is refused with a 409 and `error.type` `invalid_status_transition`. A repeat of a call that worked fails this way too, with `from_status` `active`. */
 export const unarchiveSession: API.OperationMethod<
   UnarchiveSessionRequest,
   CodeSessionResponse,

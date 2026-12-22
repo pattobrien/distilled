@@ -1034,7 +1034,7 @@
       "get": {
         "operationId": "streamChannelMessages",
         "summary": "Stream a project's events",
-        "description": "A `:keepalive` comment arrives about every 15 seconds, so treat a longer silence as a dropped connection.",
+        "description": "A `:keepalive` comment arrives about every 15 seconds, but this client does not pass it on, so a healthy stream can be silent for minutes. A resume with `from_id` or `Last-Event-ID` replays messages and notices only. Edits and deletions of older messages, resolved or renamed threads and partial replies from the gap are lost, so read the lists again. The id of a deleted or unknown message replays the whole project without an error; a malformed id is refused with a 400. Opening streams too fast is refused with a 429.",
         "parameters": [
           {
             "name": "channel_id",
@@ -1733,7 +1733,7 @@
       "post": {
         "operationId": "sendSessionEvents",
         "summary": "Send events to a session",
-        "description": "A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: \"error\"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live.",
+        "description": "The `uuid` of an event is its idempotency key: a repeat is ignored and answers `duplicate: true`, even when its content differs, so new content needs a new `uuid`. `request_id` is not a key: an event with the same `request_id` and a new `uuid` is handled again. A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: \"error\"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live.",
         "parameters": [
           {
             "name": "session_id",
@@ -3883,7 +3883,7 @@
       "post": {
         "operationId": "unarchiveSession",
         "summary": "Unarchive a session",
-        "description": "A session that is not archived is refused with a 409 and `error.type` `invalid_status_transition`.",
+        "description": "A session that is not archived is refused with a 409 and `error.type` `invalid_status_transition`. A repeat of a call that worked fails this way too, with `from_status` `active`.",
         "parameters": [
           {
             "name": "session_id",
@@ -14240,7 +14240,7 @@
           },
           "idempotency_key": {
             "type": "string",
-            "x-unverified": true
+            "description": "A repeat with the same key returns the first session with `deduplicated: true`. A used key with another request is refused with a 409."
           }
         },
         "required": [

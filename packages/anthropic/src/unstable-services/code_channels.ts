@@ -2759,7 +2759,7 @@ export const setChannelOwnerDeviceDisabled: API.OperationMethod<
 }));
 
 export type StreamChannelMessagesError = AnthropicOpError;
-/** Stream a project's events A `:keepalive` comment arrives about every 15 seconds, so treat a longer silence as a dropped connection. */
+/** Stream a project's events A `:keepalive` comment arrives about every 15 seconds, but this client does not pass it on, so a healthy stream can be silent for minutes. A resume with `from_id` or `Last-Event-ID` replays messages and notices only. Edits and deletions of older messages, resolved or renamed threads and partial replies from the gap are lost, so read the lists again. The id of a deleted or unknown message replays the whole project without an error; a malformed id is refused with a 400. Opening streams too fast is refused with a 429. */
 export const streamChannelMessages: API.StreamingOperationMethod<
   StreamChannelMessagesRequest,
   StreamChannelMessagesResponse,

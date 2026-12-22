@@ -3,15 +3,15 @@
   "route": "/v1/code/channels/{channel_id}/messages",
   "body": {
     "body": "api-live other text",
-    "client_message_id": "00000000-0000-4000-8000-000000000015"
+    "client_message_id": "00000000-0000-4000-8000-000000000022"
   },
   "status": 200,
   "response": {
     "attestation_feedback": null,
     "created_at": "2026-01-01T01:58:54.5Z",
     "deduplicated": true,
-    "message_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAA17",
+    "message_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAA19",
     "seq": "0",
-    "thread_root_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAA17"
+    "thread_root_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAA19"
   }
 }
