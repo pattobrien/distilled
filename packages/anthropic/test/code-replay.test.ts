@@ -41,10 +41,12 @@ import {
   updateChannelMemory,
 } from "../src/unstable-services/code_memory.ts";
 import {
+  type CodeSessionControlResponsePayload,
   getSession,
   listSessionEvents,
   listSessions,
   sendSessionEvents,
+  type SendSessionEventsRequestEventsItemPayload,
   streamSessionEvents,
   unarchiveSession,
 } from "../src/unstable-services/code_sessions.ts";
@@ -101,6 +103,8 @@ const invoke = ({ operationId }: Operation, input: object) => {
   if (typeof method !== "function") throw new Error(`${operationId} is not generated`);
   return method(input);
 };
+
+const lacksToolUseID = (file: string) => file.endsWith(".withoutToolUseID.json");
 
 const labelsOf = (operation: Operation) =>
   Object.fromEntries(
@@ -233,8 +237,27 @@ describe("recorded calls", () => {
     if (Result.isFailure(result)) throw result.failure;
     expect(reveal(result.success)).toMatchObject(Object(response));
     const sent = jsonSchemaOf(operation.requestBody);
-    if (sent) expect(mismatch(sent, body)).toBeUndefined();
+    if (sent && !lacksToolUseID(file)) expect(mismatch(sent, body)).toBeUndefined();
   });
+});
+
+describe("a recorded answer without toolUseID", () => {
+  test.each(calls.filter(({ file }) => lacksToolUseID(file)))(
+    "$file can be read, not sent",
+    ({ recording: { body } }) => {
+      const { payload } = Object(body).events[0];
+      const { response } = payload;
+      const withToolUseID = {
+        ...payload,
+        response: { ...response, response: { ...response.response, toolUseID: "a" } },
+      };
+      const read = { $ref: "#/components/schemas/CodeSessionControlResponsePayload" };
+      const sent = jsonSchemaOf(endpointNamed("sendSessionEvents").operation.requestBody)!;
+      expect(mismatch(read, payload)).toBeUndefined();
+      expect(mismatch(sent, { events: [{ payload }] })).toContain("toolUseID");
+      expect(mismatch(sent, { events: [{ payload: withToolUseID }] })).toBeUndefined();
+    },
+  );
 });
 
 test.each(objects)("$file matches the spec", ({ file, schema }) => {
@@ -366,13 +389,17 @@ test("a question is answered with the suppressed_request_id of its pending actio
   const { response } = readRecording(read("getSession.askUserQuestion.json"));
   const session = respondingWith({ body: JSON.stringify(response) });
   const { response_shape } = Result.getOrThrow(await session.run(getSession({ session_id })));
-  const { suppressed_request_id: request_id = "", input } =
-    response_shape.external_metadata!.pending_actions![0]!;
+  const {
+    suppressed_request_id: request_id = "",
+    tool_use_id: toolUseID,
+    input,
+  } = response_shape.external_metadata!.pending_actions![0]!;
 
-  const answer = readRecording(read("sendSessionEvents.answerQuestion.json"));
+  const answer = readRecording(read("sendSessionEvents.answerQuestion.withoutToolUseID.json"));
   const { run, request } = respondingWith({ body: JSON.stringify(answer.response) });
   const answers = { "Red or blue?": "Blue" };
-  const { uuid } = Object(answer.body).events[0].payload;
+  const { payload: recorded } = Object(answer.body).events[0];
+  const { uuid } = recorded;
   const sent = sendSessionEvents({
     session_id,
     events: [
@@ -383,14 +410,27 @@ test("a question is answered with the suppressed_request_id of its pending actio
           response: {
             subtype: "success",
             request_id,
-            response: { behavior: "allow", updatedInput: { ...input, answers } },
+            response: { behavior: "allow", updatedInput: { ...input, answers }, toolUseID },
           },
         },
       },
     ],
   });
   expect(await run(sent)).toMatchObject({ _tag: "Success" });
-  expect((await request()).body).toEqual(answer.body);
+  expect(toolUseID).not.toBe("");
+  expect((await request()).body).toEqual({
+    events: [
+      {
+        payload: {
+          ...recorded,
+          response: {
+            ...recorded.response,
+            response: { ...recorded.response.response, toolUseID },
+          },
+        },
+      },
+    ],
+  });
 });
 
 describe("a failed call is repeated only when the server recognizes the repeat", () => {
@@ -498,4 +538,25 @@ test("the types refuse calls that the server refuses", () => {
     listMcpServers({}),
   ];
   expect(calls).toHaveLength(5);
+});
+
+test("the types refuse to send an answer without toolUseID, and read a stored one", () => {
+  const type = "control_response";
+  const envelope = { subtype: "success", request_id: "a" };
+  const allow = { behavior: "allow", updatedInput: {} } as const;
+  const deny = { behavior: "deny", message: "a" } as const;
+  const toolUseID = "a";
+  const sent: Array<SendSessionEventsRequestEventsItemPayload> = [
+    { type, uuid: "a", response: { ...envelope, response: { ...allow, toolUseID } } },
+    { type, uuid: "a", response: { ...envelope, response: { ...deny, toolUseID } } },
+    // @ts-expect-error
+    { type, uuid: "a", response: { ...envelope, response: allow } },
+    // @ts-expect-error
+    { type, uuid: "a", response: { ...envelope, response: deny } },
+  ];
+  const stored: Array<CodeSessionControlResponsePayload> = [
+    { type, uuid: "a", response: { ...envelope, response: allow } },
+    { type, uuid: "a", response: { ...envelope, response: deny } },
+  ];
+  expect([...sent, ...stored]).toHaveLength(6);
 });

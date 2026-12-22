@@ -1,0 +1,34 @@
+{
+  "type": "control_response",
+  "uuid": "00000000-0000-4000-8000-000000000066",
+  "response": {
+    "request_id": "00000000-0000-4000-8000-000000000067",
+    "response": {
+      "behavior": "allow",
+      "toolUseID": "toolu_01Example000000000000068",
+      "updatedInput": {
+        "answers": {
+          "Red or blue?": "Blue"
+        },
+        "questions": [
+          {
+            "header": "Colour",
+            "multiSelect": false,
+            "options": [
+              {
+                "description": "Choose red",
+                "label": "Red"
+              },
+              {
+                "description": "Choose blue",
+                "label": "Blue"
+              }
+            ],
+            "question": "Red or blue?"
+          }
+        ]
+      }
+    },
+    "subtype": "success"
+  }
+}

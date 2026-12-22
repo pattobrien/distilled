@@ -272,7 +272,7 @@ export type CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap = {
 };
 export type CodeSessionControlRequestBodyCase0PermissionSuggestionsList =
   Array<CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap>;
-/** Sent by the worker; answer it by posting a `control_response` with the same `request_id`. For AskUserQuestion, allow it with `updatedInput: {questions, answers: {"<question>": "<label>"}}`, where `questions` is copied from `input`. For ExitPlanMode, allow it to approve the plan. */
+/** Sent by the worker; answer it by posting a `control_response` with the same `request_id`, and with `tool_use_id` as its `toolUseID`. For AskUserQuestion, allow it with `updatedInput: {questions, answers: {"<question>": "<label>"}}`, where `questions` is copied from `input`. For ExitPlanMode, allow it to approve the plan. */
 export interface CodeSessionControlRequestBodyCase0 {
   subtype: CodeSessionControlRequestBodyCase0Subtype;
   tool_name: string;
