@@ -7,6 +7,7 @@ import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import { expect, test } from "vitest";
 import { fromAccessToken } from "../src/credential-providers/from-access-token.ts";
+import type { GcpOpContext } from "../src/protocol.ts";
 import * as ResumableUpload from "../src/resumable-upload.ts";
 import * as Retry from "../src/retry.ts";
 import { insertVideos } from "../src/services/youtube_v3.ts";
@@ -63,12 +64,19 @@ const sendChunk = ResumableUpload.send(
   { offset: 0, bytes: new Uint8Array(3), size: 3 },
 );
 
-test.each([
+type Failure = readonly [
+  name: string,
+  tag: string,
+  call: Effect.Effect<unknown, unknown, GcpOpContext>,
+  put: HttpClient.HttpClient,
+];
+
+test.each<Failure>([
   ["a chunk that is not answered", "TransportError", sendChunk, unreachable],
   ["a chunk whose answer breaks off", "DecodeError", sendChunk, brokenBody],
   ["an upload whose answer breaks off", "DecodeError", upload(new Blob(["abc"])), brokenBody],
   ["a file that can't be read", "EncodeError", upload(new UnreadableBlob(["abc"])), brokenBody],
-] as const)("%s fails without the session's upload_id", async (_, tag, call, put) => {
+])("%s fails without the session's upload_id", async (_, tag, call, put) => {
   const error = await Effect.runPromise(
     Effect.flip(call).pipe(
       Retry.none,
