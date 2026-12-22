@@ -695,6 +695,16 @@ describe("a failed credential endpoint", () => {
     expect(printed).not.toMatch(/fake-(user|password|query)/);
   });
 
+  test.each([
+    ["container metadata", containerMetadataSource],
+    ["HTTP", httpSource],
+  ])("a %s URL that does not parse is not quoted", async (_, source) => {
+    process.env.AWS_CONTAINER_CREDENTIALS_FULL_URI = "http://fake-user:fake-password@host:port/";
+    const error = await runFail(source());
+    expect(error.message).toContain("AWS_CONTAINER_CREDENTIALS_FULL_URI is not a valid");
+    expect(inspect(error, { depth: Infinity, showHidden: true })).not.toContain("fake-");
+  });
+
   test("keeps the values of a query out of the error's cause", async () => {
     process.env.AWS_CONTAINER_CREDENTIALS_FULL_URI = "http://127.0.0.1/creds?key=fake-query";
     const seen: string[] = [];

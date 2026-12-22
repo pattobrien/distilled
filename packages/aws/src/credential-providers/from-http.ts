@@ -121,11 +121,10 @@ Set ${ENV_CMDS_FULL_URI} or ${ENV_CMDS_RELATIVE_URI}.`,
     let url: URL;
     try {
       url = new URL(host);
-    } catch (cause) {
+    } catch {
       return Effect.fail(
         new CredentialSourceError({
-          message: `${host} is not a valid credential provider URL`,
-          cause,
+          message: `${relative ? ENV_CMDS_RELATIVE_URI : ENV_CMDS_FULL_URI} is not a valid credential provider URL`,
         }),
       );
     }
