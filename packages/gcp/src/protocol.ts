@@ -68,6 +68,7 @@ import {
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import type * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Option from "effect/Option";
@@ -83,6 +84,7 @@ import {
   type ResumableUpload,
   sizeOf,
   uploadResumable,
+  withoutSession,
 } from "./media-upload.ts";
 import * as Region from "./region.ts";
 import { type GcpHttpTrait, mediaContentTypeSymbol, mediaSymbol } from "./traits.ts";
@@ -472,7 +474,11 @@ const call = (op: Operation, input: unknown) =>
       Effect.flatMap(Send.send(context, client, built.request, built.oneShot), (response) =>
         built.resumable === undefined || response.status < 200 || response.status >= 300
           ? finish(response)
-          : Effect.flatMap(uploadResumable(context, client, built.resumable, response), finish),
+          : Effect.catchIf(
+              Effect.flatMap(uploadResumable(context, client, built.resumable, response), finish),
+              HttpClientError.isHttpClientError,
+              (error) => Effect.fail(withoutSession(error)),
+            ),
       ),
     );
   });

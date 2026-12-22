@@ -33,7 +33,7 @@ import * as Send from "@distilled.cloud/core/send";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
-import type * as HttpClientError from "effect/http/HttpClientError";
+import * as HttpClientError from "effect/http/HttpClientError";
 import type * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Option from "effect/Option";
 import type * as AST from "effect/SchemaAST";
@@ -45,6 +45,7 @@ import {
   putToSession,
   receivedUpTo,
   sessionUriOf,
+  withoutSession,
 } from "./media-upload.ts";
 import { authHeaders, build, decode } from "./protocol.ts";
 
@@ -226,7 +227,11 @@ const putAndRead = (
         oneShot: false,
       });
       return yield* progressOf(response, outputAst, errors);
-    }),
+    }).pipe(
+      Effect.catchIf(HttpClientError.isHttpClientError, (error) =>
+        Effect.fail(withoutSession(error)),
+      ),
+    ),
   );
 
 /**

@@ -35,7 +35,8 @@ import * as HttpBody from "effect/http/HttpBody";
 import type * as HttpClient from "effect/http/HttpClient";
 import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
-import type * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as HttpClientResponse from "effect/http/HttpClientResponse";
+import * as UrlParams from "effect/http/UrlParams";
 import * as Pull from "effect/Pull";
 import * as Result from "effect/Result";
 import * as Stream from "effect/Stream";
@@ -220,6 +221,62 @@ const sourceOf = (media: RawBody, request: HttpClientRequest.HttpClientRequest) 
                   : (media as Uint8Array),
             ),
       );
+
+const redactUrl = (url: string) => UrlParams.redactUrl(url, ["upload_id"]);
+
+const detachedResponse = (
+  request: HttpClientRequest.HttpClientRequest,
+  { status, headers, cookies, remoteAddress }: HttpClientResponse.HttpClientResponse,
+): HttpClientResponse.HttpClientResponse =>
+  Object.create(HttpClientResponse.fromWeb(request, new Response(null)), {
+    status: { value: status, enumerable: true },
+    headers: { value: headers, enumerable: true },
+    cookies: { value: cookies, enumerable: true },
+    remoteAddress: { value: remoteAddress, enumerable: true },
+  });
+
+const redactCause = (cause: unknown): unknown =>
+  cause instanceof Error &&
+  "path" in cause &&
+  typeof cause.path === "string" &&
+  redactUrl(cause.path) !== cause.path
+    ? Object.create(Object.getPrototypeOf(cause), {
+        ...Object.getOwnPropertyDescriptors(cause),
+        path: { value: redactUrl(cause.path), enumerable: true },
+      })
+    : cause;
+
+const requestReasons = {
+  TransportError: HttpClientError.TransportError,
+  EncodeError: HttpClientError.EncodeError,
+  InvalidUrlError: HttpClientError.InvalidUrlError,
+};
+
+const responseReasons = {
+  StatusCodeError: HttpClientError.StatusCodeError,
+  DecodeError: HttpClientError.DecodeError,
+  EmptyBodyError: HttpClientError.EmptyBodyError,
+};
+
+export const withoutSession = ({
+  reason,
+}: HttpClientError.HttpClientError): HttpClientError.HttpClientError => {
+  const request = HttpClientRequest.setUrl(reason.request, redactUrl(reason.request.url));
+  const props = {
+    request,
+    ...(reason.cause === undefined ? {} : { cause: redactCause(reason.cause) }),
+    ...(reason.description === undefined ? {} : { description: reason.description }),
+  };
+  return new HttpClientError.HttpClientError({
+    reason:
+      "response" in reason
+        ? new responseReasons[reason._tag]({
+            ...props,
+            response: detachedResponse(request, reason.response),
+          })
+        : new requestReasons[reason._tag](props),
+  });
+};
 
 /** What a resumable upload needs after its session is open. */
 export interface ResumableUpload {
