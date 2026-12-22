@@ -1,0 +1,13 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}/artifacts",
+  "query": {
+    "limit": "1"
+  },
+  "status": 200,
+  "response": {
+    "data": [],
+    "total": 0,
+    "truncated": false
+  }
+}

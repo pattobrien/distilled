@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:beginUpload",
+  "body": {
+    "size_bytes": 20,
+    "session_upload": true
+  },
+  "status": 400,
+  "response": {
+    "error": {
+      "message": "a large file can't be attached here right now",
+      "reason": "session_upload_unavailable",
+      "type": "invalid_request_error"
+    },
+    "request_id": "req_01Example000000000000027",
+    "type": "error"
+  }
+}

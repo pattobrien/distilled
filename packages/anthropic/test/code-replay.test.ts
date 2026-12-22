@@ -11,18 +11,23 @@ import { describe, expect, test } from "vitest";
 import { credentials } from "../src/credentials.ts";
 import type { AnthropicOpContext } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
-import { listAiboTasks } from "../src/unstable-services/code_aibo.ts";
+import { listAiboFiles, listAiboTasks } from "../src/unstable-services/code_aibo.ts";
 import {
   getChannelThread,
   getChannelTimeline,
+  listChannelArtifacts,
+  listChannelAttachments,
+  listChannelProjectFiles,
   listChannels,
   streamChannelMessages,
 } from "../src/unstable-services/code_channels.ts";
+import { listChannelMemories } from "../src/unstable-services/code_memory.ts";
 import {
   listSessionEvents,
   listSessions,
   streamSessionEvents,
 } from "../src/unstable-services/code_sessions.ts";
+import { listTriggers } from "../src/unstable-services/code_triggers.ts";
 import * as Unstable from "../src/unstable-services/index.ts";
 import {
   endpointNamed,
@@ -41,6 +46,7 @@ const Recording = Schema.Struct({
   query: Schema.optionalKey(
     Schema.Record(Schema.String, Schema.Union([Schema.String, Schema.Array(Schema.String)])),
   ),
+  headers: Schema.optionalKey(Schema.Record(Schema.String, Schema.String)),
   body: Schema.optionalKey(Schema.Unknown),
   status: Schema.Number,
   response: Schema.Unknown,
@@ -104,11 +110,15 @@ const respondingWith = (response: MockResponse) => {
       method: web.method,
       path: decodeURIComponent(pathname),
       query: [...searchParams].sort(),
+      headers: web.headers,
       body: text === "" ? {} : JSON.parse(text),
     };
   };
   return { run, request };
 };
+
+const inputNameOf = (header: string) =>
+  header.replace(/-(\w)/g, (_, letter: string) => letter.toUpperCase());
 
 const pathOf = ({ route }: Endpoint, input: Record<string, unknown>) =>
   route.replace(/\{(\w+)\}/g, (_, label: string) => String(input[label]));
@@ -153,16 +163,21 @@ test("every operation of specs/code.json is generated", () => {
 
 describe("recorded calls", () => {
   test.each(calls)("$file", async ({ file, recording }) => {
-    const { method, route, query = {}, body, status, response } = recording;
+    const { method, route, query = {}, headers = {}, body, status, response } = recording;
     const endpoint = endpointOf(method, route);
     const { operation } = endpoint;
     expect(basename(file).split(".")[0]).toBe(operation.operationId);
     const { run, request } = respondingWith({ status, body: JSON.stringify(response) });
-    const input = { ...labelsOf(operation), ...query, ...Object(body) };
+    const headerInput = Object.fromEntries(
+      Object.entries(headers).map(([name, value]) => [inputNameOf(name), value.split(",")]),
+    );
+    const input = { ...labelsOf(operation), ...query, ...headerInput, ...Object(body) };
 
     const result = await run(invoke(operation, input));
 
-    expect(await request()).toEqual({
+    const { headers: sentHeaders, ...sentRequest } = await request();
+    for (const [name, value] of Object.entries(headers)) expect(sentHeaders.get(name)).toBe(value);
+    expect(sentRequest).toEqual({
       method,
       path: pathOf(endpoint, input),
       query: Object.entries(query)
@@ -225,25 +240,46 @@ describe("an error event mid-stream reaches the caller", () => {
   });
 });
 
-describe("paging follows next_cursor past short and empty pages", () => {
+const cursorIn = async (request: HttpClientRequest.HttpClientRequest, name: string) => {
+  const web = await Effect.runPromise(HttpClientRequest.toWeb(request));
+  const text = await web.text();
+  const inBody = text === "" ? undefined : JSON.parse(text)[name];
+  return inBody ?? new URL(web.url).searchParams.get(name);
+};
+
+describe("paging follows the next cursor past short and empty pages", () => {
   const channel_id = "a";
+  const next = { input: "cursor", output: "next_cursor", last: {} };
+  const sameName = { input: "cursor", output: "cursor", last: { cursor: "" } };
+  const page = { input: "page", output: "next_page", last: {} };
   test.each([
-    ["listChannels", "data", listChannels.items({ scope: "joined" })],
-    ["getChannelTimeline", "data", getChannelTimeline.items({ channel_id })],
-    ["getChannelThread", "data", getChannelThread.items({ channel_id, thread_root_id: "a" })],
-    ["listSessions", "data", listSessions.items({})],
-    ["listSessionEvents", "data", listSessionEvents.items({ session_id: "a" })],
-    ["listAiboTasks", "tasks", listAiboTasks.items({ channel_id })],
-  ] as const)("%s", async (_, list, items) => {
-    const cursors: Array<string | null> = [];
+    ["listChannels", "data", next, listChannels.items({ scope: "joined" })],
+    ["getChannelTimeline", "data", next, getChannelTimeline.items({ channel_id })],
+    ["getChannelThread", "data", next, getChannelThread.items({ channel_id, thread_root_id: "a" })],
+    ["listSessions", "data", next, listSessions.items({})],
+    ["listSessionEvents", "data", next, listSessionEvents.items({ session_id: "a" })],
+    ["listAiboTasks", "tasks", next, listAiboTasks.items({ channel_id })],
+    ["listChannelArtifacts", "data", next, listChannelArtifacts.items({ channel_id })],
+    [
+      "listTriggers",
+      "data",
+      next,
+      listTriggers.items({ anthropicBeta: ["ccr-triggers-2026-01-30"] }),
+    ],
+    ["listAiboFiles", "files", next, listAiboFiles.items({ channel_id })],
+    ["listChannelProjectFiles", "entries", sameName, listChannelProjectFiles.items({ channel_id })],
+    ["listChannelAttachments", "data", sameName, listChannelAttachments.items({ channel_id })],
+    ["listChannelMemories", "data", page, listChannelMemories.items({ channel_id })],
+  ] as const)("%s", async (_, list, { input, output, last }, items) => {
+    const sent: Array<HttpClientRequest.HttpClientRequest> = [];
     const pages = [
-      { [list]: [{ id: "1" }], next_cursor: "second" },
-      { [list]: [], next_cursor: "third" },
-      { [list]: [{ id: "2" }] },
+      { [list]: [{ id: "1" }], [output]: "second" },
+      { [list]: [], [output]: "third" },
+      { [list]: [{ id: "2" }], ...last },
     ];
     const http = mockHttpClient((request) => {
-      cursors.push(new URL(request.url).searchParams.get("cursor"));
-      return { body: JSON.stringify(pages[cursors.length - 1]) };
+      sent.push(request);
+      return { body: JSON.stringify(pages[sent.length - 1]) };
     });
     const collected = await Effect.runPromise(
       Stream.runCollect<unknown, unknown, AnthropicOpContext>(items).pipe(
@@ -251,6 +287,7 @@ describe("paging follows next_cursor past short and empty pages", () => {
       ),
     );
     expect(collected).toEqual([{ id: "1" }, { id: "2" }]);
+    const cursors = await Promise.all(sent.map((request) => cursorIn(request, input)));
     expect(cursors).toEqual([null, "second", "third"]);
   });
 });

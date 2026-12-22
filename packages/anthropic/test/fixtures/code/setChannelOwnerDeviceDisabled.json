@@ -1,0 +1,26 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/owner-device-disabled",
+  "body": {
+    "disabled": true
+  },
+  "status": 200,
+  "response": {
+    "preapproval": {
+      "available": true,
+      "caller_is_owner": true,
+      "channel_id": "chan_01111111114bZ6BZRUqUqZep",
+      "created_at": null,
+      "default_folder_id": "",
+      "expires_at": null,
+      "folders": [],
+      "last_activity_at": null,
+      "machine_connected": false,
+      "owner_account_id": null,
+      "revoked_at": null,
+      "state": "CHANNEL_REMOTE_CONTROL_PREAPPROVAL_STATE_NONE",
+      "unavailable_reason": "CHANNEL_REMOTE_CONTROL_UNAVAILABLE_REASON_UNSPECIFIED",
+      "worktree": false
+    }
+  }
+}

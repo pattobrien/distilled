@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}/attached_outputs/{attached_output_id}",
+  "status": 200,
+  "response": {
+    "filename": "",
+    "kind": "frame",
+    "reason": "kind",
+    "size_bytes": "0",
+    "type": "unsupported"
+  }
+}

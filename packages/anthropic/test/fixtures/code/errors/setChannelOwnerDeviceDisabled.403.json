@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/owner-device-disabled",
+  "body": {
+    "disabled": false
+  },
+  "status": 403,
+  "response": {
+    "error": {
+      "message": "use of your devices for a project can only be turned back on from the Claude app",
+      "resource": "credential_not_allowed",
+      "sub_reason": "",
+      "type": "permission_error"
+    },
+    "request_id": "req_01Example000000000000049",
+    "type": "error"
+  }
+}

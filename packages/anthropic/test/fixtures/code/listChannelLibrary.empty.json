@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/library:list",
+  "body": {
+    "subject": {
+      "type": "search",
+      "query": "two"
+    }
+  },
+  "status": 200,
+  "response": {
+    "actions": [],
+    "items": [],
+    "truncated": false
+  }
+}

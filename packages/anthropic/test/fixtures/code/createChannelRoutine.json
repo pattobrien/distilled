@@ -1,0 +1,25 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/routines",
+  "body": {
+    "name": "api live project routine",
+    "cron_expression": "0 0 20 12 *",
+    "prompt": "Reply with OK. Use no tools.",
+    "description": "live test",
+    "idempotency_key": "00000000-0000-4000-8000-000000000010"
+  },
+  "status": 200,
+  "response": {
+    "created": true,
+    "routine": {
+      "cron_expression": "0 0 20 12 *",
+      "description": "live test",
+      "name": "api live project routine",
+      "prompt": "Reply with OK. Use no tools."
+    },
+    "routine_id": "trig_01Example000000000000011",
+    "session_id": "cse_01ExampleSession00000010",
+    "source": null,
+    "thread_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAA12"
+  }
+}

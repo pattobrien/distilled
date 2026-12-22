@@ -1,0 +1,30 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:list",
+  "body": {
+    "path": "api-live-run",
+    "recursive": true,
+    "limit": 50,
+    "cursor": "cursor_1"
+  },
+  "status": 200,
+  "response": {
+    "cursor": "",
+    "entries": [
+      {
+        "created_at": "2026-01-01T00:06:07.5Z",
+        "is_directory": false,
+        "mounted_path": "/mnt/project-files/api-live-run/one.txt",
+        "path": "api-live-run/one.txt",
+        "size_bytes": "22"
+      },
+      {
+        "created_at": "2026-01-01T00:06:08.5Z",
+        "is_directory": false,
+        "mounted_path": "/mnt/project-files/api-live-run/pic.png",
+        "path": "api-live-run/pic.png",
+        "size_bytes": "219906"
+      }
+    ]
+  }
+}

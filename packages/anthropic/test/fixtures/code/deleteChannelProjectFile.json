@@ -1,0 +1,10 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:delete",
+  "body": {
+    "path": "api-live-run",
+    "recursive": true
+  },
+  "status": 200,
+  "response": {}
+}

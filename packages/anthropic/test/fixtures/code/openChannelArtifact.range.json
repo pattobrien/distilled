@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}/attached_outputs/{attached_output_id}",
+  "query": {
+    "range_offset": "0",
+    "range_length": "1"
+  },
+  "status": 200,
+  "response": {
+    "content_revision": "764efa883dda1e11db47671c4a3bbd9e",
+    "data": "aA==",
+    "filename": "hello.txt",
+    "kind": "file",
+    "mime_type": "application/octet-stream",
+    "size_bytes": "3",
+    "type": "download"
+  }
+}

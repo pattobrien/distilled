@@ -1,0 +1,30 @@
+{
+  "method": "POST",
+  "route": "/v1/code/aibo/channels/{channel_id}/tasks:search",
+  "body": {
+    "query": "vandrispoltegum",
+    "include_adopted": true,
+    "all_channels": true,
+    "include_routines": true
+  },
+  "status": 200,
+  "response": {
+    "channels_searched": 6,
+    "channels_skipped": 0,
+    "hits": [
+      {
+        "channel_id": "chan_01111111114bZ6BZRUqUqZeq",
+        "status": "open",
+        "task_id": "u00000000000000000000000000000013",
+        "title": "Live test vandrispoltegum",
+        "title_ranges": [
+          {
+            "end": 25,
+            "start": 10
+          }
+        ]
+      }
+    ],
+    "truncated": false
+  }
+}

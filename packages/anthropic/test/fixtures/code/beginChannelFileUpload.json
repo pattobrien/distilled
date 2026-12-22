@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:beginUpload",
+  "body": {
+    "size_bytes": 20
+  },
+  "status": 200,
+  "response": {
+    "expires_at": "2026-01-01T00:16:10.5Z",
+    "expires_in_seconds": 599,
+    "filestore_jwt": "example-filestore_jwt",
+    "filestore_url": "https://api.anthropic.com",
+    "filesystem_id": "pjfs_01Example000000000000002",
+    "max_bytes": "503316480",
+    "own_files": false,
+    "own_folder": "",
+    "session_upload": false,
+    "upload_path": "/uploads/.incoming/00000000-0000-4000-8000-000000000003",
+    "upload_paths": ["/uploads/.incoming/00000000-0000-4000-8000-000000000003"]
+  }
+}

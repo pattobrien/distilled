@@ -1,0 +1,6 @@
+{
+  "method": "DELETE",
+  "route": "/v1/code/channels/{channel_id}/threads/{thread_root_id}",
+  "status": 200,
+  "response": {}
+}

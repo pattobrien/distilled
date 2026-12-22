@@ -1,0 +1,34 @@
+{
+  "method": "POST",
+  "route": "/v1/code/aibo/channels/{channel_id}/tasks/{task_id}",
+  "body": {
+    "archived": true
+  },
+  "status": 200,
+  "response": {
+    "respaced_tasks": [],
+    "task": {
+      "data": {
+        "color": "clover",
+        "createdAt": "2026-01-01T00:13:08.5Z",
+        "createdBy": "user",
+        "done": false,
+        "doneAt": "",
+        "icon": "Aibo2_checklist",
+        "order": 1767226388000,
+        "retired": true,
+        "retiredAt": "2026-01-01T00:14:40.5Z",
+        "retiredBy": "cleanup-archived",
+        "section": "now",
+        "threadRootId": "cmsg_01111111114bZ6BZRUqUqZeqAAAAAAAAAAAAAAAAAAAA14",
+        "title": "Live test vandrispoltegum",
+        "touchedAt": "2026-01-01T00:14:40.5Z",
+        "updatedAt": "2026-01-01T00:14:40.5Z",
+        "updatedBy": "user"
+      },
+      "id": "u00000000000000000000000000000013",
+      "task_state_task_id": "k00000000000000000000000000000015",
+      "version": "2"
+    }
+  }
+}

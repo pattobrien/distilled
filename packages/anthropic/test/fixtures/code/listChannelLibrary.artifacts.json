@@ -1,0 +1,30 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/library:list",
+  "body": {
+    "subject": {
+      "type": "artifacts"
+    }
+  },
+  "status": 200,
+  "response": {
+    "actions": [],
+    "items": [
+      {
+        "actions": [],
+        "artifact": {
+          "paired_channel": null,
+          "slug": "00000000-0000-4000-8000-000000000013",
+          "thread_ids": ["cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAA16"],
+          "title": "api live test artifact",
+          "updated_at": "2026-01-01T00:18:36.5Z",
+          "url": "https://claude.ai/code/artifact/00000000-0000-4000-8000-000000000013"
+        },
+        "link": "",
+        "owner_name": "",
+        "type": "artifact"
+      }
+    ],
+    "truncated": false
+  }
+}

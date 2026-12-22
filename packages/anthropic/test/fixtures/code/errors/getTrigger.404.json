@@ -1,0 +1,18 @@
+{
+  "method": "GET",
+  "route": "/v1/code/triggers/{trigger_id}",
+  "headers": {
+    "anthropic-beta": "ccr-triggers-2026-01-30"
+  },
+  "status": 404,
+  "response": {
+    "error": {
+      "message": "Trigger not found: trig_01Example000000000000009",
+      "resource_id": "trig_01Example000000000000009",
+      "resource_type": "trigger",
+      "type": "not_found_error"
+    },
+    "request_id": "req_01Example000000000000039",
+    "type": "error"
+  }
+}

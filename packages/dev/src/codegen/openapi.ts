@@ -85,6 +85,12 @@ export const NULLABLE_TRAIT = "com.distilled.openapi#nullable";
  * catch-all arm does not stop the others from narrowing.
  */
 export const OPEN_TAG_TRAIT = "com.distilled.openapi#openTag";
+/**
+ * A boolean member with one allowed value (`{ type: "boolean", const: true }`).
+ * Value: `{ value: boolean }`. Smithy has no boolean literal, so the member
+ * targets Boolean and an SDK types it through `SdkSpec.memberTsType`.
+ */
+export const BOOLEAN_CONST_TRAIT = "com.distilled.openapi#booleanConst";
 /** Defined next to the generator, which emits binary bodies from it. */
 export { COMMA_DELIMITED_TRAIT, DEEP_OBJECT_TRAIT, QUERY_PARAMS_TRAIT, RAW_RESPONSE_TRAIT };
 /**
@@ -1638,6 +1644,9 @@ const buildMembers = (
     if (conv.nullable) traits[NULLABLE_TRAIT] = {};
     if (conv.target === PRELUDE.String && Array.isArray(prop?.not?.enum)) {
       traits[OPEN_TAG_TRAIT] = { known: prop.not.enum };
+    }
+    if (conv.target === PRELUDE.Boolean && typeof prop?.const === "boolean") {
+      traits[BOOLEAN_CONST_TRAIT] = { value: prop.const };
     }
     markIfSensitive(ctx, traits, {
       name,

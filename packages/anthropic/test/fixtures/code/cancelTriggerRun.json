@@ -1,0 +1,12 @@
+{
+  "method": "POST",
+  "route": "/v1/code/triggers/{trigger_id}/runs/{session_id}/cancel",
+  "headers": {
+    "anthropic-beta": "ccr-triggers-2026-01-30"
+  },
+  "body": {},
+  "status": 200,
+  "response": {
+    "cancelled": true
+  }
+}

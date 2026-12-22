@@ -1,0 +1,20 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:open",
+  "body": {
+    "path": "api-live-run/pic.png",
+    "rendition": "thumbnail"
+  },
+  "status": 200,
+  "response": {
+    "content_revision": "05479e771f9fe0e6099ed331f747d2c8",
+    "data": "UklGRgAAAABXRUJQ",
+    "filename": "pic.png",
+    "image_height": 400,
+    "image_width": 400,
+    "kind": "file",
+    "mime_type": "image/webp",
+    "size_bytes": "1990",
+    "type": "download"
+  }
+}

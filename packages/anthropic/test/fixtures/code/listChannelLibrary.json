@@ -1,0 +1,59 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/library:list",
+  "body": {
+    "subject": {
+      "type": "folder",
+      "path": "api-live-run"
+    }
+  },
+  "status": 200,
+  "response": {
+    "actions": ["add_files", "new_folder"],
+    "items": [
+      {
+        "actions": ["share", "copy_path", "delete"],
+        "entry": {
+          "created_at": "2026-01-01T00:06:08.5Z",
+          "is_directory": false,
+          "mounted_path": "/mnt/project-files/api-live-run/pic.png",
+          "path": "api-live-run/pic.png",
+          "size_bytes": "219906"
+        },
+        "mount_path": "/mnt/project-files/api-live-run/pic.png",
+        "read_only": false,
+        "revision": "00000000-0000-4000-8000-000000000004",
+        "type": "entry"
+      },
+      {
+        "actions": ["share", "copy_path", "delete"],
+        "entry": {
+          "created_at": "2026-01-01T00:06:07.5Z",
+          "is_directory": false,
+          "mounted_path": "/mnt/project-files/api-live-run/one.txt",
+          "path": "api-live-run/one.txt",
+          "size_bytes": "22"
+        },
+        "mount_path": "/mnt/project-files/api-live-run/one.txt",
+        "read_only": false,
+        "revision": "00000000-0000-4000-8000-000000000005",
+        "type": "entry"
+      },
+      {
+        "actions": ["share", "copy_path", "delete"],
+        "entry": {
+          "created_at": "2026-01-01T00:06:07.5Z",
+          "is_directory": false,
+          "mounted_path": "/mnt/project-files/api-live-run/one 2.txt",
+          "path": "api-live-run/one 2.txt",
+          "size_bytes": "7"
+        },
+        "mount_path": "/mnt/project-files/api-live-run/one 2.txt",
+        "read_only": false,
+        "revision": "00000000-0000-4000-8000-000000000006",
+        "type": "entry"
+      }
+    ],
+    "truncated": false
+  }
+}

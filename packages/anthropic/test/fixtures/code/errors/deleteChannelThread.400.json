@@ -1,0 +1,14 @@
+{
+  "method": "DELETE",
+  "route": "/v1/code/channels/{channel_id}/threads/{thread_root_id}",
+  "status": 400,
+  "response": {
+    "error": {
+      "message": "thread_id must be the first message of a thread: one that has replies or a session",
+      "reason": "not_thread_root",
+      "type": "invalid_request_error"
+    },
+    "request_id": "req_01Example000000000000037",
+    "type": "error"
+  }
+}

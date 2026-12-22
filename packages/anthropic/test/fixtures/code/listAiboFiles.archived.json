@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "route": "/v1/code/aibo/channels/{channel_id}/files/list",
+  "body": {
+    "limit": 50,
+    "archived": true
+  },
+  "status": 200,
+  "response": {
+    "files": [
+      {
+        "has_thumbnail": false,
+        "kind": "file",
+        "modified_at": "2026-01-01T00:13:17.5Z",
+        "name": "room.txt",
+        "path": ".archived-files/1/api-live-run/room.txt",
+        "size_bytes": "10"
+      }
+    ]
+  }
+}

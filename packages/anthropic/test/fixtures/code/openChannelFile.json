@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:open",
+  "body": {
+    "path": "api-live-run/one.txt"
+  },
+  "status": 200,
+  "response": {
+    "content": "overwritten test file\n",
+    "content_revision": "022007e37503edd0d54fde6e25f2007c",
+    "filename": "one.txt",
+    "format": "plain",
+    "kind": "file",
+    "size_bytes": "22",
+    "type": "text"
+  }
+}

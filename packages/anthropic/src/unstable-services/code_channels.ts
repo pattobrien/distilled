@@ -71,10 +71,10 @@ export interface CodeChannelMembership {
   account_id: string;
   role: CodeChannelMembershipRole;
   joined_at: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   last_active_at: string | null;
   notify_level: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   notify_settings: CodeChannelNotifySettings | null;
   effective_notify_settings: CodeChannelNotifySettings | null;
   phone_notify_kinds: CodeChannelMembershipPhoneNotifyKindsList;
@@ -187,7 +187,7 @@ export interface CodeChannel {
   /** Not seen live. */
   pinned_artifact_id?: string | undefined;
   device_protected?: boolean | undefined;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   device_protected_at: string | null;
   /** Not seen live. */
   device_protected_by_account_id?: string | undefined;
@@ -204,13 +204,44 @@ export interface CodeChannel {
   card_draft_edits_taken?: boolean | undefined;
   routine_feedback_available: boolean;
   owner_instructions_available?: boolean | undefined;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   from_chat: unknown | null;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   slack_agent: unknown | null;
 }
 export interface CodeChannelResponse {
   channel: CodeChannel;
+}
+export interface BeginChannelFileUploadRequest {
+  channel_id: string;
+  size_bytes?: number | undefined;
+  /** How many files to upload under this grant. Not seen live. */
+  count?: number | undefined;
+  /** The upload is for a message, not for the project's files. Refused with `session_upload_unavailable` in a recorded call. Not seen live. */
+  session_upload?: boolean | undefined;
+  /** Used with `own_files`. Not seen live. */
+  for_message?: boolean | undefined;
+  /** Not seen live. */
+  reply_to_message_id?: string | undefined;
+  /** Upload to your private folder. Not seen live. */
+  own_files?: boolean | undefined;
+}
+export type CodeChannelFileUploadGrantUploadPathsList = Array<string>;
+export interface CodeChannelFileUploadGrant {
+  filesystem_id: string;
+  /** Bearer token for `/v1/filestore/fs/createFile`. */
+  filestore_jwt: string;
+  upload_path: string;
+  upload_paths: CodeChannelFileUploadGrantUploadPathsList;
+  /** An integer sent as a string. */
+  max_bytes: string;
+  expires_at: string;
+  expires_in_seconds: number;
+  session_upload: boolean;
+  own_files: boolean;
+  own_folder: string;
+  /** The host that takes the upload. */
+  filestore_url: string;
 }
 export type CreateChannelRequestVisibility =
   | "private"
@@ -271,6 +302,66 @@ export interface CreateChannelRequest {
   /** Not seen live. */
   device_signature?: CodeDeviceSignature | undefined;
 }
+/** The setup card item being accepted. Not seen live. */
+export interface CreateChannelRoutineRequestSource {
+  /** Not seen live. */
+  card_message_id: string;
+  /** `routine:{key}`. Not seen live. */
+  item_key: string;
+  /** Not seen live. */
+  press_id: string;
+  /** Not seen live. */
+  press_routine_count: number;
+}
+export interface CreateChannelRoutineRequest {
+  channel_id: string;
+  name: string;
+  /** Five fields, read as UTC unless prefixed with `CRON_TZ=<IANA zone> `; the shortest interval is one hour. */
+  cron_expression: string;
+  prompt: string;
+  description?: string | undefined;
+  idempotency_key?: string | undefined;
+  /** The setup card item being accepted. Not seen live. */
+  source?: CreateChannelRoutineRequestSource | undefined;
+}
+export interface CodeChannelRoutineCreateResponseRoutine {
+  name: string;
+  cron_expression: string;
+  prompt: string;
+  description?: string | undefined;
+}
+export interface CodeChannelRoutineCreateResponse {
+  routine_id: string;
+  created: boolean;
+  routine: CodeChannelRoutineCreateResponseRoutine;
+  session_id: string;
+  thread_id: string;
+  /** Only seen as `null`. */
+  source: unknown | null;
+}
+export interface DeleteChannelMessageRequest {
+  channel_id: string;
+  message_id: string;
+}
+export interface DeleteChannelMessageResponse {}
+export interface DeleteChannelProjectFileRequest {
+  channel_id: string;
+  path: string;
+  /** Needed for a folder. */
+  recursive?: boolean | undefined;
+  /** Not seen live. */
+  expected_revision?: string | undefined;
+  /** Not seen live. */
+  device_signature?: CodeDeviceSignature | undefined;
+}
+export interface DeleteChannelProjectFileResponse {}
+export interface DeleteChannelThreadRequest {
+  channel_id: string;
+  thread_root_id: string;
+  /** Not seen live. */
+  unowned_only?: boolean | undefined;
+}
+export interface DeleteChannelThreadResponse {}
 export interface GetChannelRequest {
   channel_id: string;
   include_members?: boolean | undefined;
@@ -356,7 +447,7 @@ export interface CodeChannelConfig {
   default_source_urls: CodeChannelConfigDefaultSourceUrlsList;
   /** An empty string means the project inherits it. */
   default_environment_id: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   auto_mode_rules: CodeChannelAutoModeRules | null;
   can_change_auto_mode_rules: boolean;
   member_config_disabled: boolean;
@@ -374,7 +465,8 @@ export interface CodeChannelConfig {
   detailed_decision_cards?: boolean | undefined;
   /** Not seen live. */
   agent_detailed_decision_cards?: boolean | undefined;
-  project_messaging_enabled: boolean;
+  /** Absent on Duet rooms. */
+  project_messaging_enabled?: boolean | undefined;
   /** Not seen live. */
   reads_from_elsewhere_enabled?: boolean | undefined;
   cross_project_switches: CodeChannelConfigCrossProjectSwitchesList;
@@ -407,6 +499,37 @@ export interface CodeChannelConfigResponse {
   unreviewed_plugin_ids: CodeChannelConfigResponseUnreviewedPluginIdsList;
   /** Not seen live. */
   cleared_by_share?: CodeChannelConfigResponseClearedByShare | undefined;
+}
+export interface GetChannelFilesUsageRequest {
+  channel_id: string;
+}
+/** Not seen live. */
+export interface CodeChannelFilesUsageMeasured {
+  /** Not seen live. */
+  text?: string | undefined;
+  /** Not seen live. */
+  fraction?: number | undefined;
+  /** Not seen live. */
+  is_nearly_full?: boolean | undefined;
+  /** Not seen live. */
+  is_full?: boolean | undefined;
+}
+export interface CodeChannelFilesUsage {
+  /** An integer sent as a string. */
+  used_bytes: string;
+  /** An integer sent as a string. */
+  used_files: string;
+  /** An integer sent as a string. */
+  limit_bytes: string;
+  /** An integer sent as a string. */
+  limit_files: string;
+  /** An integer sent as a string. */
+  limit_file_bytes: string;
+  enforced: boolean;
+  /** Not seen live. */
+  attachments_deletable?: boolean | undefined;
+  /** Not seen live. */
+  measured?: CodeChannelFilesUsageMeasured | undefined;
 }
 export interface GetChannelThreadRequest {
   channel_id: string;
@@ -442,31 +565,28 @@ export interface CodeMessageAttachment {
   created_at?: string | undefined;
 }
 export type CodeMessageAttachmentsList = Array<CodeMessageAttachment>;
-/** Not seen live. */
 export type CodeAttachedOutputKind = "file" | "frame" | (string & {});
-/** Not seen live. */
-export type CodeAttachedOutputSizeBytes = number | string;
 export interface CodeAttachedOutput {
-  /** Not seen live. */
   id: string;
-  /** Not seen live. */
   filename: string;
-  /** Not seen live. */
   kind?: CodeAttachedOutputKind | undefined;
-  /** Not seen live. */
+  /** Sent when `kind` is `file`. */
   path?: string | undefined;
-  /** Not seen live. */
-  size_bytes?: CodeAttachedOutputSizeBytes | undefined;
+  /** Sent when `kind` is `file`. An integer sent as a string. */
+  size_bytes?: string | undefined;
   /** Not seen live. */
   listed?: boolean | undefined;
-  /** Not seen live. */
   frame_slug?: string | undefined;
-  /** Not seen live. */
   href?: string | undefined;
-  /** Not seen live. */
   created_at?: string | undefined;
-  /** Not seen live. */
   provenance_reply_id?: string | undefined;
+  /** Sent when `kind` is `file`. */
+  mime_type?: string | undefined;
+  /** Sent when `kind` is `file`. */
+  has_thumbnail?: boolean | undefined;
+  href_host?: string | undefined;
+  /** Sent when `kind` is `frame`. */
+  untitled?: boolean | undefined;
 }
 export type CodeMessageAttachedOutputsList = Array<CodeAttachedOutput>;
 /** Not seen live. */
@@ -493,11 +613,9 @@ export type CodeMessageMentionedGroupsList = Array<string>;
 export type CodeMessageDecisionStateType = "open" | "chosen" | "skipped" | "closed" | (string & {});
 export interface CodeMessageDecisionState {
   type: CodeMessageDecisionStateType;
-  /** Not seen live. */
   option_index?: number | undefined;
   /** Not seen live. */
   reason?: string | undefined;
-  /** Not seen live. */
   at?: string | undefined;
 }
 export interface CodeMessageCardState {
@@ -532,15 +650,16 @@ export interface CodeBoundSession {
   status?: string | null | undefined;
   status_bucket?: string | undefined;
   title?: string | undefined;
+  /** While this is `desktop_link`, a reply sent with a Claude Code login returned 200 but did not reach the thread session as the user; see sendChannelMessage. */
   device_route?: string | undefined;
   device_state?: string | undefined;
   share_link_offered?: boolean | undefined;
   /** Not seen live. */
   current_step?: string | undefined;
-  /** Not seen live. */
-  steps_completed?: unknown | undefined;
-  /** Not seen live. */
-  steps_total?: unknown | undefined;
+  /** An integer sent as a string. */
+  steps_completed?: string | undefined;
+  /** An integer sent as a string. */
+  steps_total?: string | undefined;
   /** Not seen live. */
   reopened_over?: boolean | undefined;
   /** The full session row, only with `include_bound_session_rows`. */
@@ -576,7 +695,6 @@ export interface CodeMessage {
   /** Markdown, or a JSON string of `CodeMessageNotice` when `server_notice` is true. */
   body: string;
   created_at: string;
-  /** Not seen live. */
   edited_at?: string | undefined;
   /** Not seen live. */
   can_edit?: boolean | undefined;
@@ -689,7 +807,6 @@ export interface CodeDraft {
 export interface CodeThread {
   /** The thread's first message, then its replies, oldest first. */
   data: CodeThreadDataList;
-  /** Not seen live. */
   next_cursor?: string | null | undefined;
   earlier_turns: CodeThreadEarlierTurnsList;
   linked_sessions: CodeThreadLinkedSessionsList;
@@ -730,6 +847,165 @@ export interface CodeChannelTimeline {
   draft?: CodeDraft | null | undefined;
   /** Not seen live. */
   channel?: CodeChannel | undefined;
+}
+export interface ListChannelArtifactsRequest {
+  channel_id: string;
+  limit?: number | undefined;
+  /** Not seen live. */
+  cursor?: string | undefined;
+  /** Not seen live. */
+  slug?: string | undefined;
+}
+export type CodeChannelArtifactThreadIdsList = Array<string>;
+export interface CodeChannelArtifact {
+  slug: string;
+  url: string;
+  title: string;
+  updated_at: string;
+  thread_ids: CodeChannelArtifactThreadIdsList;
+  /** Only seen as `null`. */
+  paired_channel: unknown | null;
+}
+export type CodeChannelArtifactListDataList = Array<CodeChannelArtifact>;
+export interface CodeChannelArtifactList {
+  data: CodeChannelArtifactListDataList;
+  /** Not seen live. */
+  next_cursor?: string | null | undefined;
+  total: number;
+  truncated: boolean;
+}
+export interface ListChannelAttachmentsRequest {
+  channel_id: string;
+  limit?: number | undefined;
+  /** Not seen live. */
+  cursor?: string | undefined;
+  deletable_only?: boolean | undefined;
+}
+/** Not seen live. */
+export type CodeChannelSentFileSizeBytes = number | string;
+/** Not seen live. */
+export type CodeChannelSentFileSender =
+  | "CHANNEL_ATTACHMENT_SENDER_MEMBER"
+  | "CHANNEL_ATTACHMENT_SENDER_AGENT"
+  | (string & {});
+/** Display text for the Duet app. */
+export interface CodeChannelFileWords {
+  /** Not seen live. */
+  size?: string | undefined;
+  /** Not seen live. */
+  download_size?: string | undefined;
+  /** Not seen live. */
+  date?: string | undefined;
+  /** Not seen live. */
+  short_date?: string | undefined;
+  /** Not seen live. */
+  until?: string | undefined;
+}
+/** Not seen live. */
+export interface CodeChannelSentFileServed {
+  /** Not seen live. */
+  path?: string | undefined;
+  /** Not seen live. */
+  is_from_claude?: boolean | undefined;
+  /** Not seen live. */
+  words?: CodeChannelFileWords | undefined;
+}
+export interface CodeChannelSentFile {
+  /** Not seen live. */
+  file_id?: string | undefined;
+  /** Not seen live. */
+  filename?: string | undefined;
+  /** Not seen live. */
+  mime_type?: string | undefined;
+  /** Not seen live. */
+  size_bytes?: CodeChannelSentFileSizeBytes | undefined;
+  /** Not seen live. */
+  created_at?: string | undefined;
+  /** Not seen live. */
+  thread_root_id?: string | undefined;
+  /** Not seen live. */
+  sender?: CodeChannelSentFileSender | undefined;
+  /** Not seen live. */
+  served?: CodeChannelSentFileServed | undefined;
+}
+export type CodeChannelSentFileListDataList = Array<CodeChannelSentFile>;
+export interface CodeChannelSentFileList {
+  data: CodeChannelSentFileListDataList;
+  truncated: boolean;
+  /** Not seen live. */
+  cursor?: string | undefined;
+}
+export type ListChannelLibraryRequestSubjectType = "folder" | "artifacts" | "search";
+export interface ListChannelLibraryRequestSubject {
+  type: ListChannelLibraryRequestSubjectType | (string & {});
+  /** For `folder`. */
+  path?: string | undefined;
+  /** For `search`. */
+  query?: string | undefined;
+  /** For `artifacts` and `search`. Not seen live. */
+  viewer_only?: boolean | undefined;
+}
+export interface ListChannelLibraryRequest {
+  channel_id: string;
+  subject: ListChannelLibraryRequestSubject;
+}
+export type CodeChannelLibraryItemType = "entry" | "artifact" | "artifacts_folder" | (string & {});
+export interface CodeChannelFileEntry {
+  path: string;
+  is_directory?: boolean | undefined;
+  /** An integer sent as a string. */
+  size_bytes?: string | undefined;
+  created_at?: string | undefined;
+  /** Not seen live. */
+  saved_by_claude?: boolean | undefined;
+  /** Not seen live. */
+  copied_from_file_id?: string | undefined;
+  mounted_path?: string | undefined;
+  /** Not seen live. */
+  words?: CodeChannelFileWords | undefined;
+}
+export type CodeChannelLibraryItemActionsList = Array<string>;
+export interface CodeChannelLibraryItem {
+  type: CodeChannelLibraryItemType;
+  entry?: CodeChannelFileEntry | undefined;
+  /** Sent when `type` is `artifact`. */
+  artifact?: CodeChannelArtifact | undefined;
+  actions: CodeChannelLibraryItemActionsList;
+  /** Sent when `type` is `artifact`. */
+  link?: string | undefined;
+  /** Sent when `type` is `artifact`. */
+  owner_name?: string | undefined;
+  mount_path?: string | undefined;
+  read_only?: boolean | undefined;
+  revision?: string | undefined;
+}
+export type CodeChannelLibraryListItemsList = Array<CodeChannelLibraryItem>;
+export type CodeChannelLibraryListActionsItem =
+  | "share"
+  | "delete"
+  | "copy_path"
+  | "add_files"
+  | "new_folder"
+  | (string & {});
+export type CodeChannelLibraryListActionsList = Array<CodeChannelLibraryListActionsItem>;
+export interface CodeChannelLibraryList {
+  items: CodeChannelLibraryListItemsList;
+  truncated: boolean;
+  actions: CodeChannelLibraryListActionsList;
+}
+export interface ListChannelProjectFilesRequest {
+  channel_id: string;
+  /** The folder to list. */
+  path?: string | undefined;
+  recursive?: boolean | undefined;
+  limit?: number | undefined;
+  cursor?: string | undefined;
+}
+export type CodeChannelFilesListEntriesList = Array<CodeChannelFileEntry>;
+export interface CodeChannelFilesList {
+  entries: CodeChannelFilesListEntriesList;
+  /** Empty on the last page. */
+  cursor?: string | undefined;
 }
 export type ListChannelsRequestScope = "joined" | "all" | "space" | (string & {});
 export type ListChannelsRequestXHearthListNoProvision = "1";
@@ -811,6 +1087,64 @@ export interface CodeMarkReadResponse {
   read_state: CodeReadState;
   thread_has_unread?: boolean | undefined;
 }
+export interface MkdirChannelProjectFolderRequest {
+  channel_id: string;
+  path: string;
+}
+export interface MkdirChannelProjectFolderResponse {}
+export type OpenChannelArtifactRequestRendition = "thumbnail" | "display" | (string & {});
+export interface OpenChannelArtifactRequest {
+  channel_id: string;
+  attached_output_id: string;
+  range_offset?: number | undefined;
+  range_length?: number | undefined;
+  /** Not seen live. */
+  rendition?: OpenChannelArtifactRequestRendition | undefined;
+}
+/** `text` for a text file read whole, `download` for a range or a rendition. */
+export type CodeChannelFileContentType = "text" | "download" | "unsupported" | (string & {});
+export type CodeChannelFileContentKind = "file" | "frame" | (string & {});
+/** Why `type` is `unsupported`; `kind` means a published artifact. */
+export type CodeChannelFileContentReason =
+  | "too_large"
+  | "rendition_pending"
+  | "no_rendition"
+  | "kind"
+  | (string & {});
+export interface CodeChannelFileContent {
+  /** `text` for a text file read whole, `download` for a range or a rendition. */
+  type: CodeChannelFileContentType;
+  /** The text, when `type` is `text`. */
+  content?: string | undefined;
+  /** Base64 bytes, when `type` is `download`. */
+  data?: string | undefined;
+  mime_type?: string | undefined;
+  filename: string;
+  kind: CodeChannelFileContentKind;
+  /** The size of the whole file, also for a range. An integer sent as a string. */
+  size_bytes: string;
+  /** Why `type` is `unsupported`; `kind` means a published artifact. */
+  reason?: CodeChannelFileContentReason | undefined;
+  content_revision?: string | undefined;
+  /** Not seen live. */
+  sha256_original?: string | undefined;
+  /** Sent with `content`. */
+  format?: string | undefined;
+  image_width?: number | undefined;
+  image_height?: number | undefined;
+}
+export type OpenChannelFileRequestRendition = "thumbnail" | "display" | (string & {});
+export interface OpenChannelFileRequest {
+  channel_id: string;
+  path: string;
+  /** Send with `range_length`. */
+  range_offset?: number | undefined;
+  /** In bytes. */
+  range_length?: number | undefined;
+  rendition?: OpenChannelFileRequestRendition | undefined;
+  /** Read from your private folder; `path` is then relative to it. Not seen live. */
+  own_files?: boolean | undefined;
+}
 export interface ReadSavedModelsRequest {}
 /** Not seen live. */
 export type CodeChannelModelDefaultsDefaultsDefaultEffortLevel =
@@ -849,7 +1183,7 @@ export interface SendChannelMessageRequestAttachmentsItem {
   /** Not seen live. */
   staged_upload_path?: string | undefined;
   /** Not seen live. */
-  staged_revision?: unknown | undefined;
+  staged_revision?: string | undefined;
   /** Not seen live. */
   direct_upload?: boolean | undefined;
   /** Not seen live. */
@@ -862,6 +1196,8 @@ export interface SendChannelMessageRequestAttachmentsItem {
   image_width?: number | undefined;
   /** Not seen live. */
   image_height?: number | undefined;
+  /** Not seen live. */
+  size_bytes?: number | undefined;
 }
 /** Not seen live. */
 export type SendChannelMessageRequestAttachmentsList =
@@ -918,7 +1254,7 @@ export interface SendChannelMessageRequest {
   /** The thread's first message; without it the message is a new root message, from which the coordinator may start a thread session. */
   reply_to_message_id?: string | undefined;
   thread_name?: string | undefined;
-  /** Not seen live. */
+  /** A reply to a decision card was refused with a 400 and `in_reply_to_unavailable`. Not seen live. */
   in_reply_to_message_id?: string | undefined;
   /** Not seen live. */
   broadcast_to_timeline?: boolean | undefined;
@@ -961,7 +1297,7 @@ export interface CodeMessageSendResponse {
   deduplicated: boolean;
   /** Not seen live. */
   delivery_blocked_reason?: CodeDeliveryBlockedReason | undefined;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   attestation_feedback?: unknown | null | undefined;
   /** Not seen live. */
   thread_name?: string | undefined;
@@ -973,6 +1309,41 @@ export interface CodeMessageSendResponse {
   private_thread_accepted?: boolean | undefined;
   /** Not seen live. */
   continues_original_item_accepted?: boolean | undefined;
+}
+export interface SetChannelOwnerDeviceDisabledRequest {
+  channel_id: string;
+  disabled: true;
+}
+export type CodeChannelDevicePreapprovalFoldersList = Array<unknown>;
+export type CodeChannelDevicePreapprovalState =
+  | "CHANNEL_REMOTE_CONTROL_PREAPPROVAL_STATE_NONE"
+  | (string & {});
+export type CodeChannelDevicePreapprovalUnavailableReason =
+  | "CHANNEL_REMOTE_CONTROL_UNAVAILABLE_REASON_UNSPECIFIED"
+  | (string & {});
+export interface CodeChannelDevicePreapproval {
+  available: boolean;
+  caller_is_owner: boolean;
+  channel_id: string;
+  /** Only seen as `null`. */
+  created_at: string | null;
+  default_folder_id: string;
+  /** Only seen as `null`. */
+  expires_at: string | null;
+  folders: CodeChannelDevicePreapprovalFoldersList;
+  /** Only seen as `null`. */
+  last_activity_at: string | null;
+  machine_connected: boolean;
+  /** Only seen as `null`. */
+  owner_account_id: string | null;
+  /** Only seen as `null`. */
+  revoked_at: string | null;
+  state: CodeChannelDevicePreapprovalState;
+  unavailable_reason: CodeChannelDevicePreapprovalUnavailableReason;
+  worktree: boolean;
+}
+export interface CodeChannelOwnerDeviceResponse {
+  preapproval: CodeChannelDevicePreapproval;
 }
 export type StreamChannelMessagesRequestFrom = "tail";
 export type StreamChannelMessagesRequestScope = "thread" | (string & {});
@@ -1263,7 +1634,7 @@ export interface CodeStreamSessionRequiresActionEvent {
 export type CodeStreamSessionPartialReplyEventEvent = "session_partial_reply";
 export interface CodeSessionPartialReply {
   session_id: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   thread_root_id: string | null;
   /** The whole reply so far, not a delta. */
   text: string;
@@ -1308,7 +1679,7 @@ export interface CodeStreamSessionRecentToolsEvent {
 export type CodeStreamSessionModelStartedEventEvent = "session_model_started";
 export interface CodeSessionModelStarted {
   session_id: string;
-  /** Not seen live. */
+  /** Only seen as `null`. */
   thread_root_id: string | null;
   model_started_at: string;
   turn_started_at?: string | undefined;
@@ -1750,6 +2121,102 @@ export interface CodeThreadUpdateResponse {
   message: CodeMessage;
   undo_notice: CodeThreadUpdateResponseUndoNotice | null;
 }
+/** Send exactly one of `source_file_id`, `staged_upload_path` and `content`. */
+export interface CodeChannelFileWrite {
+  /** Where to save the file in the project. */
+  path: string;
+  /** A file that is already uploaded, as `file_...`. */
+  source_file_id?: string | undefined;
+  /** A path from beginChannelFileUpload that holds the bytes. Not seen live. */
+  staged_upload_path?: string | undefined;
+  /** The bytes as base64. */
+  content?: string | undefined;
+  overwrite?: boolean | undefined;
+  /** Pick a free name when `path` is taken. */
+  keep_both?: boolean | undefined;
+  /** Meant to answer with `name_taken_question` when `path` is taken; it changed nothing in a recorded call. */
+  ask_if_taken?: boolean | undefined;
+  /** Write only if the file is still at this revision. Not seen live. */
+  expected_revision?: string | undefined;
+  /** Not seen live. */
+  staged_revision?: string | undefined;
+  /** Not seen live. */
+  copied_from_file_id?: string | undefined;
+}
+export type WriteChannelProjectFilesRequestFilesList = Array<CodeChannelFileWrite>;
+export interface WriteChannelProjectFilesRequest {
+  channel_id: string;
+  files: WriteChannelProjectFilesRequestFilesList;
+  /** Write to your private folder. Not seen live. */
+  own_files?: boolean | undefined;
+}
+/** Set when this file was not written. */
+export type CodeChannelFileWriteResultErrorReason =
+  | "project_file_write_rejected"
+  | "project_file_path_reserved"
+  | "project_files_storage_limit"
+  | "revision_mismatch"
+  | "duplicate_destination"
+  | "invalid_path"
+  | "source_file_unavailable"
+  | "source_file_no_name"
+  | "source_file_too_large"
+  | "source_fetch_failed"
+  | "staged_upload_not_found"
+  | "staged_upload_invalid"
+  | "upload_too_large"
+  | "write_failed"
+  | "not_attempted"
+  | (string & {});
+export interface CodeChannelFileWriteResult {
+  path: string;
+  /** Null when this file was not written. */
+  entry: CodeChannelFileEntry | null;
+  /** Set when this file was not written. */
+  error_reason?: CodeChannelFileWriteResultErrorReason | undefined;
+  /** Only seen as `null`. */
+  existing: CodeChannelFileEntry | null;
+  /** Not seen live. */
+  existing_revision?: string | undefined;
+}
+export type CodeChannelFilesWriteResponseResultsList = Array<CodeChannelFileWriteResult>;
+/** Not seen live. */
+export type CodeChannelNameTakenQuestionChoicesItemAction =
+  | "replace"
+  | "cancel"
+  | "keep_both"
+  | (string & {});
+export interface CodeChannelNameTakenQuestionChoicesItem {
+  /** Not seen live. */
+  action?: CodeChannelNameTakenQuestionChoicesItemAction | undefined;
+  /** Not seen live. */
+  label?: string | undefined;
+  /** Not seen live. */
+  destructive?: boolean | undefined;
+}
+/** Not seen live. */
+export type CodeChannelNameTakenQuestionChoicesList =
+  Array<CodeChannelNameTakenQuestionChoicesItem>;
+export interface CodeChannelNameTakenQuestion {
+  /** Not seen live. */
+  id?: string | undefined;
+  /** Not seen live. */
+  title?: string | undefined;
+  /** Not seen live. */
+  message?: string | undefined;
+  /** Not seen live. */
+  existing_lead?: string | undefined;
+  /** Not seen live. */
+  existing_tail?: string | undefined;
+  /** Not seen live. */
+  choices?: CodeChannelNameTakenQuestionChoicesList | undefined;
+}
+export interface CodeChannelFilesWriteResponse {
+  results: CodeChannelFilesWriteResponseResultsList;
+  /** Only seen as `null`. */
+  name_taken_question: CodeChannelNameTakenQuestion | null;
+  own_files: boolean;
+}
 export type ArchiveChannelError = AnthropicOpError;
 /** Archive a project */
 export const archiveChannel: API.OperationMethod<
@@ -1759,13 +2226,31 @@ export const archiveChannel: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<ArchiveChannelRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<CodeChannelResponse>,
+  output: __S(80, __c5, 0) as any as S.Schema<CodeChannelResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ArchiveChannel",
+}));
+
+export type BeginChannelFileUploadError = AnthropicOpError;
+/** Get a grant to upload files Send the bytes to `/v1/filestore/fs/createFile` on `filestore_url` with the grant, then call writeChannelProjectFiles. That upload step was never tried. */
+export const beginChannelFileUpload: API.OperationMethod<
+  BeginChannelFileUploadRequest,
+  CodeChannelFileUploadGrant,
+  BeginChannelFileUploadError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(112, __c7, 0) as any as S.Schema<BeginChannelFileUploadRequest>,
+  output: __S(113, __c7, 1) as any as S.Schema<CodeChannelFileUploadGrant>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "BeginChannelFileUpload",
 }));
 
 export type CreateChannelError = AnthropicOpError;
@@ -1776,14 +2261,86 @@ export const createChannel: API.OperationMethod<
   CreateChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c7, 0) as any as S.Schema<CreateChannelRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<CodeChannelResponse>,
+  input: __S(384, __c24, 0) as any as S.Schema<CreateChannelRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<CodeChannelResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateChannel",
+}));
+
+export type CreateChannelRoutineError = AnthropicOpError;
+/** Create a project's routine The routine starts enabled, and a thread for it starts at once. */
+export const createChannelRoutine: API.OperationMethod<
+  CreateChannelRoutineRequest,
+  CodeChannelRoutineCreateResponse,
+  CreateChannelRoutineError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(593, __c37, 1) as any as S.Schema<CreateChannelRoutineRequest>,
+  output: __S(595, __c37, 3) as any as S.Schema<CodeChannelRoutineCreateResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateChannelRoutine",
+}));
+
+export type DeleteChannelMessageError = AnthropicOpError;
+/** Delete a reply, or a root message without replies A root message with replies is refused with `message_has_thread`; delete its thread instead. Cannot be undone through this API. */
+export const deleteChannelMessage: API.OperationMethod<
+  DeleteChannelMessageRequest,
+  DeleteChannelMessageResponse,
+  DeleteChannelMessageError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(624, __c39, 0) as any as S.Schema<DeleteChannelMessageRequest>,
+  output: __S(640, __c40, 0) as any as S.Schema<DeleteChannelMessageResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeleteChannelMessage",
+}));
+
+export type DeleteChannelProjectFileError = AnthropicOpError;
+/** Delete a project file or folder A folder without `recursive` is refused with `project_file_is_directory`. Cannot be undone through this API. */
+export const deleteChannelProjectFile: API.OperationMethod<
+  DeleteChannelProjectFileRequest,
+  DeleteChannelProjectFileResponse,
+  DeleteChannelProjectFileError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(656, __c41, 0) as any as S.Schema<DeleteChannelProjectFileRequest>,
+  output: __S(640, __c40, 0) as any as S.Schema<DeleteChannelProjectFileResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeleteChannelProjectFile",
+}));
+
+export type DeleteChannelThreadError = AnthropicOpError;
+/** Delete a thread with its replies Also deletes the thread's session. A message without replies or a session is refused with `not_thread_root`. Cannot be undone through this API. */
+export const deleteChannelThread: API.OperationMethod<
+  DeleteChannelThreadRequest,
+  DeleteChannelThreadResponse,
+  DeleteChannelThreadError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(672, __c42, 0) as any as S.Schema<DeleteChannelThreadRequest>,
+  output: __S(640, __c40, 0) as any as S.Schema<DeleteChannelThreadResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeleteChannelThread",
 }));
 
 export type GetChannelError = AnthropicOpError;
@@ -1794,8 +2351,8 @@ export const getChannel: API.OperationMethod<
   GetChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c15, 0) as any as S.Schema<GetChannelRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<CodeChannelResponse>,
+  input: __S(688, __c43, 0) as any as S.Schema<GetChannelRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<CodeChannelResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1812,14 +2369,32 @@ export const getChannelConfig: API.OperationMethod<
   GetChannelConfigError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c16, 0) as any as S.Schema<GetChannelConfigRequest>,
-  output: __S(258, __c16, 2) as any as S.Schema<CodeChannelConfigResponse>,
+  input: __S(704, __c44, 0) as any as S.Schema<GetChannelConfigRequest>,
+  output: __S(706, __c44, 2) as any as S.Schema<CodeChannelConfigResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetChannelConfig",
+}));
+
+export type GetChannelFilesUsageError = AnthropicOpError;
+/** Get a project's file storage use */
+export const getChannelFilesUsage: API.OperationMethod<
+  GetChannelFilesUsageRequest,
+  CodeChannelFilesUsage,
+  GetChannelFilesUsageError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(752, __c47, 0) as any as S.Schema<GetChannelFilesUsageRequest>,
+  output: __S(754, __c47, 2) as any as S.Schema<CodeChannelFilesUsage>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetChannelFilesUsage",
 }));
 
 export type GetChannelThreadError = AnthropicOpError;
@@ -1832,8 +2407,8 @@ export const getChannelThread: API.PaginatedOperationMethod<
   CodeMessage
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(304, __c19, 0) as any as S.Schema<GetChannelThreadRequest>,
-    output: __S(305, __c19, 1) as any as S.Schema<CodeThread>,
+    input: __S(128, __c8, 0) as any as S.Schema<GetChannelThreadRequest>,
+    output: __S(129, __c8, 1) as any as S.Schema<CodeThread>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -1861,8 +2436,8 @@ export const getChannelTimeline: API.PaginatedOperationMethod<
   CodeMessage
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(368, __c23, 0) as any as S.Schema<GetChannelTimelineRequest>,
-    output: __S(369, __c23, 1) as any as S.Schema<CodeChannelTimeline>,
+    input: __S(192, __c12, 0) as any as S.Schema<GetChannelTimelineRequest>,
+    output: __S(193, __c12, 1) as any as S.Schema<CodeChannelTimeline>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -1880,6 +2455,111 @@ export const getChannelTimeline: API.PaginatedOperationMethod<
   paginateCursor,
 ) as any;
 
+export type ListChannelArtifactsError = AnthropicOpError;
+/** List a project's artifacts */
+export const listChannelArtifacts: API.PaginatedOperationMethod<
+  ListChannelArtifactsRequest,
+  CodeChannelArtifactList,
+  ListChannelArtifactsError,
+  AnthropicOpContext,
+  CodeChannelArtifact
+> = /*@__PURE__*/ API.makePaginated(
+  () => ({
+    input: __S(208, __c13, 0) as any as S.Schema<ListChannelArtifactsRequest>,
+    output: __S(210, __c13, 2) as any as S.Schema<CodeChannelArtifactList>,
+    errors: [],
+    serviceErrors: AnthropicServiceErrors,
+    protocol: AnthropicProtocol,
+    retry: Retry.Retry,
+    telemetry: TELEMETRY,
+    span: "ListChannelArtifacts",
+    pagination: {
+      mode: "cursor",
+      inputToken: "cursor",
+      outputToken: "next_cursor",
+      items: "data",
+      pageSize: "limit",
+    } as const,
+  }),
+  paginateCursor,
+) as any;
+
+export type ListChannelAttachmentsError = AnthropicOpError;
+/** List the files sent in a project Files that Claude attached are not listed here; they are in `attached_outputs` on the thread's first message. */
+export const listChannelAttachments: API.PaginatedOperationMethod<
+  ListChannelAttachmentsRequest,
+  CodeChannelSentFileList,
+  ListChannelAttachmentsError,
+  AnthropicOpContext,
+  CodeChannelSentFile
+> = /*@__PURE__*/ API.makePaginated(
+  () => ({
+    input: __S(240, __c15, 0) as any as S.Schema<ListChannelAttachmentsRequest>,
+    output: __S(244, __c15, 4) as any as S.Schema<CodeChannelSentFileList>,
+    errors: [],
+    serviceErrors: AnthropicServiceErrors,
+    protocol: AnthropicProtocol,
+    retry: Retry.Retry,
+    telemetry: TELEMETRY,
+    span: "ListChannelAttachments",
+    pagination: {
+      mode: "cursor",
+      inputToken: "cursor",
+      outputToken: "cursor",
+      items: "data",
+      pageSize: "limit",
+    } as const,
+  }),
+  paginateCursor,
+) as any;
+
+export type ListChannelLibraryError = AnthropicOpError;
+/** List a project's library */
+export const listChannelLibrary: API.OperationMethod<
+  ListChannelLibraryRequest,
+  CodeChannelLibraryList,
+  ListChannelLibraryError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(273, __c17, 1) as any as S.Schema<ListChannelLibraryRequest>,
+  output: __S(276, __c17, 4) as any as S.Schema<CodeChannelLibraryList>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ListChannelLibrary",
+}));
+
+export type ListChannelProjectFilesError = AnthropicOpError;
+/** List a project's files */
+export const listChannelProjectFiles: API.PaginatedOperationMethod<
+  ListChannelProjectFilesRequest,
+  CodeChannelFilesList,
+  ListChannelProjectFilesError,
+  AnthropicOpContext,
+  CodeChannelFileEntry
+> = /*@__PURE__*/ API.makePaginated(
+  () => ({
+    input: __S(304, __c19, 0) as any as S.Schema<ListChannelProjectFilesRequest>,
+    output: __S(306, __c19, 2) as any as S.Schema<CodeChannelFilesList>,
+    errors: [],
+    serviceErrors: AnthropicServiceErrors,
+    protocol: AnthropicProtocol,
+    retry: Retry.Retry,
+    telemetry: TELEMETRY,
+    span: "ListChannelProjectFiles",
+    pagination: {
+      mode: "cursor",
+      inputToken: "cursor",
+      outputToken: "cursor",
+      items: "entries",
+      pageSize: "limit",
+    } as const,
+  }),
+  paginateCursor,
+) as any;
+
 export type ListChannelsError = AnthropicOpError;
 /** List projects */
 export const listChannels: API.PaginatedOperationMethod<
@@ -1890,8 +2570,8 @@ export const listChannels: API.PaginatedOperationMethod<
   CodeChannel
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(384, __c24, 0) as any as S.Schema<ListChannelsRequest>,
-    output: __S(386, __c24, 2) as any as S.Schema<CodeChannelList>,
+    input: __S(320, __c20, 0) as any as S.Schema<ListChannelsRequest>,
+    output: __S(322, __c20, 2) as any as S.Schema<CodeChannelList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -1917,8 +2597,8 @@ export const listChannelThreads: API.OperationMethod<
   ListChannelThreadsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c25, 0) as any as S.Schema<ListChannelThreadsRequest>,
-  output: __S(403, __c25, 3) as any as S.Schema<CodeChannelThreadDigest>,
+  input: __S(336, __c21, 0) as any as S.Schema<ListChannelThreadsRequest>,
+  output: __S(339, __c21, 3) as any as S.Schema<CodeChannelThreadDigest>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1935,14 +2615,68 @@ export const markChannelRead: API.OperationMethod<
   MarkChannelReadError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c26, 0) as any as S.Schema<MarkChannelReadRequest>,
-  output: __S(417, __c26, 1) as any as S.Schema<CodeMarkReadResponse>,
+  input: __S(352, __c22, 0) as any as S.Schema<MarkChannelReadRequest>,
+  output: __S(353, __c22, 1) as any as S.Schema<CodeMarkReadResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "MarkChannelRead",
+}));
+
+export type MkdirChannelProjectFolderError = AnthropicOpError;
+/** Create a folder in a project */
+export const mkdirChannelProjectFolder: API.OperationMethod<
+  MkdirChannelProjectFolderRequest,
+  MkdirChannelProjectFolderResponse,
+  MkdirChannelProjectFolderError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(368, __c23, 0) as any as S.Schema<MkdirChannelProjectFolderRequest>,
+  output: __S(640, __c40, 0) as any as S.Schema<MkdirChannelProjectFolderResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "MkdirChannelProjectFolder",
+}));
+
+export type OpenChannelArtifactError = AnthropicOpError;
+/** Read a file that Claude attached to a message For a published artifact (`kind` is `frame`) the answer is `unsupported`; open its `href` instead. */
+export const openChannelArtifact: API.OperationMethod<
+  OpenChannelArtifactRequest,
+  CodeChannelFileContent,
+  OpenChannelArtifactError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(416, __c26, 0) as any as S.Schema<OpenChannelArtifactRequest>,
+  output: __S(432, __c27, 0) as any as S.Schema<CodeChannelFileContent>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "OpenChannelArtifact",
+}));
+
+export type OpenChannelFileError = AnthropicOpError;
+/** Read a project file */
+export const openChannelFile: API.OperationMethod<
+  OpenChannelFileRequest,
+  CodeChannelFileContent,
+  OpenChannelFileError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(448, __c28, 0) as any as S.Schema<OpenChannelFileRequest>,
+  output: __S(432, __c27, 0) as any as S.Schema<CodeChannelFileContent>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "OpenChannelFile",
 }));
 
 export type ReadSavedModelsError = AnthropicOpError;
@@ -1953,8 +2687,8 @@ export const readSavedModels: API.OperationMethod<
   ReadSavedModelsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<ReadSavedModelsRequest>,
-  output: __S(434, __c27, 2) as any as S.Schema<CodeChannelModelDefaults>,
+  input: __S(464, __c29, 0) as any as S.Schema<ReadSavedModelsRequest>,
+  output: __S(466, __c29, 2) as any as S.Schema<CodeChannelModelDefaults>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1964,21 +2698,39 @@ export const readSavedModels: API.OperationMethod<
 }));
 
 export type SendChannelMessageError = AnthropicOpError;
-/** Send a root message or a reply A 200 does not mean Claude got the message; check `delivery_blocked_reason`. */
+/** Send a root message or a reply A 200 does not prove that Claude got the message, even without `delivery_blocked_reason`. A reply sent with a Claude Code login to a thread whose `device_route` is `desktop_link` returned 200 with no `delivery_blocked_reason`, but did not reach the thread session as the user. This stopped once the thread was disconnected with a `detach_tool_host` control request, which gives up the thread's access to the computer. To check a delivery, look in the thread session's events for a `user` event with `inbound_origin` `hearth_human` whose `wake_envelope.messages[].id` is this `message_id`. */
 export const sendChannelMessage: API.OperationMethod<
   SendChannelMessageRequest,
   CodeMessageSendResponse,
   SendChannelMessageError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(151, __c9, 7) as any as S.Schema<SendChannelMessageRequest>,
-  output: __S(152, __c9, 8) as any as S.Schema<CodeMessageSendResponse>,
+  input: __S(487, __c30, 7) as any as S.Schema<SendChannelMessageRequest>,
+  output: __S(488, __c30, 8) as any as S.Schema<CodeMessageSendResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "SendChannelMessage",
+}));
+
+export type SetChannelOwnerDeviceDisabledError = AnthropicOpError;
+/** Turn off the use of your devices for a project Only the Claude app can turn it back on. getChannelConfig returns the setting as `owner_device_disabled`. */
+export const setChannelOwnerDeviceDisabled: API.OperationMethod<
+  SetChannelOwnerDeviceDisabledRequest,
+  CodeChannelOwnerDeviceResponse,
+  SetChannelOwnerDeviceDisabledError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(496, __c31, 0) as any as S.Schema<SetChannelOwnerDeviceDisabledRequest>,
+  output: __S(498, __c31, 2) as any as S.Schema<CodeChannelOwnerDeviceResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "SetChannelOwnerDeviceDisabled",
 }));
 
 export type StreamChannelMessagesError = AnthropicOpError;
@@ -1989,8 +2741,8 @@ export const streamChannelMessages: API.StreamingOperationMethod<
   StreamChannelMessagesError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.makeStreaming(() => ({
-  input: __S(160, __c10, 0) as any as S.Schema<StreamChannelMessagesRequest>,
-  output: __S(162, __c10, 2) as any as S.Schema<StreamChannelMessagesResponse>,
+  input: __S(512, __c32, 0) as any as S.Schema<StreamChannelMessagesRequest>,
+  output: __S(514, __c32, 2) as any as S.Schema<StreamChannelMessagesResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2008,8 +2760,8 @@ export const unarchiveChannel: API.OperationMethod<
   UnarchiveChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c11, 0) as any as S.Schema<UnarchiveChannelRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<CodeChannelResponse>,
+  input: __S(528, __c33, 0) as any as S.Schema<UnarchiveChannelRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<CodeChannelResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2026,8 +2778,8 @@ export const updateChannel: API.OperationMethod<
   UpdateChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c12, 0) as any as S.Schema<UpdateChannelRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<CodeChannelResponse>,
+  input: __S(544, __c34, 0) as any as S.Schema<UpdateChannelRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<CodeChannelResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2044,8 +2796,8 @@ export const updateChannelConfig: API.OperationMethod<
   UpdateChannelConfigError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(208, __c13, 0) as any as S.Schema<UpdateChannelConfigRequest>,
-  output: __S(209, __c13, 1) as any as S.Schema<CodeChannelConfigUpdateResponse>,
+  input: __S(560, __c35, 0) as any as S.Schema<UpdateChannelConfigRequest>,
+  output: __S(561, __c35, 1) as any as S.Schema<CodeChannelConfigUpdateResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2062,14 +2814,32 @@ export const updateChannelThread: API.OperationMethod<
   UpdateChannelThreadError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c14, 0) as any as S.Schema<UpdateChannelThreadRequest>,
-  output: __S(226, __c14, 2) as any as S.Schema<CodeThreadUpdateResponse>,
+  input: __S(576, __c36, 0) as any as S.Schema<UpdateChannelThreadRequest>,
+  output: __S(578, __c36, 2) as any as S.Schema<CodeThreadUpdateResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UpdateChannelThread",
+}));
+
+export type WriteChannelProjectFilesError = AnthropicOpError;
+/** Save files to a project A 200 does not mean every file was saved; check `error_reason` on each result. */
+export const writeChannelProjectFiles: API.OperationMethod<
+  WriteChannelProjectFilesRequest,
+  CodeChannelFilesWriteResponse,
+  WriteChannelProjectFilesError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(610, __c38, 2) as any as S.Schema<WriteChannelProjectFilesRequest>,
+  output: __S(616, __c38, 8) as any as S.Schema<CodeChannelFilesWriteResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "WriteChannelProjectFiles",
 }));
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
@@ -2088,26 +2858,10 @@ function __c0(j: number): any {
 function __c1(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel: __S(105, __c6, 9),
-        }),
-      ).annotate({ identifier: "CodeChannelResponse" });
-  }
-}
-function __c2(j: number): any {
-  switch (j) {
-    case 0:
       return S.Array(S.String);
   }
 }
-function __c3(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.Unknown);
-  }
-}
-function __c4(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2120,13 +2874,13 @@ function __c4(j: number): any {
       ).annotate({ identifier: "CodeReadState" });
   }
 }
-function __c5(j: number): any {
+function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c6(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2141,16 +2895,16 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           muted: S.optional(S.Boolean),
-          muted_kinds: S.optional(__S(32, __c2, 0)),
-          only_kinds: S.optional(__S(32, __c2, 0)),
+          muted_kinds: S.optional(__S(16, __c1, 0)),
+          only_kinds: S.optional(__S(16, __c1, 0)),
         }),
       ).annotate({ identifier: "CodeChannelNotifySettings" });
     case 2:
       return S.suspend(() =>
         S.Struct({
           picked: S.String,
-          offered: __S(32, __c2, 0),
-          replaces: __S(32, __c2, 0),
+          offered: __S(16, __c1, 0),
+          replaces: __S(16, __c1, 0),
         }),
       ).annotate({ identifier: "CodeChannelMembershipThreadNotify" });
     case 3:
@@ -2161,17 +2915,17 @@ function __c6(j: number): any {
           joined_at: S.String,
           last_active_at: S.NullOr(S.String),
           notify_level: S.String,
-          notify_settings: S.NullOr(__S(97, __c6, 1)),
-          effective_notify_settings: S.NullOr(__S(97, __c6, 1)),
-          phone_notify_kinds: __S(32, __c2, 0),
-          unavailable_notify_kinds: __S(32, __c2, 0),
-          thread_notify: S.optional(__S(98, __c6, 2)),
+          notify_settings: S.NullOr(__S(65, __c4, 1)),
+          effective_notify_settings: S.NullOr(__S(65, __c4, 1)),
+          phone_notify_kinds: __S(16, __c1, 0),
+          unavailable_notify_kinds: __S(16, __c1, 0),
+          thread_notify: S.optional(__S(66, __c4, 2)),
           display_name: S.optional(S.String),
           through_group: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeChannelMembership" });
     case 4:
-      return S.Array(__S(99, __c6, 3));
+      return S.Array(__S(67, __c4, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -2181,7 +2935,7 @@ function __c6(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelContextSource" });
     case 6:
-      return S.Array(__S(101, __c6, 5));
+      return S.Array(__S(69, __c4, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -2190,7 +2944,7 @@ function __c6(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelFileMountsItem" });
     case 8:
-      return S.Array(__S(103, __c6, 7));
+      return S.Array(__S(71, __c4, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
@@ -2212,7 +2966,7 @@ function __c6(j: number): any {
           disabled_at: S.NullOr(S.String),
           disabled_by_plan: S.Boolean,
           badge: S.optional(S.String),
-          notice: S.optional(__S(96, __c6, 0)),
+          notice: S.optional(__S(64, __c4, 0)),
           pause_offered: S.optional(S.Boolean),
           resume_offered: S.optional(S.Boolean),
           last_message_at: S.optional(S.String),
@@ -2223,8 +2977,8 @@ function __c6(j: number): any {
           has_unread: S.optional(S.Boolean),
           unread_count: S.optional(S.String),
           needs_attention_thread_count: S.optional(S.String),
-          read_state: S.optional(__S(64, __c4, 0)),
-          caller_relations: __S(80, __c5, 0),
+          read_state: S.optional(__S(32, __c2, 0)),
+          caller_relations: __S(48, __c3, 0),
           caller_own_project: S.Boolean,
           caller_through_group: S.optional(S.Boolean),
           caller_can_manage_members: S.optional(S.Boolean),
@@ -2232,25 +2986,25 @@ function __c6(j: number): any {
           view_only: S.optional(S.Boolean),
           restricted: S.optional(S.Boolean),
           account_move_locked: S.optional(S.Boolean),
-          unavailable_actions: __S(32, __c2, 0),
-          membership: __S(99, __c6, 3),
-          members: __S(100, __c6, 4),
+          unavailable_actions: __S(16, __c1, 0),
+          membership: __S(67, __c4, 3),
+          members: __S(68, __c4, 4),
           members_truncated: S.Boolean,
           group_count: S.optional(S.String),
-          groups: __S(48, __c3, 0),
-          guests: __S(48, __c3, 0),
-          in_call_account_ids: __S(32, __c2, 0),
-          context_sources: __S(102, __c6, 6),
-          file_mounts: __S(104, __c6, 8),
-          custom_views: __S(48, __c3, 0),
-          default_plugin_ids: __S(32, __c2, 0),
-          default_skill_ids: __S(32, __c2, 0),
+          groups: __S(96, __c6, 0),
+          guests: __S(96, __c6, 0),
+          in_call_account_ids: __S(16, __c1, 0),
+          context_sources: __S(70, __c4, 6),
+          file_mounts: __S(72, __c4, 8),
+          custom_views: __S(96, __c6, 0),
+          default_plugin_ids: __S(16, __c1, 0),
+          default_skill_ids: __S(16, __c1, 0),
           pinned_artifact_id: S.optional(S.String),
           device_protected: S.optional(S.Boolean),
           device_protected_at: S.NullOr(S.String),
           device_protected_by_account_id: S.optional(S.String),
           device_protection_per_member: S.optional(S.Boolean),
-          private_chat_features: __S(32, __c2, 0),
+          private_chat_features: __S(16, __c1, 0),
           memory_enabled: S.Boolean,
           tasks_enabled: S.optional(S.Boolean),
           tasks_multiplayer: S.Boolean,
@@ -2265,443 +3019,61 @@ function __c6(j: number): any {
       ).annotate({ identifier: "CodeChannel" });
   }
 }
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel: __S(73, __c4, 9),
+        }),
+      ).annotate({ identifier: "CodeChannelResponse" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.Unknown);
+  }
+}
 function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          idempotencyKey: S.optional(
-            S.String.pipe(T.Header("Idempotency-Key"), T.IdempotencyToken()),
-          ),
-          name: S.String,
-          visibility: S.optional(S.String),
-          space_id: S.optional(S.String),
-          topic: S.optional(S.String),
-          icon: S.optional(S.String),
-          color: S.optional(S.String),
-          template: S.optional(S.String),
-          context_sources: S.optional(__S(102, __c6, 6)),
-          system_prompt_addendum: S.optional(S.String),
-          default_environment_id: S.optional(S.String),
-          default_source_urls: S.optional(__S(32, __c2, 0)),
-          chosen_source_urls: S.optional(__S(32, __c2, 0)),
-          billing_product: S.optional(S.String),
-          allow_worker_chrome: S.optional(S.Boolean),
-          may_start_invite_only: S.optional(S.Boolean),
-          security_tier: S.optional(S.String),
-          device_signature: S.optional(__S(128, __c8, 0)),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/code/channels", code: 200 })),
-      ).annotate({ identifier: "CreateChannelRequest" });
+          channel_id: S.String.pipe(T.Label()),
+          size_bytes: S.optional(S.Number),
+          count: S.optional(S.Number),
+          session_upload: S.optional(S.Boolean),
+          for_message: S.optional(S.Boolean),
+          reply_to_message_id: S.optional(S.String),
+          own_files: S.optional(S.Boolean),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/v1/code/channels/{channel_id}/files:beginUpload",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "BeginChannelFileUploadRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          filesystem_id: S.String,
+          filestore_jwt: S.String,
+          upload_path: S.String,
+          upload_paths: __S(16, __c1, 0),
+          max_bytes: S.String,
+          expires_at: S.String,
+          expires_in_seconds: S.Number,
+          session_upload: S.Boolean,
+          own_files: S.Boolean,
+          own_folder: S.String,
+          filestore_url: S.String,
+        }),
+      ).annotate({ identifier: "CodeChannelFileUploadGrant" });
   }
 }
 function __c8(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          kid: S.String,
-          signature: S.String,
-          signed_at_ms: S.Number,
-        }),
-      ).annotate({ identifier: "CodeDeviceSignature" });
-  }
-}
-function __c9(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          file_id: S.optional(S.String),
-          staged_upload_path: S.optional(S.String),
-          staged_revision: S.optional(S.Unknown),
-          direct_upload: S.optional(S.Boolean),
-          refuse_where_undeliverable: S.optional(S.Boolean),
-          filename: S.optional(S.String),
-          mime_type: S.optional(S.String),
-          image_width: S.optional(S.Number),
-          image_height: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "SendChannelMessageRequestAttachmentsItem" });
-    case 1:
-      return S.Array(__S(144, __c9, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          tab: S.String,
-          thread_id: S.optional(S.String),
-          page: S.optional(S.Unknown),
-        }),
-      ).annotate({ identifier: "SendChannelMessageRequestViewing" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          kind: S.String,
-          card_message_id: S.String,
-          variant_index: S.Number,
-          edited: S.Boolean,
-          card_edited_at: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "SendChannelMessageRequestCardOutcome" });
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          card_message_id: S.String,
-          variant_index: S.Number,
-          subject: S.optional(S.String),
-          body: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeCardDraftEdit" });
-    case 5:
-      return S.Array(__S(148, __c9, 4));
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          kind: S.String,
-          id: S.String,
-        }),
-      ).annotate({ identifier: "SendChannelMessageRequestContinuesOriginalItem" });
-    case 7:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          body: S.String,
-          client_message_id: S.String,
-          reply_to_message_id: S.optional(S.String),
-          thread_name: S.optional(S.String),
-          in_reply_to_message_id: S.optional(S.String),
-          broadcast_to_timeline: S.optional(S.Boolean),
-          sender_only: S.optional(S.Boolean),
-          owner_type: S.optional(S.String),
-          only_while_private: S.optional(S.Boolean),
-          newest_seen_message_id: S.optional(S.String),
-          mentioned_account_ids: S.optional(__S(32, __c2, 0)),
-          mentioned_groups: S.optional(__S(80, __c5, 0)),
-          attachments: S.optional(__S(145, __c9, 1)),
-          viewing: S.optional(__S(146, __c9, 2)),
-          sender_timezone: S.optional(S.String),
-          sender_device_id: S.optional(S.String),
-          card_outcome: S.optional(__S(147, __c9, 3)),
-          card_draft_edits: S.optional(__S(149, __c9, 5)),
-          continues_original_item: S.optional(__S(150, __c9, 6)),
-          device_signature: S.optional(__S(128, __c8, 0)),
-        }).pipe(
-          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/messages", code: 200 }),
-        ),
-      ).annotate({ identifier: "SendChannelMessageRequest" });
-    case 8:
-      return S.suspend(() =>
-        S.Struct({
-          message_id: S.String,
-          thread_root_id: S.String,
-          created_at: S.String,
-          seq: S.String,
-          deduplicated: S.Boolean,
-          delivery_blocked_reason: S.optional(S.String),
-          attestation_feedback: S.optional(S.NullOr(S.Unknown)),
-          thread_name: S.optional(S.String),
-          owner_type: S.optional(S.String),
-          private_to_account_id: S.optional(S.String),
-          private_thread_accepted: S.optional(S.Boolean),
-          continues_original_item_accepted: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "CodeMessageSendResponse" });
-  }
-}
-function __c10(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          from: S.optional(S.String.pipe(T.Query())),
-          from_id: S.optional(S.String.pipe(T.Query())),
-          caught_up: S.optional(S.Boolean.pipe(T.Query())),
-          session_snapshot_start: S.optional(S.Boolean.pipe(T.Query())),
-          scope: S.optional(S.String.pipe(T.Query())),
-          thread_id: S.optional(S.String.pipe(T.Query())),
-          skip_thread_read_marks: S.optional(S.Boolean.pipe(T.Query())),
-          skip_sleeping_threads: S.optional(S.Boolean.pipe(T.Query())),
-          session_heal: S.optional(S.Boolean.pipe(T.Query())),
-          template_data_changed: S.optional(S.Boolean.pipe(T.Query())),
-          session_artifact_draft: S.optional(S.String.pipe(T.Query())),
-          sign_in_requests: S.optional(S.Boolean.pipe(T.Query())),
-          events: S.optional(S.String.pipe(T.Query())),
-          lastEventID: S.optional(S.String.pipe(T.Header("Last-Event-ID"))),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/code/channels/{channel_id}/messages/stream",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "StreamChannelMessagesRequest" });
-    case 1:
-      return S.Array(S.Unknown);
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          items: __S(161, __c10, 1),
-        }),
-      ).annotate({ identifier: "StreamChannelMessagesResponse" });
-  }
-}
-function __c11(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/unarchive", code: 200 }),
-        ),
-      ).annotate({ identifier: "UnarchiveChannelRequest" });
-  }
-}
-function __c12(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          name: S.optional(S.String),
-          topic: S.optional(S.String),
-          icon: S.optional(S.String),
-          color: S.optional(S.String),
-          context_sources: S.optional(__S(102, __c6, 6)),
-          clear_context_sources: S.optional(S.Boolean),
-          pinned_artifact_id: S.optional(S.String),
-          disabled: S.optional(S.Boolean),
-          space_id: S.optional(S.String),
-          visibility: S.optional(S.String),
-          keep_environment_id: S.optional(S.String),
-        }).pipe(T.Http({ method: "PATCH", uri: "/v1/code/channels/{channel_id}", code: 200 })),
-      ).annotate({ identifier: "UpdateChannelRequest" });
-  }
-}
-function __c13(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          instructions_shown: S.optional(S.Boolean.pipe(T.Query())),
-          system_prompt_addendum: S.optional(S.String),
-          clear_system_prompt_addendum: S.optional(S.Boolean),
-          default_model: S.optional(S.String),
-          clear_default_model: S.optional(S.Boolean),
-          channel_session_model: S.optional(S.String),
-          clear_channel_session_model: S.optional(S.Boolean),
-          default_effort_level: S.optional(S.String),
-          clear_default_effort_level: S.optional(S.Boolean),
-          channel_session_effort_level: S.optional(S.String),
-          clear_channel_session_effort_level: S.optional(S.Boolean),
-          default_source_urls: S.optional(__S(32, __c2, 0)),
-          chosen_source_urls: S.optional(__S(32, __c2, 0)),
-          clear_default_source_urls: S.optional(S.Boolean),
-          default_environment_id: S.optional(S.String),
-          clear_default_environment_id: S.optional(S.Boolean),
-          add_auto_mode_rules: S.optional(__S(272, __c17, 0)),
-          remove_auto_mode_rules: S.optional(__S(272, __c17, 0)),
-          project_messaging_enabled: S.optional(S.Boolean),
-          reads_from_elsewhere_enabled: S.optional(S.Boolean),
-          model_fallback_disabled: S.optional(S.Boolean),
-          use_account_memory: S.optional(S.Boolean),
-          memory_enabled: S.optional(S.Boolean),
-          limit_auto_continue: S.optional(S.Boolean),
-          agent_limit_auto_continue: S.optional(S.Boolean),
-          switch_threads_to_model: S.optional(S.Boolean),
-          hold_thread_model_switch: S.optional(S.Boolean),
-          reset_threads_to_model: S.optional(S.String),
-          lower_threads_above_effort: S.optional(S.Boolean),
-          list_threads_above_effort: S.optional(S.Boolean),
-          models_note_only: S.optional(S.Boolean),
-          device_signature: S.optional(__S(128, __c8, 0)),
-        }).pipe(
-          T.Http({ method: "PATCH", uri: "/v1/code/channels/{channel_id}/config", code: 200 }),
-        ),
-      ).annotate({ identifier: "UpdateChannelConfigRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          config: __S(278, __c17, 6),
-          threads_off_model_count: S.optional(S.Number),
-          threads_above_effort: S.optional(__S(48, __c3, 0)),
-        }),
-      ).annotate({ identifier: "CodeChannelConfigUpdateResponse" });
-  }
-}
-function __c14(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          thread_root_id: S.String.pipe(T.Label()),
-          resolved: S.optional(S.Boolean),
-          display_name: S.optional(S.String),
-          remind_in_days: S.optional(S.Number),
-          remind_until: S.optional(S.String),
-        }).pipe(
-          T.Http({
-            method: "PATCH",
-            uri: "/v1/code/channels/{channel_id}/threads/{thread_root_id}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "UpdateChannelThreadRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          text: S.String,
-          undo_label: S.String,
-          undone_text: S.String,
-        }),
-      ).annotate({ identifier: "CodeThreadUpdateResponseUndoNotice" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          message: __S(366, __c22, 14),
-          undo_notice: S.NullOr(__S(225, __c14, 1)),
-        }),
-      ).annotate({ identifier: "CodeThreadUpdateResponse" });
-  }
-}
-function __c15(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          include_members: S.optional(S.Boolean.pipe(T.Query())),
-          include_marks: S.optional(S.Boolean.pipe(T.Query())),
-          include_needs_attention_thread_count: S.optional(S.Boolean.pipe(T.Query())),
-          include_open_view: S.optional(S.Boolean.pipe(T.Query())),
-          include_ended_chat: S.optional(S.Boolean.pipe(T.Query())),
-          include_member_photos: S.optional(S.Boolean.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/code/channels/{channel_id}", code: 200 })),
-      ).annotate({ identifier: "GetChannelRequest" });
-  }
-}
-function __c16(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          include_cleared_by_share: S.optional(S.Boolean.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/code/channels/{channel_id}/config", code: 200 })),
-      ).annotate({ identifier: "GetChannelConfigRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          skills_plugins_and_connectors: S.optional(S.Unknown),
-        }),
-      ).annotate({ identifier: "CodeChannelConfigResponseClearedByShare" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          config: __S(278, __c17, 6),
-          unreviewed_plugin_ids: __S(32, __c2, 0),
-          cleared_by_share: S.optional(__S(257, __c16, 1)),
-        }),
-      ).annotate({ identifier: "CodeChannelConfigResponse" });
-  }
-}
-function __c17(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          allow: __S(32, __c2, 0),
-        }),
-      ).annotate({ identifier: "CodeChannelAutoModeRules" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          setting: S.String,
-          can_turn_on: S.Boolean,
-          can_turn_off: S.Boolean,
-        }),
-      ).annotate({ identifier: "CodeChannelConfigMemoryPageSwitchesItem" });
-    case 2:
-      return S.Array(__S(273, __c17, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          intro: S.String,
-          off_note: S.String,
-          switches: __S(274, __c17, 2),
-        }),
-      ).annotate({ identifier: "CodeChannelConfigMemoryPage" });
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          field: S.String,
-          title: S.String,
-          subtitle: S.String,
-          enabled: S.Boolean,
-          off_only: S.Boolean,
-        }),
-      ).annotate({ identifier: "CodeChannelConfigCrossProjectSwitchesItem" });
-    case 5:
-      return S.Array(__S(276, __c17, 4));
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          agent_id: S.String,
-          system_prompt_addendum: S.String,
-          system_prompt_addendum_max_bytes: S.Number,
-          default_model: S.String,
-          inherited_default_model: S.String,
-          channel_session_model: S.String,
-          inherited_channel_session_model: S.String,
-          default_effort_level: S.String,
-          default_effort_level_display_name: S.optional(S.String),
-          channel_session_effort_level: S.String,
-          inherited_channel_session_effort_level: S.optional(S.String),
-          channel_session_effort_offered: S.Boolean,
-          model_fallback_disabled: S.optional(S.Boolean),
-          default_source_urls: __S(32, __c2, 0),
-          default_environment_id: S.String,
-          auto_mode_rules: S.NullOr(__S(272, __c17, 0)),
-          can_change_auto_mode_rules: S.Boolean,
-          member_config_disabled: S.Boolean,
-          memory_enabled: S.Boolean,
-          memory_enabled_offered: S.optional(S.Boolean),
-          use_account_memory: S.Boolean,
-          account_memory_limit: S.optional(S.String),
-          memory_page: __S(275, __c17, 3),
-          limit_auto_continue: S.Boolean,
-          agent_limit_auto_continue: S.optional(S.Boolean),
-          detailed_decision_cards: S.optional(S.Boolean),
-          agent_detailed_decision_cards: S.optional(S.Boolean),
-          project_messaging_enabled: S.Boolean,
-          reads_from_elsewhere_enabled: S.optional(S.Boolean),
-          cross_project_switches: __S(277, __c17, 5),
-          allow_worker_chrome: S.Boolean,
-          worker_chrome_connector_off: S.optional(S.Boolean),
-          owner_device_disabled: S.Boolean,
-          tasks_enabled: S.Boolean,
-          made_from_outside_template: S.Boolean,
-          default_plugin_ids: __S(32, __c2, 0),
-          default_skill_ids: __S(32, __c2, 0),
-          member_plugin_ids: __S(32, __c2, 0),
-          mcp_servers: __S(48, __c3, 0),
-          eval_feature_overrides: __S(288, __c18, 0),
-          private_chat_devices_offered: S.optional(S.Boolean),
-          private_chat_remote_control_offered: S.optional(S.Boolean),
-          pacing: S.optional(S.Unknown),
-        }),
-      ).annotate({ identifier: "CodeChannelConfig" });
-  }
-}
-function __c18(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Record(S.String, S.Unknown);
-  }
-}
-function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2725,16 +3097,16 @@ function __c19(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: __S(336, __c21, 0),
+          data: __S(160, __c10, 0),
           next_cursor: S.optional(S.NullOr(S.String)),
-          earlier_turns: __S(48, __c3, 0),
-          linked_sessions: __S(48, __c3, 0),
-          draft: S.optional(S.NullOr(__S(320, __c20, 0))),
+          earlier_turns: __S(96, __c6, 0),
+          linked_sessions: __S(96, __c6, 0),
+          draft: S.optional(S.NullOr(__S(144, __c9, 0))),
         }),
       ).annotate({ identifier: "CodeThread" });
   }
 }
-function __c20(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2748,13 +3120,13 @@ function __c20(j: number): any {
       ).annotate({ identifier: "CodeDraft" });
   }
 }
-function __c21(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(366, __c22, 14));
+      return S.Array(__S(190, __c11, 14));
   }
 }
-function __c22(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2766,7 +3138,7 @@ function __c22(j: number): any {
         }),
       ).annotate({ identifier: "CodeMessageAttachment" });
     case 1:
-      return S.Array(__S(352, __c22, 0));
+      return S.Array(__S(176, __c11, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -2774,29 +3146,33 @@ function __c22(j: number): any {
           filename: S.String,
           kind: S.optional(S.String),
           path: S.optional(S.String),
-          size_bytes: S.optional(S.Unknown),
+          size_bytes: S.optional(S.String),
           listed: S.optional(S.Boolean),
           frame_slug: S.optional(S.String),
           href: S.optional(S.String),
           created_at: S.optional(S.String),
           provenance_reply_id: S.optional(S.String),
+          mime_type: S.optional(S.String),
+          has_thumbnail: S.optional(S.Boolean),
+          href_host: S.optional(S.String),
+          untitled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeAttachedOutput" });
     case 3:
-      return S.Array(__S(354, __c22, 2));
+      return S.Array(__S(178, __c11, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           emoji: S.String,
           glyph: S.optional(S.NullOr(S.String)),
           count: S.Unknown,
-          reactor_account_ids: S.optional(__S(32, __c2, 0)),
+          reactor_account_ids: S.optional(__S(16, __c1, 0)),
           reactors_truncated: S.optional(S.Boolean),
           viewer_reacted: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeMessageReaction" });
     case 5:
-      return S.Array(__S(356, __c22, 4));
+      return S.Array(__S(180, __c11, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -2840,20 +3216,20 @@ function __c22(j: number): any {
           device_state: S.optional(S.String),
           share_link_offered: S.optional(S.Boolean),
           current_step: S.optional(S.String),
-          steps_completed: S.optional(S.Unknown),
-          steps_total: S.optional(S.Unknown),
+          steps_completed: S.optional(S.String),
+          steps_total: S.optional(S.String),
           reopened_over: S.optional(S.Boolean),
-          session: S.optional(__S(288, __c18, 0)),
+          session: S.optional(__S(720, __c45, 0)),
         }),
       ).annotate({ identifier: "CodeBoundSession" });
     case 11:
-      return S.Array(__S(362, __c22, 10));
+      return S.Array(__S(186, __c11, 10));
     case 12:
-      return S.Array(/*@__PURE__*/ S.suspend(() => __S(366, __c22, 14)));
+      return S.Array(/*@__PURE__*/ S.suspend(() => __S(190, __c11, 14)));
     case 13:
       return S.suspend(() =>
         S.Struct({
-          data: __S(364, __c22, 12),
+          data: __S(188, __c11, 12),
         }),
       ).annotate({ identifier: "CodeMessageReplies" });
     case 14:
@@ -2875,21 +3251,21 @@ function __c22(j: number): any {
           author_session_id: S.optional(S.String),
           author_routine_id: S.optional(S.String),
           in_reply_to_message_id: S.optional(S.String),
-          joined_ids: S.optional(__S(32, __c2, 0)),
+          joined_ids: S.optional(__S(16, __c1, 0)),
           owner_type: S.optional(S.String),
           private_to_account_id: S.optional(S.String),
           delivery_blocked_reason: S.optional(S.String),
           start_failure_code: S.optional(S.String),
           has_attachments: S.Boolean,
-          attachments: __S(353, __c22, 1),
-          attached_outputs: __S(355, __c22, 3),
-          reactions: __S(357, __c22, 5),
-          mentioned_account_ids: __S(32, __c2, 0),
-          mentioned_groups: __S(32, __c2, 0),
-          decision_state: S.optional(__S(358, __c22, 6)),
-          card_state: S.optional(__S(359, __c22, 7)),
-          card_answer: S.optional(__S(360, __c22, 8)),
-          viewer_card_press: S.optional(__S(361, __c22, 9)),
+          attachments: __S(177, __c11, 1),
+          attached_outputs: __S(179, __c11, 3),
+          reactions: __S(181, __c11, 5),
+          mentioned_account_ids: __S(16, __c1, 0),
+          mentioned_groups: __S(16, __c1, 0),
+          decision_state: S.optional(__S(182, __c11, 6)),
+          card_state: S.optional(__S(183, __c11, 7)),
+          card_answer: S.optional(__S(184, __c11, 8)),
+          viewer_card_press: S.optional(__S(185, __c11, 9)),
           display_name: S.optional(S.String),
           has_thread: S.optional(S.Boolean),
           has_reply_since_resolved: S.optional(S.Boolean),
@@ -2902,38 +3278,38 @@ function __c22(j: number): any {
           thread_holds_only_card_presses: S.optional(S.Boolean),
           thread_own_session_id: S.optional(S.String),
           thread_own_session_at: S.optional(S.String),
-          bound_sessions: __S(363, __c22, 11),
+          bound_sessions: __S(187, __c11, 11),
           last_reply_at: S.optional(S.String),
           reply_count: S.String,
           has_unread: S.optional(S.Boolean),
           unread_count: S.optional(S.String),
-          read_state: S.optional(__S(64, __c4, 0)),
+          read_state: S.optional(__S(32, __c2, 0)),
           resolved_at: S.optional(S.NullOr(S.String)),
           resolved_by_account_id: S.optional(S.String),
           resolved_by_session_id: S.optional(S.String),
           remind_at: S.optional(S.NullOr(S.String)),
           remind_later_offered: S.optional(S.Boolean),
-          participant_account_ids: __S(32, __c2, 0),
+          participant_account_ids: __S(16, __c1, 0),
           participant_count: S.String,
-          referenced_thread_ids: __S(32, __c2, 0),
-          reminder_thread_ids: __S(32, __c2, 0),
-          unopenable_thread_ids: __S(32, __c2, 0),
-          thread_waiting_connector_card_ids: __S(32, __c2, 0),
-          open_decisions: __S(48, __c3, 0),
-          cards: __S(48, __c3, 0),
-          card_warnings: __S(48, __c3, 0),
-          draft_copy_presses: __S(48, __c3, 0),
-          links: __S(48, __c3, 0),
-          referenced_tasks: __S(48, __c3, 0),
-          replaces: __S(48, __c3, 0),
-          sources: __S(48, __c3, 0),
+          referenced_thread_ids: __S(16, __c1, 0),
+          reminder_thread_ids: __S(16, __c1, 0),
+          unopenable_thread_ids: __S(16, __c1, 0),
+          thread_waiting_connector_card_ids: __S(16, __c1, 0),
+          open_decisions: __S(96, __c6, 0),
+          cards: __S(96, __c6, 0),
+          card_warnings: __S(96, __c6, 0),
+          draft_copy_presses: __S(96, __c6, 0),
+          links: __S(96, __c6, 0),
+          referenced_tasks: __S(96, __c6, 0),
+          replaces: __S(96, __c6, 0),
+          sources: __S(96, __c6, 0),
           sent_mark_count: S.Number,
-          replies: S.optional(__S(365, __c22, 13)),
+          replies: S.optional(__S(189, __c11, 13)),
         }),
       ).annotate({ identifier: "CodeMessage" });
   }
 }
-function __c23(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2957,16 +3333,205 @@ function __c23(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: __S(336, __c21, 0),
+          data: __S(160, __c10, 0),
           next_cursor: S.optional(S.NullOr(S.String)),
-          linked_sessions: __S(48, __c3, 0),
-          draft: S.optional(S.NullOr(__S(320, __c20, 0))),
-          channel: S.optional(__S(105, __c6, 9)),
+          linked_sessions: __S(96, __c6, 0),
+          draft: S.optional(S.NullOr(__S(144, __c9, 0))),
+          channel: S.optional(__S(73, __c4, 9)),
         }),
       ).annotate({ identifier: "CodeChannelTimeline" });
   }
 }
-function __c24(j: number): any {
+function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          limit: S.optional(S.Number.pipe(T.Query())),
+          cursor: S.optional(S.String.pipe(T.Query())),
+          slug: S.optional(S.String.pipe(T.Query())),
+        }).pipe(
+          T.Http({ method: "GET", uri: "/v1/code/channels/{channel_id}/artifacts", code: 200 }),
+        ),
+      ).annotate({ identifier: "ListChannelArtifactsRequest" });
+    case 1:
+      return S.Array(__S(224, __c14, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(209, __c13, 1),
+          next_cursor: S.optional(S.NullOr(S.String)),
+          total: S.Number,
+          truncated: S.Boolean,
+        }),
+      ).annotate({ identifier: "CodeChannelArtifactList" });
+  }
+}
+function __c14(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          slug: S.String,
+          url: S.String,
+          title: S.String,
+          updated_at: S.String,
+          thread_ids: __S(16, __c1, 0),
+          paired_channel: S.NullOr(S.Unknown),
+        }),
+      ).annotate({ identifier: "CodeChannelArtifact" });
+  }
+}
+function __c15(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          limit: S.optional(S.Number.pipe(T.Query())),
+          cursor: S.optional(S.String.pipe(T.Query())),
+          deletable_only: S.optional(S.Boolean.pipe(T.Query())),
+        }).pipe(
+          T.Http({ method: "GET", uri: "/v1/code/channels/{channel_id}/attachments", code: 200 }),
+        ),
+      ).annotate({ identifier: "ListChannelAttachmentsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.optional(S.String),
+          is_from_claude: S.optional(S.Boolean),
+          words: S.optional(__S(256, __c16, 0)),
+        }),
+      ).annotate({ identifier: "CodeChannelSentFileServed" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          file_id: S.optional(S.String),
+          filename: S.optional(S.String),
+          mime_type: S.optional(S.String),
+          size_bytes: S.optional(S.Unknown),
+          created_at: S.optional(S.String),
+          thread_root_id: S.optional(S.String),
+          sender: S.optional(S.String),
+          served: S.optional(__S(241, __c15, 1)),
+        }),
+      ).annotate({ identifier: "CodeChannelSentFile" });
+    case 3:
+      return S.Array(__S(242, __c15, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(243, __c15, 3),
+          truncated: S.Boolean,
+          cursor: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeChannelSentFileList" });
+  }
+}
+function __c16(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          size: S.optional(S.String),
+          download_size: S.optional(S.String),
+          date: S.optional(S.String),
+          short_date: S.optional(S.String),
+          until: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeChannelFileWords" });
+  }
+}
+function __c17(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          type: S.String,
+          path: S.optional(S.String),
+          query: S.optional(S.String),
+          viewer_only: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "ListChannelLibraryRequestSubject" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          subject: __S(272, __c17, 0),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/library:list", code: 200 }),
+        ),
+      ).annotate({ identifier: "ListChannelLibraryRequest" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          type: S.String,
+          entry: S.optional(__S(288, __c18, 0)),
+          artifact: S.optional(__S(224, __c14, 0)),
+          actions: __S(16, __c1, 0),
+          link: S.optional(S.String),
+          owner_name: S.optional(S.String),
+          mount_path: S.optional(S.String),
+          read_only: S.optional(S.Boolean),
+          revision: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeChannelLibraryItem" });
+    case 3:
+      return S.Array(__S(274, __c17, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(275, __c17, 3),
+          truncated: S.Boolean,
+          actions: __S(48, __c3, 0),
+        }),
+      ).annotate({ identifier: "CodeChannelLibraryList" });
+  }
+}
+function __c18(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.String,
+          is_directory: S.optional(S.Boolean),
+          size_bytes: S.optional(S.String),
+          created_at: S.optional(S.String),
+          saved_by_claude: S.optional(S.Boolean),
+          copied_from_file_id: S.optional(S.String),
+          mounted_path: S.optional(S.String),
+          words: S.optional(__S(256, __c16, 0)),
+        }),
+      ).annotate({ identifier: "CodeChannelFileEntry" });
+  }
+}
+function __c19(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          path: S.optional(S.String),
+          recursive: S.optional(S.Boolean),
+          limit: S.optional(S.Number),
+          cursor: S.optional(S.String),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/files:list", code: 200 }),
+        ),
+      ).annotate({ identifier: "ListChannelProjectFilesRequest" });
+    case 1:
+      return S.Array(__S(288, __c18, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          entries: __S(305, __c19, 1),
+          cursor: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeChannelFilesList" });
+  }
+}
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2984,18 +3549,18 @@ function __c24(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/code/channels", code: 200 })),
       ).annotate({ identifier: "ListChannelsRequest" });
     case 1:
-      return S.Array(__S(105, __c6, 9));
+      return S.Array(__S(73, __c4, 9));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(385, __c24, 1),
+          data: __S(321, __c20, 1),
           next_cursor: S.optional(S.NullOr(S.String)),
-          offered_runtimes: S.optional(__S(48, __c3, 0)),
+          offered_runtimes: S.optional(__S(96, __c6, 0)),
         }),
       ).annotate({ identifier: "CodeChannelList" });
   }
 }
-function __c25(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3013,22 +3578,22 @@ function __c25(j: number): any {
         S.Struct({
           status: S.String,
           count: S.String,
-          data: __S(336, __c21, 0),
+          data: __S(160, __c10, 0),
           next_cursor: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "CodeChannelThreadDigestSectionsItem" });
     case 2:
-      return S.Array(__S(401, __c25, 1));
+      return S.Array(__S(337, __c21, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          sections: __S(402, __c25, 2),
+          sections: __S(338, __c21, 2),
           truncated: S.Boolean,
         }),
       ).annotate({ identifier: "CodeChannelThreadDigest" });
   }
 }
-function __c26(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3044,13 +3609,126 @@ function __c26(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          read_state: __S(64, __c4, 0),
+          read_state: __S(32, __c2, 0),
           thread_has_unread: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeMarkReadResponse" });
   }
 }
+function __c23(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          path: S.String,
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/files:mkdir", code: 200 }),
+        ),
+      ).annotate({ identifier: "MkdirChannelProjectFolderRequest" });
+  }
+}
+function __c24(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          idempotencyKey: S.optional(
+            S.String.pipe(T.Header("Idempotency-Key"), T.IdempotencyToken()),
+          ),
+          name: S.String,
+          visibility: S.optional(S.String),
+          space_id: S.optional(S.String),
+          topic: S.optional(S.String),
+          icon: S.optional(S.String),
+          color: S.optional(S.String),
+          template: S.optional(S.String),
+          context_sources: S.optional(__S(70, __c4, 6)),
+          system_prompt_addendum: S.optional(S.String),
+          default_environment_id: S.optional(S.String),
+          default_source_urls: S.optional(__S(16, __c1, 0)),
+          chosen_source_urls: S.optional(__S(16, __c1, 0)),
+          billing_product: S.optional(S.String),
+          allow_worker_chrome: S.optional(S.Boolean),
+          may_start_invite_only: S.optional(S.Boolean),
+          security_tier: S.optional(S.String),
+          device_signature: S.optional(__S(400, __c25, 0)),
+        }).pipe(T.Http({ method: "POST", uri: "/v1/code/channels", code: 200 })),
+      ).annotate({ identifier: "CreateChannelRequest" });
+  }
+}
+function __c25(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          kid: S.String,
+          signature: S.String,
+          signed_at_ms: S.Number,
+        }),
+      ).annotate({ identifier: "CodeDeviceSignature" });
+  }
+}
+function __c26(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          attached_output_id: S.String.pipe(T.Label()),
+          range_offset: S.optional(S.Number.pipe(T.Query())),
+          range_length: S.optional(S.Number.pipe(T.Query())),
+          rendition: S.optional(S.String.pipe(T.Query())),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/v1/code/channels/{channel_id}/attached_outputs/{attached_output_id}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "OpenChannelArtifactRequest" });
+  }
+}
 function __c27(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          type: S.String,
+          content: S.optional(S.String),
+          data: S.optional(S.String),
+          mime_type: S.optional(S.String),
+          filename: S.String,
+          kind: S.String,
+          size_bytes: S.String,
+          reason: S.optional(S.String),
+          content_revision: S.optional(S.String),
+          sha256_original: S.optional(S.String),
+          format: S.optional(S.String),
+          image_width: S.optional(S.Number),
+          image_height: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "CodeChannelFileContent" });
+  }
+}
+function __c28(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          path: S.String,
+          range_offset: S.optional(S.Number),
+          range_length: S.optional(S.Number),
+          rendition: S.optional(S.String),
+          own_files: S.optional(S.Boolean),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/files:open", code: 200 }),
+        ),
+      ).annotate({ identifier: "OpenChannelFileRequest" });
+  }
+}
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3069,9 +3747,657 @@ function __c27(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          defaults: __S(433, __c27, 1),
+          defaults: __S(465, __c29, 1),
         }),
       ).annotate({ identifier: "CodeChannelModelDefaults" });
+  }
+}
+function __c30(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          file_id: S.optional(S.String),
+          staged_upload_path: S.optional(S.String),
+          staged_revision: S.optional(S.String),
+          direct_upload: S.optional(S.Boolean),
+          refuse_where_undeliverable: S.optional(S.Boolean),
+          filename: S.optional(S.String),
+          mime_type: S.optional(S.String),
+          image_width: S.optional(S.Number),
+          image_height: S.optional(S.Number),
+          size_bytes: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "SendChannelMessageRequestAttachmentsItem" });
+    case 1:
+      return S.Array(__S(480, __c30, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          tab: S.String,
+          thread_id: S.optional(S.String),
+          page: S.optional(S.Unknown),
+        }),
+      ).annotate({ identifier: "SendChannelMessageRequestViewing" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          card_message_id: S.String,
+          variant_index: S.Number,
+          edited: S.Boolean,
+          card_edited_at: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SendChannelMessageRequestCardOutcome" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          card_message_id: S.String,
+          variant_index: S.Number,
+          subject: S.optional(S.String),
+          body: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeCardDraftEdit" });
+    case 5:
+      return S.Array(__S(484, __c30, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          id: S.String,
+        }),
+      ).annotate({ identifier: "SendChannelMessageRequestContinuesOriginalItem" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          body: S.String,
+          client_message_id: S.String,
+          reply_to_message_id: S.optional(S.String),
+          thread_name: S.optional(S.String),
+          in_reply_to_message_id: S.optional(S.String),
+          broadcast_to_timeline: S.optional(S.Boolean),
+          sender_only: S.optional(S.Boolean),
+          owner_type: S.optional(S.String),
+          only_while_private: S.optional(S.Boolean),
+          newest_seen_message_id: S.optional(S.String),
+          mentioned_account_ids: S.optional(__S(16, __c1, 0)),
+          mentioned_groups: S.optional(__S(48, __c3, 0)),
+          attachments: S.optional(__S(481, __c30, 1)),
+          viewing: S.optional(__S(482, __c30, 2)),
+          sender_timezone: S.optional(S.String),
+          sender_device_id: S.optional(S.String),
+          card_outcome: S.optional(__S(483, __c30, 3)),
+          card_draft_edits: S.optional(__S(485, __c30, 5)),
+          continues_original_item: S.optional(__S(486, __c30, 6)),
+          device_signature: S.optional(__S(400, __c25, 0)),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/messages", code: 200 }),
+        ),
+      ).annotate({ identifier: "SendChannelMessageRequest" });
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          message_id: S.String,
+          thread_root_id: S.String,
+          created_at: S.String,
+          seq: S.String,
+          deduplicated: S.Boolean,
+          delivery_blocked_reason: S.optional(S.String),
+          attestation_feedback: S.optional(S.NullOr(S.Unknown)),
+          thread_name: S.optional(S.String),
+          owner_type: S.optional(S.String),
+          private_to_account_id: S.optional(S.String),
+          private_thread_accepted: S.optional(S.Boolean),
+          continues_original_item_accepted: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "CodeMessageSendResponse" });
+  }
+}
+function __c31(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          disabled: S.Boolean,
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/v1/code/channels/{channel_id}/owner-device-disabled",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "SetChannelOwnerDeviceDisabledRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          available: S.Boolean,
+          caller_is_owner: S.Boolean,
+          channel_id: S.String,
+          created_at: S.NullOr(S.String),
+          default_folder_id: S.String,
+          expires_at: S.NullOr(S.String),
+          folders: __S(96, __c6, 0),
+          last_activity_at: S.NullOr(S.String),
+          machine_connected: S.Boolean,
+          owner_account_id: S.NullOr(S.String),
+          revoked_at: S.NullOr(S.String),
+          state: S.String,
+          unavailable_reason: S.String,
+          worktree: S.Boolean,
+        }),
+      ).annotate({ identifier: "CodeChannelDevicePreapproval" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          preapproval: __S(497, __c31, 1),
+        }),
+      ).annotate({ identifier: "CodeChannelOwnerDeviceResponse" });
+  }
+}
+function __c32(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          from: S.optional(S.String.pipe(T.Query())),
+          from_id: S.optional(S.String.pipe(T.Query())),
+          caught_up: S.optional(S.Boolean.pipe(T.Query())),
+          session_snapshot_start: S.optional(S.Boolean.pipe(T.Query())),
+          scope: S.optional(S.String.pipe(T.Query())),
+          thread_id: S.optional(S.String.pipe(T.Query())),
+          skip_thread_read_marks: S.optional(S.Boolean.pipe(T.Query())),
+          skip_sleeping_threads: S.optional(S.Boolean.pipe(T.Query())),
+          session_heal: S.optional(S.Boolean.pipe(T.Query())),
+          template_data_changed: S.optional(S.Boolean.pipe(T.Query())),
+          session_artifact_draft: S.optional(S.String.pipe(T.Query())),
+          sign_in_requests: S.optional(S.Boolean.pipe(T.Query())),
+          events: S.optional(S.String.pipe(T.Query())),
+          lastEventID: S.optional(S.String.pipe(T.Header("Last-Event-ID"))),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/v1/code/channels/{channel_id}/messages/stream",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "StreamChannelMessagesRequest" });
+    case 1:
+      return S.Array(S.Unknown);
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(513, __c32, 1),
+        }),
+      ).annotate({ identifier: "StreamChannelMessagesResponse" });
+  }
+}
+function __c33(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/unarchive", code: 200 }),
+        ),
+      ).annotate({ identifier: "UnarchiveChannelRequest" });
+  }
+}
+function __c34(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
+          topic: S.optional(S.String),
+          icon: S.optional(S.String),
+          color: S.optional(S.String),
+          context_sources: S.optional(__S(70, __c4, 6)),
+          clear_context_sources: S.optional(S.Boolean),
+          pinned_artifact_id: S.optional(S.String),
+          disabled: S.optional(S.Boolean),
+          space_id: S.optional(S.String),
+          visibility: S.optional(S.String),
+          keep_environment_id: S.optional(S.String),
+        }).pipe(T.Http({ method: "PATCH", uri: "/v1/code/channels/{channel_id}", code: 200 })),
+      ).annotate({ identifier: "UpdateChannelRequest" });
+  }
+}
+function __c35(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          instructions_shown: S.optional(S.Boolean.pipe(T.Query())),
+          system_prompt_addendum: S.optional(S.String),
+          clear_system_prompt_addendum: S.optional(S.Boolean),
+          default_model: S.optional(S.String),
+          clear_default_model: S.optional(S.Boolean),
+          channel_session_model: S.optional(S.String),
+          clear_channel_session_model: S.optional(S.Boolean),
+          default_effort_level: S.optional(S.String),
+          clear_default_effort_level: S.optional(S.Boolean),
+          channel_session_effort_level: S.optional(S.String),
+          clear_channel_session_effort_level: S.optional(S.Boolean),
+          default_source_urls: S.optional(__S(16, __c1, 0)),
+          chosen_source_urls: S.optional(__S(16, __c1, 0)),
+          clear_default_source_urls: S.optional(S.Boolean),
+          default_environment_id: S.optional(S.String),
+          clear_default_environment_id: S.optional(S.Boolean),
+          add_auto_mode_rules: S.optional(__S(736, __c46, 0)),
+          remove_auto_mode_rules: S.optional(__S(736, __c46, 0)),
+          project_messaging_enabled: S.optional(S.Boolean),
+          reads_from_elsewhere_enabled: S.optional(S.Boolean),
+          model_fallback_disabled: S.optional(S.Boolean),
+          use_account_memory: S.optional(S.Boolean),
+          memory_enabled: S.optional(S.Boolean),
+          limit_auto_continue: S.optional(S.Boolean),
+          agent_limit_auto_continue: S.optional(S.Boolean),
+          switch_threads_to_model: S.optional(S.Boolean),
+          hold_thread_model_switch: S.optional(S.Boolean),
+          reset_threads_to_model: S.optional(S.String),
+          lower_threads_above_effort: S.optional(S.Boolean),
+          list_threads_above_effort: S.optional(S.Boolean),
+          models_note_only: S.optional(S.Boolean),
+          device_signature: S.optional(__S(400, __c25, 0)),
+        }).pipe(
+          T.Http({ method: "PATCH", uri: "/v1/code/channels/{channel_id}/config", code: 200 }),
+        ),
+      ).annotate({ identifier: "UpdateChannelConfigRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          config: __S(742, __c46, 6),
+          threads_off_model_count: S.optional(S.Number),
+          threads_above_effort: S.optional(__S(96, __c6, 0)),
+        }),
+      ).annotate({ identifier: "CodeChannelConfigUpdateResponse" });
+  }
+}
+function __c36(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          thread_root_id: S.String.pipe(T.Label()),
+          resolved: S.optional(S.Boolean),
+          display_name: S.optional(S.String),
+          remind_in_days: S.optional(S.Number),
+          remind_until: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "PATCH",
+            uri: "/v1/code/channels/{channel_id}/threads/{thread_root_id}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "UpdateChannelThreadRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          text: S.String,
+          undo_label: S.String,
+          undone_text: S.String,
+        }),
+      ).annotate({ identifier: "CodeThreadUpdateResponseUndoNotice" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          message: __S(190, __c11, 14),
+          undo_notice: S.NullOr(__S(577, __c36, 1)),
+        }),
+      ).annotate({ identifier: "CodeThreadUpdateResponse" });
+  }
+}
+function __c37(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          card_message_id: S.String,
+          item_key: S.String,
+          press_id: S.String,
+          press_routine_count: S.Number,
+        }),
+      ).annotate({ identifier: "CreateChannelRoutineRequestSource" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          name: S.String,
+          cron_expression: S.String,
+          prompt: S.String,
+          description: S.optional(S.String),
+          idempotency_key: S.optional(S.String),
+          source: S.optional(__S(592, __c37, 0)),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/routines", code: 200 }),
+        ),
+      ).annotate({ identifier: "CreateChannelRoutineRequest" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String,
+          cron_expression: S.String,
+          prompt: S.String,
+          description: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeChannelRoutineCreateResponseRoutine" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          routine_id: S.String,
+          created: S.Boolean,
+          routine: __S(594, __c37, 2),
+          session_id: S.String,
+          thread_id: S.String,
+          source: S.NullOr(S.Unknown),
+        }),
+      ).annotate({ identifier: "CodeChannelRoutineCreateResponse" });
+  }
+}
+function __c38(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.String,
+          source_file_id: S.optional(S.String),
+          staged_upload_path: S.optional(S.String),
+          content: S.optional(S.String),
+          overwrite: S.optional(S.Boolean),
+          keep_both: S.optional(S.Boolean),
+          ask_if_taken: S.optional(S.Boolean),
+          expected_revision: S.optional(S.String),
+          staged_revision: S.optional(S.String),
+          copied_from_file_id: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeChannelFileWrite" });
+    case 1:
+      return S.Array(__S(608, __c38, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          files: __S(609, __c38, 1),
+          own_files: S.optional(S.Boolean),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/files:write", code: 200 }),
+        ),
+      ).annotate({ identifier: "WriteChannelProjectFilesRequest" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.String,
+          entry: S.NullOr(__S(288, __c18, 0)),
+          error_reason: S.optional(S.String),
+          existing: S.NullOr(__S(288, __c18, 0)),
+          existing_revision: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeChannelFileWriteResult" });
+    case 4:
+      return S.Array(__S(611, __c38, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          action: S.optional(S.String),
+          label: S.optional(S.String),
+          destructive: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "CodeChannelNameTakenQuestionChoicesItem" });
+    case 6:
+      return S.Array(__S(613, __c38, 5));
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.optional(S.String),
+          title: S.optional(S.String),
+          message: S.optional(S.String),
+          existing_lead: S.optional(S.String),
+          existing_tail: S.optional(S.String),
+          choices: S.optional(__S(614, __c38, 6)),
+        }),
+      ).annotate({ identifier: "CodeChannelNameTakenQuestion" });
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          results: __S(612, __c38, 4),
+          name_taken_question: S.NullOr(__S(615, __c38, 7)),
+          own_files: S.Boolean,
+        }),
+      ).annotate({ identifier: "CodeChannelFilesWriteResponse" });
+  }
+}
+function __c39(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          message_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/v1/code/channels/{channel_id}/messages/{message_id}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "DeleteChannelMessageRequest" });
+  }
+}
+function __c40(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteChannelMessageResponse" });
+  }
+}
+function __c41(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          path: S.String,
+          recursive: S.optional(S.Boolean),
+          expected_revision: S.optional(S.String),
+          device_signature: S.optional(__S(400, __c25, 0)),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/files:delete", code: 200 }),
+        ),
+      ).annotate({ identifier: "DeleteChannelProjectFileRequest" });
+  }
+}
+function __c42(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          thread_root_id: S.String.pipe(T.Label()),
+          unowned_only: S.optional(S.Boolean.pipe(T.Query())),
+        }).pipe(
+          T.Http({
+            method: "DELETE",
+            uri: "/v1/code/channels/{channel_id}/threads/{thread_root_id}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "DeleteChannelThreadRequest" });
+  }
+}
+function __c43(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          include_members: S.optional(S.Boolean.pipe(T.Query())),
+          include_marks: S.optional(S.Boolean.pipe(T.Query())),
+          include_needs_attention_thread_count: S.optional(S.Boolean.pipe(T.Query())),
+          include_open_view: S.optional(S.Boolean.pipe(T.Query())),
+          include_ended_chat: S.optional(S.Boolean.pipe(T.Query())),
+          include_member_photos: S.optional(S.Boolean.pipe(T.Query())),
+        }).pipe(T.Http({ method: "GET", uri: "/v1/code/channels/{channel_id}", code: 200 })),
+      ).annotate({ identifier: "GetChannelRequest" });
+  }
+}
+function __c44(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          include_cleared_by_share: S.optional(S.Boolean.pipe(T.Query())),
+        }).pipe(T.Http({ method: "GET", uri: "/v1/code/channels/{channel_id}/config", code: 200 })),
+      ).annotate({ identifier: "GetChannelConfigRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          skills_plugins_and_connectors: S.optional(S.Unknown),
+        }),
+      ).annotate({ identifier: "CodeChannelConfigResponseClearedByShare" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          config: __S(742, __c46, 6),
+          unreviewed_plugin_ids: __S(16, __c1, 0),
+          cleared_by_share: S.optional(__S(705, __c44, 1)),
+        }),
+      ).annotate({ identifier: "CodeChannelConfigResponse" });
+  }
+}
+function __c45(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Record(S.String, S.Unknown);
+  }
+}
+function __c46(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          allow: __S(16, __c1, 0),
+        }),
+      ).annotate({ identifier: "CodeChannelAutoModeRules" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          setting: S.String,
+          can_turn_on: S.Boolean,
+          can_turn_off: S.Boolean,
+        }),
+      ).annotate({ identifier: "CodeChannelConfigMemoryPageSwitchesItem" });
+    case 2:
+      return S.Array(__S(737, __c46, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          intro: S.String,
+          off_note: S.String,
+          switches: __S(738, __c46, 2),
+        }),
+      ).annotate({ identifier: "CodeChannelConfigMemoryPage" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          field: S.String,
+          title: S.String,
+          subtitle: S.String,
+          enabled: S.Boolean,
+          off_only: S.Boolean,
+        }),
+      ).annotate({ identifier: "CodeChannelConfigCrossProjectSwitchesItem" });
+    case 5:
+      return S.Array(__S(740, __c46, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          agent_id: S.String,
+          system_prompt_addendum: S.String,
+          system_prompt_addendum_max_bytes: S.Number,
+          default_model: S.String,
+          inherited_default_model: S.String,
+          channel_session_model: S.String,
+          inherited_channel_session_model: S.String,
+          default_effort_level: S.String,
+          default_effort_level_display_name: S.optional(S.String),
+          channel_session_effort_level: S.String,
+          inherited_channel_session_effort_level: S.optional(S.String),
+          channel_session_effort_offered: S.Boolean,
+          model_fallback_disabled: S.optional(S.Boolean),
+          default_source_urls: __S(16, __c1, 0),
+          default_environment_id: S.String,
+          auto_mode_rules: S.NullOr(__S(736, __c46, 0)),
+          can_change_auto_mode_rules: S.Boolean,
+          member_config_disabled: S.Boolean,
+          memory_enabled: S.Boolean,
+          memory_enabled_offered: S.optional(S.Boolean),
+          use_account_memory: S.Boolean,
+          account_memory_limit: S.optional(S.String),
+          memory_page: __S(739, __c46, 3),
+          limit_auto_continue: S.Boolean,
+          agent_limit_auto_continue: S.optional(S.Boolean),
+          detailed_decision_cards: S.optional(S.Boolean),
+          agent_detailed_decision_cards: S.optional(S.Boolean),
+          project_messaging_enabled: S.optional(S.Boolean),
+          reads_from_elsewhere_enabled: S.optional(S.Boolean),
+          cross_project_switches: __S(741, __c46, 5),
+          allow_worker_chrome: S.Boolean,
+          worker_chrome_connector_off: S.optional(S.Boolean),
+          owner_device_disabled: S.Boolean,
+          tasks_enabled: S.Boolean,
+          made_from_outside_template: S.Boolean,
+          default_plugin_ids: __S(16, __c1, 0),
+          default_skill_ids: __S(16, __c1, 0),
+          member_plugin_ids: __S(16, __c1, 0),
+          mcp_servers: __S(96, __c6, 0),
+          eval_feature_overrides: __S(720, __c45, 0),
+          private_chat_devices_offered: S.optional(S.Boolean),
+          private_chat_remote_control_offered: S.optional(S.Boolean),
+          pacing: S.optional(S.Unknown),
+        }),
+      ).annotate({ identifier: "CodeChannelConfig" });
+  }
+}
+function __c47(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({ method: "GET", uri: "/v1/code/channels/{channel_id}/files/usage", code: 200 }),
+        ),
+      ).annotate({ identifier: "GetChannelFilesUsageRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          text: S.optional(S.String),
+          fraction: S.optional(S.Number),
+          is_nearly_full: S.optional(S.Boolean),
+          is_full: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "CodeChannelFilesUsageMeasured" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          used_bytes: S.String,
+          used_files: S.String,
+          limit_bytes: S.String,
+          limit_files: S.String,
+          limit_file_bytes: S.String,
+          enforced: S.Boolean,
+          attachments_deletable: S.optional(S.Boolean),
+          measured: S.optional(__S(753, __c47, 1)),
+        }),
+      ).annotate({ identifier: "CodeChannelFilesUsage" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

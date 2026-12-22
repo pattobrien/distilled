@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}/attachments",
+  "query": {
+    "limit": "1"
+  },
+  "status": 200,
+  "response": {
+    "data": [],
+    "truncated": false
+  }
+}

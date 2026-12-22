@@ -30,7 +30,12 @@ export interface ArchiveSessionRequest {
   session_id: string;
 }
 export type CodeSessionStatus = "active" | "paused" | "archived" | "failed" | (string & {});
-export type CodeSessionWorkerStatus = "running" | "idle" | "requires_action" | (string & {});
+export type CodeSessionWorkerStatus =
+  | "running"
+  | "idle"
+  | "requires_action"
+  | "WORKER_STATUS_UNSPECIFIED"
+  | (string & {});
 export type CodeSessionConnectionStatus = "connected" | "disconnected" | (string & {});
 export type CodeSessionStatusBucket =
   | "working"
@@ -45,6 +50,7 @@ export type CodeSessionEnvironmentKind =
   | "anthropic_cloud"
   | "byoc"
   | (string & {});
+/** Can be absent on a new session. */
 export type CodeSessionConfigEffortLevel =
   | "low"
   | "medium"
@@ -85,14 +91,18 @@ export interface CodeSessionOutcome {
 export type CodeSessionConfigOutcomesList = Array<CodeSessionOutcome>;
 export type CodeSessionConfigMcpConnectorIdsList = Array<string>;
 export interface CodeSessionConfig {
-  model: string;
-  effort_level: CodeSessionConfigEffortLevel;
+  /** Can be absent on a new session. */
+  model?: string | undefined;
+  /** Can be absent on a new session. */
+  effort_level?: CodeSessionConfigEffortLevel | undefined;
   permission_mode?: string | undefined;
-  origin: string;
+  /** Can be absent on a new session. */
+  origin?: string | undefined;
   sources: CodeSessionConfigSourcesList;
   outcomes: CodeSessionConfigOutcomesList;
   mcp_connector_ids: CodeSessionConfigMcpConnectorIdsList;
   autofix_on_pr_create?: boolean | undefined;
+  append_system_prompt?: string | undefined;
 }
 export type CodeSessionPendingActionInputMap = { [key: string]: unknown | undefined };
 export type CodeSessionPendingActionPermissionSuggestionsItemMap = {
@@ -197,7 +207,8 @@ export interface CodeSession {
   foreground_active: boolean;
   foreground_started_at?: string | undefined;
   config: CodeSessionConfig;
-  external_metadata: CodeSessionExternalMetadata;
+  /** Absent on a session that has just been created. */
+  external_metadata?: CodeSessionExternalMetadata | undefined;
   tags: CodeSessionTagsList;
   unavailable_actions: CodeSessionUnavailableActionsList;
   unread: boolean;
@@ -207,7 +218,6 @@ export interface CodeSession {
   participants: CodeSessionParticipantsList;
   relations?: CodeSessionRelationsList | undefined;
   parent_session_id?: string | undefined;
-  /** Not seen live. */
   trigger_id?: string | undefined;
   /** Not seen live. */
   agent_id?: string | undefined;
@@ -231,30 +241,58 @@ export interface CodeSession {
 export interface CodeSessionResponse {
   session: CodeSession;
 }
-export interface GetSessionRequest {
-  session_id: string;
+export type CodeSessionCreateConfigSourcesList = Array<CodeSessionSource>;
+export type CodeSessionCreateConfigOutcomesList = Array<CodeSessionOutcome>;
+/** Not seen live. */
+export type CodeSessionCreateConfigEffortLevel =
+  | "low"
+  | "medium"
+  | "high"
+  | "xhigh"
+  | "max"
+  | (string & {});
+/** Not seen live. */
+export type CodeSessionCreateConfigPermissionMode =
+  | "default"
+  | "acceptEdits"
+  | "bypassPermissions"
+  | "dontAsk"
+  | "plan"
+  | "auto"
+  | (string & {});
+/** Not seen live. */
+export type CodeSessionCreateConfigAllowedToolsList = Array<string>;
+/** Not seen live. */
+export type CodeSessionCreateConfigDisallowedToolsList = Array<string>;
+/** Not seen live. */
+export type CodeSessionCreateConfigMemoryMode =
+  | "MEMORY_MODE_ENABLED"
+  | "MEMORY_MODE_DISABLED"
+  | (string & {});
+export interface CodeSessionCreateConfig {
+  sources?: CodeSessionCreateConfigSourcesList | undefined;
+  outcomes?: CodeSessionCreateConfigOutcomesList | undefined;
   /** Not seen live. */
-  omit_bound_device?: boolean | undefined;
+  subdirectory?: string | undefined;
   /** Not seen live. */
-  include_elevate_offer?: boolean | undefined;
+  model?: string | undefined;
+  /** Not seen live. */
+  effort_level?: CodeSessionCreateConfigEffortLevel | undefined;
+  /** Not seen live. */
+  permission_mode?: CodeSessionCreateConfigPermissionMode | undefined;
+  /** Not seen live. */
+  append_system_prompt?: string | undefined;
+  /** Not seen live. */
+  allowed_tools?: CodeSessionCreateConfigAllowedToolsList | undefined;
+  /** Not seen live. */
+  disallowed_tools?: CodeSessionCreateConfigDisallowedToolsList | undefined;
+  /** Not seen live. */
+  max_budget_usd?: number | undefined;
+  /** Not seen live. */
+  memory_mode?: CodeSessionCreateConfigMemoryMode | undefined;
+  /** Not seen live. */
+  reuse_outcome_branches?: boolean | undefined;
 }
-/** The other session routes wrap the same object in `session`. */
-export interface CodeSessionGetResponse {
-  response_shape: CodeSession;
-}
-export type ListSessionEventsRequestSortOrder = "asc" | "desc";
-export type ListSessionEventsRequestExcludeTypesList = Array<string>;
-export interface ListSessionEventsRequest {
-  session_id: string;
-  limit?: number | undefined;
-  sort_order?: ListSessionEventsRequestSortOrder | (string & {}) | undefined;
-  /** A `sequence_num`; `asc` returns the events after it. */
-  cursor?: string | undefined;
-  /** Event types to leave out. Not seen live. */
-  exclude_types?: ListSessionEventsRequestExcludeTypesList | undefined;
-}
-/** `client` for an app or this API, `worker` for Claude Code. */
-export type CodeSessionEventSource = "client" | "worker" | (string & {});
 export type CodeSessionUserPayloadType = "user";
 export type CodeSessionUserPayloadMessageRole = "user";
 export type CodeSessionTextBlockType = "text";
@@ -310,6 +348,39 @@ export interface CodeSessionUserPayloadMessage {
   role: CodeSessionUserPayloadMessageRole | (string & {});
   content: CodeSessionUserPayloadMessageContent;
 }
+export interface CodeSessionWakeEnvelopeProject {
+  id: string;
+  type: string;
+  name?: string | undefined;
+}
+export interface CodeSessionWakeEnvelopeThread {
+  ts: string;
+  session_id?: string | undefined;
+}
+export interface CodeSessionWakeEnvelopeMessagesItem {
+  /** The `message_id` that sendChannelMessage returned. */
+  id?: string | undefined;
+  body: string;
+  from: string;
+  trust: string;
+  trigger: boolean;
+  role?: string | undefined;
+  mention?: boolean | undefined;
+  author?: string | undefined;
+  author_id?: string | undefined;
+  sent_at?: string | undefined;
+}
+export type CodeSessionWakeEnvelopeMessagesList = Array<CodeSessionWakeEnvelopeMessagesItem>;
+export type CodeSessionWakeEnvelopeNotesList = Array<string>;
+/** Sent by the server on a `user` event that comes from a project. */
+export interface CodeSessionWakeEnvelope {
+  reason: string;
+  current_time: string;
+  project: CodeSessionWakeEnvelopeProject;
+  thread?: CodeSessionWakeEnvelopeThread | undefined;
+  messages?: CodeSessionWakeEnvelopeMessagesList | undefined;
+  notes?: CodeSessionWakeEnvelopeNotesList | undefined;
+}
 export interface CodeSessionUserPayload {
   type: CodeSessionUserPayloadType;
   /** Becomes the `event_id`. */
@@ -323,8 +394,171 @@ export interface CodeSessionUserPayload {
   shouldQuery?: boolean | undefined;
   inbound_origin?: string | undefined;
   tool_use_result?: unknown | undefined;
+  wake_envelope?: CodeSessionWakeEnvelope | undefined;
   [key: string]: unknown;
 }
+export type CodeSessionControlRequestPayloadType = "control_request";
+export type CodeSessionControlRequestBodyCase0Subtype = "can_use_tool";
+export type CodeSessionControlRequestBodyCase0InputMap = { [key: string]: unknown | undefined };
+export type CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap = {
+  [key: string]: unknown | undefined;
+};
+export type CodeSessionControlRequestBodyCase0PermissionSuggestionsList =
+  Array<CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap>;
+/** Sent by the worker; answer it by posting a `control_response` with the same `request_id`. */
+export interface CodeSessionControlRequestBodyCase0 {
+  subtype: CodeSessionControlRequestBodyCase0Subtype;
+  tool_name: string;
+  display_name?: string | undefined;
+  tool_use_id: string;
+  input: CodeSessionControlRequestBodyCase0InputMap;
+  description?: string | undefined;
+  decision_reason?: string | undefined;
+  decision_reason_type?: string | undefined;
+  permission_suggestions?: CodeSessionControlRequestBodyCase0PermissionSuggestionsList | undefined;
+  [key: string]: unknown;
+}
+export type CodeSessionControlRequestBodyCase1Subtype = "interrupt";
+/** Not seen live. */
+export interface CodeSessionControlRequestBodyCase1 {
+  subtype: CodeSessionControlRequestBodyCase1Subtype;
+  cancel_queued?: boolean | undefined;
+}
+export type CodeSessionControlRequestBodyCase2Subtype = "set_model";
+/** Not seen live. */
+export interface CodeSessionControlRequestBodyCase2 {
+  subtype: CodeSessionControlRequestBodyCase2Subtype;
+  model: string | null;
+}
+export type CodeSessionControlRequestBodyCase3Subtype = "set_permission_mode";
+export type CodeSessionControlRequestBodyCase3Mode =
+  | "default"
+  | "auto"
+  | "acceptEdits"
+  | "plan"
+  | "bypassPermissions"
+  | (string & {});
+export interface CodeSessionControlRequestBodyCase3 {
+  subtype: CodeSessionControlRequestBodyCase3Subtype;
+  mode: CodeSessionControlRequestBodyCase3Mode;
+}
+export type CodeSessionControlRequestBodyCase4Subtype = "apply_flag_settings";
+export type CodeSessionControlRequestBodyCase4SettingsEffortLevel =
+  | "low"
+  | "medium"
+  | "high"
+  | "xhigh"
+  | "max"
+  | (string & {});
+export interface CodeSessionControlRequestBodyCase4Settings {
+  /** Not seen live. */
+  effortLevel?: CodeSessionControlRequestBodyCase4SettingsEffortLevel | null | undefined;
+  [key: string]: unknown;
+}
+export interface CodeSessionControlRequestBodyCase4 {
+  subtype: CodeSessionControlRequestBodyCase4Subtype;
+  settings: CodeSessionControlRequestBodyCase4Settings;
+}
+export type CodeSessionControlRequestBodyCase5Subtype = "detach_tool_host";
+/** Disconnects the thread from the computer it is linked to, and gives up its access to that computer. */
+export interface CodeSessionControlRequestBodyCase5 {
+  subtype: CodeSessionControlRequestBodyCase5Subtype;
+}
+export interface CodeSessionControlRequestBodyCase6 {
+  subtype: OpenTag;
+  [key: string]: unknown;
+}
+export type CodeSessionControlRequestBody =
+  | CodeSessionControlRequestBodyCase0
+  | CodeSessionControlRequestBodyCase1
+  | CodeSessionControlRequestBodyCase2
+  | CodeSessionControlRequestBodyCase3
+  | CodeSessionControlRequestBodyCase4
+  | CodeSessionControlRequestBodyCase5
+  | CodeSessionControlRequestBodyCase6;
+export interface CodeSessionControlRequestPayload {
+  type: CodeSessionControlRequestPayloadType;
+  uuid: string;
+  request_id: string;
+  request: CodeSessionControlRequestBody;
+}
+export type CreateSessionRequestEventsItemPayload =
+  | CodeSessionUserPayload
+  | CodeSessionControlRequestPayload;
+export interface CreateSessionRequestEventsItem {
+  payload: CreateSessionRequestEventsItemPayload;
+}
+/** The first prompt can go here, or in a later sendSessionEvents call. */
+export type CreateSessionRequestEventsList = Array<CreateSessionRequestEventsItem>;
+/** Not seen live. */
+export type CreateSessionRequestProductSurface = "code-remote" | "claude-ai" | (string & {});
+/** Not seen live. */
+export type CreateSessionRequestTagsList = Array<string>;
+/** Not seen live. */
+export type CreateSessionRequestSpendTagsList = Array<string>;
+export interface CreateSessionRequest {
+  title?: string | undefined;
+  /** Send this or `self_hosted_runner_pool_id`. */
+  environment_id?: string | undefined;
+  /** Not seen live. */
+  self_hosted_runner_pool_id?: string | undefined;
+  config: CodeSessionCreateConfig;
+  /** The first prompt can go here, or in a later sendSessionEvents call. */
+  events: CreateSessionRequestEventsList;
+  /** Not seen live. */
+  product_surface?: CreateSessionRequestProductSurface | undefined;
+  /** Not seen live. */
+  tags?: CreateSessionRequestTagsList | undefined;
+  /** Not seen live. */
+  spend_tags?: CreateSessionRequestSpendTagsList | undefined;
+  /** Not seen live. */
+  idempotency_key?: string | undefined;
+}
+export interface CodeSessionCreateResponse {
+  session: CodeSession;
+  deduplicated: boolean;
+}
+export interface DeleteSessionRequest {
+  session_id: string;
+}
+export interface DeleteSessionResponse {}
+export interface GetSessionRequest {
+  session_id: string;
+  /** Not seen live. */
+  omit_bound_device?: boolean | undefined;
+  /** Not seen live. */
+  include_elevate_offer?: boolean | undefined;
+}
+/** The other session routes wrap the same object in `session`. */
+export interface CodeSessionGetResponse {
+  response_shape: CodeSession;
+}
+export type GetSessionFileRequestAs = "pdf" | (string & {});
+export interface GetSessionFileRequest {
+  session_id: string;
+  /** An absolute path in the container, such as `/mnt/user-data/outputs/a.md`. */
+  path: string;
+  /** Not seen live. */
+  as?: GetSessionFileRequestAs | undefined;
+}
+export interface CodeSessionFileContent {
+  /** Base64. */
+  content: string;
+  content_type: string;
+}
+export type ListSessionEventsRequestSortOrder = "asc" | "desc";
+export type ListSessionEventsRequestExcludeTypesList = Array<string>;
+export interface ListSessionEventsRequest {
+  session_id: string;
+  limit?: number | undefined;
+  sort_order?: ListSessionEventsRequestSortOrder | (string & {}) | undefined;
+  /** A `sequence_num`; `asc` returns the events after it. */
+  cursor?: string | undefined;
+  /** Event types to leave out. Not seen live. */
+  exclude_types?: ListSessionEventsRequestExcludeTypesList | undefined;
+}
+/** `client` for an app or this API, `worker` for Claude Code. */
+export type CodeSessionEventSource = "client" | "worker" | (string & {});
 export type CodeSessionAssistantPayloadType = "assistant";
 export type CodeSessionAssistantMessageType = "message";
 export type CodeSessionAssistantMessageRole = "assistant";
@@ -575,85 +809,6 @@ export interface CodeSessionStreamEventPayload {
   ttft_ms?: number | undefined;
   [key: string]: unknown;
 }
-export type CodeSessionControlRequestPayloadType = "control_request";
-export type CodeSessionControlRequestBodyCase0Subtype = "can_use_tool";
-export type CodeSessionControlRequestBodyCase0InputMap = { [key: string]: unknown | undefined };
-export type CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap = {
-  [key: string]: unknown | undefined;
-};
-export type CodeSessionControlRequestBodyCase0PermissionSuggestionsList =
-  Array<CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap>;
-/** Sent by the worker; answer it by posting a `control_response` with the same `request_id`. */
-export interface CodeSessionControlRequestBodyCase0 {
-  subtype: CodeSessionControlRequestBodyCase0Subtype;
-  tool_name: string;
-  display_name?: string | undefined;
-  tool_use_id: string;
-  input: CodeSessionControlRequestBodyCase0InputMap;
-  description?: string | undefined;
-  decision_reason?: string | undefined;
-  decision_reason_type?: string | undefined;
-  permission_suggestions?: CodeSessionControlRequestBodyCase0PermissionSuggestionsList | undefined;
-  [key: string]: unknown;
-}
-export type CodeSessionControlRequestBodyCase1Subtype = "interrupt";
-/** Not seen live. */
-export interface CodeSessionControlRequestBodyCase1 {
-  subtype: CodeSessionControlRequestBodyCase1Subtype;
-  cancel_queued?: boolean | undefined;
-}
-export type CodeSessionControlRequestBodyCase2Subtype = "set_model";
-/** Not seen live. */
-export interface CodeSessionControlRequestBodyCase2 {
-  subtype: CodeSessionControlRequestBodyCase2Subtype;
-  model: string | null;
-}
-export type CodeSessionControlRequestBodyCase3Subtype = "set_permission_mode";
-export type CodeSessionControlRequestBodyCase3Mode =
-  | "default"
-  | "auto"
-  | "acceptEdits"
-  | "plan"
-  | "bypassPermissions"
-  | (string & {});
-export interface CodeSessionControlRequestBodyCase3 {
-  subtype: CodeSessionControlRequestBodyCase3Subtype;
-  mode: CodeSessionControlRequestBodyCase3Mode;
-}
-export type CodeSessionControlRequestBodyCase4Subtype = "apply_flag_settings";
-export type CodeSessionControlRequestBodyCase4SettingsEffortLevel =
-  | "low"
-  | "medium"
-  | "high"
-  | "xhigh"
-  | "max"
-  | (string & {});
-export interface CodeSessionControlRequestBodyCase4Settings {
-  /** Not seen live. */
-  effortLevel?: CodeSessionControlRequestBodyCase4SettingsEffortLevel | null | undefined;
-  [key: string]: unknown;
-}
-export interface CodeSessionControlRequestBodyCase4 {
-  subtype: CodeSessionControlRequestBodyCase4Subtype;
-  settings: CodeSessionControlRequestBodyCase4Settings;
-}
-export interface CodeSessionControlRequestBodyCase5 {
-  subtype: OpenTag;
-  [key: string]: unknown;
-}
-export type CodeSessionControlRequestBody =
-  | CodeSessionControlRequestBodyCase0
-  | CodeSessionControlRequestBodyCase1
-  | CodeSessionControlRequestBodyCase2
-  | CodeSessionControlRequestBodyCase3
-  | CodeSessionControlRequestBodyCase4
-  | CodeSessionControlRequestBodyCase5;
-export interface CodeSessionControlRequestPayload {
-  type: CodeSessionControlRequestPayloadType;
-  uuid: string;
-  request_id: string;
-  request: CodeSessionControlRequestBody;
-}
 export type CodeSessionControlResponsePayloadType = "control_response";
 export type CodeSessionControlResponsePayloadResponseSubtype = "success" | "error" | (string & {});
 export type CodeSessionPermissionDecisionCase0Behavior = "allow";
@@ -766,7 +921,6 @@ export interface ListSessionsRequest {
   exclude_tags?: ListSessionsRequestExcludeTagsList | undefined;
   /** Archived sessions are listed too when this is not set. Not seen live. */
   statuses?: ListSessionsRequestStatusesList | undefined;
-  /** Not seen live. */
   trigger_id?: string | undefined;
   /** Not seen live. */
   include_trigger_sessions?: boolean | undefined;
@@ -774,7 +928,6 @@ export interface ListSessionsRequest {
   only_trigger_sessions?: boolean | undefined;
   /** Not seen live. */
   chat_project_id?: string | undefined;
-  /** Not seen live. */
   omit_bound_device?: boolean | undefined;
   /** Not seen live. */
   include_marks?: boolean | undefined;
@@ -922,6 +1075,9 @@ export interface StreamSessionEventsResponse {
   /** Every message of the stream, in order, as the server wrote them. */
   items: StreamSessionEventsResponseItemsList;
 }
+export interface UnarchiveSessionRequest {
+  session_id: string;
+}
 /** Not seen live. */
 export type UpdateSessionRequestAddTagsList = Array<string>;
 /** Not seen live. */
@@ -956,6 +1112,42 @@ export const archiveSession: API.OperationMethod<
   span: "ArchiveSession",
 }));
 
+export type CreateSessionError = AnthropicOpError;
+/** Start a session Starts a session outside any project. */
+export const createSession: API.OperationMethod<
+  CreateSessionRequest,
+  CodeSessionCreateResponse,
+  CreateSessionError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(131, __c4, 3) as any as S.Schema<CreateSessionRequest>,
+  output: __S(132, __c4, 4) as any as S.Schema<CodeSessionCreateResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateSession",
+}));
+
+export type DeleteSessionError = AnthropicOpError;
+/** Delete a session Cannot be undone. */
+export const deleteSession: API.OperationMethod<
+  DeleteSessionRequest,
+  DeleteSessionResponse,
+  DeleteSessionError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(192, __c6, 0) as any as S.Schema<DeleteSessionRequest>,
+  output: __S(193, __c6, 1) as any as S.Schema<DeleteSessionResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeleteSession",
+}));
+
 export type GetSessionError = AnthropicOpError;
 /** Get a session */
 export const getSession: API.OperationMethod<
@@ -964,14 +1156,32 @@ export const getSession: API.OperationMethod<
   GetSessionError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c4, 0) as any as S.Schema<GetSessionRequest>,
-  output: __S(129, __c4, 1) as any as S.Schema<CodeSessionGetResponse>,
+  input: __S(224, __c7, 0) as any as S.Schema<GetSessionRequest>,
+  output: __S(225, __c7, 1) as any as S.Schema<CodeSessionGetResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetSession",
+}));
+
+export type GetSessionFileError = AnthropicOpError;
+/** Read a session's file */
+export const getSessionFile: API.OperationMethod<
+  GetSessionFileRequest,
+  CodeSessionFileContent,
+  GetSessionFileError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(256, __c8, 0) as any as S.Schema<GetSessionFileRequest>,
+  output: __S(257, __c8, 1) as any as S.Schema<CodeSessionFileContent>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetSessionFile",
 }));
 
 export type ListSessionEventsError = AnthropicOpError;
@@ -984,8 +1194,8 @@ export const listSessionEvents: API.PaginatedOperationMethod<
   CodeSessionEvent
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(160, __c5, 0) as any as S.Schema<ListSessionEventsRequest>,
-    output: __S(163, __c5, 3) as any as S.Schema<CodeSessionEventList>,
+    input: __S(288, __c9, 0) as any as S.Schema<ListSessionEventsRequest>,
+    output: __S(291, __c9, 3) as any as S.Schema<CodeSessionEventList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -1013,8 +1223,8 @@ export const listSessions: API.PaginatedOperationMethod<
   CodeSession
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(192, __c6, 0) as any as S.Schema<ListSessionsRequest>,
-    output: __S(195, __c6, 3) as any as S.Schema<CodeSessionList>,
+    input: __S(320, __c10, 0) as any as S.Schema<ListSessionsRequest>,
+    output: __S(323, __c10, 3) as any as S.Schema<CodeSessionList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -1040,8 +1250,8 @@ export const sendSessionEvents: API.OperationMethod<
   SendSessionEventsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(226, __c7, 2) as any as S.Schema<SendSessionEventsRequest>,
-  output: __S(229, __c7, 5) as any as S.Schema<CodeSessionSendEventsResponse>,
+  input: __S(354, __c11, 2) as any as S.Schema<SendSessionEventsRequest>,
+  output: __S(357, __c11, 5) as any as S.Schema<CodeSessionSendEventsResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1058,8 +1268,8 @@ export const streamSessionEvents: API.StreamingOperationMethod<
   StreamSessionEventsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.makeStreaming(() => ({
-  input: __S(256, __c8, 0) as any as S.Schema<StreamSessionEventsRequest>,
-  output: __S(258, __c8, 2) as any as S.Schema<StreamSessionEventsResponse>,
+  input: __S(384, __c12, 0) as any as S.Schema<StreamSessionEventsRequest>,
+  output: __S(386, __c12, 2) as any as S.Schema<StreamSessionEventsResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1067,6 +1277,24 @@ export const streamSessionEvents: API.StreamingOperationMethod<
   framing: T.sseEvents,
   telemetry: TELEMETRY,
   span: "StreamSessionEvents",
+}));
+
+export type UnarchiveSessionError = AnthropicOpError;
+/** Unarchive a session A session that is not archived is refused with a 409 and `error.type` `invalid_status_transition`. */
+export const unarchiveSession: API.OperationMethod<
+  UnarchiveSessionRequest,
+  CodeSessionResponse,
+  UnarchiveSessionError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(416, __c13, 0) as any as S.Schema<UnarchiveSessionRequest>,
+  output: __S(96, __c3, 0) as any as S.Schema<CodeSessionResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "UnarchiveSession",
 }));
 
 export type UpdateSessionError = AnthropicOpError;
@@ -1077,7 +1305,7 @@ export const updateSession: API.OperationMethod<
   UpdateSessionError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c9, 0) as any as S.Schema<UpdateSessionRequest>,
+  input: __S(160, __c5, 0) as any as S.Schema<UpdateSessionRequest>,
   output: __S(96, __c3, 0) as any as S.Schema<CodeSessionResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
@@ -1150,14 +1378,15 @@ function __c2(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          model: S.String,
-          effort_level: S.String,
+          model: S.optional(S.String),
+          effort_level: S.optional(S.String),
           permission_mode: S.optional(S.String),
-          origin: S.String,
+          origin: S.optional(S.String),
           sources: __S(65, __c2, 1),
           outcomes: __S(69, __c2, 5),
           mcp_connector_ids: __S(32, __c1, 0),
           autofix_on_pr_create: S.optional(S.Boolean),
+          append_system_prompt: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeSessionConfig" });
     case 7:
@@ -1271,7 +1500,7 @@ function __c2(j: number): any {
           foreground_active: S.Boolean,
           foreground_started_at: S.optional(S.String),
           config: __S(70, __c2, 6),
-          external_metadata: __S(79, __c2, 15),
+          external_metadata: S.optional(__S(79, __c2, 15)),
           tags: __S(32, __c1, 0),
           unavailable_actions: __S(32, __c1, 0),
           unread: S.Boolean,
@@ -1315,6 +1544,82 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          sources: S.optional(__S(65, __c2, 1)),
+          outcomes: S.optional(__S(69, __c2, 5)),
+          subdirectory: S.optional(S.String),
+          model: S.optional(S.String),
+          effort_level: S.optional(S.String),
+          permission_mode: S.optional(S.String),
+          append_system_prompt: S.optional(S.String),
+          allowed_tools: S.optional(__S(32, __c1, 0)),
+          disallowed_tools: S.optional(__S(32, __c1, 0)),
+          max_budget_usd: S.optional(S.Number),
+          memory_mode: S.optional(S.String),
+          reuse_outcome_branches: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "CodeSessionCreateConfig" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          payload: S.Unknown,
+        }),
+      ).annotate({ identifier: "CreateSessionRequestEventsItem" });
+    case 2:
+      return S.Array(__S(129, __c4, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          title: S.optional(S.String),
+          environment_id: S.optional(S.String),
+          self_hosted_runner_pool_id: S.optional(S.String),
+          config: __S(128, __c4, 0),
+          events: __S(130, __c4, 2),
+          product_surface: S.optional(S.String),
+          tags: S.optional(__S(32, __c1, 0)),
+          spend_tags: S.optional(__S(32, __c1, 0)),
+          idempotency_key: S.optional(S.String),
+        }).pipe(T.Http({ method: "POST", uri: "/v1/code/sessions", code: 200 })),
+      ).annotate({ identifier: "CreateSessionRequest" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          session: __S(84, __c2, 20),
+          deduplicated: S.Boolean,
+        }),
+      ).annotate({ identifier: "CodeSessionCreateResponse" });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String.pipe(T.Label()),
+          title: S.optional(S.String),
+          add_tags: S.optional(__S(32, __c1, 0)),
+          remove_tags: S.optional(__S(32, __c1, 0)),
+          client_metadata: S.optional(__S(71, __c2, 7)),
+        }).pipe(T.Http({ method: "PUT", uri: "/v1/code/sessions/{session_id}", code: 200 })),
+      ).annotate({ identifier: "UpdateSessionRequest" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String.pipe(T.Label()),
+        }).pipe(T.Http({ method: "DELETE", uri: "/v1/code/sessions/{session_id}", code: 200 })),
+      ).annotate({ identifier: "DeleteSessionRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteSessionResponse" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           session_id: S.String.pipe(T.Label()),
           omit_bound_device: S.optional(S.Boolean.pipe(T.Query())),
           include_elevate_offer: S.optional(S.Boolean.pipe(T.Query())),
@@ -1328,7 +1633,26 @@ function __c4(j: number): any {
       ).annotate({ identifier: "CodeSessionGetResponse" });
   }
 }
-function __c5(j: number): any {
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String.pipe(T.Label()),
+          path: S.String.pipe(T.Query()),
+          as: S.optional(S.String.pipe(T.Query())),
+        }).pipe(T.Http({ method: "GET", uri: "/v1/code/sessions/{session_id}/file", code: 200 })),
+      ).annotate({ identifier: "GetSessionFileRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          content: S.String,
+          content_type: S.String,
+        }),
+      ).annotate({ identifier: "CodeSessionFileContent" });
+  }
+}
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1357,18 +1681,18 @@ function __c5(j: number): any {
         }),
       ).annotate({ identifier: "CodeSessionEvent" });
     case 2:
-      return S.Array(__S(161, __c5, 1));
+      return S.Array(__S(289, __c9, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(162, __c5, 2),
+          data: __S(290, __c9, 2),
           next_cursor: S.optional(S.String),
           resume_cursor: S.String,
         }),
       ).annotate({ identifier: "CodeSessionEventList" });
   }
 }
-function __c6(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1392,22 +1716,22 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          sessions: __S(193, __c6, 1),
+          sessions: __S(321, __c10, 1),
         }),
       ).annotate({ identifier: "CodeSessionListPinnedBeyondPage" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(193, __c6, 1),
+          data: __S(321, __c10, 1),
           next_cursor: S.optional(S.String),
           resume_token: S.String,
-          pinned_beyond_page: S.optional(__S(194, __c6, 2)),
-          parents_beyond_page: S.optional(__S(194, __c6, 2)),
+          pinned_beyond_page: S.optional(__S(322, __c10, 2)),
+          parents_beyond_page: S.optional(__S(322, __c10, 2)),
         }),
       ).annotate({ identifier: "CodeSessionList" });
   }
 }
-function __c7(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1416,12 +1740,12 @@ function __c7(j: number): any {
         }),
       ).annotate({ identifier: "SendSessionEventsRequestEventsItem" });
     case 1:
-      return S.Array(__S(224, __c7, 0));
+      return S.Array(__S(352, __c11, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String.pipe(T.Label()),
-          events: __S(225, __c7, 1),
+          events: __S(353, __c11, 1),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/code/sessions/{session_id}/events", code: 200 }),
         ),
@@ -1435,17 +1759,17 @@ function __c7(j: number): any {
         }),
       ).annotate({ identifier: "CodeSessionSendEventsResponseResultsItem" });
     case 4:
-      return S.Array(__S(227, __c7, 3));
+      return S.Array(__S(355, __c11, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          results: __S(228, __c7, 4),
+          results: __S(356, __c11, 4),
           attestation_feedback: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "CodeSessionSendEventsResponse" });
   }
 }
-function __c8(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1464,23 +1788,21 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          items: __S(257, __c8, 1),
+          items: __S(385, __c12, 1),
         }),
       ).annotate({ identifier: "StreamSessionEventsResponse" });
   }
 }
-function __c9(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String.pipe(T.Label()),
-          title: S.optional(S.String),
-          add_tags: S.optional(__S(32, __c1, 0)),
-          remove_tags: S.optional(__S(32, __c1, 0)),
-          client_metadata: S.optional(__S(71, __c2, 7)),
-        }).pipe(T.Http({ method: "PUT", uri: "/v1/code/sessions/{session_id}", code: 200 })),
-      ).annotate({ identifier: "UpdateSessionRequest" });
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/sessions/{session_id}/unarchive", code: 200 }),
+        ),
+      ).annotate({ identifier: "UnarchiveSessionRequest" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.
