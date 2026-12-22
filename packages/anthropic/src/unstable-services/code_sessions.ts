@@ -1180,7 +1180,7 @@ export const archiveSession: API.OperationMethod<
 }));
 
 export type CreateSessionError = AnthropicOpError;
-/** Start a session Starts a session outside any project. */
+/** Start a session Starts a session outside any project. Each call without an `idempotency_key` gets a new one, so a caller that runs the call again must pass its own key. */
 export const createSession: API.OperationMethod<
   CreateSessionRequest,
   CodeSessionCreateResponse,

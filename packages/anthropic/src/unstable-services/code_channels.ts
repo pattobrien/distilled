@@ -2247,7 +2247,7 @@ export interface CodeDecisionCardOptionsItem {
   notes?: string | undefined;
 }
 export type CodeDecisionCardOptionsList = Array<CodeDecisionCardOptionsItem>;
-interface CodeDecisionCard {
+export interface CodeDecisionCard {
   version?: number | undefined;
   question: string;
   /** Not seen live. */
@@ -2265,8 +2265,6 @@ interface CodeDecisionCard {
   /** Not seen live. */
   takes_reply?: boolean | undefined;
 }
-const CodeDecisionCard = /*@__PURE__*/ __L.at(__c0, 2) as any as S.Schema<CodeDecisionCard>;
-
 export type CodeErrorType = "error";
 /** Not seen live. */
 export type CodeErrorErrorRepositoriesList = Array<string>;
@@ -2312,13 +2310,11 @@ export interface CodeErrorError {
   from_status?: string | undefined;
   to_status?: string | undefined;
 }
-interface CodeError {
+export interface CodeError {
   type: CodeErrorType;
   error: CodeErrorError;
   request_id?: string | undefined;
 }
-const CodeError = /*@__PURE__*/ __L.at(__c0, 6) as any as S.Schema<CodeError>;
-
 export type CodeMessageNoticeKind =
   | "activity"
   | "attached_outputs_updated"
@@ -2337,14 +2333,14 @@ export type CodeMessageNoticeKind =
   | (string & {});
 /** Not seen live. */
 export type CodeMessageNoticeMessageIdsList = Array<string>;
-/** Sent once the decision is closed. */
+/** Sent once the decision is closed. Only `answered` was seen, and it had an `option_index`. */
 export interface CodeMessageNoticeAnswersDecisionOutcome {
   /** Seen as `answered`. */
   kind: string;
   label: string;
   /** Seen as `session`. */
   by: string;
-  option_index: number;
+  option_index?: number | undefined;
 }
 export interface CodeMessageNoticeAnswersDecision {
   channel: string;
@@ -2352,7 +2348,7 @@ export interface CodeMessageNoticeAnswersDecision {
   thread_root?: string | undefined;
   stack?: string | undefined;
   decision?: CodeDecisionCard | undefined;
-  /** Sent once the decision is closed. */
+  /** Sent once the decision is closed. Only `answered` was seen, and it had an `option_index`. */
   outcome?: CodeMessageNoticeAnswersDecisionOutcome | undefined;
 }
 export type CodeMessageNoticeDirection = "sent" | "received" | (string & {});
@@ -2393,7 +2389,7 @@ export interface CodeMessageNoticeInput {
   updated_at?: string | undefined;
 }
 /** The JSON held as a string in `CodeMessage.body` when `server_notice` is true. */
-interface CodeMessageNotice {
+export interface CodeMessageNotice {
   kind: CodeMessageNoticeKind;
   text?: string | undefined;
   /** `ask_decision` marks a question to the user, held in `decision`. `decide` marks its close. */
@@ -2438,8 +2434,6 @@ interface CodeMessageNotice {
   widget?: string | undefined;
   input?: CodeMessageNoticeInput | undefined;
 }
-const CodeMessageNotice = /*@__PURE__*/ __L.at(__c0, 15) as any as S.Schema<CodeMessageNotice>;
-
 export type ArchiveChannelError = AnthropicOpError;
 /** Archive a project */
 export const archiveChannel: API.OperationMethod<
@@ -2448,8 +2442,8 @@ export const archiveChannel: API.OperationMethod<
   ArchiveChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c1, 0) as any as S.Schema<ArchiveChannelRequest>,
-  output: __S(96, __c6, 0) as any as S.Schema<CodeChannelResponse>,
+  input: __S(0, __c0, 0) as any as S.Schema<ArchiveChannelRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<CodeChannelResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2466,8 +2460,8 @@ export const beginChannelFileUpload: API.OperationMethod<
   BeginChannelFileUploadError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c8, 0) as any as S.Schema<BeginChannelFileUploadRequest>,
-  output: __S(129, __c8, 1) as any as S.Schema<CodeChannelFileUploadGrant>,
+  input: __S(112, __c7, 0) as any as S.Schema<BeginChannelFileUploadRequest>,
+  output: __S(113, __c7, 1) as any as S.Schema<CodeChannelFileUploadGrant>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2484,8 +2478,8 @@ export const createChannel: API.OperationMethod<
   CreateChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c25, 0) as any as S.Schema<CreateChannelRequest>,
-  output: __S(96, __c6, 0) as any as S.Schema<CodeChannelResponse>,
+  input: __S(384, __c24, 0) as any as S.Schema<CreateChannelRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<CodeChannelResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2496,15 +2490,15 @@ export const createChannel: API.OperationMethod<
 }));
 
 export type CreateChannelRoutineError = AnthropicOpError;
-/** Create a project's routine The routine starts enabled, and a thread for it starts at once. */
+/** Create a project's routine The routine starts enabled, and a thread for it starts at once. Each call without an `idempotency_key` gets a new one, so a caller that runs the call again must pass its own key. */
 export const createChannelRoutine: API.OperationMethod<
   CreateChannelRoutineRequest,
   CodeChannelRoutineCreateResponse,
   CreateChannelRoutineError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(609, __c38, 1) as any as S.Schema<CreateChannelRoutineRequest>,
-  output: __S(611, __c38, 3) as any as S.Schema<CodeChannelRoutineCreateResponse>,
+  input: __S(593, __c37, 1) as any as S.Schema<CreateChannelRoutineRequest>,
+  output: __S(595, __c37, 3) as any as S.Schema<CodeChannelRoutineCreateResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2521,8 +2515,8 @@ export const deleteChannelMessage: API.OperationMethod<
   DeleteChannelMessageError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c40, 0) as any as S.Schema<DeleteChannelMessageRequest>,
-  output: __S(656, __c41, 0) as any as S.Schema<DeleteChannelMessageResponse>,
+  input: __S(624, __c39, 0) as any as S.Schema<DeleteChannelMessageRequest>,
+  output: __S(640, __c40, 0) as any as S.Schema<DeleteChannelMessageResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2539,8 +2533,8 @@ export const deleteChannelProjectFile: API.OperationMethod<
   DeleteChannelProjectFileError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c42, 0) as any as S.Schema<DeleteChannelProjectFileRequest>,
-  output: __S(656, __c41, 0) as any as S.Schema<DeleteChannelProjectFileResponse>,
+  input: __S(656, __c41, 0) as any as S.Schema<DeleteChannelProjectFileRequest>,
+  output: __S(640, __c40, 0) as any as S.Schema<DeleteChannelProjectFileResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2557,8 +2551,8 @@ export const deleteChannelThread: API.OperationMethod<
   DeleteChannelThreadError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(688, __c43, 0) as any as S.Schema<DeleteChannelThreadRequest>,
-  output: __S(656, __c41, 0) as any as S.Schema<DeleteChannelThreadResponse>,
+  input: __S(672, __c42, 0) as any as S.Schema<DeleteChannelThreadRequest>,
+  output: __S(640, __c40, 0) as any as S.Schema<DeleteChannelThreadResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2575,8 +2569,8 @@ export const getChannel: API.OperationMethod<
   GetChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(704, __c44, 0) as any as S.Schema<GetChannelRequest>,
-  output: __S(96, __c6, 0) as any as S.Schema<CodeChannelResponse>,
+  input: __S(688, __c43, 0) as any as S.Schema<GetChannelRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<CodeChannelResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2593,8 +2587,8 @@ export const getChannelConfig: API.OperationMethod<
   GetChannelConfigError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(720, __c45, 0) as any as S.Schema<GetChannelConfigRequest>,
-  output: __S(722, __c45, 2) as any as S.Schema<CodeChannelConfigResponse>,
+  input: __S(704, __c44, 0) as any as S.Schema<GetChannelConfigRequest>,
+  output: __S(706, __c44, 2) as any as S.Schema<CodeChannelConfigResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2611,8 +2605,8 @@ export const getChannelFilesUsage: API.OperationMethod<
   GetChannelFilesUsageError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c48, 0) as any as S.Schema<GetChannelFilesUsageRequest>,
-  output: __S(770, __c48, 2) as any as S.Schema<CodeChannelFilesUsage>,
+  input: __S(752, __c47, 0) as any as S.Schema<GetChannelFilesUsageRequest>,
+  output: __S(754, __c47, 2) as any as S.Schema<CodeChannelFilesUsage>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2631,8 +2625,8 @@ export const getChannelThread: API.PaginatedOperationMethod<
   CodeMessage
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(144, __c9, 0) as any as S.Schema<GetChannelThreadRequest>,
-    output: __S(145, __c9, 1) as any as S.Schema<CodeThread>,
+    input: __S(128, __c8, 0) as any as S.Schema<GetChannelThreadRequest>,
+    output: __S(129, __c8, 1) as any as S.Schema<CodeThread>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -2660,8 +2654,8 @@ export const getChannelTimeline: API.PaginatedOperationMethod<
   CodeMessage
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(208, __c13, 0) as any as S.Schema<GetChannelTimelineRequest>,
-    output: __S(209, __c13, 1) as any as S.Schema<CodeChannelTimeline>,
+    input: __S(192, __c12, 0) as any as S.Schema<GetChannelTimelineRequest>,
+    output: __S(193, __c12, 1) as any as S.Schema<CodeChannelTimeline>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -2689,8 +2683,8 @@ export const listChannelArtifacts: API.PaginatedOperationMethod<
   CodeChannelArtifact
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(224, __c14, 0) as any as S.Schema<ListChannelArtifactsRequest>,
-    output: __S(226, __c14, 2) as any as S.Schema<CodeChannelArtifactList>,
+    input: __S(208, __c13, 0) as any as S.Schema<ListChannelArtifactsRequest>,
+    output: __S(210, __c13, 2) as any as S.Schema<CodeChannelArtifactList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -2718,8 +2712,8 @@ export const listChannelAttachments: API.PaginatedOperationMethod<
   CodeChannelSentFile
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(256, __c16, 0) as any as S.Schema<ListChannelAttachmentsRequest>,
-    output: __S(260, __c16, 4) as any as S.Schema<CodeChannelSentFileList>,
+    input: __S(240, __c15, 0) as any as S.Schema<ListChannelAttachmentsRequest>,
+    output: __S(244, __c15, 4) as any as S.Schema<CodeChannelSentFileList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -2745,8 +2739,8 @@ export const listChannelLibrary: API.OperationMethod<
   ListChannelLibraryError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(289, __c18, 1) as any as S.Schema<ListChannelLibraryRequest>,
-  output: __S(292, __c18, 4) as any as S.Schema<CodeChannelLibraryList>,
+  input: __S(273, __c17, 1) as any as S.Schema<ListChannelLibraryRequest>,
+  output: __S(276, __c17, 4) as any as S.Schema<CodeChannelLibraryList>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2765,8 +2759,8 @@ export const listChannelProjectFiles: API.PaginatedOperationMethod<
   CodeChannelFileEntry
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(320, __c20, 0) as any as S.Schema<ListChannelProjectFilesRequest>,
-    output: __S(322, __c20, 2) as any as S.Schema<CodeChannelFilesList>,
+    input: __S(304, __c19, 0) as any as S.Schema<ListChannelProjectFilesRequest>,
+    output: __S(306, __c19, 2) as any as S.Schema<CodeChannelFilesList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -2794,8 +2788,8 @@ export const listChannels: API.PaginatedOperationMethod<
   CodeChannel
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(336, __c21, 0) as any as S.Schema<ListChannelsRequest>,
-    output: __S(338, __c21, 2) as any as S.Schema<CodeChannelList>,
+    input: __S(320, __c20, 0) as any as S.Schema<ListChannelsRequest>,
+    output: __S(322, __c20, 2) as any as S.Schema<CodeChannelList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -2821,8 +2815,8 @@ export const listChannelThreads: API.OperationMethod<
   ListChannelThreadsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c22, 0) as any as S.Schema<ListChannelThreadsRequest>,
-  output: __S(355, __c22, 3) as any as S.Schema<CodeChannelThreadDigest>,
+  input: __S(336, __c21, 0) as any as S.Schema<ListChannelThreadsRequest>,
+  output: __S(339, __c21, 3) as any as S.Schema<CodeChannelThreadDigest>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2839,8 +2833,8 @@ export const markChannelRead: API.OperationMethod<
   MarkChannelReadError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c23, 0) as any as S.Schema<MarkChannelReadRequest>,
-  output: __S(369, __c23, 1) as any as S.Schema<CodeMarkReadResponse>,
+  input: __S(352, __c22, 0) as any as S.Schema<MarkChannelReadRequest>,
+  output: __S(353, __c22, 1) as any as S.Schema<CodeMarkReadResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2857,8 +2851,8 @@ export const mkdirChannelProjectFolder: API.OperationMethod<
   MkdirChannelProjectFolderError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c24, 0) as any as S.Schema<MkdirChannelProjectFolderRequest>,
-  output: __S(656, __c41, 0) as any as S.Schema<MkdirChannelProjectFolderResponse>,
+  input: __S(368, __c23, 0) as any as S.Schema<MkdirChannelProjectFolderRequest>,
+  output: __S(640, __c40, 0) as any as S.Schema<MkdirChannelProjectFolderResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2875,8 +2869,8 @@ export const openChannelArtifact: API.OperationMethod<
   OpenChannelArtifactError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c27, 0) as any as S.Schema<OpenChannelArtifactRequest>,
-  output: __S(448, __c28, 0) as any as S.Schema<CodeChannelFileContent>,
+  input: __S(416, __c26, 0) as any as S.Schema<OpenChannelArtifactRequest>,
+  output: __S(432, __c27, 0) as any as S.Schema<CodeChannelFileContent>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2893,8 +2887,8 @@ export const openChannelFile: API.OperationMethod<
   OpenChannelFileError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c29, 0) as any as S.Schema<OpenChannelFileRequest>,
-  output: __S(448, __c28, 0) as any as S.Schema<CodeChannelFileContent>,
+  input: __S(448, __c28, 0) as any as S.Schema<OpenChannelFileRequest>,
+  output: __S(432, __c27, 0) as any as S.Schema<CodeChannelFileContent>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2911,8 +2905,8 @@ export const readSavedModels: API.OperationMethod<
   ReadSavedModelsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(480, __c30, 0) as any as S.Schema<ReadSavedModelsRequest>,
-  output: __S(482, __c30, 2) as any as S.Schema<CodeChannelModelDefaults>,
+  input: __S(464, __c29, 0) as any as S.Schema<ReadSavedModelsRequest>,
+  output: __S(466, __c29, 2) as any as S.Schema<CodeChannelModelDefaults>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2929,8 +2923,8 @@ export const sendChannelMessage: API.OperationMethod<
   SendChannelMessageError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(503, __c31, 7) as any as S.Schema<SendChannelMessageRequest>,
-  output: __S(504, __c31, 8) as any as S.Schema<CodeMessageSendResponse>,
+  input: __S(487, __c30, 7) as any as S.Schema<SendChannelMessageRequest>,
+  output: __S(488, __c30, 8) as any as S.Schema<CodeMessageSendResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2947,8 +2941,8 @@ export const setChannelOwnerDeviceDisabled: API.OperationMethod<
   SetChannelOwnerDeviceDisabledError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c32, 0) as any as S.Schema<SetChannelOwnerDeviceDisabledRequest>,
-  output: __S(514, __c32, 2) as any as S.Schema<CodeChannelOwnerDeviceResponse>,
+  input: __S(496, __c31, 0) as any as S.Schema<SetChannelOwnerDeviceDisabledRequest>,
+  output: __S(498, __c31, 2) as any as S.Schema<CodeChannelOwnerDeviceResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2965,8 +2959,8 @@ export const streamChannelMessages: API.StreamingOperationMethod<
   StreamChannelMessagesError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.makeStreaming(() => ({
-  input: __S(528, __c33, 0) as any as S.Schema<StreamChannelMessagesRequest>,
-  output: __S(530, __c33, 2) as any as S.Schema<StreamChannelMessagesResponse>,
+  input: __S(512, __c32, 0) as any as S.Schema<StreamChannelMessagesRequest>,
+  output: __S(514, __c32, 2) as any as S.Schema<StreamChannelMessagesResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2984,8 +2978,8 @@ export const unarchiveChannel: API.OperationMethod<
   UnarchiveChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c34, 0) as any as S.Schema<UnarchiveChannelRequest>,
-  output: __S(96, __c6, 0) as any as S.Schema<CodeChannelResponse>,
+  input: __S(528, __c33, 0) as any as S.Schema<UnarchiveChannelRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<CodeChannelResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -3002,8 +2996,8 @@ export const updateChannel: API.OperationMethod<
   UpdateChannelError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(560, __c35, 0) as any as S.Schema<UpdateChannelRequest>,
-  output: __S(96, __c6, 0) as any as S.Schema<CodeChannelResponse>,
+  input: __S(544, __c34, 0) as any as S.Schema<UpdateChannelRequest>,
+  output: __S(80, __c5, 0) as any as S.Schema<CodeChannelResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -3020,8 +3014,8 @@ export const updateChannelConfig: API.OperationMethod<
   UpdateChannelConfigError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c36, 0) as any as S.Schema<UpdateChannelConfigRequest>,
-  output: __S(577, __c36, 1) as any as S.Schema<CodeChannelConfigUpdateResponse>,
+  input: __S(560, __c35, 0) as any as S.Schema<UpdateChannelConfigRequest>,
+  output: __S(561, __c35, 1) as any as S.Schema<CodeChannelConfigUpdateResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -3038,8 +3032,8 @@ export const updateChannelThread: API.OperationMethod<
   UpdateChannelThreadError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(592, __c37, 0) as any as S.Schema<UpdateChannelThreadRequest>,
-  output: __S(594, __c37, 2) as any as S.Schema<CodeThreadUpdateResponse>,
+  input: __S(576, __c36, 0) as any as S.Schema<UpdateChannelThreadRequest>,
+  output: __S(578, __c36, 2) as any as S.Schema<CodeThreadUpdateResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -3056,8 +3050,8 @@ export const writeChannelProjectFiles: API.OperationMethod<
   WriteChannelProjectFilesError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(626, __c39, 2) as any as S.Schema<WriteChannelProjectFilesRequest>,
-  output: __S(632, __c39, 8) as any as S.Schema<CodeChannelFilesWriteResponse>,
+  input: __S(610, __c38, 2) as any as S.Schema<WriteChannelProjectFilesRequest>,
+  output: __S(616, __c38, 8) as any as S.Schema<CodeChannelFilesWriteResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -3067,173 +3061,8 @@ export const writeChannelProjectFiles: API.OperationMethod<
   retryPolicy: { maxAttempts: 1 },
 }));
 
-export { CodeDecisionCard, CodeError, CodeMessageNotice };
-
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          label: S.String,
-          consequence: S.optional(S.String),
-          notes: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeDecisionCardOptionsItem" });
-    case 1:
-      return S.Array(__S(0, __c0, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          version: S.optional(S.Number),
-          question: S.String,
-          context: S.optional(S.String),
-          options: __S(1, __c0, 1),
-          recommended: S.optional(S.Number),
-          reason: S.optional(S.String),
-          task_id: S.optional(S.String),
-          takes_answer_text: S.optional(S.Boolean),
-          takes_skip: S.optional(S.Boolean),
-          takes_reply: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "CodeDecisionCard" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          reason: S.String,
-          account_id: S.optional(S.String),
-          group_id: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeErrorErrorRefusalsItem" });
-    case 4:
-      return S.Array(__S(3, __c0, 3));
-    case 5:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          message: S.String,
-          reason: S.optional(S.String),
-          sub_reason: S.optional(S.String),
-          resource: S.optional(S.String),
-          resource_type: S.optional(S.String),
-          resource_id: S.optional(S.String),
-          blocking_routine_id: S.optional(S.String),
-          repositories: S.optional(__S(32, __c2, 0)),
-          account_ids: S.optional(__S(32, __c2, 0)),
-          refusals: S.optional(__S(4, __c0, 4)),
-          details: S.optional(S.Unknown),
-          from_status: S.optional(S.String),
-          to_status: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeErrorError" });
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          error: __S(5, __c0, 5),
-          request_id: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeError" });
-    case 7:
-      return S.suspend(() =>
-        S.Struct({
-          kind: S.String,
-          label: S.String,
-          by: S.String,
-          option_index: S.Number,
-        }),
-      ).annotate({ identifier: "CodeMessageNoticeAnswersDecisionOutcome" });
-    case 8:
-      return S.suspend(() =>
-        S.Struct({
-          channel: S.String,
-          card: S.String,
-          thread_root: S.optional(S.String),
-          stack: S.optional(S.String),
-          decision: S.optional(CodeDecisionCard),
-          outcome: S.optional(__S(7, __c0, 7)),
-        }),
-      ).annotate({ identifier: "CodeMessageNoticeAnswersDecision" });
-    case 9:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          id: S.optional(S.String),
-          label: S.optional(S.String),
-          done_label: S.optional(S.String),
-          style: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeMessageNoticeInputBlocksItemElementsItem" });
-    case 10:
-      return S.Array(__S(9, __c0, 9));
-    case 11:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          text: S.String,
-        }),
-      ).annotate({ identifier: "CodeMessageNoticeInputBlocksItemAccessory" });
-    case 12:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-          text: S.optional(S.String),
-          label: S.optional(S.String),
-          elements: S.optional(__S(10, __c0, 10)),
-          accessory: S.optional(__S(11, __c0, 11)),
-        }),
-      ).annotate({ identifier: "CodeMessageNoticeInputBlocksItem" });
-    case 13:
-      return S.Array(__S(12, __c0, 12));
-    case 14:
-      return S.suspend(() =>
-        S.Struct({
-          title: S.optional(S.String),
-          widget_code: S.optional(S.String),
-          blocks: S.optional(__S(13, __c0, 13)),
-          updated_at: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeMessageNoticeInput" });
-    case 15:
-      return S.suspend(() =>
-        S.Struct({
-          kind: S.String,
-          text: S.optional(S.String),
-          tool: S.optional(S.String),
-          content: S.optional(S.String),
-          code: S.optional(S.String),
-          title: S.optional(S.String),
-          session_id: S.optional(S.String),
-          thread_root_id: S.optional(S.String),
-          link_thread_id: S.optional(S.String),
-          ack_message_id: S.optional(S.String),
-          message_ids: S.optional(__S(32, __c2, 0)),
-          retracted: S.optional(S.Boolean),
-          by_channel_session: S.optional(S.Boolean),
-          first_name: S.optional(S.String),
-          setup_turn: S.optional(S.String),
-          root: S.optional(S.String),
-          waited_for_press: S.optional(S.Boolean),
-          had_button: S.optional(S.Boolean),
-          buttons_off_from: S.optional(S.String),
-          buttons_off_as: S.optional(S.String),
-          decision: S.optional(CodeDecisionCard),
-          decision_id: S.optional(S.String),
-          option_index: S.optional(S.Number),
-          closed_by: S.optional(S.String),
-          close: S.optional(S.String),
-          answers_decision: S.optional(__S(8, __c0, 8)),
-          direction: S.optional(S.String),
-          event: S.optional(S.String),
-          target_surface: S.optional(S.String),
-          family: S.optional(S.String),
-          widget: S.optional(S.String),
-          input: S.optional(__S(14, __c0, 14)),
-        }),
-      ).annotate({ identifier: "CodeMessageNotice" });
-  }
-}
-function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3245,13 +3074,13 @@ function __c1(j: number): any {
       ).annotate({ identifier: "ArchiveChannelRequest" });
   }
 }
-function __c2(j: number): any {
+function __c1(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c3(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3264,13 +3093,13 @@ function __c3(j: number): any {
       ).annotate({ identifier: "CodeReadState" });
   }
 }
-function __c4(j: number): any {
+function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.String);
   }
 }
-function __c5(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3285,8 +3114,8 @@ function __c5(j: number): any {
       return S.suspend(() =>
         S.Struct({
           muted: S.optional(S.Boolean),
-          muted_kinds: S.optional(__S(32, __c2, 0)),
-          only_kinds: S.optional(__S(32, __c2, 0)),
+          muted_kinds: S.optional(__S(16, __c1, 0)),
+          only_kinds: S.optional(__S(16, __c1, 0)),
         }),
       ).annotate({ identifier: "CodeChannelNotifySettings" });
     case 2:
@@ -3297,15 +3126,15 @@ function __c5(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelMembershipThreadNotifyItemsItem" });
     case 3:
-      return S.Array(__S(82, __c5, 2));
+      return S.Array(__S(66, __c4, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           picked: S.String,
-          offered: __S(32, __c2, 0),
-          replaces: __S(32, __c2, 0),
+          offered: __S(16, __c1, 0),
+          replaces: __S(16, __c1, 0),
           title: S.optional(S.String),
-          items: S.optional(__S(83, __c5, 3)),
+          items: S.optional(__S(67, __c4, 3)),
         }),
       ).annotate({ identifier: "CodeChannelMembershipThreadNotify" });
     case 5:
@@ -3316,7 +3145,7 @@ function __c5(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelMembershipNotifySwitchesItem" });
     case 6:
-      return S.Array(__S(85, __c5, 5));
+      return S.Array(__S(69, __c4, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -3325,18 +3154,18 @@ function __c5(j: number): any {
           joined_at: S.String,
           last_active_at: S.NullOr(S.String),
           notify_level: S.String,
-          notify_settings: S.NullOr(__S(81, __c5, 1)),
-          effective_notify_settings: S.NullOr(__S(81, __c5, 1)),
-          phone_notify_kinds: __S(32, __c2, 0),
-          unavailable_notify_kinds: __S(32, __c2, 0),
-          thread_notify: S.optional(__S(84, __c5, 4)),
+          notify_settings: S.NullOr(__S(65, __c4, 1)),
+          effective_notify_settings: S.NullOr(__S(65, __c4, 1)),
+          phone_notify_kinds: __S(16, __c1, 0),
+          unavailable_notify_kinds: __S(16, __c1, 0),
+          thread_notify: S.optional(__S(68, __c4, 4)),
           display_name: S.optional(S.String),
           through_group: S.optional(S.Boolean),
-          notify_switches: S.optional(__S(86, __c5, 6)),
+          notify_switches: S.optional(__S(70, __c4, 6)),
         }),
       ).annotate({ identifier: "CodeChannelMembership" });
     case 8:
-      return S.Array(__S(87, __c5, 7));
+      return S.Array(__S(71, __c4, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
@@ -3346,7 +3175,7 @@ function __c5(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelContextSource" });
     case 10:
-      return S.Array(__S(89, __c5, 9));
+      return S.Array(__S(73, __c4, 9));
     case 11:
       return S.suspend(() =>
         S.Struct({
@@ -3355,15 +3184,15 @@ function __c5(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelFileMountsItem" });
     case 12:
-      return S.Array(__S(91, __c5, 11));
+      return S.Array(__S(75, __c4, 11));
     case 13:
       return S.suspend(() =>
         S.Struct({
-          sections: __S(32, __c2, 0),
+          sections: __S(16, __c1, 0),
         }),
       ).annotate({ identifier: "CodeChannelSettingsGroupsItem" });
     case 14:
-      return S.Array(__S(93, __c5, 13));
+      return S.Array(__S(77, __c4, 13));
     case 15:
       return S.suspend(() =>
         S.Struct({
@@ -3385,7 +3214,7 @@ function __c5(j: number): any {
           disabled_at: S.NullOr(S.String),
           disabled_by_plan: S.Boolean,
           badge: S.optional(S.String),
-          notice: S.optional(__S(80, __c5, 0)),
+          notice: S.optional(__S(64, __c4, 0)),
           pause_offered: S.optional(S.Boolean),
           resume_offered: S.optional(S.Boolean),
           last_message_at: S.optional(S.String),
@@ -3396,8 +3225,8 @@ function __c5(j: number): any {
           has_unread: S.optional(S.Boolean),
           unread_count: S.optional(S.String),
           needs_attention_thread_count: S.optional(S.String),
-          read_state: S.optional(__S(48, __c3, 0)),
-          caller_relations: __S(64, __c4, 0),
+          read_state: S.optional(__S(32, __c2, 0)),
+          caller_relations: __S(48, __c3, 0),
           caller_own_project: S.Boolean,
           caller_through_group: S.optional(S.Boolean),
           caller_can_manage_members: S.optional(S.Boolean),
@@ -3405,25 +3234,25 @@ function __c5(j: number): any {
           view_only: S.optional(S.Boolean),
           restricted: S.optional(S.Boolean),
           account_move_locked: S.optional(S.Boolean),
-          unavailable_actions: __S(32, __c2, 0),
-          membership: __S(87, __c5, 7),
-          members: __S(88, __c5, 8),
+          unavailable_actions: __S(16, __c1, 0),
+          membership: __S(71, __c4, 7),
+          members: __S(72, __c4, 8),
           members_truncated: S.Boolean,
           group_count: S.optional(S.String),
-          groups: __S(112, __c7, 0),
-          guests: __S(112, __c7, 0),
-          in_call_account_ids: __S(32, __c2, 0),
-          context_sources: __S(90, __c5, 10),
-          file_mounts: __S(92, __c5, 12),
-          custom_views: __S(112, __c7, 0),
-          default_plugin_ids: __S(32, __c2, 0),
-          default_skill_ids: __S(32, __c2, 0),
+          groups: __S(96, __c6, 0),
+          guests: __S(96, __c6, 0),
+          in_call_account_ids: __S(16, __c1, 0),
+          context_sources: __S(74, __c4, 10),
+          file_mounts: __S(76, __c4, 12),
+          custom_views: __S(96, __c6, 0),
+          default_plugin_ids: __S(16, __c1, 0),
+          default_skill_ids: __S(16, __c1, 0),
           pinned_artifact_id: S.optional(S.String),
           device_protected: S.optional(S.Boolean),
           device_protected_at: S.NullOr(S.String),
           device_protected_by_account_id: S.optional(S.String),
           device_protection_per_member: S.optional(S.Boolean),
-          private_chat_features: __S(32, __c2, 0),
+          private_chat_features: __S(16, __c1, 0),
           memory_enabled: S.Boolean,
           tasks_enabled: S.optional(S.Boolean),
           tasks_multiplayer: S.Boolean,
@@ -3434,28 +3263,28 @@ function __c5(j: number): any {
           owner_instructions_available: S.optional(S.Boolean),
           from_chat: S.NullOr(S.Unknown),
           slack_agent: S.NullOr(S.Unknown),
-          settings_groups: S.optional(__S(94, __c5, 14)),
+          settings_groups: S.optional(__S(78, __c4, 14)),
         }),
       ).annotate({ identifier: "CodeChannel" });
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel: __S(79, __c4, 15),
+        }),
+      ).annotate({ identifier: "CodeChannelResponse" });
   }
 }
 function __c6(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel: __S(95, __c5, 15),
-        }),
-      ).annotate({ identifier: "CodeChannelResponse" });
-  }
-}
-function __c7(j: number): any {
-  switch (j) {
-    case 0:
       return S.Array(S.Unknown);
   }
 }
-function __c8(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3481,7 +3310,7 @@ function __c8(j: number): any {
           filesystem_id: S.String,
           filestore_jwt: S.String,
           upload_path: S.String,
-          upload_paths: __S(32, __c2, 0),
+          upload_paths: __S(16, __c1, 0),
           max_bytes: S.String,
           expires_at: S.String,
           expires_in_seconds: S.Number,
@@ -3493,7 +3322,7 @@ function __c8(j: number): any {
       ).annotate({ identifier: "CodeChannelFileUploadGrant" });
   }
 }
-function __c9(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3517,16 +3346,16 @@ function __c9(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: __S(176, __c11, 0),
+          data: __S(160, __c10, 0),
           next_cursor: S.optional(S.NullOr(S.String)),
-          earlier_turns: __S(112, __c7, 0),
-          linked_sessions: __S(112, __c7, 0),
-          draft: S.optional(S.NullOr(__S(160, __c10, 0))),
+          earlier_turns: __S(96, __c6, 0),
+          linked_sessions: __S(96, __c6, 0),
+          draft: S.optional(S.NullOr(__S(144, __c9, 0))),
         }),
       ).annotate({ identifier: "CodeThread" });
   }
 }
-function __c10(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3540,13 +3369,13 @@ function __c10(j: number): any {
       ).annotate({ identifier: "CodeDraft" });
   }
 }
-function __c11(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(206, __c12, 14));
+      return S.Array(__S(190, __c11, 14));
   }
 }
-function __c12(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3558,7 +3387,7 @@ function __c12(j: number): any {
         }),
       ).annotate({ identifier: "CodeMessageAttachment" });
     case 1:
-      return S.Array(__S(192, __c12, 0));
+      return S.Array(__S(176, __c11, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -3579,20 +3408,20 @@ function __c12(j: number): any {
         }),
       ).annotate({ identifier: "CodeAttachedOutput" });
     case 3:
-      return S.Array(__S(194, __c12, 2));
+      return S.Array(__S(178, __c11, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
           emoji: S.String,
           glyph: S.optional(S.NullOr(S.String)),
           count: S.Unknown,
-          reactor_account_ids: S.optional(__S(32, __c2, 0)),
+          reactor_account_ids: S.optional(__S(16, __c1, 0)),
           reactors_truncated: S.optional(S.Boolean),
           viewer_reacted: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeMessageReaction" });
     case 5:
-      return S.Array(__S(196, __c12, 4));
+      return S.Array(__S(180, __c11, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -3639,17 +3468,17 @@ function __c12(j: number): any {
           steps_completed: S.optional(S.String),
           steps_total: S.optional(S.String),
           reopened_over: S.optional(S.Boolean),
-          session: S.optional(__S(736, __c46, 0)),
+          session: S.optional(__S(720, __c45, 0)),
         }),
       ).annotate({ identifier: "CodeBoundSession" });
     case 11:
-      return S.Array(__S(202, __c12, 10));
+      return S.Array(__S(186, __c11, 10));
     case 12:
-      return S.Array(/*@__PURE__*/ S.suspend(() => __S(206, __c12, 14)));
+      return S.Array(/*@__PURE__*/ S.suspend(() => __S(190, __c11, 14)));
     case 13:
       return S.suspend(() =>
         S.Struct({
-          data: __S(204, __c12, 12),
+          data: __S(188, __c11, 12),
         }),
       ).annotate({ identifier: "CodeMessageReplies" });
     case 14:
@@ -3671,21 +3500,21 @@ function __c12(j: number): any {
           author_session_id: S.optional(S.String),
           author_routine_id: S.optional(S.String),
           in_reply_to_message_id: S.optional(S.String),
-          joined_ids: S.optional(__S(32, __c2, 0)),
+          joined_ids: S.optional(__S(16, __c1, 0)),
           owner_type: S.optional(S.String),
           private_to_account_id: S.optional(S.String),
           delivery_blocked_reason: S.optional(S.String),
           start_failure_code: S.optional(S.String),
           has_attachments: S.Boolean,
-          attachments: __S(193, __c12, 1),
-          attached_outputs: __S(195, __c12, 3),
-          reactions: __S(197, __c12, 5),
-          mentioned_account_ids: __S(32, __c2, 0),
-          mentioned_groups: __S(32, __c2, 0),
-          decision_state: S.optional(__S(198, __c12, 6)),
-          card_state: S.optional(__S(199, __c12, 7)),
-          card_answer: S.optional(__S(200, __c12, 8)),
-          viewer_card_press: S.optional(__S(201, __c12, 9)),
+          attachments: __S(177, __c11, 1),
+          attached_outputs: __S(179, __c11, 3),
+          reactions: __S(181, __c11, 5),
+          mentioned_account_ids: __S(16, __c1, 0),
+          mentioned_groups: __S(16, __c1, 0),
+          decision_state: S.optional(__S(182, __c11, 6)),
+          card_state: S.optional(__S(183, __c11, 7)),
+          card_answer: S.optional(__S(184, __c11, 8)),
+          viewer_card_press: S.optional(__S(185, __c11, 9)),
           display_name: S.optional(S.String),
           has_thread: S.optional(S.Boolean),
           has_reply_since_resolved: S.optional(S.Boolean),
@@ -3698,38 +3527,38 @@ function __c12(j: number): any {
           thread_holds_only_card_presses: S.optional(S.Boolean),
           thread_own_session_id: S.optional(S.String),
           thread_own_session_at: S.optional(S.String),
-          bound_sessions: __S(203, __c12, 11),
+          bound_sessions: __S(187, __c11, 11),
           last_reply_at: S.optional(S.String),
           reply_count: S.String,
           has_unread: S.optional(S.Boolean),
           unread_count: S.optional(S.String),
-          read_state: S.optional(__S(48, __c3, 0)),
+          read_state: S.optional(__S(32, __c2, 0)),
           resolved_at: S.optional(S.NullOr(S.String)),
           resolved_by_account_id: S.optional(S.String),
           resolved_by_session_id: S.optional(S.String),
           remind_at: S.optional(S.NullOr(S.String)),
           remind_later_offered: S.optional(S.Boolean),
-          participant_account_ids: __S(32, __c2, 0),
+          participant_account_ids: __S(16, __c1, 0),
           participant_count: S.String,
-          referenced_thread_ids: __S(32, __c2, 0),
-          reminder_thread_ids: __S(32, __c2, 0),
-          unopenable_thread_ids: __S(32, __c2, 0),
-          thread_waiting_connector_card_ids: __S(32, __c2, 0),
-          open_decisions: __S(112, __c7, 0),
-          cards: __S(112, __c7, 0),
-          card_warnings: __S(112, __c7, 0),
-          draft_copy_presses: __S(112, __c7, 0),
-          links: __S(112, __c7, 0),
-          referenced_tasks: __S(112, __c7, 0),
-          replaces: __S(112, __c7, 0),
-          sources: __S(112, __c7, 0),
+          referenced_thread_ids: __S(16, __c1, 0),
+          reminder_thread_ids: __S(16, __c1, 0),
+          unopenable_thread_ids: __S(16, __c1, 0),
+          thread_waiting_connector_card_ids: __S(16, __c1, 0),
+          open_decisions: __S(96, __c6, 0),
+          cards: __S(96, __c6, 0),
+          card_warnings: __S(96, __c6, 0),
+          draft_copy_presses: __S(96, __c6, 0),
+          links: __S(96, __c6, 0),
+          referenced_tasks: __S(96, __c6, 0),
+          replaces: __S(96, __c6, 0),
+          sources: __S(96, __c6, 0),
           sent_mark_count: S.Number,
-          replies: S.optional(__S(205, __c12, 13)),
+          replies: S.optional(__S(189, __c11, 13)),
         }),
       ).annotate({ identifier: "CodeMessage" });
   }
 }
-function __c13(j: number): any {
+function __c12(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3753,16 +3582,16 @@ function __c13(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: __S(176, __c11, 0),
+          data: __S(160, __c10, 0),
           next_cursor: S.optional(S.NullOr(S.String)),
-          linked_sessions: __S(112, __c7, 0),
-          draft: S.optional(S.NullOr(__S(160, __c10, 0))),
-          channel: S.optional(__S(95, __c5, 15)),
+          linked_sessions: __S(96, __c6, 0),
+          draft: S.optional(S.NullOr(__S(144, __c9, 0))),
+          channel: S.optional(__S(79, __c4, 15)),
         }),
       ).annotate({ identifier: "CodeChannelTimeline" });
   }
 }
-function __c14(j: number): any {
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3776,11 +3605,11 @@ function __c14(j: number): any {
         ),
       ).annotate({ identifier: "ListChannelArtifactsRequest" });
     case 1:
-      return S.Array(__S(240, __c15, 0));
+      return S.Array(__S(224, __c14, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(225, __c14, 1),
+          data: __S(209, __c13, 1),
           next_cursor: S.optional(S.NullOr(S.String)),
           total: S.Number,
           truncated: S.Boolean,
@@ -3788,7 +3617,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "CodeChannelArtifactList" });
   }
 }
-function __c15(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3797,13 +3626,13 @@ function __c15(j: number): any {
           url: S.String,
           title: S.String,
           updated_at: S.String,
-          thread_ids: __S(32, __c2, 0),
+          thread_ids: __S(16, __c1, 0),
           paired_channel: S.NullOr(S.Unknown),
         }),
       ).annotate({ identifier: "CodeChannelArtifact" });
   }
 }
-function __c16(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3821,7 +3650,7 @@ function __c16(j: number): any {
         S.Struct({
           path: S.optional(S.String),
           is_from_claude: S.optional(S.Boolean),
-          words: S.optional(__S(272, __c17, 0)),
+          words: S.optional(__S(256, __c16, 0)),
         }),
       ).annotate({ identifier: "CodeChannelSentFileServed" });
     case 2:
@@ -3834,22 +3663,22 @@ function __c16(j: number): any {
           created_at: S.optional(S.String),
           thread_root_id: S.optional(S.String),
           sender: S.optional(S.String),
-          served: S.optional(__S(257, __c16, 1)),
+          served: S.optional(__S(241, __c15, 1)),
         }),
       ).annotate({ identifier: "CodeChannelSentFile" });
     case 3:
-      return S.Array(__S(258, __c16, 2));
+      return S.Array(__S(242, __c15, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          data: __S(259, __c16, 3),
+          data: __S(243, __c15, 3),
           truncated: S.Boolean,
           cursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeChannelSentFileList" });
   }
 }
-function __c17(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3863,7 +3692,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "CodeChannelFileWords" });
   }
 }
-function __c18(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3878,7 +3707,7 @@ function __c18(j: number): any {
       return S.suspend(() =>
         S.Struct({
           channel_id: S.String.pipe(T.Label()),
-          subject: __S(288, __c18, 0),
+          subject: __S(272, __c17, 0),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/library:list", code: 200 }),
         ),
@@ -3887,9 +3716,9 @@ function __c18(j: number): any {
       return S.suspend(() =>
         S.Struct({
           type: S.String,
-          entry: S.optional(__S(304, __c19, 0)),
-          artifact: S.optional(__S(240, __c15, 0)),
-          actions: __S(32, __c2, 0),
+          entry: S.optional(__S(288, __c18, 0)),
+          artifact: S.optional(__S(224, __c14, 0)),
+          actions: __S(16, __c1, 0),
           link: S.optional(S.String),
           owner_name: S.optional(S.String),
           mount_path: S.optional(S.String),
@@ -3898,18 +3727,18 @@ function __c18(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelLibraryItem" });
     case 3:
-      return S.Array(__S(290, __c18, 2));
+      return S.Array(__S(274, __c17, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
-          items: __S(291, __c18, 3),
+          items: __S(275, __c17, 3),
           truncated: S.Boolean,
-          actions: __S(64, __c4, 0),
+          actions: __S(48, __c3, 0),
         }),
       ).annotate({ identifier: "CodeChannelLibraryList" });
   }
 }
-function __c19(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3921,12 +3750,12 @@ function __c19(j: number): any {
           saved_by_claude: S.optional(S.Boolean),
           copied_from_file_id: S.optional(S.String),
           mounted_path: S.optional(S.String),
-          words: S.optional(__S(272, __c17, 0)),
+          words: S.optional(__S(256, __c16, 0)),
         }),
       ).annotate({ identifier: "CodeChannelFileEntry" });
   }
 }
-function __c20(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3941,17 +3770,17 @@ function __c20(j: number): any {
         ),
       ).annotate({ identifier: "ListChannelProjectFilesRequest" });
     case 1:
-      return S.Array(__S(304, __c19, 0));
+      return S.Array(__S(288, __c18, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          entries: __S(321, __c20, 1),
+          entries: __S(305, __c19, 1),
           cursor: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeChannelFilesList" });
   }
 }
-function __c21(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3969,18 +3798,18 @@ function __c21(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/code/channels", code: 200 })),
       ).annotate({ identifier: "ListChannelsRequest" });
     case 1:
-      return S.Array(__S(95, __c5, 15));
+      return S.Array(__S(79, __c4, 15));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          data: __S(337, __c21, 1),
+          data: __S(321, __c20, 1),
           next_cursor: S.optional(S.NullOr(S.String)),
-          offered_runtimes: S.optional(__S(112, __c7, 0)),
+          offered_runtimes: S.optional(__S(96, __c6, 0)),
         }),
       ).annotate({ identifier: "CodeChannelList" });
   }
 }
-function __c22(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3998,22 +3827,22 @@ function __c22(j: number): any {
         S.Struct({
           status: S.String,
           count: S.String,
-          data: __S(176, __c11, 0),
+          data: __S(160, __c10, 0),
           next_cursor: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "CodeChannelThreadDigestSectionsItem" });
     case 2:
-      return S.Array(__S(353, __c22, 1));
+      return S.Array(__S(337, __c21, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          sections: __S(354, __c22, 2),
+          sections: __S(338, __c21, 2),
           truncated: S.Boolean,
         }),
       ).annotate({ identifier: "CodeChannelThreadDigest" });
   }
 }
-function __c23(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4029,13 +3858,13 @@ function __c23(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          read_state: __S(48, __c3, 0),
+          read_state: __S(32, __c2, 0),
           thread_has_unread: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeMarkReadResponse" });
   }
 }
-function __c24(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4048,7 +3877,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "MkdirChannelProjectFolderRequest" });
   }
 }
-function __c25(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4063,21 +3892,21 @@ function __c25(j: number): any {
           icon: S.optional(S.String),
           color: S.optional(S.String),
           template: S.optional(S.String),
-          context_sources: S.optional(__S(90, __c5, 10)),
+          context_sources: S.optional(__S(74, __c4, 10)),
           system_prompt_addendum: S.optional(S.String),
           default_environment_id: S.optional(S.String),
-          default_source_urls: S.optional(__S(32, __c2, 0)),
-          chosen_source_urls: S.optional(__S(32, __c2, 0)),
+          default_source_urls: S.optional(__S(16, __c1, 0)),
+          chosen_source_urls: S.optional(__S(16, __c1, 0)),
           billing_product: S.optional(S.String),
           allow_worker_chrome: S.optional(S.Boolean),
           may_start_invite_only: S.optional(S.Boolean),
           security_tier: S.optional(S.String),
-          device_signature: S.optional(__S(416, __c26, 0)),
+          device_signature: S.optional(__S(400, __c25, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/v1/code/channels", code: 200 })),
       ).annotate({ identifier: "CreateChannelRequest" });
   }
 }
-function __c26(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4089,7 +3918,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "CodeDeviceSignature" });
   }
 }
-function __c27(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4109,7 +3938,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "OpenChannelArtifactRequest" });
   }
 }
-function __c28(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4131,7 +3960,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "CodeChannelFileContent" });
   }
 }
-function __c29(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4148,7 +3977,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "OpenChannelFileRequest" });
   }
 }
-function __c30(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4167,12 +3996,12 @@ function __c30(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          defaults: __S(481, __c30, 1),
+          defaults: __S(465, __c29, 1),
         }),
       ).annotate({ identifier: "CodeChannelModelDefaults" });
   }
 }
-function __c31(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4190,7 +4019,7 @@ function __c31(j: number): any {
         }),
       ).annotate({ identifier: "SendChannelMessageRequestAttachmentsItem" });
     case 1:
-      return S.Array(__S(496, __c31, 0));
+      return S.Array(__S(480, __c30, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -4219,7 +4048,7 @@ function __c31(j: number): any {
         }),
       ).annotate({ identifier: "CodeCardDraftEdit" });
     case 5:
-      return S.Array(__S(500, __c31, 4));
+      return S.Array(__S(484, __c30, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -4241,16 +4070,16 @@ function __c31(j: number): any {
           owner_type: S.optional(S.String),
           only_while_private: S.optional(S.Boolean),
           newest_seen_message_id: S.optional(S.String),
-          mentioned_account_ids: S.optional(__S(32, __c2, 0)),
-          mentioned_groups: S.optional(__S(64, __c4, 0)),
-          attachments: S.optional(__S(497, __c31, 1)),
-          viewing: S.optional(__S(498, __c31, 2)),
+          mentioned_account_ids: S.optional(__S(16, __c1, 0)),
+          mentioned_groups: S.optional(__S(48, __c3, 0)),
+          attachments: S.optional(__S(481, __c30, 1)),
+          viewing: S.optional(__S(482, __c30, 2)),
           sender_timezone: S.optional(S.String),
           sender_device_id: S.optional(S.String),
-          card_outcome: S.optional(__S(499, __c31, 3)),
-          card_draft_edits: S.optional(__S(501, __c31, 5)),
-          continues_original_item: S.optional(__S(502, __c31, 6)),
-          device_signature: S.optional(__S(416, __c26, 0)),
+          card_outcome: S.optional(__S(483, __c30, 3)),
+          card_draft_edits: S.optional(__S(485, __c30, 5)),
+          continues_original_item: S.optional(__S(486, __c30, 6)),
+          device_signature: S.optional(__S(400, __c25, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/messages", code: 200 }),
         ),
@@ -4274,7 +4103,7 @@ function __c31(j: number): any {
       ).annotate({ identifier: "CodeMessageSendResponse" });
   }
 }
-function __c32(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4298,7 +4127,7 @@ function __c32(j: number): any {
           created_at: S.NullOr(S.String),
           default_folder_id: S.String,
           expires_at: S.NullOr(S.String),
-          folders: __S(112, __c7, 0),
+          folders: __S(96, __c6, 0),
           last_activity_at: S.NullOr(S.String),
           machine_connected: S.Boolean,
           owner_account_id: S.NullOr(S.String),
@@ -4311,12 +4140,12 @@ function __c32(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          preapproval: __S(513, __c32, 1),
+          preapproval: __S(497, __c31, 1),
         }),
       ).annotate({ identifier: "CodeChannelOwnerDeviceResponse" });
   }
 }
-function __c33(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4349,12 +4178,12 @@ function __c33(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          items: __S(529, __c33, 1),
+          items: __S(513, __c32, 1),
         }),
       ).annotate({ identifier: "StreamChannelMessagesResponse" });
   }
 }
-function __c34(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4366,7 +4195,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "UnarchiveChannelRequest" });
   }
 }
-function __c35(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4376,7 +4205,7 @@ function __c35(j: number): any {
           topic: S.optional(S.String),
           icon: S.optional(S.String),
           color: S.optional(S.String),
-          context_sources: S.optional(__S(90, __c5, 10)),
+          context_sources: S.optional(__S(74, __c4, 10)),
           clear_context_sources: S.optional(S.Boolean),
           pinned_artifact_id: S.optional(S.String),
           disabled: S.optional(S.Boolean),
@@ -4387,7 +4216,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "UpdateChannelRequest" });
   }
 }
-function __c36(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4404,13 +4233,13 @@ function __c36(j: number): any {
           clear_default_effort_level: S.optional(S.Boolean),
           channel_session_effort_level: S.optional(S.String),
           clear_channel_session_effort_level: S.optional(S.Boolean),
-          default_source_urls: S.optional(__S(32, __c2, 0)),
-          chosen_source_urls: S.optional(__S(32, __c2, 0)),
+          default_source_urls: S.optional(__S(16, __c1, 0)),
+          chosen_source_urls: S.optional(__S(16, __c1, 0)),
           clear_default_source_urls: S.optional(S.Boolean),
           default_environment_id: S.optional(S.String),
           clear_default_environment_id: S.optional(S.Boolean),
-          add_auto_mode_rules: S.optional(__S(752, __c47, 0)),
-          remove_auto_mode_rules: S.optional(__S(752, __c47, 0)),
+          add_auto_mode_rules: S.optional(__S(736, __c46, 0)),
+          remove_auto_mode_rules: S.optional(__S(736, __c46, 0)),
           project_messaging_enabled: S.optional(S.Boolean),
           reads_from_elsewhere_enabled: S.optional(S.Boolean),
           model_fallback_disabled: S.optional(S.Boolean),
@@ -4424,7 +4253,7 @@ function __c36(j: number): any {
           lower_threads_above_effort: S.optional(S.Boolean),
           list_threads_above_effort: S.optional(S.Boolean),
           models_note_only: S.optional(S.Boolean),
-          device_signature: S.optional(__S(416, __c26, 0)),
+          device_signature: S.optional(__S(400, __c25, 0)),
         }).pipe(
           T.Http({ method: "PATCH", uri: "/v1/code/channels/{channel_id}/config", code: 200 }),
         ),
@@ -4432,14 +4261,14 @@ function __c36(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          config: __S(758, __c47, 6),
+          config: __S(742, __c46, 6),
           threads_off_model_count: S.optional(S.Number),
-          threads_above_effort: S.optional(__S(112, __c7, 0)),
+          threads_above_effort: S.optional(__S(96, __c6, 0)),
         }),
       ).annotate({ identifier: "CodeChannelConfigUpdateResponse" });
   }
 }
-function __c37(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4469,13 +4298,13 @@ function __c37(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          message: __S(206, __c12, 14),
-          undo_notice: S.NullOr(__S(593, __c37, 1)),
+          message: __S(190, __c11, 14),
+          undo_notice: S.NullOr(__S(577, __c36, 1)),
         }),
       ).annotate({ identifier: "CodeThreadUpdateResponse" });
   }
 }
-function __c38(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4495,7 +4324,7 @@ function __c38(j: number): any {
           prompt: S.String,
           description: S.optional(S.String),
           idempotency_key: S.optional(S.String.pipe(T.IdempotencyToken())),
-          source: S.optional(__S(608, __c38, 0)),
+          source: S.optional(__S(592, __c37, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/routines", code: 200 }),
         ),
@@ -4514,7 +4343,7 @@ function __c38(j: number): any {
         S.Struct({
           routine_id: S.String,
           created: S.Boolean,
-          routine: __S(610, __c38, 2),
+          routine: __S(594, __c37, 2),
           session_id: S.String,
           thread_id: S.String,
           source: S.NullOr(S.Unknown),
@@ -4522,7 +4351,7 @@ function __c38(j: number): any {
       ).annotate({ identifier: "CodeChannelRoutineCreateResponse" });
   }
 }
-function __c39(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4540,12 +4369,12 @@ function __c39(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelFileWrite" });
     case 1:
-      return S.Array(__S(624, __c39, 0));
+      return S.Array(__S(608, __c38, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           channel_id: S.String.pipe(T.Label()),
-          files: __S(625, __c39, 1),
+          files: __S(609, __c38, 1),
           own_files: S.optional(S.Boolean),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/files:write", code: 200 }),
@@ -4555,14 +4384,14 @@ function __c39(j: number): any {
       return S.suspend(() =>
         S.Struct({
           path: S.String,
-          entry: S.NullOr(__S(304, __c19, 0)),
+          entry: S.NullOr(__S(288, __c18, 0)),
           error_reason: S.optional(S.String),
-          existing: S.NullOr(__S(304, __c19, 0)),
+          existing: S.NullOr(__S(288, __c18, 0)),
           existing_revision: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeChannelFileWriteResult" });
     case 4:
-      return S.Array(__S(627, __c39, 3));
+      return S.Array(__S(611, __c38, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -4572,7 +4401,7 @@ function __c39(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelNameTakenQuestionChoicesItem" });
     case 6:
-      return S.Array(__S(629, __c39, 5));
+      return S.Array(__S(613, __c38, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -4581,20 +4410,20 @@ function __c39(j: number): any {
           message: S.optional(S.String),
           existing_lead: S.optional(S.String),
           existing_tail: S.optional(S.String),
-          choices: S.optional(__S(630, __c39, 6)),
+          choices: S.optional(__S(614, __c38, 6)),
         }),
       ).annotate({ identifier: "CodeChannelNameTakenQuestion" });
     case 8:
       return S.suspend(() =>
         S.Struct({
-          results: __S(628, __c39, 4),
-          name_taken_question: S.NullOr(__S(631, __c39, 7)),
+          results: __S(612, __c38, 4),
+          name_taken_question: S.NullOr(__S(615, __c38, 7)),
           own_files: S.Boolean,
         }),
       ).annotate({ identifier: "CodeChannelFilesWriteResponse" });
   }
 }
-function __c40(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4611,13 +4440,13 @@ function __c40(j: number): any {
       ).annotate({ identifier: "DeleteChannelMessageRequest" });
   }
 }
-function __c41(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteChannelMessageResponse" });
   }
 }
-function __c42(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4626,14 +4455,14 @@ function __c42(j: number): any {
           path: S.String,
           recursive: S.optional(S.Boolean),
           expected_revision: S.optional(S.String),
-          device_signature: S.optional(__S(416, __c26, 0)),
+          device_signature: S.optional(__S(400, __c25, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/code/channels/{channel_id}/files:delete", code: 200 }),
         ),
       ).annotate({ identifier: "DeleteChannelProjectFileRequest" });
   }
 }
-function __c43(j: number): any {
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4651,7 +4480,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "DeleteChannelThreadRequest" });
   }
 }
-function __c44(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4667,7 +4496,7 @@ function __c44(j: number): any {
       ).annotate({ identifier: "GetChannelRequest" });
   }
 }
-function __c45(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4685,25 +4514,25 @@ function __c45(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          config: __S(758, __c47, 6),
-          unreviewed_plugin_ids: __S(32, __c2, 0),
-          cleared_by_share: S.optional(__S(721, __c45, 1)),
+          config: __S(742, __c46, 6),
+          unreviewed_plugin_ids: __S(16, __c1, 0),
+          cleared_by_share: S.optional(__S(705, __c44, 1)),
         }),
       ).annotate({ identifier: "CodeChannelConfigResponse" });
   }
 }
-function __c46(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.Unknown);
   }
 }
-function __c47(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          allow: __S(32, __c2, 0),
+          allow: __S(16, __c1, 0),
         }),
       ).annotate({ identifier: "CodeChannelAutoModeRules" });
     case 1:
@@ -4715,13 +4544,13 @@ function __c47(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelConfigMemoryPageSwitchesItem" });
     case 2:
-      return S.Array(__S(753, __c47, 1));
+      return S.Array(__S(737, __c46, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           intro: S.String,
           off_note: S.String,
-          switches: __S(754, __c47, 2),
+          switches: __S(738, __c46, 2),
         }),
       ).annotate({ identifier: "CodeChannelConfigMemoryPage" });
     case 4:
@@ -4735,7 +4564,7 @@ function __c47(j: number): any {
         }),
       ).annotate({ identifier: "CodeChannelConfigCrossProjectSwitchesItem" });
     case 5:
-      return S.Array(__S(756, __c47, 4));
+      return S.Array(__S(740, __c46, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -4752,33 +4581,33 @@ function __c47(j: number): any {
           inherited_channel_session_effort_level: S.optional(S.String),
           channel_session_effort_offered: S.Boolean,
           model_fallback_disabled: S.optional(S.Boolean),
-          default_source_urls: __S(32, __c2, 0),
+          default_source_urls: __S(16, __c1, 0),
           default_environment_id: S.String,
-          auto_mode_rules: S.NullOr(__S(752, __c47, 0)),
+          auto_mode_rules: S.NullOr(__S(736, __c46, 0)),
           can_change_auto_mode_rules: S.Boolean,
           member_config_disabled: S.Boolean,
           memory_enabled: S.Boolean,
           memory_enabled_offered: S.optional(S.Boolean),
           use_account_memory: S.Boolean,
           account_memory_limit: S.optional(S.String),
-          memory_page: __S(755, __c47, 3),
+          memory_page: __S(739, __c46, 3),
           limit_auto_continue: S.Boolean,
           agent_limit_auto_continue: S.optional(S.Boolean),
           detailed_decision_cards: S.optional(S.Boolean),
           agent_detailed_decision_cards: S.optional(S.Boolean),
           project_messaging_enabled: S.optional(S.Boolean),
           reads_from_elsewhere_enabled: S.optional(S.Boolean),
-          cross_project_switches: __S(757, __c47, 5),
+          cross_project_switches: __S(741, __c46, 5),
           allow_worker_chrome: S.Boolean,
           worker_chrome_connector_off: S.optional(S.Boolean),
           owner_device_disabled: S.Boolean,
           tasks_enabled: S.Boolean,
           made_from_outside_template: S.Boolean,
-          default_plugin_ids: __S(32, __c2, 0),
-          default_skill_ids: __S(32, __c2, 0),
-          member_plugin_ids: __S(32, __c2, 0),
-          mcp_servers: __S(112, __c7, 0),
-          eval_feature_overrides: __S(736, __c46, 0),
+          default_plugin_ids: __S(16, __c1, 0),
+          default_skill_ids: __S(16, __c1, 0),
+          member_plugin_ids: __S(16, __c1, 0),
+          mcp_servers: __S(96, __c6, 0),
+          eval_feature_overrides: __S(720, __c45, 0),
           private_chat_devices_offered: S.optional(S.Boolean),
           private_chat_remote_control_offered: S.optional(S.Boolean),
           pacing: S.optional(S.Unknown),
@@ -4786,7 +4615,7 @@ function __c47(j: number): any {
       ).annotate({ identifier: "CodeChannelConfig" });
   }
 }
-function __c48(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4815,7 +4644,7 @@ function __c48(j: number): any {
           limit_file_bytes: S.String,
           enforced: S.Boolean,
           attachments_deletable: S.optional(S.Boolean),
-          measured: S.optional(__S(769, __c48, 1)),
+          measured: S.optional(__S(753, __c47, 1)),
         }),
       ).annotate({ identifier: "CodeChannelFilesUsage" });
   }

@@ -23,8 +23,8 @@
  * hand-written (`specs/code.json`). Each area is an unstable `code_<area>`
  * module, and operation ids are used as written. What it marks
  * `x-unverified` is documented as not seen live. A schema marked
- * `x-export: <area>` is exported from that area's module though no operation
- * refers to it: the JSON inside a string field, or the shared error body.
+ * `x-export: <area>` is exported as a type from that area's module though no
+ * operation refers to it: the JSON inside a string field, or the shared error body.
  *
  * Header parameters are modeled (`headerParams`): `anthropic-beta` (an array,
  * sent comma-separated), `anthropic-workspace-id`, `anthropic-user-profile-id`

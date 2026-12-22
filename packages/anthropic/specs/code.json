@@ -1433,7 +1433,7 @@
       "post": {
         "operationId": "createSession",
         "summary": "Start a session",
-        "description": "Starts a session outside any project.",
+        "description": "Starts a session outside any project. Each call without an `idempotency_key` gets a new one, so a caller that runs the call again must pass its own key.",
         "requestBody": {
           "required": true,
           "content": {
@@ -3474,7 +3474,7 @@
       "post": {
         "operationId": "createTrigger",
         "summary": "Create a routine",
-        "description": "Makes a routine outside any project; use createChannelRoutine for a project. The web app also handles a refusal of `idempotency_key` with `idempotency_key_disabled`. Not seen live.",
+        "description": "Makes a routine outside any project; use createChannelRoutine for a project. Each call without an `idempotency_key` gets a new one, so a caller that runs the call again must pass its own key. The web app also handles a refusal of `idempotency_key` with `idempotency_key_disabled`. Not seen live.",
         "parameters": [
           {
             "name": "anthropic-beta",
@@ -3835,7 +3835,7 @@
       "post": {
         "operationId": "createChannelRoutine",
         "summary": "Create a project's routine",
-        "description": "The routine starts enabled, and a thread for it starts at once.",
+        "description": "The routine starts enabled, and a thread for it starts at once. Each call without an `idempotency_key` gets a new one, so a caller that runs the call again must pass its own key.",
         "parameters": [
           {
             "name": "channel_id",
@@ -6890,7 +6890,7 @@
               },
               "outcome": {
                 "type": "object",
-                "description": "Sent once the decision is closed.",
+                "description": "Sent once the decision is closed. Only `answered` was seen, and it had an `option_index`.",
                 "properties": {
                   "kind": {
                     "type": "string",
@@ -6910,8 +6910,7 @@
                 "required": [
                   "kind",
                   "label",
-                  "by",
-                  "option_index"
+                  "by"
                 ]
               }
             },

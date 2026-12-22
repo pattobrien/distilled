@@ -908,7 +908,7 @@ export const cancelTriggerRun: API.OperationMethod<
 }));
 
 export type CreateTriggerError = AnthropicOpError;
-/** Create a routine Makes a routine outside any project; use createChannelRoutine for a project. The web app also handles a refusal of `idempotency_key` with `idempotency_key_disabled`. Not seen live. */
+/** Create a routine Makes a routine outside any project; use createChannelRoutine for a project. Each call without an `idempotency_key` gets a new one, so a caller that runs the call again must pass its own key. The web app also handles a refusal of `idempotency_key` with `idempotency_key_disabled`. Not seen live. */
 export const createTrigger: API.OperationMethod<
   CreateTriggerRequest,
   CodeTriggerResponse,
