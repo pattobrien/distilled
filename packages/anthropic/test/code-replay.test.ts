@@ -230,6 +230,10 @@ describe("recorded calls", () => {
 test.each(objects)("$file matches the spec", ({ file, schema }) => {
   const value: unknown = JSON.parse(read(file));
   expect(mismatch({ $ref: `#/components/schemas/${schema}` }, value)).toBeUndefined();
+  const { server_notice, body } = Object(value);
+  if (schema !== "CodeMessage" || !server_notice) return;
+  const notice = { $ref: "#/components/schemas/CodeMessageNotice" };
+  expect(mismatch(notice, JSON.parse(body))).toBeUndefined();
 });
 
 describe("recorded streams", () => {

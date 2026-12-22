@@ -5944,6 +5944,7 @@
       },
       "CodeDecisionCard": {
         "type": "object",
+        "x-export": "channels",
         "properties": {
           "version": {
             "type": "integer"
@@ -6107,6 +6108,7 @@
       },
       "CodeError": {
         "type": "object",
+        "x-export": "channels",
         "properties": {
           "type": {
             "type": "string",
@@ -6750,6 +6752,7 @@
       },
       "CodeMessageNotice": {
         "type": "object",
+        "x-export": "channels",
         "description": "The JSON held as a string in `CodeMessage.body` when `server_notice` is true.",
         "properties": {
           "kind": {
@@ -6783,7 +6786,7 @@
           },
           "tool": {
             "type": "string",
-            "description": "`ask_decision` marks a question to the user, held in `decision`."
+            "description": "`ask_decision` marks a question to the user, held in `decision`. `decide` marks its close."
           },
           "content": {
             "type": "string"
@@ -6823,8 +6826,48 @@
           "by_channel_session": {
             "type": "boolean"
           },
+          "first_name": {
+            "type": "string"
+          },
+          "setup_turn": {
+            "type": "string"
+          },
+          "root": {
+            "type": "string",
+            "description": "The thread root, sent with `attached_outputs_updated`."
+          },
+          "waited_for_press": {
+            "type": "boolean"
+          },
+          "had_button": {
+            "type": "boolean"
+          },
+          "buttons_off_from": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "buttons_off_as": {
+            "type": "string",
+            "format": "date-time"
+          },
           "decision": {
             "$ref": "#/components/schemas/CodeDecisionCard"
+          },
+          "decision_id": {
+            "type": "string",
+            "description": "The message that holds the closed decision, sent with `decide`."
+          },
+          "option_index": {
+            "type": "integer",
+            "description": "The chosen option of a `decide`, as an index into its `options`."
+          },
+          "closed_by": {
+            "type": "string",
+            "description": "Seen as `session`."
+          },
+          "close": {
+            "type": "string",
+            "description": "Seen as `answered`."
           },
           "answers_decision": {
             "type": "object",
@@ -6843,12 +6886,37 @@
               },
               "decision": {
                 "$ref": "#/components/schemas/CodeDecisionCard"
+              },
+              "outcome": {
+                "type": "object",
+                "description": "Sent once the decision is closed.",
+                "properties": {
+                  "kind": {
+                    "type": "string",
+                    "description": "Seen as `answered`."
+                  },
+                  "label": {
+                    "type": "string"
+                  },
+                  "by": {
+                    "type": "string",
+                    "description": "Seen as `session`."
+                  },
+                  "option_index": {
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "kind",
+                  "label",
+                  "by",
+                  "option_index"
+                ]
               }
             },
             "required": [
               "channel",
-              "card",
-              "thread_root"
+              "card"
             ]
           },
           "direction": {
@@ -6940,6 +7008,22 @@
                           "type"
                         ]
                       }
+                    },
+                    "accessory": {
+                      "type": "object",
+                      "properties": {
+                        "type": {
+                          "type": "string",
+                          "description": "Seen as `badge`."
+                        },
+                        "text": {
+                          "type": "string"
+                        }
+                      },
+                      "required": [
+                        "type",
+                        "text"
+                      ]
                     }
                   },
                   "required": [

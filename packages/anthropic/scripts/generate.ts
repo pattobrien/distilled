@@ -26,6 +26,7 @@ import {
   RAW_RESPONSE_TRAIT,
 } from "@distilled.cloud/dev/codegen/openapi";
 import { JSON_PRELUDE, TS_JSON_PRELUDE } from "@distilled.cloud/dev/codegen/prelude";
+import { EXPORT_TRAIT } from "./export-trait.ts";
 
 const SENSITIVE_TRAIT = "smithy.api#sensitive";
 
@@ -39,6 +40,42 @@ const camel = (slug: string): string =>
 
 const isCodeModel = (model: { readonly shapes: object }): boolean =>
   Object.keys(model.shapes).some((id) => id.startsWith("com.anthropic.code_"));
+
+/** The shapes that `x-export` marks in the spec (scripts/convert.ts). */
+const exportedShapes = (model: { readonly shapes: Record<string, any> }): string[] =>
+  Object.keys(model.shapes).filter((id) => model.shapes[id].traits?.[EXPORT_TRAIT] !== undefined);
+
+/**
+ * Export each name as a type and a schema. The generator keeps a schema
+ * private unless an export list names it, and a list exports the interface of
+ * that name too.
+ */
+const exportSchemas = (code: string, names: ReadonlyArray<string>): string => {
+  if (names.length === 0) return code;
+  const local = names.reduce((source, name) => {
+    const declaration = `export interface ${name} {`;
+    if (!source.includes(declaration)) throw new Error(`${name} is not generated as an interface`);
+    return source.replace(declaration, `interface ${name} {`);
+  }, code);
+  return `${local}\nexport { ${names.join(", ")} };\n`;
+};
+
+/**
+ * `effect/Redacted` and `OpenTag` are only referenced by some modules —
+ * import each exactly there.
+ */
+const importUsed = (code: string): string => {
+  const imports = [
+    ...(code.includes("Redacted.Redacted<")
+      ? [`import * as Redacted from "effect/Redacted";`]
+      : []),
+    ...(/: OpenTag\b/.test(code)
+      ? [`import type { OpenTag } from "@distilled.cloud/core/open-tag";`]
+      : []),
+  ];
+  const anchor = `import * as S from "@distilled.cloud/core/schema-lite";`;
+  return code.replace(anchor, [anchor, ...imports].join("\n"));
+};
 
 const spec: SdkSpec = {
   nullableTrait: NULLABLE_TRAIT,
@@ -115,21 +152,6 @@ const spec: SdkSpec = {
     protocol: "AnthropicProtocol",
     retry: "Retry.Retry",
   },
-
-  // `effect/Redacted` and `OpenTag` are only referenced by some modules —
-  // import each exactly there.
-  postProcess: (code) => {
-    const imports = [
-      ...(code.includes("Redacted.Redacted<")
-        ? [`import * as Redacted from "effect/Redacted";`]
-        : []),
-      ...(/: OpenTag\b/.test(code)
-        ? [`import type { OpenTag } from "@distilled.cloud/core/open-tag";`]
-        : []),
-    ];
-    const anchor = `import * as S from "@distilled.cloud/core/schema-lite";`;
-    return code.replace(anchor, [anchor, ...imports].join("\n"));
-  },
 };
 
 runGeneratorCli({
@@ -139,8 +161,14 @@ runGeneratorCli({
   patchesDir: false,
   unstableOutDir: "src/unstable-services",
   barrelExportName: camel,
-  spec: (model) => ({
-    ...spec,
-    sourceNote: `.generated-specs (specs/${isCodeModel(model) ? "code.json" : "spec-mirror-anthropic/specs/openapi.json"})`,
-  }),
+  spec: (model) => {
+    const exported = exportedShapes(model);
+    const names = exported.map((id) => id.slice(id.indexOf("#") + 1));
+    return {
+      ...spec,
+      sourceNote: `.generated-specs (specs/${isCodeModel(model) ? "code.json" : "spec-mirror-anthropic/specs/openapi.json"})`,
+      extraRoots: () => exported,
+      postProcess: (code) => exportSchemas(importUsed(code), names),
+    };
+  },
 });
