@@ -6190,24 +6190,24 @@
                     "type": "object",
                     "properties": {
                       "error_visibility": {
-                        "type": "string",
-                        "x-unverified": true
+                        "type": "string"
                       },
                       "error_code": {
-                        "type": "string",
-                        "x-unverified": true
+                        "type": "string"
                       },
                       "field": {
                         "type": "string",
                         "x-unverified": true
+                      },
+                      "app_public_url": {
+                        "type": "string"
                       }
                     }
                   },
                   {
                     "type": "string"
                   }
-                ],
-                "x-unverified": true
+                ]
               },
               "from_status": {
                 "type": "string"
@@ -14450,7 +14450,9 @@
           "url": {
             "type": "string"
           },
-          "transport_type": {},
+          "transport_type": {
+            "type": "string"
+          },
           "permitted_tools": {
             "type": "array",
             "items": {
@@ -14463,7 +14465,9 @@
               "x-unverified": true
             }
           },
-          "clear_tool_policy_overrides": {}
+          "clear_tool_policy_overrides": {
+            "type": "boolean"
+          }
         },
         "required": [
           "connector_uuid",

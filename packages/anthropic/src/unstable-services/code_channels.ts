@@ -2283,14 +2283,12 @@ export interface CodeErrorErrorRefusalsItem {
 /** Not seen live. */
 export type CodeErrorErrorRefusalsList = Array<CodeErrorErrorRefusalsItem>;
 export interface CodeErrorErrorDetailsCase0 {
-  /** Not seen live. */
   error_visibility?: string | undefined;
-  /** Not seen live. */
   error_code?: string | undefined;
   /** Not seen live. */
   field?: string | undefined;
+  app_public_url?: string | undefined;
 }
-/** Not seen live. */
 export type CodeErrorErrorDetails = CodeErrorErrorDetailsCase0 | string;
 export interface CodeErrorError {
   type: string;
@@ -2310,7 +2308,6 @@ export interface CodeErrorError {
   account_ids?: CodeErrorErrorAccountIdsList | undefined;
   /** Not seen live. */
   refusals?: CodeErrorErrorRefusalsList | undefined;
-  /** Not seen live. */
   details?: CodeErrorErrorDetails | undefined;
   from_status?: string | undefined;
   to_status?: string | undefined;

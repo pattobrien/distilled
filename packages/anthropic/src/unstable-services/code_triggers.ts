@@ -444,10 +444,10 @@ export interface CodeTriggerStoredMcpConnection {
   connector_uuid: string;
   name: string;
   url: string;
-  transport_type?: unknown | undefined;
+  transport_type?: string | undefined;
   permitted_tools?: CodeTriggerStoredMcpConnectionPermittedToolsList | undefined;
   tool_policy_overrides?: CodeTriggerStoredMcpConnectionToolPolicyOverridesList | undefined;
-  clear_tool_policy_overrides?: unknown | undefined;
+  clear_tool_policy_overrides?: boolean | undefined;
 }
 export type CodeTriggerMcpConnectionsList = Array<CodeTriggerStoredMcpConnection>;
 /** The stored form of `session_request` in createTrigger. */
@@ -1147,10 +1147,10 @@ function __c3(j: number): any {
           connector_uuid: S.String,
           name: S.String,
           url: S.String,
-          transport_type: S.optional(S.Unknown),
+          transport_type: S.optional(S.String),
           permitted_tools: S.optional(__S(107, __c3, 11)),
           tool_policy_overrides: S.optional(__S(107, __c3, 11)),
-          clear_tool_policy_overrides: S.optional(S.Unknown),
+          clear_tool_policy_overrides: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeTriggerStoredMcpConnection" });
     case 13:
