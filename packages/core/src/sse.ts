@@ -41,6 +41,11 @@ export interface SseOptions {
    * frame is `data` alone.
    */
   readonly envelope?: boolean;
+  /**
+   * With `envelope`, an event that has a name but no data is a frame too,
+   * `{ event, id? }`. By default it carries no frame.
+   */
+  readonly dispatchEmptyNamedEvents?: boolean;
 }
 
 const isEventStream = (contentType: string | undefined): boolean =>
@@ -56,29 +61,28 @@ const parse = (data: string): { readonly json: unknown } | undefined => {
 };
 
 /** A parser that collects the events of the chunks it is fed into `pending`. */
-const parser = () => {
+const parser = (options: Sse.DecodeOptions) => {
   const pending: Sse.Event[] = [];
   const p = Sse.makeParser((event) => {
     // A `retry:` line is a reconnect hint; the SDK does not reconnect.
     if (event._tag === "Event") pending.push(event);
-  });
+  }, options);
   return { pending, feed: (chunk: string) => p.feed(chunk) };
 };
 
 /** The SSE framing with `options` (see {@link SseOptions}). */
 export const make = (options: SseOptions = {}): StreamFraming => {
   const { done, last = [], ignore = [], error = [], envelope = false } = options;
+  const dispatchEmptyNamedEvents = envelope && options.dispatchEmptyNamedEvents === true;
   const kept = (event: Sse.Event) => !ignore.includes(event.event);
   /** The event's frame, or `undefined` when its data is not JSON. */
   const toFrame = (event: Sse.Event): { readonly json: unknown } | undefined => {
+    const head =
+      event.id === undefined ? { event: event.event } : { event: event.event, id: event.id };
+    if (dispatchEmptyNamedEvents && event.data === "") return { json: head };
     const parsed = parse(event.data);
     if (parsed === undefined || !envelope) return parsed;
-    return {
-      json:
-        event.id === undefined
-          ? { event: event.event, data: parsed.json }
-          : { event: event.event, id: event.id, data: parsed.json },
-    };
+    return { json: { ...head, data: parsed.json } };
   };
   const frame =
     <Failure>({ item, invalid, error: failure }: FramedBody<Failure>) =>
@@ -94,7 +98,7 @@ export const make = (options: SseOptions = {}): StreamFraming => {
   return {
     collect: (text, contentType): CollectedBody | undefined => {
       if (!isEventStream(contentType)) return undefined;
-      const p = parser();
+      const p = parser({ dispatchEmptyNamedEvents });
       if (p.feed(text) !== undefined) return { json: undefined, nonJson: true };
       const items: unknown[] = [];
       for (const event of p.pending) {
@@ -111,7 +115,7 @@ export const make = (options: SseOptions = {}): StreamFraming => {
       Stream.unwrap(
         Effect.map(open, (framed) =>
           Stream.suspend(() => {
-            const p = parser();
+            const p = parser({ dispatchEmptyNamedEvents });
             return framed.body.pipe(
               Stream.decodeText(),
               Stream.mapEffect((chunk) => {

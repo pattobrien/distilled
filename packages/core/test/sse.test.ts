@@ -152,6 +152,41 @@ describe("SSE framing", () => {
     ]);
   });
 
+  const Named = S.Struct({
+    event: S.String,
+    id: S.optional(S.String),
+    data: S.optional(Frame),
+  });
+  const withoutData = body(
+    "event: ready",
+    "id: 7",
+    "",
+    "event: blank",
+    "data:",
+    "",
+    "event: delta",
+    'data: {"type":"a"}',
+    "",
+  );
+
+  test("dispatchEmptyNamedEvents frames a named event that has no data", async () => {
+    const framing = Sse.make({ envelope: true, dispatchEmptyNamedEvents: true });
+    const result = await run(Stream.runCollect(events(framing, Named)({})), respond(withoutData));
+    expect(result.success).toEqual([
+      { event: "ready", id: "7" },
+      { event: "blank", id: "7" },
+      { event: "delta", id: "7", data: { type: "a" } },
+    ]);
+  });
+
+  test("by default a named event without a data line carries no frame", async () => {
+    const result = await run(
+      Stream.runCollect(events(Sse.make({ envelope: true }), Named)({})),
+      respond(body("event: ready", "", "event: delta", 'data: {"type":"a"}', "")),
+    );
+    expect(result.success).toEqual([{ event: "delta", data: { type: "a" } }]);
+  });
+
   test("an error event fails the stream with the unknown error", async () => {
     const result = await run(
       Stream.runCollect(events(Sse.make({ error: ["failure"] }))({})),
