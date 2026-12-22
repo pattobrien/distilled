@@ -930,13 +930,62 @@
             }
           }
         }
+      },
+      "delete": {
+        "operationId": "deleteChannelThread",
+        "summary": "Delete a thread with its replies",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "thread_root_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "unowned_only",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/code/channels/{channel_id}/messages": {
       "post": {
         "operationId": "sendChannelMessage",
         "summary": "Send a root message or a reply",
-        "description": "A 200 does not mean Claude got the message; check `delivery_blocked_reason`.",
+        "description": "A 200 without `delivery_blocked_reason` does not prove delivery: replies to threads whose `bound_sessions[].device_route` is `desktop_link` were seen not to reach the thread session as the user.",
         "parameters": [
           {
             "name": "channel_id",
@@ -1382,6 +1431,44 @@
             }
           }
         }
+      },
+      "post": {
+        "operationId": "createSession",
+        "summary": "Start a session",
+        "description": "Starts a session outside any project.",
+        "x-unverified": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeSessionCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/code/sessions/{session_id}": {
@@ -1477,6 +1564,37 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteSession",
+        "summary": "Delete a session",
+        "description": "Cannot be undone.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
           },
           "default": {
             "description": "Error",
@@ -2079,6 +2197,3099 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/files:list": {
+      "post": {
+        "operationId": "listChannelProjectFiles",
+        "summary": "List a project's files",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelFilesListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelFilesList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/files:open": {
+      "post": {
+        "operationId": "openChannelFile",
+        "summary": "Read a project file",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelFileOpenRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelFileContent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/files:beginUpload": {
+      "post": {
+        "operationId": "beginChannelFileUpload",
+        "summary": "Get a grant to upload files",
+        "description": "Send the bytes to `/v1/filestore/fs/createFile` with the grant, then call writeChannelProjectFiles, or name the path in a message when `session_upload` is set.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelFileUploadRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelFileUploadGrant"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/files:write": {
+      "post": {
+        "operationId": "writeChannelProjectFiles",
+        "summary": "Save files to a project",
+        "description": "A 200 does not mean every file was saved; check `error_reason` on each result.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelFilesWriteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelFilesWriteResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/files:mkdir": {
+      "post": {
+        "operationId": "mkdirChannelProjectFolder",
+        "summary": "Create a folder in a project",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelFolderCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/files:move": {
+      "post": {
+        "operationId": "moveChannelProjectFile",
+        "summary": "Move or rename a project file",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelFileMoveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/files:delete": {
+      "post": {
+        "operationId": "deleteChannelProjectFile",
+        "summary": "Delete a project file or folder",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelFileDeleteRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/files/usage": {
+      "get": {
+        "operationId": "getChannelFilesUsage",
+        "summary": "Get a project's file storage use",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelFilesUsage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/library:list": {
+      "post": {
+        "operationId": "listChannelLibrary",
+        "summary": "List a project's library",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelLibraryListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelLibraryList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/attachments": {
+      "get": {
+        "operationId": "listChannelAttachments",
+        "summary": "List the files sent in a project",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "deletable_only",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelSentFileList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/attachments/{file_id}/content": {
+      "get": {
+        "operationId": "openChannelAttachment",
+        "summary": "Read a file sent in a project",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "file_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "direct_download",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelSentFileContent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/attached_outputs/{attached_output_id}": {
+      "get": {
+        "operationId": "openChannelArtifact",
+        "summary": "Read a file that Claude attached to a message",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "attached_output_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "range_offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "range_length",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "rendition",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "thumbnail",
+                    "display"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelFileContent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/artifacts": {
+      "get": {
+        "operationId": "listChannelArtifacts",
+        "summary": "List a project's artifacts",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "slug",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelArtifactList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/channels/{channel_id}/files/list": {
+      "post": {
+        "operationId": "listAiboFiles",
+        "summary": "List or search the files in a Duet room",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboFilesListRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboFileList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/channels/{channel_id}/files/archive": {
+      "post": {
+        "operationId": "archiveAiboFile",
+        "summary": "Archive a file in a Duet room",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboFileMoved"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/channels/{channel_id}/files/unarchive": {
+      "post": {
+        "operationId": "unarchiveAiboFile",
+        "summary": "Restore an archived file in a Duet room",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboFileMoved"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/channels/{channel_id}/files/thumbnail": {
+      "post": {
+        "operationId": "getAiboFileThumbnail",
+        "summary": "Get a file's thumbnail in a Duet room",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboFileRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboFileThumbnail"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/messages/{message_id}": {
+      "patch": {
+        "operationId": "updateChannelMessage",
+        "summary": "Edit a message or dismiss a card",
+        "description": "Possibly app-only: a Claude Code token got a 403 with `credential_not_allowed` on a card in a private chat.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeMessageUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMessageUpdateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteChannelMessage",
+        "summary": "Delete a reply, or a root message without replies",
+        "description": "A root message with replies is refused with `message_has_thread`; delete its thread instead.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/messages/{message_id}/reactions": {
+      "post": {
+        "operationId": "addChannelMessageReaction",
+        "summary": "Add a reaction",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeMessageReactionAddRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/messages/{message_id}/reactions/{emoji}": {
+      "delete": {
+        "operationId": "removeChannelMessageReaction",
+        "summary": "Remove your reaction",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "message_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "emoji",
+            "in": "path",
+            "required": true,
+            "description": "The `emoji` of the reaction.",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/messages:search": {
+      "post": {
+        "operationId": "searchChannelMessages",
+        "summary": "Search the messages of one project",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeMessageSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMessageSearchPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/channels/{channel_id}/messages:search": {
+      "post": {
+        "operationId": "searchAiboMessages",
+        "summary": "Search messages from a Duet room",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboMessageSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMessageSearchPage"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/memory/channel/{channel_id}/memories": {
+      "get": {
+        "operationId": "listChannelMemories",
+        "summary": "List the project's memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The `next_page` of the page before.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "path_prefix",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMemoryList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createChannelMemory",
+        "summary": "Create a file in the project's memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeMemoryCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMemoryFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/memory/channel/{channel_id}/memories/{memory_id}": {
+      "get": {
+        "operationId": "getChannelMemory",
+        "summary": "Read a file of the project's memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMemoryFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "updateChannelMemory",
+        "summary": "Replace the text of a file in the project's memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeMemoryUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMemoryFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteChannelMemory",
+        "summary": "Delete a file of the project's memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expected_content_sha256",
+            "in": "query",
+            "required": true,
+            "description": "The hash you last read; a changed file is refused with a 409.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/memory/channel/{channel_id}/member/memories": {
+      "get": {
+        "operationId": "listChannelMemberMemories",
+        "summary": "List the caller's own memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The `next_page` of the page before.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "path_prefix",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMemoryList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createChannelMemberMemory",
+        "summary": "Create a file in the caller's own memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeMemoryCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMemoryFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/memory/channel/{channel_id}/member/memories/{memory_id}": {
+      "get": {
+        "operationId": "getChannelMemberMemory",
+        "summary": "Read a file of the caller's own memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMemoryFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "updateChannelMemberMemory",
+        "summary": "Replace the text of a file in the caller's own memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeMemoryUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMemoryFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteChannelMemberMemory",
+        "summary": "Delete a file of the caller's own memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expected_content_sha256",
+            "in": "query",
+            "required": true,
+            "description": "The hash you last read; a changed file is refused with a 409.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/memory/channel/{channel_id}/public/memories": {
+      "get": {
+        "operationId": "listChannelPublicMemories",
+        "summary": "List the public memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "page",
+            "in": "query",
+            "description": "The `next_page` of the page before.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "path_prefix",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "depth",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMemoryList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/memory/channel/{channel_id}/public/memories/{memory_id}": {
+      "get": {
+        "operationId": "getChannelPublicMemory",
+        "summary": "Read a file of the public memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeMemoryFile"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteChannelPublicMemory",
+        "summary": "Delete a file of the public memories",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "memory_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "expected_content_sha256",
+            "in": "query",
+            "required": true,
+            "description": "The hash you last read; a changed file is refused with a 409.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/memory:get": {
+      "post": {
+        "operationId": "getAiboMemory",
+        "summary": "Read what Duet remembers",
+        "description": "Possibly app-only: other `:get` routes of Duet answer a Claude Code token with a 403 and `credential_not_allowed`.",
+        "x-unverified": true,
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboMemoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboMemoryAnswer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/memory:change": {
+      "post": {
+        "operationId": "changeAiboMemory",
+        "summary": "Change what Duet remembers",
+        "description": "Possibly app-only: other `:get` routes of Duet answer a Claude Code token with a 403 and `credential_not_allowed`. The change is in `action`.",
+        "x-unverified": true,
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboMemoryRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboMemoryAnswer"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/triggers": {
+      "get": {
+        "operationId": "listTriggers",
+        "summary": "List routines",
+        "description": "No parameter selects a project; filter on `hearth_channel_id`. A routine's runs come from listSessions with `trigger_id`.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "anthropic-beta",
+            "in": "header",
+            "required": true,
+            "description": "Every client sends it on the trigger routes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ccr-triggers-2026-01-30"
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "cursor",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "persistent_session_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "persistent_session_ids",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "agent_id",
+            "in": "query",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "kinds",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "reminder"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ]
+              }
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "tags",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "exclude_tags",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "enabled",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "recurring",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "exclude_completed_run_once",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "exclude_session_bound_one_shots",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "omit_system_prompts",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeTriggerList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "createTrigger",
+        "summary": "Create a routine",
+        "description": "Makes a routine outside any project; use createChannelRoutine for a project.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "anthropic-beta",
+            "in": "header",
+            "required": true,
+            "description": "Every client sends it on the trigger routes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ccr-triggers-2026-01-30"
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeTriggerCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeTriggerResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/triggers/{trigger_id}": {
+      "get": {
+        "operationId": "getTrigger",
+        "summary": "Read a routine",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "anthropic-beta",
+            "in": "header",
+            "required": true,
+            "description": "Every client sends it on the trigger routes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ccr-triggers-2026-01-30"
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "trigger_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "include_last_run_session",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_default_model",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeTriggerGetResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "post": {
+        "operationId": "updateTrigger",
+        "summary": "Change a routine",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "anthropic-beta",
+            "in": "header",
+            "required": true,
+            "description": "Every client sends it on the trigger routes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ccr-triggers-2026-01-30"
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "trigger_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeTriggerUpdateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeTriggerResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "operationId": "deleteTrigger",
+        "summary": "Delete a routine",
+        "description": "Cannot be undone.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "anthropic-beta",
+            "in": "header",
+            "required": true,
+            "description": "Every client sends it on the trigger routes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ccr-triggers-2026-01-30"
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "trigger_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/triggers/{trigger_id}/run": {
+      "post": {
+        "operationId": "runTrigger",
+        "summary": "Run a routine now",
+        "description": "Starts a session that uses quota.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "anthropic-beta",
+            "in": "header",
+            "required": true,
+            "description": "Every client sends it on the trigger routes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ccr-triggers-2026-01-30"
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "trigger_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeTriggerRunRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeTriggerRunResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/triggers/{trigger_id}/runs/{session_id}/cancel": {
+      "post": {
+        "operationId": "cancelTriggerRun",
+        "summary": "Stop a routine's run",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "anthropic-beta",
+            "in": "header",
+            "required": true,
+            "description": "Every client sends it on the trigger routes.",
+            "schema": {
+              "type": "string",
+              "enum": [
+                "ccr-triggers-2026-01-30"
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "trigger_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/routines": {
+      "post": {
+        "operationId": "createChannelRoutine",
+        "summary": "Create a project's routine",
+        "description": "The routine starts enabled.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelRoutineCreateRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeChannelRoutineCreateResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/sessions/search": {
+      "post": {
+        "operationId": "searchSessions",
+        "summary": "Search sessions or a project's messages",
+        "x-unverified": true,
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeSessionSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionSearchResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/sessions/watch": {
+      "get": {
+        "operationId": "watchSessions",
+        "summary": "Stream session changes",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "resume_token",
+            "in": "query",
+            "description": "From listSessions or the last event id. A 400 means it is missing, a 410 that it expired.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "Last-Event-ID",
+            "in": "header",
+            "description": "Used like `resume_token`.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "exclude_tags",
+            "in": "query",
+            "description": "The app sends `-`.",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "session_ids",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_trigger_sessions",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "omit_bound_device",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "include_marks",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "channels_changed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "chats_changed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "artifacts_changed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "routines_changed",
+            "in": "query",
+            "schema": {
+              "type": "boolean",
+              "enum": [
+                true
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "client_visibility",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "visible",
+                    "hidden"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "client_focus",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "focused",
+                    "unfocused"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "keepalive_tolerance_seconds",
+            "in": "query",
+            "schema": {
+              "type": "integer"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "notices",
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionWatchEvent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/sessions/{session_id}/unarchive": {
+      "post": {
+        "operationId": "unarchiveSession",
+        "summary": "Unarchive a session",
+        "description": "A 409 means the session is not archived.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {}
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/sessions/{session_id}/files": {
+      "get": {
+        "operationId": "listSessionFiles",
+        "summary": "List a session's files",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionFileList"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/sessions/{session_id}/file": {
+      "get": {
+        "operationId": "getSessionFile",
+        "summary": "Read a session's file",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": true,
+            "description": "The path in the container, such as `/mnt/user-data/outputs/a.md`.",
+            "schema": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          {
+            "name": "as",
+            "in": "query",
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "pdf"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "x-unverified": true
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionFileContent"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/sessions/{session_id}/graph": {
+      "get": {
+        "operationId": "getSessionGraph",
+        "summary": "Read a session's parents and children",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "session_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeSessionGraph"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/aibo/channels/{channel_id}/tasks:search": {
+      "post": {
+        "operationId": "searchAiboTasks",
+        "summary": "Search Duet task titles",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeAiboTaskSearchRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeAiboTaskSearchResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Error",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CodeError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/code/channels/{channel_id}/owner-device-disabled": {
+      "post": {
+        "operationId": "setChannelOwnerDeviceDisabled",
+        "summary": "Turn the owner's device off or on for a project",
+        "description": "getChannelConfig returns the setting as `owner_device_disabled`.",
+        "x-unverified": true,
+        "parameters": [
+          {
+            "name": "channel_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CodeChannelOwnerDeviceRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
           },
           "default": {
             "description": "Error",
@@ -5053,6 +8264,7 @@
                   "x-unverified": true
                 },
                 "staged_revision": {
+                  "type": "string",
                   "x-unverified": true
                 },
                 "direct_upload": {
@@ -5082,6 +8294,10 @@
                   "x-unverified": true
                 },
                 "image_height": {
+                  "type": "integer",
+                  "x-unverified": true
+                },
+                "size_bytes": {
                   "type": "integer",
                   "x-unverified": true
                 }
@@ -10416,6 +13632,3796 @@
           "data"
         ],
         "x-unverified": true
+      },
+      "CodeChannelFileWords": {
+        "type": "object",
+        "properties": {
+          "size": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "download_size": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "date": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "short_date": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "until": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          }
+        },
+        "description": "Display text for the Duet app."
+      },
+      "CodeChannelFileEntry": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "is_directory": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "saved_by_claude": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "copied_from_file_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "mounted_path": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "words": {
+            "$ref": "#/components/schemas/CodeChannelFileWords",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "CodeChannelFilesListRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "The folder to list.",
+            "x-unverified": true
+          },
+          "recursive": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "limit": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "cursor": {
+            "type": "string",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelFilesList": {
+        "type": "object",
+        "properties": {
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelFileEntry"
+            },
+            "x-unverified": true
+          },
+          "cursor": {
+            "type": "string",
+            "description": "Absent or empty on the last page.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "entries"
+        ]
+      },
+      "CodeChannelFileOpenRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "range_offset": {
+            "type": "integer",
+            "description": "Send with `range_length`.",
+            "x-unverified": true
+          },
+          "range_length": {
+            "type": "integer",
+            "description": "In bytes.",
+            "x-unverified": true
+          },
+          "rendition": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "thumbnail",
+                  "display"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "own_files": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Read from your private folder; `path` is then relative to it.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "CodeChannelFileContent": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "text",
+                  "download",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "content": {
+            "type": "string",
+            "description": "The text, when `type` is `text`.",
+            "x-unverified": true
+          },
+          "data": {
+            "type": "string",
+            "description": "Base64 bytes, when `type` is `download`.",
+            "x-unverified": true
+          },
+          "mime_type": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "filename": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "file",
+                  "frame"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "description": "The size of the whole file, also for a range.",
+            "x-unverified": true
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_large",
+                  "rendition_pending",
+                  "no_rendition"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Why `type` is `unsupported`.",
+            "x-unverified": true
+          },
+          "content_revision": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "sha256_original": {
+            "type": "string",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelFileUploadRequest": {
+        "type": "object",
+        "properties": {
+          "size_bytes": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100,
+            "description": "How many files to upload under this grant.",
+            "x-unverified": true
+          },
+          "session_upload": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "The upload is for a message, not for the project's files.",
+            "x-unverified": true
+          },
+          "for_message": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Used with `own_files`.",
+            "x-unverified": true
+          },
+          "reply_to_message_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "own_files": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Upload to your private folder.",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelFileUploadGrant": {
+        "type": "object",
+        "properties": {
+          "filesystem_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "filestore_jwt": {
+            "type": "string",
+            "description": "Bearer token for `/v1/filestore/fs/createFile`.",
+            "x-unverified": true
+          },
+          "upload_path": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "upload_paths": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "max_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "expires_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "expires_in_seconds": {
+            "type": "number",
+            "x-unverified": true
+          },
+          "session_upload": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "own_files": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "own_folder": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "filesystem_id",
+          "filestore_jwt"
+        ]
+      },
+      "CodeChannelFileWrite": {
+        "type": "object",
+        "description": "Send exactly one of `source_file_id`, `staged_upload_path` and `content`.",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Where to save the file in the project.",
+            "x-unverified": true
+          },
+          "source_file_id": {
+            "type": "string",
+            "description": "A file that is already uploaded, as `file_…`.",
+            "x-unverified": true
+          },
+          "staged_upload_path": {
+            "type": "string",
+            "description": "A path from beginChannelFileUpload that holds the bytes.",
+            "x-unverified": true
+          },
+          "content": {
+            "type": "string",
+            "description": "The bytes as base64.",
+            "x-unverified": true
+          },
+          "overwrite": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "keep_both": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Pick a free name when `path` is taken.",
+            "x-unverified": true
+          },
+          "ask_if_taken": {
+            "type": "boolean",
+            "description": "Answer with `name_taken_question` when `path` is taken.",
+            "x-unverified": true
+          },
+          "expected_revision": {
+            "type": "string",
+            "description": "Write only if the file is still at this revision.",
+            "x-unverified": true
+          },
+          "staged_revision": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "copied_from_file_id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "CodeChannelFilesWriteRequest": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelFileWrite"
+            },
+            "x-unverified": true
+          },
+          "own_files": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Write to your private folder.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "files"
+        ]
+      },
+      "CodeChannelFileWriteResult": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "entry": {
+            "$ref": "#/components/schemas/CodeChannelFileEntry",
+            "x-unverified": true
+          },
+          "error_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "project_file_write_rejected",
+                  "project_file_path_reserved",
+                  "project_files_storage_limit",
+                  "revision_mismatch",
+                  "duplicate_destination",
+                  "invalid_path",
+                  "source_file_unavailable",
+                  "source_file_no_name",
+                  "source_file_too_large",
+                  "source_fetch_failed",
+                  "staged_upload_not_found",
+                  "staged_upload_invalid",
+                  "upload_too_large",
+                  "write_failed",
+                  "not_attempted"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Set when this file was not written.",
+            "x-unverified": true
+          },
+          "existing": {
+            "$ref": "#/components/schemas/CodeChannelFileEntry",
+            "x-unverified": true
+          },
+          "existing_revision": {
+            "type": "string",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelNameTakenQuestion": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "title": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "message": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "existing_lead": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "existing_tail": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "action": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "replace",
+                        "cancel",
+                        "keep_both"
+                      ]
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "x-unverified": true
+                },
+                "label": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "destructive": {
+                  "type": "boolean",
+                  "x-unverified": true
+                }
+              }
+            },
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelFilesWriteResponse": {
+        "type": "object",
+        "properties": {
+          "results": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelFileWriteResult"
+            },
+            "x-unverified": true
+          },
+          "name_taken_question": {
+            "$ref": "#/components/schemas/CodeChannelNameTakenQuestion",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "results"
+        ]
+      },
+      "CodeChannelFolderCreateRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "CodeChannelFileMoveRequest": {
+        "type": "object",
+        "properties": {
+          "source_path": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "destination_path": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "source_path",
+          "destination_path"
+        ]
+      },
+      "CodeChannelFileDeleteRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "recursive": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "description": "Needed for a folder.",
+            "x-unverified": true
+          },
+          "expected_revision": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "device_signature": {
+            "$ref": "#/components/schemas/CodeDeviceSignature",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "CodeChannelFilesUsage": {
+        "type": "object",
+        "properties": {
+          "used_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "used_files": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "limit_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "limit_files": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "limit_file_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "enforced": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "attachments_deletable": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "measured": {
+            "type": "object",
+            "properties": {
+              "text": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "fraction": {
+                "type": "number",
+                "x-unverified": true
+              },
+              "is_nearly_full": {
+                "type": "boolean",
+                "x-unverified": true
+              },
+              "is_full": {
+                "type": "boolean",
+                "x-unverified": true
+              }
+            },
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelLibraryListRequest": {
+        "type": "object",
+        "properties": {
+          "subject": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "folder",
+                  "artifacts",
+                  "search"
+                ],
+                "x-unverified": true
+              },
+              "path": {
+                "type": "string",
+                "description": "For `folder`.",
+                "x-unverified": true
+              },
+              "query": {
+                "type": "string",
+                "description": "For `search`.",
+                "x-unverified": true
+              },
+              "viewer_only": {
+                "type": "boolean",
+                "description": "For `artifacts` and `search`.",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "subject"
+        ]
+      },
+      "CodeChannelLibraryItem": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "entry",
+                  "artifact",
+                  "artifacts_folder"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "entry": {
+            "$ref": "#/components/schemas/CodeChannelFileEntry",
+            "x-unverified": true
+          },
+          "artifact": {
+            "x-unverified": true
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelLibraryList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelLibraryItem"
+            },
+            "x-unverified": true
+          },
+          "truncated": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "share",
+                    "delete",
+                    "copy_path",
+                    "add_files",
+                    "new_folder"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "items"
+        ]
+      },
+      "CodeChannelSentFile": {
+        "type": "object",
+        "properties": {
+          "file_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "filename": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "mime_type": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "thread_root_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "sender": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "CHANNEL_ATTACHMENT_SENDER_MEMBER",
+                  "CHANNEL_ATTACHMENT_SENDER_AGENT"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "served": {
+            "type": "object",
+            "properties": {
+              "path": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "is_from_claude": {
+                "type": "boolean",
+                "x-unverified": true
+              },
+              "words": {
+                "$ref": "#/components/schemas/CodeChannelFileWords",
+                "x-unverified": true
+              }
+            },
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelSentFileList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelSentFile"
+            },
+            "x-unverified": true
+          },
+          "truncated": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "cursor": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CodeChannelSentFileContent": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "content",
+                  "unsupported"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "data": {
+            "type": "string",
+            "description": "Base64.",
+            "x-unverified": true
+          },
+          "mime_type": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "too_large"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "filestore_jwt": {
+            "type": "string",
+            "description": "Bearer token for `/v1/filestore/fs/readFile`.",
+            "x-unverified": true
+          },
+          "filesystem_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "filestore_path": {
+            "type": "string",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelArtifact": {
+        "type": "object",
+        "properties": {
+          "slug": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "url": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "title": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "thread_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "slug"
+        ]
+      },
+      "CodeChannelArtifactList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeChannelArtifact"
+            },
+            "x-unverified": true
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "total": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "truncated": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CodeAiboFile": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "image",
+                  "file"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "modified_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "has_thumbnail": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "channel_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "type_text": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "short_name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "size_text": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "CodeAiboFilesListRequest": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "image",
+              "file"
+            ],
+            "x-unverified": true
+          },
+          "exclude_internal": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "limit": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "cursor": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "all_channels": {
+            "type": "boolean",
+            "description": "Search every Duet room, not only this one.",
+            "x-unverified": true
+          },
+          "archived": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeAiboFileList": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeAiboFile"
+            },
+            "x-unverified": true
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "truncated": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "channels_searched": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "channels_skipped": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "left_out_words": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "files"
+        ]
+      },
+      "CodeAiboFileRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "CodeAiboFileMoved": {
+        "type": "object",
+        "properties": {
+          "file": {
+            "$ref": "#/components/schemas/CodeAiboFile",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeAiboFileThumbnail": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "string",
+            "description": "Base64.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CodeMessageUpdateRequest": {
+        "type": "object",
+        "description": "Send exactly one of `body`, `dismiss_card` and `dismiss_card_flag`.",
+        "properties": {
+          "body": {
+            "type": "string",
+            "description": "Markdown.",
+            "x-unverified": true
+          },
+          "dismiss_card": {
+            "type": "boolean",
+            "enum": [
+              true
+            ],
+            "x-unverified": true
+          },
+          "dismiss_card_flag": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "device_signature": {
+            "$ref": "#/components/schemas/CodeDeviceSignature",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeMessageUpdateResponse": {
+        "type": "object",
+        "properties": {
+          "message": {
+            "$ref": "#/components/schemas/CodeMessage",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeMessageReactionAddRequest": {
+        "type": "object",
+        "properties": {
+          "emoji": {
+            "type": "string",
+            "description": "An emoji character, or a short code of letters, digits, `_`, `+` and `-`.",
+            "x-unverified": true
+          },
+          "device_signature": {
+            "$ref": "#/components/schemas/CodeDeviceSignature",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "emoji"
+        ]
+      },
+      "CodeMessageSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The `next_cursor` of the page before.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "query"
+        ]
+      },
+      "CodeAiboMessageSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "cursor": {
+            "type": "string",
+            "description": "The `next_cursor` of the page before.",
+            "x-unverified": true
+          },
+          "all_channels": {
+            "type": "boolean",
+            "description": "True searches beyond the room in the path.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "query",
+          "all_channels"
+        ]
+      },
+      "CodeMessageSearchPage": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeMessageSearchHit"
+            },
+            "x-unverified": true
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "truncated": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "channels_searched": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "channels_skipped": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "left_out_words": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "found_lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CodeMessageSearchHit": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "channel_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "thread_root_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "in_timeline": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "snippet": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "snippet_highlights": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeTextSpan"
+            },
+            "x-unverified": true
+          },
+          "client_message_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "author_account_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "author_session_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "author_routine_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "author_session_routine_fired": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "author_session_bound_to_thread": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "thread_root_in_timeline": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "thread_bound_session_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "timeline_cursor": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "thread_cursor": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "task_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "task_title": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "id",
+          "created_at",
+          "snippet"
+        ]
+      },
+      "CodeTextSpan": {
+        "type": "object",
+        "properties": {
+          "start": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "end": {
+            "type": "integer",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "start",
+          "end"
+        ]
+      },
+      "CodeMemoryActor": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "user_actor"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "user_id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "type"
+        ]
+      },
+      "CodeMemorySizeNotice": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "near",
+                  "over"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "title": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "text": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "make_room_request": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "level",
+          "title",
+          "text"
+        ]
+      },
+      "CodeMemoryListItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "path": {
+            "type": "string",
+            "description": "Starts with `/`; `/MEMORY.md` is the index.",
+            "x-unverified": true
+          },
+          "content_sha256": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$",
+                "description": "An integer sent as a string."
+              }
+            ],
+            "x-unverified": true
+          },
+          "content": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/CodeMemoryActor",
+            "x-unverified": true
+          },
+          "size_notice": {
+            "$ref": "#/components/schemas/CodeMemorySizeNotice",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "path"
+        ]
+      },
+      "CodeMemoryList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeMemoryListItem"
+            },
+            "x-unverified": true
+          },
+          "next_page": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "memory_md_loads": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CodeMemoryFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "path": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "content": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "display_content": {
+            "type": "string",
+            "description": "The text to show and edit, where it differs from `content`.",
+            "x-unverified": true
+          },
+          "content_sha256": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "updated_by": {
+            "$ref": "#/components/schemas/CodeMemoryActor",
+            "x-unverified": true
+          },
+          "size_notice": {
+            "$ref": "#/components/schemas/CodeMemorySizeNotice",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "id",
+          "path",
+          "content_sha256"
+        ]
+      },
+      "CodeMemoryCreateRequest": {
+        "type": "object",
+        "properties": {
+          "path": {
+            "type": "string",
+            "description": "Starts with `/`.",
+            "x-unverified": true
+          },
+          "content": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "precondition": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "not_exists"
+                ],
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "type"
+            ],
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "path",
+          "content",
+          "precondition"
+        ]
+      },
+      "CodeMemoryUpdateRequest": {
+        "type": "object",
+        "description": "Send `content`, or `display_content` when the text you edited came from that field.",
+        "properties": {
+          "content": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "display_content": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "precondition": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "content_sha256"
+                ],
+                "x-unverified": true
+              },
+              "content_sha256": {
+                "type": "string",
+                "description": "The hash you last read.",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "type",
+              "content_sha256"
+            ],
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "precondition"
+        ]
+      },
+      "CodeAiboMemoryRequest": {
+        "type": "object",
+        "properties": {
+          "state": {
+            "type": "string",
+            "description": "The `state` of the last answer.",
+            "x-unverified": true
+          },
+          "today": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "locale": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "utc_offset_minutes": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "channel_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "drop_only": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "stories": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "channel_id": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "state": {
+                  "type": "string",
+                  "x-unverified": true
+                }
+              },
+              "required": [
+                "channel_id",
+                "state"
+              ]
+            },
+            "x-unverified": true
+          },
+          "action": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "remove",
+                  "edit",
+                  "confirm_guess",
+                  "reject_guess",
+                  "dismiss_question",
+                  "tell",
+                  "undo"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "sentence_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "text": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "undo": {
+            "type": "string",
+            "description": "The `undo` of the answer to the change.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "state",
+          "today"
+        ]
+      },
+      "CodeAiboMemoryAnswer": {
+        "type": "object",
+        "properties": {
+          "outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ok",
+                  "off",
+                  "unavailable",
+                  "memory_off",
+                  "changed_since",
+                  "not_saved",
+                  "not_a_change"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "channel_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "page": {
+            "$ref": "#/components/schemas/CodeAiboMemoryPage",
+            "x-unverified": true
+          },
+          "state": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "undo": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "changed_sentence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "outcome",
+          "state"
+        ]
+      },
+      "CodeAiboMemoryPage": {
+        "type": "object",
+        "properties": {
+          "unfinished": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "portrait": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "question": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "month_goal",
+                  "work",
+                  "urgent_senders",
+                  "seat",
+                  "one_pick"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "offers_talk": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "chapters": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeAiboMemoryChapter"
+            },
+            "x-unverified": true
+          },
+          "recent_sentence_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "working_notes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "heading": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "channel_name": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "sentences": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CodeAiboMemorySentence"
+                  },
+                  "x-unverified": true
+                }
+              }
+            },
+            "x-unverified": true
+          },
+          "story": {
+            "$ref": "#/components/schemas/CodeAiboMemoryStory",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeAiboMemoryChapter": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "right_now",
+                  "about_you",
+                  "people",
+                  "likes",
+                  "how_i_help"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "preview": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "preview_highlight": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "sections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeAiboMemorySection"
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "kind"
+        ]
+      },
+      "CodeAiboMemorySection": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "title": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "group": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "folded": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "channel_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "channel_name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "sentences": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeAiboMemorySentence"
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "id"
+        ]
+      },
+      "CodeAiboMemorySentence": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "text": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "highlight": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "was": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "promise": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "guess": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "guess_basis": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "source": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "anyOf": [
+                  {
+                    "type": "string",
+                    "enum": [
+                      "told",
+                      "noticed",
+                      "agreed",
+                      "edited",
+                      "account",
+                      "notes"
+                    ]
+                  },
+                  {
+                    "type": "string"
+                  }
+                ],
+                "x-unverified": true
+              },
+              "how": {
+                "type": "string",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "kind"
+            ],
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "id",
+          "text"
+        ]
+      },
+      "CodeAiboMemoryStory": {
+        "type": "object",
+        "properties": {
+          "sections": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "kind": {
+                  "anyOf": [
+                    {
+                      "type": "string",
+                      "enum": [
+                        "decided",
+                        "involved",
+                        "details",
+                        "done"
+                      ]
+                    },
+                    {
+                      "type": "string"
+                    }
+                  ],
+                  "x-unverified": true
+                },
+                "sentences": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CodeAiboMemorySentence"
+                  },
+                  "x-unverified": true
+                }
+              },
+              "required": [
+                "kind"
+              ]
+            },
+            "x-unverified": true
+          },
+          "moments": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "day": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "label": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "title": {
+                  "type": "string",
+                  "x-unverified": true
+                }
+              },
+              "required": [
+                "id",
+                "title"
+              ]
+            },
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeSessionCreateConfig": {
+        "type": "object",
+        "properties": {
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionSource"
+            },
+            "x-unverified": true
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionOutcome"
+            },
+            "x-unverified": true
+          },
+          "subdirectory": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "model": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "effort_level": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high",
+                  "xhigh",
+                  "max"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "permission_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "default",
+                  "acceptEdits",
+                  "bypassPermissions",
+                  "dontAsk",
+                  "plan",
+                  "auto"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "append_system_prompt": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "allowed_tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "disallowed_tools": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "max_budget_usd": {
+            "type": "number",
+            "x-unverified": true
+          },
+          "memory_mode": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "MEMORY_MODE_ENABLED",
+                  "MEMORY_MODE_DISABLED"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "reuse_outcome_branches": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeSessionCreateRequest": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "environment_id": {
+            "type": "string",
+            "description": "Send this or `self_hosted_runner_pool_id`.",
+            "x-unverified": true
+          },
+          "self_hosted_runner_pool_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "config": {
+            "$ref": "#/components/schemas/CodeSessionCreateConfig",
+            "x-unverified": true
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "payload": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodeSessionUserPayload"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CodeSessionControlRequestPayload"
+                    }
+                  ],
+                  "x-unverified": true
+                }
+              },
+              "required": [
+                "payload"
+              ]
+            },
+            "description": "The first prompt can go here, or in a later sendSessionEvents call.",
+            "x-unverified": true
+          },
+          "product_surface": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "code-remote",
+                  "claude-ai"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "spend_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "idempotency_key": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "config",
+          "events"
+        ]
+      },
+      "CodeTriggerSessionRequest": {
+        "type": "object",
+        "properties": {
+          "environment_id": {
+            "type": "string",
+            "description": "Send this or `self_hosted_runner_pool_id`.",
+            "x-unverified": true
+          },
+          "self_hosted_runner_pool_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "config": {
+            "$ref": "#/components/schemas/CodeSessionCreateConfig",
+            "x-unverified": true
+          },
+          "events": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "payload": {
+                  "anyOf": [
+                    {
+                      "$ref": "#/components/schemas/CodeSessionUserPayload"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CodeSessionControlRequestPayload"
+                    }
+                  ],
+                  "x-unverified": true
+                }
+              },
+              "required": [
+                "payload"
+              ]
+            },
+            "description": "The prompt that each run starts with.",
+            "x-unverified": true
+          },
+          "product_surface": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "code-remote"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeTriggerNotifications": {
+        "type": "object",
+        "properties": {
+          "channel": {
+            "type": "object",
+            "properties": {
+              "push": {
+                "type": "boolean",
+                "x-unverified": true
+              },
+              "email": {
+                "type": "boolean",
+                "x-unverified": true
+              },
+              "slack": {
+                "type": "boolean",
+                "x-unverified": true
+              }
+            },
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeTriggerMcpConnection": {
+        "type": "object",
+        "properties": {
+          "connector_uuid": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "name": {
+            "type": "string",
+            "description": "Letters, digits, `_` and `-` only.",
+            "x-unverified": true
+          },
+          "url": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "connector_uuid",
+          "name",
+          "url"
+        ]
+      },
+      "CodeTriggerCreateRequest": {
+        "type": "object",
+        "description": "Send exactly one of `cron_expression` and `run_once_at`.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "description": "True when left out.",
+            "x-unverified": true
+          },
+          "cron_expression": {
+            "type": "string",
+            "description": "Five fields, read as UTC unless prefixed with `CRON_TZ=<IANA zone> `; the shortest interval is one hour.",
+            "x-unverified": true
+          },
+          "run_once_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fires once at this future time, then the trigger disables itself.",
+            "x-unverified": true
+          },
+          "mcp_connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeTriggerMcpConnection"
+            },
+            "x-unverified": true
+          },
+          "clear_mcp_connections": {
+            "type": "boolean",
+            "description": "Send true to attach no connectors; without it the server attaches the account's own. Refused beside a filled `mcp_connections`.",
+            "x-unverified": true
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/CodeTriggerNotifications",
+            "x-unverified": true
+          },
+          "spend_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "session_request": {
+            "$ref": "#/components/schemas/CodeTriggerSessionRequest",
+            "x-unverified": true
+          },
+          "idempotency_key": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "name",
+          "session_request"
+        ]
+      },
+      "CodeTriggerUpdateRequest": {
+        "type": "object",
+        "description": "A partial update.",
+        "properties": {
+          "name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "cron_expression": {
+            "type": "string",
+            "description": "Five fields, read as UTC unless prefixed with `CRON_TZ=<IANA zone> `; the shortest interval is one hour.",
+            "x-unverified": true
+          },
+          "run_once_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Fires once at this future time, then the trigger disables itself.",
+            "x-unverified": true
+          },
+          "mcp_connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeTriggerMcpConnection"
+            },
+            "x-unverified": true
+          },
+          "clear_mcp_connections": {
+            "type": "boolean",
+            "description": "Send true to attach no connectors; without it the server attaches the account's own. Refused beside a filled `mcp_connections`.",
+            "x-unverified": true
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/CodeTriggerNotifications",
+            "x-unverified": true
+          },
+          "spend_tags": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          },
+          "session_request": {
+            "$ref": "#/components/schemas/CodeTriggerSessionRequest",
+            "description": "Replaces the stored request, so send all of it.",
+            "x-unverified": true
+          },
+          "permission_mode": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "skip_until": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeTriggerLastRun": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ROUTINE_RUN_STATUS_PENDING",
+                  "ROUTINE_RUN_STATUS_SUCCEEDED",
+                  "ROUTINE_RUN_STATUS_FAILED",
+                  "ROUTINE_RUN_STATUS_ABANDONED",
+                  "ROUTINE_RUN_STATUS_CANCELLED"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "session_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "fired_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "failure_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED",
+                  "ROUTINE_RUN_FAILURE_REASON_CONTAINER_LIMIT_REACHED",
+                  "ROUTINE_RUN_FAILURE_REASON_ENVIRONMENT_UNAVAILABLE",
+                  "ROUTINE_RUN_FAILURE_REASON_TEMPORARILY_UNAVAILABLE",
+                  "ROUTINE_RUN_FAILURE_REASON_REPO_SETUP_FAILED",
+                  "ROUTINE_RUN_FAILURE_REASON_CONFIG_REJECTED",
+                  "ROUTINE_RUN_FAILURE_REASON_RUN_ERRORED",
+                  "ROUTINE_RUN_FAILURE_REASON_ACCESS_DENIED",
+                  "ROUTINE_RUN_FAILURE_REASON_USAGE_LIMIT_REACHED"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeTrigger": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "enabled": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "cron_expression": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "run_once_at": {
+            "type": "string",
+            "description": "A year of 0001 means never.",
+            "x-unverified": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "updated_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          },
+          "next_run_at": {
+            "type": "string",
+            "description": "A year of 0001 means never.",
+            "x-unverified": true
+          },
+          "last_fired_at": {
+            "type": "string",
+            "description": "A year of 0001 means never.",
+            "x-unverified": true
+          },
+          "hearth_channel_id": {
+            "type": "string",
+            "description": "The project (`chan_…`) this trigger belongs to.",
+            "x-unverified": true
+          },
+          "persist_session": {
+            "type": "boolean",
+            "description": "Every run continues the session in `persistent_session_id`.",
+            "x-unverified": true
+          },
+          "persistent_session_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "session_grouping_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "chat_project_id": {
+            "type": "string",
+            "description": "An older chat project (`claude_proj_…`), not a channel.",
+            "x-unverified": true
+          },
+          "agent_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "ended_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "run_once_fired",
+                  "moved_to_project",
+                  "admin_removed"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "suspension_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "device_absent",
+                  "subscription_paused",
+                  "remote_control_disabled",
+                  "owner_idle",
+                  "plan_no_longer_eligible",
+                  "entitlement_denied",
+                  "runs_unviewed",
+                  "admin_paused",
+                  "member_removed",
+                  "task_done"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "created_kind": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "created_via": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "http_api",
+                  "meta_mcp",
+                  "fork"
+                ]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "x-unverified": true
+          },
+          "notifications": {
+            "$ref": "#/components/schemas/CodeTriggerNotifications",
+            "x-unverified": true
+          },
+          "mcp_connections": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeTriggerMcpConnection"
+            },
+            "x-unverified": true
+          },
+          "session_request": {
+            "type": "object",
+            "description": "The stored form of `session_request` in createTrigger.",
+            "additionalProperties": true,
+            "x-unverified": true
+          },
+          "job_config": {
+            "type": "object",
+            "description": "An older form of `session_request`.",
+            "additionalProperties": true,
+            "x-unverified": true
+          },
+          "derived_state": {
+            "type": "object",
+            "properties": {
+              "prompt": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "permission_mode": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "model": {
+                "type": "string",
+                "x-unverified": true
+              }
+            },
+            "additionalProperties": true,
+            "x-unverified": true
+          },
+          "last_run": {
+            "$ref": "#/components/schemas/CodeTriggerLastRun",
+            "x-unverified": true
+          },
+          "moved_to_channel_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "moved_to_channel_name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "moved_to_trigger_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "moved_from_trigger_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "governed_by_projects": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "default_model": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "creator": {
+            "type": "object",
+            "properties": {
+              "account_uuid": {
+                "type": "string",
+                "x-unverified": true
+              }
+            },
+            "additionalProperties": true,
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": true
+      },
+      "CodeTriggerList": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeTrigger"
+            },
+            "x-unverified": true
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "has_more": {
+            "type": "boolean",
+            "description": "When true without a `next_cursor`, page with `offset`.",
+            "x-unverified": true
+          },
+          "review_required_ids": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "data"
+        ]
+      },
+      "CodeTriggerGetResponse": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "$ref": "#/components/schemas/CodeTrigger",
+            "x-unverified": true
+          },
+          "review_required": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "last_run_detail": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "trigger"
+        ]
+      },
+      "CodeTriggerResponse": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "$ref": "#/components/schemas/CodeTrigger",
+            "x-unverified": true
+          },
+          "deduplicated": {
+            "type": "boolean",
+            "description": "The `idempotency_key` matched an earlier create.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "trigger"
+        ]
+      },
+      "CodeTriggerRunRequest": {
+        "type": "object",
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "Extra text for this run.",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeTriggerRunResponse": {
+        "type": "object",
+        "properties": {
+          "trigger": {
+            "$ref": "#/components/schemas/CodeTrigger",
+            "x-unverified": true
+          },
+          "session_id": {
+            "type": "string",
+            "description": "Can be empty.",
+            "x-unverified": true
+          },
+          "conversation_id": {
+            "type": "string",
+            "description": "Can be empty.",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeChannelRoutineCreateRequest": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "cron_expression": {
+            "type": "string",
+            "description": "Five fields, read as UTC unless prefixed with `CRON_TZ=<IANA zone> `; the shortest interval is one hour.",
+            "x-unverified": true
+          },
+          "prompt": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "description": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "idempotency_key": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "source": {
+            "type": "object",
+            "description": "The setup card item being accepted. The only known caller always sends it.",
+            "properties": {
+              "card_message_id": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "item_key": {
+                "type": "string",
+                "description": "`routine:{key}`.",
+                "x-unverified": true
+              },
+              "press_id": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "press_routine_count": {
+                "type": "integer",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "card_message_id",
+              "item_key",
+              "press_id",
+              "press_routine_count"
+            ],
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "name",
+          "cron_expression",
+          "prompt"
+        ]
+      },
+      "CodeChannelRoutineCreateResponse": {
+        "type": "object",
+        "properties": {
+          "routine_id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "created": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "routine": {
+            "type": "object",
+            "properties": {
+              "name": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "cron_expression": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "prompt": {
+                "type": "string",
+                "x-unverified": true
+              }
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "routine_id"
+        ]
+      },
+      "CodeSessionSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "description": "512 characters at most.",
+            "x-unverified": true
+          },
+          "surfaces": {
+            "type": "array",
+            "items": {
+              "anyOf": [
+                {
+                  "type": "string",
+                  "enum": [
+                    "claude_code",
+                    "cowork_remote",
+                    "hearth"
+                  ]
+                },
+                {
+                  "type": "string"
+                }
+              ]
+            },
+            "description": "`hearth` searches the messages of the channel in `channel_id`; the others search session titles and transcripts.",
+            "x-unverified": true
+          },
+          "channel_id": {
+            "type": "string",
+            "description": "Sent with the `hearth` surface.",
+            "x-unverified": true
+          },
+          "limit": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "cursor": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "query",
+          "surfaces"
+        ]
+      },
+      "CodeSessionSearchResponse": {
+        "type": "object",
+        "properties": {
+          "data": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "session_id": {
+                      "type": "string",
+                      "x-unverified": true
+                    },
+                    "title": {
+                      "type": "string",
+                      "x-unverified": true
+                    },
+                    "excerpt": {
+                      "type": "string",
+                      "description": "Lines start with `Title: `, `Human: ` or `Assistant: `.",
+                      "x-unverified": true
+                    },
+                    "matches": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "properties": {
+                          "event_at": {
+                            "type": "string",
+                            "x-unverified": true
+                          },
+                          "message": {
+                            "$ref": "#/components/schemas/CodeMessageSearchHit",
+                            "description": "Sent for the `hearth` surface.",
+                            "x-unverified": true
+                          }
+                        }
+                      },
+                      "x-unverified": true
+                    }
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "archived_session_ids": {
+            "anyOf": [
+              {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "x-unverified": true
+          },
+          "truncated": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "channels_searched": {
+            "type": "integer",
+            "x-unverified": true
+          },
+          "channels_skipped": {
+            "type": "integer",
+            "x-unverified": true
+          }
+        }
+      },
+      "CodeSessionFile": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "mount_path": {
+            "type": "string",
+            "description": "Starts with `/outputs/` or `/uploads/`; prefix `/mnt/user-data` for the path in the container.",
+            "x-unverified": true
+          },
+          "size_bytes": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[0-9]+$"
+              },
+              {
+                "type": "integer"
+              }
+            ],
+            "x-unverified": true
+          },
+          "created_at": {
+            "type": "string",
+            "format": "date-time",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "id",
+          "mount_path"
+        ]
+      },
+      "CodeSessionFileList": {
+        "type": "object",
+        "properties": {
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionFile"
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "files"
+        ]
+      },
+      "CodeSessionFileContent": {
+        "type": "object",
+        "properties": {
+          "content": {
+            "type": "string",
+            "description": "Base64.",
+            "x-unverified": true
+          },
+          "content_type": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "content"
+        ]
+      },
+      "CodeSessionGraphNode": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/CodeSession",
+            "x-unverified": true
+          },
+          "parent_session_id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "session"
+        ]
+      },
+      "CodeSessionGraph": {
+        "type": "object",
+        "properties": {
+          "session": {
+            "$ref": "#/components/schemas/CodeSessionGraphNode",
+            "x-unverified": true
+          },
+          "ancestors": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionGraphNode"
+            },
+            "x-unverified": true
+          },
+          "children": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionGraphNode"
+            },
+            "description": "For a project's coordinator session, its thread sessions.",
+            "x-unverified": true
+          },
+          "conversation": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CodeSessionGraphNode"
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "session"
+        ]
+      },
+      "CodeSessionWatchSyncEvent": {
+        "type": "object",
+        "description": "Sent when the stream is ready.",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "sync"
+            ],
+            "x-unverified": true
+          },
+          "data": {
+            "x-unverified": true
+          },
+          "id": {
+            "type": "string",
+            "description": "A resume token.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "id"
+        ]
+      },
+      "CodeSessionWatchAddedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "added"
+            ],
+            "x-unverified": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSession",
+            "x-unverified": true
+          },
+          "id": {
+            "type": "string",
+            "description": "A resume token.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeSessionWatchChangedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "changed"
+            ],
+            "x-unverified": true
+          },
+          "data": {
+            "$ref": "#/components/schemas/CodeSession",
+            "x-unverified": true
+          },
+          "id": {
+            "type": "string",
+            "description": "A resume token.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeSessionWatchRemovedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "removed"
+            ],
+            "x-unverified": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "final": {
+                "type": "boolean",
+                "description": "The session was deleted, not just filtered out.",
+                "x-unverified": true
+              }
+            },
+            "required": [
+              "id"
+            ],
+            "x-unverified": true
+          },
+          "id": {
+            "type": "string",
+            "description": "A resume token.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeSessionWatchChannelsChangedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "channels_changed"
+            ],
+            "x-unverified": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "channel_id": {
+                "type": "string",
+                "x-unverified": true
+              }
+            },
+            "additionalProperties": true,
+            "x-unverified": true
+          },
+          "id": {
+            "type": "string",
+            "description": "A resume token.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeSessionWatchChatsChangedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "chats_changed"
+            ],
+            "x-unverified": true
+          },
+          "data": {
+            "type": "object",
+            "additionalProperties": true,
+            "x-unverified": true
+          },
+          "id": {
+            "type": "string",
+            "description": "A resume token.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "CodeSessionWatchRoutinesChangedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "routines_changed"
+            ],
+            "x-unverified": true
+          },
+          "data": {
+            "x-unverified": true
+          },
+          "id": {
+            "type": "string",
+            "description": "A resume token.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "CodeSessionWatchArtifactChangedEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "artifact_changed"
+            ],
+            "x-unverified": true
+          },
+          "data": {
+            "x-unverified": true
+          },
+          "id": {
+            "type": "string",
+            "description": "A resume token.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "CodeSessionWatchNoticeEvent": {
+        "type": "object",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "notice"
+            ],
+            "x-unverified": true
+          },
+          "data": {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "id": {
+                "type": "string",
+                "x-unverified": true
+              }
+            },
+            "additionalProperties": true,
+            "x-unverified": true
+          },
+          "id": {
+            "type": "string",
+            "description": "A resume token.",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event",
+          "data"
+        ]
+      },
+      "CodeSessionWatchOtherEvent": {
+        "type": "object",
+        "description": "An event this description does not name.",
+        "properties": {
+          "event": {
+            "type": "string",
+            "not": {
+              "enum": [
+                "sync",
+                "added",
+                "changed",
+                "removed",
+                "channels_changed",
+                "chats_changed",
+                "routines_changed",
+                "artifact_changed",
+                "notice"
+              ]
+            },
+            "x-unverified": true
+          },
+          "data": {
+            "x-unverified": true
+          },
+          "id": {
+            "type": "string",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "event"
+        ]
+      },
+      "CodeSessionWatchEvent": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/CodeSessionWatchSyncEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionWatchAddedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionWatchChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionWatchRemovedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionWatchChannelsChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionWatchChatsChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionWatchRoutinesChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionWatchArtifactChangedEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionWatchNoticeEvent"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionWatchOtherEvent"
+          }
+        ]
+      },
+      "CodeAiboTaskSearchRequest": {
+        "type": "object",
+        "properties": {
+          "query": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "include_adopted": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "all_channels": {
+            "type": "boolean",
+            "description": "Searches every room, not only the one in the path.",
+            "x-unverified": true
+          },
+          "include_routines": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "query",
+          "include_adopted"
+        ]
+      },
+      "CodeAiboTaskSearchResponse": {
+        "type": "object",
+        "properties": {
+          "hits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "task_id": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "title": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "title_ranges": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CodeTextSpan"
+                  },
+                  "x-unverified": true
+                },
+                "channel_id": {
+                  "type": "string",
+                  "x-unverified": true
+                }
+              },
+              "required": [
+                "task_id",
+                "title"
+              ]
+            },
+            "x-unverified": true
+          },
+          "truncated": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "routines": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "routine_id": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "name": {
+                  "type": "string",
+                  "x-unverified": true
+                },
+                "name_ranges": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CodeTextSpan"
+                  },
+                  "x-unverified": true
+                },
+                "channel_id": {
+                  "type": "string",
+                  "x-unverified": true
+                }
+              },
+              "required": [
+                "routine_id",
+                "name"
+              ]
+            },
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "hits"
+        ]
+      },
+      "CodeChannelOwnerDeviceRequest": {
+        "type": "object",
+        "properties": {
+          "disabled": {
+            "type": "boolean",
+            "x-unverified": true
+          }
+        },
+        "required": [
+          "disabled"
+        ]
       }
     }
   }

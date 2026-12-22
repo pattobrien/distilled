@@ -58,7 +58,10 @@ export const sse = /*@__PURE__*/ makeSse({ ignore: ["ping", "message"], error: [
 
 /**
  * The framing of the `/v1/code` streams: each frame is the whole event,
- * `{ event, data, id? }`, and every event reaches the caller, `error` and
- * unknown names included.
+ * `{ event, data?, id? }`, and every named event reaches the caller, `error`,
+ * unknown names and events without `data` included.
  */
-export const sseEvents = /*@__PURE__*/ makeSse({ envelope: true });
+export const sseEvents = /*@__PURE__*/ makeSse({
+  envelope: true,
+  dispatchEmptyNamedEvents: true,
+});

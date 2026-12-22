@@ -206,25 +206,32 @@ for (const [route, pathItem] of Object.entries<Record<string, unknown>>(codeSpec
  *     `?page=&limit=` in, `{ data, next_page }` out, with a null
  *     `next_page` on the last page — cursor mode.
  *
- * The `/v1/code` lists take `?cursor=&limit=` and answer `next_cursor`, absent,
- * null or blank on the last page — cursor mode. A page with no items may still
- * carry a `next_cursor`.
+ * The `/v1/code` lists take `cursor` and `limit`, in the query or in the JSON
+ * body, and answer `next_cursor` or `cursor`, absent, null or blank on the last
+ * page — cursor mode. A page with no items may still carry one.
  */
 const paginationFor = (spec: any, op: any): Record<string, string> | undefined => {
-  const query = new Set(
-    (op.parameters ?? [])
+  const body = deref(spec, op.requestBody?.content?.["application/json"]?.schema);
+  const input = new Set([
+    ...(op.parameters ?? [])
       .map((p: any) => deref(spec, p))
       .filter((p: any) => p?.in === "query")
       .map((p: any) => p.name),
-  );
+    ...Object.keys(body?.properties ?? {}),
+  ]);
   const props = deref(
     spec,
     op.responses?.["200"]?.content?.["application/json"]?.schema,
   )?.properties;
   if (!props || typeof props !== "object") return undefined;
-  const lists = Object.keys(props).filter((name) => deref(spec, props[name])?.type === "array");
-  const pageSize: Record<string, string> = query.has("limit") ? { pageSize: "limit" } : {};
-  if (query.has("cursor") && "next_cursor" in props) {
+  const isList = (schema: any): boolean => {
+    const resolved = deref(spec, schema);
+    return resolved?.type === "array" || (resolved?.anyOf ?? []).some(isList);
+  };
+  const lists = Object.keys(props).filter((name) => isList(props[name]));
+  const pageSize: Record<string, string> = input.has("limit") ? { pageSize: "limit" } : {};
+  const nextCursor = ["next_cursor", "cursor"].find((name) => name in props);
+  if (input.has("cursor") && nextCursor !== undefined) {
     const items = lists.includes("data") ? "data" : lists.length === 1 ? lists[0] : undefined;
     if (items === undefined) {
       throw new Error(`${op.operationId}: no single list to page through (${lists.join(", ")})`);
@@ -232,13 +239,13 @@ const paginationFor = (spec: any, op: any): Record<string, string> | undefined =
     return {
       mode: "cursor",
       inputToken: "cursor",
-      outputToken: "next_cursor",
+      outputToken: nextCursor,
       items,
       ...pageSize,
     };
   }
   if (!lists.includes("data")) return undefined;
-  if (query.has("after_id") && "last_id" in props && "has_more" in props) {
+  if (input.has("after_id") && "last_id" in props && "has_more" in props) {
     return {
       mode: "relay",
       inputToken: "after_id",
@@ -248,7 +255,7 @@ const paginationFor = (spec: any, op: any): Record<string, string> | undefined =
       ...pageSize,
     };
   }
-  if (query.has("page") && "next_page" in props) {
+  if (input.has("page") && "next_page" in props) {
     return {
       mode: "cursor",
       inputToken: "page",

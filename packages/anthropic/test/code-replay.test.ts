@@ -11,18 +11,33 @@ import { describe, expect, test } from "vitest";
 import { credentials } from "../src/credentials.ts";
 import type { AnthropicOpContext } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
-import { listAiboTasks } from "../src/unstable-services/code_aibo.ts";
+import {
+  listAiboFiles,
+  listAiboTasks,
+  searchAiboMessages,
+} from "../src/unstable-services/code_aibo.ts";
 import {
   getChannelThread,
   getChannelTimeline,
+  listChannelArtifacts,
+  listChannelAttachments,
+  listChannelProjectFiles,
   listChannels,
+  searchChannelMessages,
   streamChannelMessages,
 } from "../src/unstable-services/code_channels.ts";
 import {
+  listChannelMemberMemories,
+  listChannelMemories,
+  listChannelPublicMemories,
+} from "../src/unstable-services/code_memory.ts";
+import {
   listSessionEvents,
   listSessions,
+  searchSessions,
   streamSessionEvents,
 } from "../src/unstable-services/code_sessions.ts";
+import { listTriggers } from "../src/unstable-services/code_triggers.ts";
 import * as Unstable from "../src/unstable-services/index.ts";
 import {
   endpointNamed,
@@ -225,25 +240,57 @@ describe("an error event mid-stream reaches the caller", () => {
   });
 });
 
-describe("paging follows next_cursor past short and empty pages", () => {
+const cursorIn = async (request: HttpClientRequest.HttpClientRequest, name: string) => {
+  const web = await Effect.runPromise(HttpClientRequest.toWeb(request));
+  const text = await web.text();
+  const inBody = text === "" ? undefined : JSON.parse(text)[name];
+  return inBody ?? new URL(web.url).searchParams.get(name);
+};
+
+describe("paging follows the next cursor past short and empty pages", () => {
   const channel_id = "a";
+  const query = "a";
+  const next = { input: "cursor", output: "next_cursor" };
+  const sameName = { input: "cursor", output: "cursor" };
+  const page = { input: "page", output: "next_page" };
   test.each([
-    ["listChannels", "data", listChannels.items({ scope: "joined" })],
-    ["getChannelTimeline", "data", getChannelTimeline.items({ channel_id })],
-    ["getChannelThread", "data", getChannelThread.items({ channel_id, thread_root_id: "a" })],
-    ["listSessions", "data", listSessions.items({})],
-    ["listSessionEvents", "data", listSessionEvents.items({ session_id: "a" })],
-    ["listAiboTasks", "tasks", listAiboTasks.items({ channel_id })],
-  ] as const)("%s", async (_, list, items) => {
-    const cursors: Array<string | null> = [];
+    ["listChannels", "data", next, listChannels.items({ scope: "joined" })],
+    ["getChannelTimeline", "data", next, getChannelTimeline.items({ channel_id })],
+    ["getChannelThread", "data", next, getChannelThread.items({ channel_id, thread_root_id: "a" })],
+    ["listSessions", "data", next, listSessions.items({})],
+    ["listSessionEvents", "data", next, listSessionEvents.items({ session_id: "a" })],
+    ["listAiboTasks", "tasks", next, listAiboTasks.items({ channel_id })],
+    ["listChannelArtifacts", "data", next, listChannelArtifacts.items({ channel_id })],
+    [
+      "listTriggers",
+      "data",
+      next,
+      listTriggers.items({ anthropicBeta: "ccr-triggers-2026-01-30" }),
+    ],
+    ["listAiboFiles", "files", next, listAiboFiles.items({ channel_id })],
+    ["searchChannelMessages", "data", next, searchChannelMessages.items({ channel_id, query })],
+    [
+      "searchAiboMessages",
+      "data",
+      next,
+      searchAiboMessages.items({ channel_id, query, all_channels: true }),
+    ],
+    ["searchSessions", "data", next, searchSessions.items({ query, surfaces: ["claude_code"] })],
+    ["listChannelProjectFiles", "entries", sameName, listChannelProjectFiles.items({ channel_id })],
+    ["listChannelAttachments", "data", sameName, listChannelAttachments.items({ channel_id })],
+    ["listChannelMemories", "data", page, listChannelMemories.items({ channel_id })],
+    ["listChannelMemberMemories", "data", page, listChannelMemberMemories.items({ channel_id })],
+    ["listChannelPublicMemories", "data", page, listChannelPublicMemories.items({ channel_id })],
+  ] as const)("%s", async (_, list, { input, output }, items) => {
+    const sent: Array<HttpClientRequest.HttpClientRequest> = [];
     const pages = [
-      { [list]: [{ id: "1" }], next_cursor: "second" },
-      { [list]: [], next_cursor: "third" },
+      { [list]: [{ id: "1" }], [output]: "second" },
+      { [list]: [], [output]: "third" },
       { [list]: [{ id: "2" }] },
     ];
     const http = mockHttpClient((request) => {
-      cursors.push(new URL(request.url).searchParams.get("cursor"));
-      return { body: JSON.stringify(pages[cursors.length - 1]) };
+      sent.push(request);
+      return { body: JSON.stringify(pages[sent.length - 1]) };
     });
     const collected = await Effect.runPromise(
       Stream.runCollect<unknown, unknown, AnthropicOpContext>(items).pipe(
@@ -251,6 +298,7 @@ describe("paging follows next_cursor past short and empty pages", () => {
       ),
     );
     expect(collected).toEqual([{ id: "1" }, { id: "2" }]);
+    const cursors = await Promise.all(sent.map((request) => cursorIn(request, input)));
     expect(cursors).toEqual([null, "second", "third"]);
   });
 });

@@ -25,6 +25,258 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
+export interface ArchiveAiboFileRequest {
+  channel_id: string;
+  /** Not seen live. */
+  path: string;
+}
+/** Not seen live. */
+export type CodeAiboFileKind = "image" | "file" | (string & {});
+/** Not seen live. */
+export type CodeAiboFileSizeBytes = number | string;
+export interface CodeAiboFile {
+  /** Not seen live. */
+  path: string;
+  /** Not seen live. */
+  name?: string | undefined;
+  /** Not seen live. */
+  kind?: CodeAiboFileKind | undefined;
+  /** Not seen live. */
+  size_bytes?: CodeAiboFileSizeBytes | undefined;
+  /** Not seen live. */
+  modified_at?: string | undefined;
+  /** Not seen live. */
+  has_thumbnail?: boolean | undefined;
+  /** Not seen live. */
+  channel_id?: string | undefined;
+  /** Not seen live. */
+  type_text?: string | undefined;
+  /** Not seen live. */
+  short_name?: string | undefined;
+  /** Not seen live. */
+  size_text?: string | undefined;
+}
+export interface CodeAiboFileMoved {
+  /** Not seen live. */
+  file?: CodeAiboFile | undefined;
+}
+export interface ChangeAiboMemoryRequestStoriesItem {
+  /** Not seen live. */
+  channel_id: string;
+  /** Not seen live. */
+  state: string;
+}
+/** Not seen live. */
+export type ChangeAiboMemoryRequestStoriesList = Array<ChangeAiboMemoryRequestStoriesItem>;
+/** Not seen live. */
+export type ChangeAiboMemoryRequestAction =
+  | "remove"
+  | "edit"
+  | "confirm_guess"
+  | "reject_guess"
+  | "dismiss_question"
+  | "tell"
+  | "undo"
+  | (string & {});
+export interface ChangeAiboMemoryRequest {
+  /** The `state` of the last answer. Not seen live. */
+  state: string;
+  /** Not seen live. */
+  today: string;
+  /** Not seen live. */
+  locale?: string | undefined;
+  /** Not seen live. */
+  utc_offset_minutes?: number | undefined;
+  /** Not seen live. */
+  channel_id?: string | undefined;
+  /** Not seen live. */
+  drop_only?: boolean | undefined;
+  /** Not seen live. */
+  stories?: ChangeAiboMemoryRequestStoriesList | undefined;
+  /** Not seen live. */
+  action?: ChangeAiboMemoryRequestAction | undefined;
+  /** Not seen live. */
+  sentence_id?: string | undefined;
+  /** Not seen live. */
+  text?: string | undefined;
+  /** The `undo` of the answer to the change. Not seen live. */
+  undo?: string | undefined;
+}
+/** Not seen live. */
+export type CodeAiboMemoryAnswerOutcome =
+  | "ok"
+  | "off"
+  | "unavailable"
+  | "memory_off"
+  | "changed_since"
+  | "not_saved"
+  | "not_a_change"
+  | (string & {});
+/** Not seen live. */
+export type CodeAiboMemoryPageQuestion =
+  | "month_goal"
+  | "work"
+  | "urgent_senders"
+  | "seat"
+  | "one_pick"
+  | (string & {});
+/** Not seen live. */
+export type CodeAiboMemoryChapterKind =
+  | "right_now"
+  | "about_you"
+  | "people"
+  | "likes"
+  | "how_i_help"
+  | (string & {});
+/** Not seen live. */
+export type CodeAiboMemorySentenceSourceKind =
+  | "told"
+  | "noticed"
+  | "agreed"
+  | "edited"
+  | "account"
+  | "notes"
+  | (string & {});
+/** Not seen live. */
+export interface CodeAiboMemorySentenceSource {
+  /** Not seen live. */
+  kind: CodeAiboMemorySentenceSourceKind;
+  /** Not seen live. */
+  how?: string | undefined;
+}
+export interface CodeAiboMemorySentence {
+  /** Not seen live. */
+  id: string;
+  /** Not seen live. */
+  text: string;
+  /** Not seen live. */
+  highlight?: string | undefined;
+  /** Not seen live. */
+  was?: string | undefined;
+  /** Not seen live. */
+  promise?: string | undefined;
+  /** Not seen live. */
+  guess?: boolean | undefined;
+  /** Not seen live. */
+  guess_basis?: string | undefined;
+  /** Not seen live. */
+  source?: CodeAiboMemorySentenceSource | undefined;
+}
+/** Not seen live. */
+export type CodeAiboMemorySectionSentencesList = Array<CodeAiboMemorySentence>;
+export interface CodeAiboMemorySection {
+  /** Not seen live. */
+  id: string;
+  /** Not seen live. */
+  title?: string | undefined;
+  /** Not seen live. */
+  group?: string | undefined;
+  /** Not seen live. */
+  folded?: boolean | undefined;
+  /** Not seen live. */
+  channel_id?: string | undefined;
+  /** Not seen live. */
+  channel_name?: string | undefined;
+  /** Not seen live. */
+  sentences?: CodeAiboMemorySectionSentencesList | undefined;
+}
+/** Not seen live. */
+export type CodeAiboMemoryChapterSectionsList = Array<CodeAiboMemorySection>;
+export interface CodeAiboMemoryChapter {
+  /** Not seen live. */
+  kind: CodeAiboMemoryChapterKind;
+  /** Not seen live. */
+  preview?: string | undefined;
+  /** Not seen live. */
+  preview_highlight?: string | undefined;
+  /** Not seen live. */
+  sections?: CodeAiboMemoryChapterSectionsList | undefined;
+}
+/** Not seen live. */
+export type CodeAiboMemoryPageChaptersList = Array<CodeAiboMemoryChapter>;
+/** Not seen live. */
+export type CodeAiboMemoryPageRecentSentenceIdsList = Array<string>;
+/** Not seen live. */
+export type CodeAiboMemoryPageWorkingNotesItemSentencesList = Array<CodeAiboMemorySentence>;
+export interface CodeAiboMemoryPageWorkingNotesItem {
+  /** Not seen live. */
+  heading?: string | undefined;
+  /** Not seen live. */
+  channel_name?: string | undefined;
+  /** Not seen live. */
+  sentences?: CodeAiboMemoryPageWorkingNotesItemSentencesList | undefined;
+}
+/** Not seen live. */
+export type CodeAiboMemoryPageWorkingNotesList = Array<CodeAiboMemoryPageWorkingNotesItem>;
+/** Not seen live. */
+export type CodeAiboMemoryStorySectionsItemKind =
+  | "decided"
+  | "involved"
+  | "details"
+  | "done"
+  | (string & {});
+/** Not seen live. */
+export type CodeAiboMemoryStorySectionsItemSentencesList = Array<CodeAiboMemorySentence>;
+export interface CodeAiboMemoryStorySectionsItem {
+  /** Not seen live. */
+  kind: CodeAiboMemoryStorySectionsItemKind;
+  /** Not seen live. */
+  sentences?: CodeAiboMemoryStorySectionsItemSentencesList | undefined;
+}
+/** Not seen live. */
+export type CodeAiboMemoryStorySectionsList = Array<CodeAiboMemoryStorySectionsItem>;
+export interface CodeAiboMemoryStoryMomentsItem {
+  /** Not seen live. */
+  id: string;
+  /** Not seen live. */
+  day?: string | undefined;
+  /** Not seen live. */
+  label?: string | undefined;
+  /** Not seen live. */
+  title: string;
+}
+/** Not seen live. */
+export type CodeAiboMemoryStoryMomentsList = Array<CodeAiboMemoryStoryMomentsItem>;
+export interface CodeAiboMemoryStory {
+  /** Not seen live. */
+  sections?: CodeAiboMemoryStorySectionsList | undefined;
+  /** Not seen live. */
+  moments?: CodeAiboMemoryStoryMomentsList | undefined;
+}
+export interface CodeAiboMemoryPage {
+  /** Not seen live. */
+  unfinished?: boolean | undefined;
+  /** Not seen live. */
+  portrait?: string | undefined;
+  /** Not seen live. */
+  question?: CodeAiboMemoryPageQuestion | undefined;
+  /** Not seen live. */
+  offers_talk?: boolean | undefined;
+  /** Not seen live. */
+  chapters?: CodeAiboMemoryPageChaptersList | undefined;
+  /** Not seen live. */
+  recent_sentence_ids?: CodeAiboMemoryPageRecentSentenceIdsList | undefined;
+  /** Not seen live. */
+  working_notes?: CodeAiboMemoryPageWorkingNotesList | undefined;
+  /** Not seen live. */
+  story?: CodeAiboMemoryStory | undefined;
+}
+/** Not seen live. */
+export type CodeAiboMemoryAnswerChangedSentenceIdsList = Array<string>;
+export interface CodeAiboMemoryAnswer {
+  /** Not seen live. */
+  outcome: CodeAiboMemoryAnswerOutcome;
+  /** Not seen live. */
+  channel_id?: string | undefined;
+  /** Not seen live. */
+  page?: CodeAiboMemoryPage | undefined;
+  /** Not seen live. */
+  state: string;
+  /** Not seen live. */
+  undo?: string | undefined;
+  /** Not seen live. */
+  changed_sentence_ids?: CodeAiboMemoryAnswerChangedSentenceIdsList | undefined;
+}
 export interface CreateAiboRoomRequest {
   client_request_id: string;
   name: string;
@@ -387,6 +639,87 @@ export interface CodeAiboProject {
   attachment_rules?: CodeAiboProjectAttachmentRules | undefined;
   [key: string]: unknown;
 }
+export interface GetAiboFileThumbnailRequest {
+  channel_id: string;
+  /** Not seen live. */
+  path: string;
+}
+export interface CodeAiboFileThumbnail {
+  /** Base64. Not seen live. */
+  data: string;
+}
+export type GetAiboMemoryRequestStoriesItem = ChangeAiboMemoryRequestStoriesItem;
+/** Not seen live. */
+export type GetAiboMemoryRequestStoriesList = Array<ChangeAiboMemoryRequestStoriesItem>;
+/** Not seen live. */
+export type GetAiboMemoryRequestAction =
+  | "remove"
+  | "edit"
+  | "confirm_guess"
+  | "reject_guess"
+  | "dismiss_question"
+  | "tell"
+  | "undo"
+  | (string & {});
+export interface GetAiboMemoryRequest {
+  /** The `state` of the last answer. Not seen live. */
+  state: string;
+  /** Not seen live. */
+  today: string;
+  /** Not seen live. */
+  locale?: string | undefined;
+  /** Not seen live. */
+  utc_offset_minutes?: number | undefined;
+  /** Not seen live. */
+  channel_id?: string | undefined;
+  /** Not seen live. */
+  drop_only?: boolean | undefined;
+  /** Not seen live. */
+  stories?: GetAiboMemoryRequestStoriesList | undefined;
+  /** Not seen live. */
+  action?: GetAiboMemoryRequestAction | undefined;
+  /** Not seen live. */
+  sentence_id?: string | undefined;
+  /** Not seen live. */
+  text?: string | undefined;
+  /** The `undo` of the answer to the change. Not seen live. */
+  undo?: string | undefined;
+}
+/** Not seen live. */
+export type ListAiboFilesRequestKind = "image" | "file";
+export interface ListAiboFilesRequest {
+  channel_id: string;
+  /** Not seen live. */
+  q?: string | undefined;
+  /** Not seen live. */
+  kind?: ListAiboFilesRequestKind | (string & {}) | undefined;
+  /** Not seen live. */
+  exclude_internal?: boolean | undefined;
+  /** Not seen live. */
+  limit?: number | undefined;
+  /** Not seen live. */
+  cursor?: string | undefined;
+  /** Search every Duet room, not only this one. Not seen live. */
+  all_channels?: boolean | undefined;
+  /** Not seen live. */
+  archived?: boolean | undefined;
+}
+/** Not seen live. */
+export type CodeAiboFileListFilesList = Array<CodeAiboFile>;
+export interface CodeAiboFileList {
+  /** Not seen live. */
+  files: CodeAiboFileListFilesList;
+  /** Not seen live. */
+  next_cursor?: string | null | undefined;
+  /** Not seen live. */
+  truncated?: boolean | undefined;
+  /** Not seen live. */
+  channels_searched?: number | undefined;
+  /** Not seen live. */
+  channels_skipped?: number | undefined;
+  /** Not seen live. */
+  left_out_words?: string | undefined;
+}
 export interface ListAiboTasksRequest {
   channel_id: string;
   limit?: number | undefined;
@@ -427,6 +760,137 @@ export interface CodeAiboTaskList {
   decisions_held_back?: number | undefined;
   [key: string]: unknown;
 }
+export interface SearchAiboMessagesRequest {
+  channel_id: string;
+  /** Not seen live. */
+  query: string;
+  /** The `next_cursor` of the page before. Not seen live. */
+  cursor?: string | undefined;
+  /** True searches beyond the room in the path. Not seen live. */
+  all_channels: boolean;
+}
+export interface CodeTextSpan {
+  /** Not seen live. */
+  start: number;
+  /** Not seen live. */
+  end: number;
+}
+/** Not seen live. */
+export type CodeMessageSearchHitSnippetHighlightsList = Array<CodeTextSpan>;
+/** Not seen live. */
+export type CodeMessageSearchHitThreadBoundSessionIdsList = Array<string>;
+export interface CodeMessageSearchHit {
+  /** Not seen live. */
+  id: string;
+  /** Not seen live. */
+  channel_id?: string | undefined;
+  /** Not seen live. */
+  thread_root_id?: string | undefined;
+  /** Not seen live. */
+  in_timeline?: boolean | undefined;
+  /** Not seen live. */
+  created_at: string;
+  /** Not seen live. */
+  snippet: string;
+  /** Not seen live. */
+  snippet_highlights?: CodeMessageSearchHitSnippetHighlightsList | undefined;
+  /** Not seen live. */
+  client_message_id?: string | undefined;
+  /** Not seen live. */
+  author_account_id?: string | undefined;
+  /** Not seen live. */
+  author_session_id?: string | undefined;
+  /** Not seen live. */
+  author_routine_id?: string | undefined;
+  /** Not seen live. */
+  author_session_routine_fired?: boolean | undefined;
+  /** Not seen live. */
+  author_session_bound_to_thread?: boolean | undefined;
+  /** Not seen live. */
+  thread_root_in_timeline?: boolean | undefined;
+  /** Not seen live. */
+  thread_bound_session_ids?: CodeMessageSearchHitThreadBoundSessionIdsList | undefined;
+  /** Not seen live. */
+  timeline_cursor?: string | undefined;
+  /** Not seen live. */
+  thread_cursor?: string | undefined;
+  /** Not seen live. */
+  task_id?: string | undefined;
+  /** Not seen live. */
+  task_title?: string | undefined;
+}
+/** Not seen live. */
+export type CodeMessageSearchPageDataList = Array<CodeMessageSearchHit>;
+/** Not seen live. */
+export type CodeMessageSearchPageFoundLinesList = Array<string>;
+export interface CodeMessageSearchPage {
+  /** Not seen live. */
+  data: CodeMessageSearchPageDataList;
+  /** Not seen live. */
+  next_cursor?: string | null | undefined;
+  /** Not seen live. */
+  truncated?: boolean | undefined;
+  /** Not seen live. */
+  channels_searched?: number | undefined;
+  /** Not seen live. */
+  channels_skipped?: number | undefined;
+  /** Not seen live. */
+  left_out_words?: string | undefined;
+  /** Not seen live. */
+  found_lines?: CodeMessageSearchPageFoundLinesList | undefined;
+}
+export interface SearchAiboTasksRequest {
+  channel_id: string;
+  /** Not seen live. */
+  query: string;
+  /** Not seen live. */
+  include_adopted: boolean;
+  /** Searches every room, not only the one in the path. Not seen live. */
+  all_channels?: boolean | undefined;
+  /** Not seen live. */
+  include_routines?: boolean | undefined;
+}
+/** Not seen live. */
+export type CodeAiboTaskSearchResponseHitsItemTitleRangesList = Array<CodeTextSpan>;
+export interface CodeAiboTaskSearchResponseHitsItem {
+  /** Not seen live. */
+  task_id: string;
+  /** Not seen live. */
+  title: string;
+  /** Not seen live. */
+  title_ranges?: CodeAiboTaskSearchResponseHitsItemTitleRangesList | undefined;
+  /** Not seen live. */
+  channel_id?: string | undefined;
+}
+/** Not seen live. */
+export type CodeAiboTaskSearchResponseHitsList = Array<CodeAiboTaskSearchResponseHitsItem>;
+/** Not seen live. */
+export type CodeAiboTaskSearchResponseRoutinesItemNameRangesList = Array<CodeTextSpan>;
+export interface CodeAiboTaskSearchResponseRoutinesItem {
+  /** Not seen live. */
+  routine_id: string;
+  /** Not seen live. */
+  name: string;
+  /** Not seen live. */
+  name_ranges?: CodeAiboTaskSearchResponseRoutinesItemNameRangesList | undefined;
+  /** Not seen live. */
+  channel_id?: string | undefined;
+}
+/** Not seen live. */
+export type CodeAiboTaskSearchResponseRoutinesList = Array<CodeAiboTaskSearchResponseRoutinesItem>;
+export interface CodeAiboTaskSearchResponse {
+  /** Not seen live. */
+  hits: CodeAiboTaskSearchResponseHitsList;
+  /** Not seen live. */
+  truncated?: boolean | undefined;
+  /** Not seen live. */
+  routines?: CodeAiboTaskSearchResponseRoutinesList | undefined;
+}
+export interface UnarchiveAiboFileRequest {
+  channel_id: string;
+  /** Not seen live. */
+  path: string;
+}
 /** Not seen live. */
 export type UpdateAiboTaskRequestAssignee = "user" | "agent" | (string & {});
 export interface UpdateAiboTaskRequest {
@@ -453,6 +917,42 @@ export interface UpdateAiboTaskRequest {
   /** Not seen live. */
   picked_option?: string | undefined;
 }
+export type ArchiveAiboFileError = AnthropicOpError;
+/** Archive a file in a Duet room Not seen live. */
+export const archiveAiboFile: API.OperationMethod<
+  ArchiveAiboFileRequest,
+  CodeAiboFileMoved,
+  ArchiveAiboFileError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(0, __c0, 0) as any as S.Schema<ArchiveAiboFileRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<CodeAiboFileMoved>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ArchiveAiboFile",
+}));
+
+export type ChangeAiboMemoryError = AnthropicOpError;
+/** Change what Duet remembers Possibly app-only: other `:get` routes of Duet answer a Claude Code token with a 403 and `credential_not_allowed`. The change is in `action`. Not seen live. */
+export const changeAiboMemory: API.OperationMethod<
+  ChangeAiboMemoryRequest,
+  CodeAiboMemoryAnswer,
+  ChangeAiboMemoryError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(96, __c3, 0) as any as S.Schema<ChangeAiboMemoryRequest>,
+  output: __S(177, __c5, 17) as any as S.Schema<CodeAiboMemoryAnswer>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ChangeAiboMemory",
+}));
+
 export type CreateAiboRoomError = AnthropicOpError;
 /** Create a Duet room */
 export const createAiboRoom: API.OperationMethod<
@@ -461,8 +961,8 @@ export const createAiboRoom: API.OperationMethod<
   CreateAiboRoomError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<CreateAiboRoomRequest>,
-  output: __S(3, __c0, 3) as any as S.Schema<CodeAiboRoomCreateResponse>,
+  input: __S(288, __c9, 0) as any as S.Schema<CreateAiboRoomRequest>,
+  output: __S(291, __c9, 3) as any as S.Schema<CodeAiboRoomCreateResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -479,8 +979,8 @@ export const createAiboTask: API.OperationMethod<
   CreateAiboTaskError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c2, 0) as any as S.Schema<CreateAiboTaskRequest>,
-  output: __S(65, __c4, 1) as any as S.Schema<CodeAiboTaskWritten>,
+  input: __S(352, __c11, 0) as any as S.Schema<CreateAiboTaskRequest>,
+  output: __S(385, __c12, 1) as any as S.Schema<CodeAiboTaskWritten>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -497,8 +997,8 @@ export const ensureAiboProject: API.OperationMethod<
   EnsureAiboProjectError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(81, __c5, 1) as any as S.Schema<EnsureAiboProjectRequest>,
-  output: __S(86, __c5, 6) as any as S.Schema<CodeAiboProject>,
+  input: __S(448, __c14, 0) as any as S.Schema<EnsureAiboProjectRequest>,
+  output: __S(453, __c14, 5) as any as S.Schema<CodeAiboProject>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -506,6 +1006,71 @@ export const ensureAiboProject: API.OperationMethod<
   telemetry: TELEMETRY,
   span: "EnsureAiboProject",
 }));
+
+export type GetAiboFileThumbnailError = AnthropicOpError;
+/** Get a file's thumbnail in a Duet room Not seen live. */
+export const getAiboFileThumbnail: API.OperationMethod<
+  GetAiboFileThumbnailRequest,
+  CodeAiboFileThumbnail,
+  GetAiboFileThumbnailError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(512, __c16, 0) as any as S.Schema<GetAiboFileThumbnailRequest>,
+  output: __S(513, __c16, 1) as any as S.Schema<CodeAiboFileThumbnail>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetAiboFileThumbnail",
+}));
+
+export type GetAiboMemoryError = AnthropicOpError;
+/** Read what Duet remembers Possibly app-only: other `:get` routes of Duet answer a Claude Code token with a 403 and `credential_not_allowed`. Not seen live. */
+export const getAiboMemory: API.OperationMethod<
+  GetAiboMemoryRequest,
+  CodeAiboMemoryAnswer,
+  GetAiboMemoryError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(544, __c17, 0) as any as S.Schema<GetAiboMemoryRequest>,
+  output: __S(177, __c5, 17) as any as S.Schema<CodeAiboMemoryAnswer>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetAiboMemory",
+}));
+
+export type ListAiboFilesError = AnthropicOpError;
+/** List or search the files in a Duet room Not seen live. */
+export const listAiboFiles: API.PaginatedOperationMethod<
+  ListAiboFilesRequest,
+  CodeAiboFileList,
+  ListAiboFilesError,
+  AnthropicOpContext,
+  CodeAiboFile
+> = /*@__PURE__*/ API.makePaginated(
+  () => ({
+    input: __S(576, __c18, 0) as any as S.Schema<ListAiboFilesRequest>,
+    output: __S(578, __c18, 2) as any as S.Schema<CodeAiboFileList>,
+    errors: [],
+    serviceErrors: AnthropicServiceErrors,
+    protocol: AnthropicProtocol,
+    retry: Retry.Retry,
+    telemetry: TELEMETRY,
+    span: "ListAiboFiles",
+    pagination: {
+      mode: "cursor",
+      inputToken: "cursor",
+      outputToken: "next_cursor",
+      items: "files",
+      pageSize: "limit",
+    } as const,
+  }),
+  paginateCursor,
+) as any;
 
 export type ListAiboTasksError = AnthropicOpError;
 /** List the tasks of a room */
@@ -517,8 +1082,8 @@ export const listAiboTasks: API.PaginatedOperationMethod<
   CodeAiboTask
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(96, __c6, 0) as any as S.Schema<ListAiboTasksRequest>,
-    output: __S(97, __c6, 1) as any as S.Schema<CodeAiboTaskList>,
+    input: __S(608, __c19, 0) as any as S.Schema<ListAiboTasksRequest>,
+    output: __S(609, __c19, 1) as any as S.Schema<CodeAiboTaskList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -536,6 +1101,70 @@ export const listAiboTasks: API.PaginatedOperationMethod<
   paginateCursor,
 ) as any;
 
+export type SearchAiboMessagesError = AnthropicOpError;
+/** Search messages from a Duet room Not seen live. */
+export const searchAiboMessages: API.PaginatedOperationMethod<
+  SearchAiboMessagesRequest,
+  CodeMessageSearchPage,
+  SearchAiboMessagesError,
+  AnthropicOpContext,
+  CodeMessageSearchHit
+> = /*@__PURE__*/ API.makePaginated(
+  () => ({
+    input: __S(640, __c20, 0) as any as S.Schema<SearchAiboMessagesRequest>,
+    output: __S(643, __c20, 3) as any as S.Schema<CodeMessageSearchPage>,
+    errors: [],
+    serviceErrors: AnthropicServiceErrors,
+    protocol: AnthropicProtocol,
+    retry: Retry.Retry,
+    telemetry: TELEMETRY,
+    span: "SearchAiboMessages",
+    pagination: {
+      mode: "cursor",
+      inputToken: "cursor",
+      outputToken: "next_cursor",
+      items: "data",
+    } as const,
+  }),
+  paginateCursor,
+) as any;
+
+export type SearchAiboTasksError = AnthropicOpError;
+/** Search Duet task titles Not seen live. */
+export const searchAiboTasks: API.OperationMethod<
+  SearchAiboTasksRequest,
+  CodeAiboTaskSearchResponse,
+  SearchAiboTasksError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(192, __c6, 0) as any as S.Schema<SearchAiboTasksRequest>,
+  output: __S(197, __c6, 5) as any as S.Schema<CodeAiboTaskSearchResponse>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "SearchAiboTasks",
+}));
+
+export type UnarchiveAiboFileError = AnthropicOpError;
+/** Restore an archived file in a Duet room Not seen live. */
+export const unarchiveAiboFile: API.OperationMethod<
+  UnarchiveAiboFileRequest,
+  CodeAiboFileMoved,
+  UnarchiveAiboFileError,
+  AnthropicOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(224, __c7, 0) as any as S.Schema<UnarchiveAiboFileRequest>,
+  output: __S(32, __c1, 0) as any as S.Schema<CodeAiboFileMoved>,
+  errors: [],
+  serviceErrors: AnthropicServiceErrors,
+  protocol: AnthropicProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "UnarchiveAiboFile",
+}));
+
 export type UpdateAiboTaskError = AnthropicOpError;
 /** Update a task Fields that are not sent keep their value. */
 export const updateAiboTask: API.OperationMethod<
@@ -544,8 +1173,8 @@ export const updateAiboTask: API.OperationMethod<
   UpdateAiboTaskError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c7, 0) as any as S.Schema<UpdateAiboTaskRequest>,
-  output: __S(65, __c4, 1) as any as S.Schema<CodeAiboTaskWritten>,
+  input: __S(256, __c8, 0) as any as S.Schema<UpdateAiboTaskRequest>,
+  output: __S(385, __c12, 1) as any as S.Schema<CodeAiboTaskWritten>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -556,6 +1185,294 @@ export const updateAiboTask: API.OperationMethod<
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
 function __c0(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          path: S.String,
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/v1/code/aibo/channels/{channel_id}/files/archive",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ArchiveAiboFileRequest" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          file: S.optional(__S(64, __c2, 0)),
+        }),
+      ).annotate({ identifier: "CodeAiboFileMoved" });
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.String,
+          name: S.optional(S.String),
+          kind: S.optional(S.String),
+          size_bytes: S.optional(S.Unknown),
+          modified_at: S.optional(S.String),
+          has_thumbnail: S.optional(S.Boolean),
+          channel_id: S.optional(S.String),
+          type_text: S.optional(S.String),
+          short_name: S.optional(S.String),
+          size_text: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeAiboFile" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          state: S.String,
+          today: S.String,
+          locale: S.optional(S.String),
+          utc_offset_minutes: S.optional(S.Number),
+          channel_id: S.optional(S.String),
+          drop_only: S.optional(S.Boolean),
+          stories: S.optional(__S(161, __c5, 1)),
+          action: S.optional(S.String),
+          sentence_id: S.optional(S.String),
+          text: S.optional(S.String),
+          undo: S.optional(S.String),
+        }).pipe(T.Http({ method: "POST", uri: "/v1/code/aibo/memory:change", code: 200 })),
+      ).annotate({ identifier: "ChangeAiboMemoryRequest" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.String);
+  }
+}
+function __c5(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String,
+          state: S.String,
+        }),
+      ).annotate({ identifier: "ChangeAiboMemoryRequestStoriesItem" });
+    case 1:
+      return S.Array(__S(160, __c5, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          how: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeAiboMemorySentenceSource" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          text: S.String,
+          highlight: S.optional(S.String),
+          was: S.optional(S.String),
+          promise: S.optional(S.String),
+          guess: S.optional(S.Boolean),
+          guess_basis: S.optional(S.String),
+          source: S.optional(__S(162, __c5, 2)),
+        }),
+      ).annotate({ identifier: "CodeAiboMemorySentence" });
+    case 4:
+      return S.Array(__S(163, __c5, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          title: S.optional(S.String),
+          group: S.optional(S.String),
+          folded: S.optional(S.Boolean),
+          channel_id: S.optional(S.String),
+          channel_name: S.optional(S.String),
+          sentences: S.optional(__S(164, __c5, 4)),
+        }),
+      ).annotate({ identifier: "CodeAiboMemorySection" });
+    case 6:
+      return S.Array(__S(165, __c5, 5));
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          preview: S.optional(S.String),
+          preview_highlight: S.optional(S.String),
+          sections: S.optional(__S(166, __c5, 6)),
+        }),
+      ).annotate({ identifier: "CodeAiboMemoryChapter" });
+    case 8:
+      return S.Array(__S(167, __c5, 7));
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          heading: S.optional(S.String),
+          channel_name: S.optional(S.String),
+          sentences: S.optional(__S(164, __c5, 4)),
+        }),
+      ).annotate({ identifier: "CodeAiboMemoryPageWorkingNotesItem" });
+    case 10:
+      return S.Array(__S(169, __c5, 9));
+    case 11:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          sentences: S.optional(__S(164, __c5, 4)),
+        }),
+      ).annotate({ identifier: "CodeAiboMemoryStorySectionsItem" });
+    case 12:
+      return S.Array(__S(171, __c5, 11));
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          day: S.optional(S.String),
+          label: S.optional(S.String),
+          title: S.String,
+        }),
+      ).annotate({ identifier: "CodeAiboMemoryStoryMomentsItem" });
+    case 14:
+      return S.Array(__S(173, __c5, 13));
+    case 15:
+      return S.suspend(() =>
+        S.Struct({
+          sections: S.optional(__S(172, __c5, 12)),
+          moments: S.optional(__S(174, __c5, 14)),
+        }),
+      ).annotate({ identifier: "CodeAiboMemoryStory" });
+    case 16:
+      return S.suspend(() =>
+        S.Struct({
+          unfinished: S.optional(S.Boolean),
+          portrait: S.optional(S.String),
+          question: S.optional(S.String),
+          offers_talk: S.optional(S.Boolean),
+          chapters: S.optional(__S(168, __c5, 8)),
+          recent_sentence_ids: S.optional(__S(128, __c4, 0)),
+          working_notes: S.optional(__S(170, __c5, 10)),
+          story: S.optional(__S(175, __c5, 15)),
+        }),
+      ).annotate({ identifier: "CodeAiboMemoryPage" });
+    case 17:
+      return S.suspend(() =>
+        S.Struct({
+          outcome: S.String,
+          channel_id: S.optional(S.String),
+          page: S.optional(__S(176, __c5, 16)),
+          state: S.String,
+          undo: S.optional(S.String),
+          changed_sentence_ids: S.optional(__S(128, __c4, 0)),
+        }),
+      ).annotate({ identifier: "CodeAiboMemoryAnswer" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          query: S.String,
+          include_adopted: S.Boolean,
+          all_channels: S.optional(S.Boolean),
+          include_routines: S.optional(S.Boolean),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/v1/code/aibo/channels/{channel_id}/tasks:search",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "SearchAiboTasksRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          task_id: S.String,
+          title: S.String,
+          title_ranges: S.optional(__S(672, __c21, 0)),
+          channel_id: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeAiboTaskSearchResponseHitsItem" });
+    case 2:
+      return S.Array(__S(193, __c6, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          routine_id: S.String,
+          name: S.String,
+          name_ranges: S.optional(__S(672, __c21, 0)),
+          channel_id: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeAiboTaskSearchResponseRoutinesItem" });
+    case 4:
+      return S.Array(__S(195, __c6, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          hits: __S(194, __c6, 2),
+          truncated: S.optional(S.Boolean),
+          routines: S.optional(__S(196, __c6, 4)),
+        }),
+      ).annotate({ identifier: "CodeAiboTaskSearchResponse" });
+  }
+}
+function __c7(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          path: S.String,
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/v1/code/aibo/channels/{channel_id}/files/unarchive",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "UnarchiveAiboFileRequest" });
+  }
+}
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          task_id: S.String.pipe(T.Label()),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          done: S.optional(S.Boolean),
+          assignee: S.optional(S.String),
+          place: S.optional(__S(384, __c12, 0)),
+          icon: S.optional(S.String),
+          color: S.optional(S.String),
+          archived: S.optional(S.Boolean),
+          paused: S.optional(S.Boolean),
+          keep_open: S.optional(S.Boolean),
+          picked_option: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/v1/code/aibo/channels/{channel_id}/tasks/{task_id}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "UpdateAiboTaskRequest" });
+  }
+}
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -572,27 +1489,27 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          channel: __S(29, __c1, 13),
+          channel: __S(332, __c10, 12),
           session: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeAiboRoomCreateResponseOtherChannelsItem" });
     case 2:
-      return S.Array(__S(1, __c0, 1));
+      return S.Array(__S(289, __c9, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          channel: __S(29, __c1, 13),
+          channel: __S(332, __c10, 12),
           created: S.Boolean,
           client_request_id: S.String,
           claude_woken: S.Boolean,
           session: S.optional(S.String),
-          other_channels: __S(2, __c0, 2),
-          other_rows: __S(24, __c1, 8),
+          other_channels: __S(290, __c9, 2),
+          other_rows: __S(327, __c10, 7),
         }),
       ).annotate({ identifier: "CodeAiboRoomCreateResponse" });
   }
 }
-function __c1(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -615,24 +1532,22 @@ function __c1(j: number): any {
     case 2:
       return S.Array(S.String);
     case 3:
-      return S.Array(S.String);
-    case 4:
       return S.suspend(() =>
         S.Struct({
           muted: S.optional(S.Boolean),
-          muted_kinds: S.optional(__S(19, __c1, 3)),
-          only_kinds: S.optional(__S(19, __c1, 3)),
+          muted_kinds: S.optional(__S(128, __c4, 0)),
+          only_kinds: S.optional(__S(128, __c4, 0)),
         }),
       ).annotate({ identifier: "CodeChannelNotifySettings" });
-    case 5:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           picked: S.String,
-          offered: __S(19, __c1, 3),
-          replaces: __S(19, __c1, 3),
+          offered: __S(128, __c4, 0),
+          replaces: __S(128, __c4, 0),
         }),
       ).annotate({ identifier: "CodeChannelMembershipThreadNotify" });
-    case 6:
+    case 5:
       return S.suspend(() =>
         S.Struct({
           account_id: S.String,
@@ -640,20 +1555,20 @@ function __c1(j: number): any {
           joined_at: S.String,
           last_active_at: S.NullOr(S.String),
           notify_level: S.String,
-          notify_settings: S.NullOr(__S(20, __c1, 4)),
-          effective_notify_settings: S.NullOr(__S(20, __c1, 4)),
-          phone_notify_kinds: __S(19, __c1, 3),
-          unavailable_notify_kinds: __S(19, __c1, 3),
-          thread_notify: S.optional(__S(21, __c1, 5)),
+          notify_settings: S.NullOr(__S(323, __c10, 3)),
+          effective_notify_settings: S.NullOr(__S(323, __c10, 3)),
+          phone_notify_kinds: __S(128, __c4, 0),
+          unavailable_notify_kinds: __S(128, __c4, 0),
+          thread_notify: S.optional(__S(324, __c10, 4)),
           display_name: S.optional(S.String),
           through_group: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeChannelMembership" });
+    case 6:
+      return S.Array(__S(325, __c10, 5));
     case 7:
-      return S.Array(__S(22, __c1, 6));
-    case 8:
       return S.Array(S.Unknown);
-    case 9:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           kind: S.String,
@@ -661,18 +1576,18 @@ function __c1(j: number): any {
           name: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeChannelContextSource" });
+    case 9:
+      return S.Array(__S(328, __c10, 8));
     case 10:
-      return S.Array(__S(25, __c1, 9));
-    case 11:
       return S.suspend(() =>
         S.Struct({
           mounted_prefix: S.String,
           path_prefix: S.String,
         }),
       ).annotate({ identifier: "CodeChannelFileMountsItem" });
+    case 11:
+      return S.Array(__S(330, __c10, 10));
     case 12:
-      return S.Array(__S(27, __c1, 11));
-    case 13:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
@@ -693,7 +1608,7 @@ function __c1(j: number): any {
           disabled_at: S.NullOr(S.String),
           disabled_by_plan: S.Boolean,
           badge: S.optional(S.String),
-          notice: S.optional(__S(16, __c1, 0)),
+          notice: S.optional(__S(320, __c10, 0)),
           pause_offered: S.optional(S.Boolean),
           resume_offered: S.optional(S.Boolean),
           last_message_at: S.optional(S.String),
@@ -704,8 +1619,8 @@ function __c1(j: number): any {
           has_unread: S.optional(S.Boolean),
           unread_count: S.optional(S.String),
           needs_attention_thread_count: S.optional(S.String),
-          read_state: S.optional(__S(17, __c1, 1)),
-          caller_relations: __S(18, __c1, 2),
+          read_state: S.optional(__S(321, __c10, 1)),
+          caller_relations: __S(322, __c10, 2),
           caller_own_project: S.Boolean,
           caller_through_group: S.optional(S.Boolean),
           caller_can_manage_members: S.optional(S.Boolean),
@@ -713,25 +1628,25 @@ function __c1(j: number): any {
           view_only: S.optional(S.Boolean),
           restricted: S.optional(S.Boolean),
           account_move_locked: S.optional(S.Boolean),
-          unavailable_actions: __S(19, __c1, 3),
-          membership: __S(22, __c1, 6),
-          members: __S(23, __c1, 7),
+          unavailable_actions: __S(128, __c4, 0),
+          membership: __S(325, __c10, 5),
+          members: __S(326, __c10, 6),
           members_truncated: S.Boolean,
           group_count: S.optional(S.String),
-          groups: __S(24, __c1, 8),
-          guests: __S(24, __c1, 8),
-          in_call_account_ids: __S(19, __c1, 3),
-          context_sources: __S(26, __c1, 10),
-          file_mounts: __S(28, __c1, 12),
-          custom_views: __S(24, __c1, 8),
-          default_plugin_ids: __S(19, __c1, 3),
-          default_skill_ids: __S(19, __c1, 3),
+          groups: __S(327, __c10, 7),
+          guests: __S(327, __c10, 7),
+          in_call_account_ids: __S(128, __c4, 0),
+          context_sources: __S(329, __c10, 9),
+          file_mounts: __S(331, __c10, 11),
+          custom_views: __S(327, __c10, 7),
+          default_plugin_ids: __S(128, __c4, 0),
+          default_skill_ids: __S(128, __c4, 0),
           pinned_artifact_id: S.optional(S.String),
           device_protected: S.optional(S.Boolean),
           device_protected_at: S.NullOr(S.String),
           device_protected_by_account_id: S.optional(S.String),
           device_protection_per_member: S.optional(S.Boolean),
-          private_chat_features: __S(19, __c1, 3),
+          private_chat_features: __S(128, __c4, 0),
           memory_enabled: S.Boolean,
           tasks_enabled: S.optional(S.Boolean),
           tasks_multiplayer: S.Boolean,
@@ -746,7 +1661,7 @@ function __c1(j: number): any {
       ).annotate({ identifier: "CodeChannel" });
   }
 }
-function __c2(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -756,7 +1671,7 @@ function __c2(j: number): any {
           task_id: S.optional(S.String),
           description: S.optional(S.String),
           assignee: S.optional(S.String),
-          place: S.optional(__S(64, __c4, 0)),
+          place: S.optional(__S(384, __c12, 0)),
           origin_message_id: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/v1/code/aibo/channels/{channel_id}/tasks", code: 200 }),
@@ -764,7 +1679,25 @@ function __c2(j: number): any {
       ).annotate({ identifier: "CreateAiboTaskRequest" });
   }
 }
-function __c3(j: number): any {
+function __c12(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          after_task_id: S.optional(S.String),
+          before_task_id: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeAiboTaskPlacement" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          task: __S(419, __c13, 3),
+          respaced_tasks: __S(420, __c13, 4),
+        }),
+      ).annotate({ identifier: "CodeAiboTaskWritten" });
+  }
+}
+function __c13(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -797,7 +1730,7 @@ function __c3(j: number): any {
             order: S.optional(S.Number),
             lookBy: S.optional(S.String),
             threadRootId: S.optional(S.String),
-            threadState: S.optional(__S(48, __c3, 0)),
+            threadState: S.optional(__S(416, __c13, 0)),
             due: S.optional(S.String),
             outcome: S.optional(S.String),
           }),
@@ -819,54 +1752,29 @@ function __c3(j: number): any {
           S.Struct({
             id: S.String,
             version: S.String,
-            data: __S(49, __c3, 1),
+            data: __S(417, __c13, 1),
             task_state_task_id: S.optional(S.String),
             updated_at: S.optional(S.String),
             lock_screen_title: S.optional(S.String),
-            decision: S.optional(__S(50, __c3, 2)),
+            decision: S.optional(__S(418, __c13, 2)),
             thread_own_session_id: S.optional(S.String),
           }),
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "CodeAiboTask" });
     case 4:
-      return S.Array(__S(51, __c3, 3));
+      return S.Array(__S(419, __c13, 3));
   }
 }
-function __c4(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({
-          after_task_id: S.optional(S.String),
-          before_task_id: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeAiboTaskPlacement" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          task: __S(51, __c3, 3),
-          respaced_tasks: __S(52, __c3, 4),
-        }),
-      ).annotate({ identifier: "CodeAiboTaskWritten" });
-  }
-}
-function __c5(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          start: S.Number,
-          end: S.Number,
-        }),
-      ).annotate({ identifier: "CodeAiboQuietHours" });
-    case 1:
       return S.suspend(() =>
         S.Struct({
           find_only: S.optional(S.Boolean),
           time_zone: S.optional(S.String),
           time_zone_source: S.optional(S.String),
-          quiet_hours: S.optional(__S(80, __c5, 0)),
+          quiet_hours: S.optional(__S(480, __c15, 0)),
           language: S.optional(S.String),
           agent_name: S.optional(S.String),
           purpose: S.optional(S.String),
@@ -875,7 +1783,7 @@ function __c5(j: number): any {
           routines_paused: S.optional(S.Boolean),
         }).pipe(T.Http({ method: "POST", uri: "/v1/code/aibo/project", code: 200 })),
       ).annotate({ identifier: "EnsureAiboProjectRequest" });
-    case 2:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           agent_name: S.optional(S.String),
@@ -883,46 +1791,136 @@ function __c5(j: number): any {
           language: S.optional(S.String),
           purpose: S.optional(S.String),
           time_zone: S.optional(S.String),
-          quiet_hours: S.optional(__S(80, __c5, 0)),
+          quiet_hours: S.optional(__S(480, __c15, 0)),
         }),
       ).annotate({ identifier: "CodeAiboProjectSettings" });
-    case 3:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           kind: S.String,
-          extensions: __S(19, __c1, 3),
+          extensions: __S(128, __c4, 0),
         }),
       ).annotate({ identifier: "CodeAiboProjectAttachmentRulesRefusedKindsItem" });
+    case 3:
+      return S.Array(__S(450, __c14, 2));
     case 4:
-      return S.Array(__S(83, __c5, 3));
-    case 5:
       return S.suspend(() =>
         S.Struct({
           max_file_bytes: S.Number,
           max_files_per_message: S.Number,
           max_message_bytes: S.Number,
-          refused_kinds: __S(84, __c5, 4),
+          refused_kinds: __S(451, __c14, 3),
         }),
       ).annotate({ identifier: "CodeAiboProjectAttachmentRules" });
-    case 6:
+    case 5:
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
-            channel: __S(29, __c1, 13),
+            channel: __S(332, __c10, 12),
             created: S.Boolean,
-            settings: S.optional(__S(82, __c5, 2)),
+            settings: S.optional(__S(449, __c14, 1)),
             awaits_first_run: S.optional(S.Boolean),
             first_run_began_at: S.optional(S.String),
             routines_paused: S.optional(S.Boolean),
-            capabilities: S.optional(__S(19, __c1, 3)),
-            attachment_rules: S.optional(__S(85, __c5, 5)),
+            capabilities: S.optional(__S(128, __c4, 0)),
+            attachment_rules: S.optional(__S(452, __c14, 4)),
           }),
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "CodeAiboProject" });
   }
 }
-function __c6(j: number): any {
+function __c15(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          start: S.Number,
+          end: S.Number,
+        }),
+      ).annotate({ identifier: "CodeAiboQuietHours" });
+  }
+}
+function __c16(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          path: S.String,
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/v1/code/aibo/channels/{channel_id}/files/thumbnail",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetAiboFileThumbnailRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          data: S.String,
+        }),
+      ).annotate({ identifier: "CodeAiboFileThumbnail" });
+  }
+}
+function __c17(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          state: S.String,
+          today: S.String,
+          locale: S.optional(S.String),
+          utc_offset_minutes: S.optional(S.Number),
+          channel_id: S.optional(S.String),
+          drop_only: S.optional(S.Boolean),
+          stories: S.optional(__S(161, __c5, 1)),
+          action: S.optional(S.String),
+          sentence_id: S.optional(S.String),
+          text: S.optional(S.String),
+          undo: S.optional(S.String),
+        }).pipe(T.Http({ method: "POST", uri: "/v1/code/aibo/memory:get", code: 200 })),
+      ).annotate({ identifier: "GetAiboMemoryRequest" });
+  }
+}
+function __c18(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          q: S.optional(S.String),
+          kind: S.optional(S.String),
+          exclude_internal: S.optional(S.Boolean),
+          limit: S.optional(S.Number),
+          cursor: S.optional(S.String),
+          all_channels: S.optional(S.Boolean),
+          archived: S.optional(S.Boolean),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/v1/code/aibo/channels/{channel_id}/files/list",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "ListAiboFilesRequest" });
+    case 1:
+      return S.Array(__S(64, __c2, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          files: __S(577, __c18, 1),
+          next_cursor: S.optional(S.NullOr(S.String)),
+          truncated: S.optional(S.Boolean),
+          channels_searched: S.optional(S.Number),
+          channels_skipped: S.optional(S.Number),
+          left_out_words: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeAiboFileList" });
+  }
+}
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -951,7 +1949,7 @@ function __c6(j: number): any {
         S.StructWithRest(
           S.Struct({
             artifact_id: S.String,
-            tasks: __S(52, __c3, 4),
+            tasks: __S(420, __c13, 4),
             next_cursor: S.optional(S.String),
             decisions_held_back: S.optional(S.Number),
           }),
@@ -960,32 +1958,67 @@ function __c6(j: number): any {
       ).annotate({ identifier: "CodeAiboTaskList" });
   }
 }
-function __c7(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           channel_id: S.String.pipe(T.Label()),
-          task_id: S.String.pipe(T.Label()),
-          title: S.optional(S.String),
-          description: S.optional(S.String),
-          done: S.optional(S.Boolean),
-          assignee: S.optional(S.String),
-          place: S.optional(__S(64, __c4, 0)),
-          icon: S.optional(S.String),
-          color: S.optional(S.String),
-          archived: S.optional(S.Boolean),
-          paused: S.optional(S.Boolean),
-          keep_open: S.optional(S.Boolean),
-          picked_option: S.optional(S.String),
+          query: S.String,
+          cursor: S.optional(S.String),
+          all_channels: S.Boolean,
         }).pipe(
           T.Http({
             method: "POST",
-            uri: "/v1/code/aibo/channels/{channel_id}/tasks/{task_id}",
+            uri: "/v1/code/aibo/channels/{channel_id}/messages:search",
             code: 200,
           }),
         ),
-      ).annotate({ identifier: "UpdateAiboTaskRequest" });
+      ).annotate({ identifier: "SearchAiboMessagesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          channel_id: S.optional(S.String),
+          thread_root_id: S.optional(S.String),
+          in_timeline: S.optional(S.Boolean),
+          created_at: S.String,
+          snippet: S.String,
+          snippet_highlights: S.optional(__S(672, __c21, 0)),
+          client_message_id: S.optional(S.String),
+          author_account_id: S.optional(S.String),
+          author_session_id: S.optional(S.String),
+          author_routine_id: S.optional(S.String),
+          author_session_routine_fired: S.optional(S.Boolean),
+          author_session_bound_to_thread: S.optional(S.Boolean),
+          thread_root_in_timeline: S.optional(S.Boolean),
+          thread_bound_session_ids: S.optional(__S(128, __c4, 0)),
+          timeline_cursor: S.optional(S.String),
+          thread_cursor: S.optional(S.String),
+          task_id: S.optional(S.String),
+          task_title: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeMessageSearchHit" });
+    case 2:
+      return S.Array(__S(641, __c20, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(642, __c20, 2),
+          next_cursor: S.optional(S.NullOr(S.String)),
+          truncated: S.optional(S.Boolean),
+          channels_searched: S.optional(S.Number),
+          channels_skipped: S.optional(S.Number),
+          left_out_words: S.optional(S.String),
+          found_lines: S.optional(__S(128, __c4, 0)),
+        }),
+      ).annotate({ identifier: "CodeMessageSearchPage" });
+  }
+}
+function __c21(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(480, __c15, 0));
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

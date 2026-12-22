@@ -82,7 +82,7 @@ const spec: SdkSpec = {
 
   // Two pagination profiles, stamped in scripts/convert.ts (see
   // `paginationFor` there): `after_id` → `last_id` while `has_more` (relay),
-  // and `page` → `next_page` or `cursor` → `next_cursor` until it is null
+  // and `page` → `next_page` or `cursor` → the next cursor until it is null
   // (cursor).
   paginationProfiles: {
     relay: {
