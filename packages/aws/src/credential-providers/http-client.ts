@@ -9,6 +9,7 @@ import * as Effect from "effect/Effect";
 import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import type * as HttpClientRequest from "effect/http/HttpClientRequest";
+import * as UrlParams from "effect/http/UrlParams";
 import * as Option from "effect/Option";
 import { CredentialSourceError } from "./credential-source.ts";
 
@@ -51,15 +52,15 @@ export const requestText = (
       Effect.map(response.text, (text) => ({ status: response.status, text })),
     ),
     Effect.timeout(timeoutMs),
-    Effect.mapError(
-      (cause) =>
-        new CredentialSourceError({
-          message:
-            cause._tag === "TimeoutError"
-              ? "TimeoutError"
-              : `Request to ${request.url} failed: ${String(cause)}`,
-          cause,
-        }),
-    ),
+    Effect.mapError((cause) => {
+      const url = UrlParams.redactUrl(request.url);
+      return new CredentialSourceError({
+        message:
+          cause._tag === "TimeoutError"
+            ? "TimeoutError"
+            : `Request to ${url} failed: ${String(cause)}`,
+        ...(url === request.url && { cause }),
+      });
+    }),
     withHttpClient,
   );

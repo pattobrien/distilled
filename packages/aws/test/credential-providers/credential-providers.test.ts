@@ -673,6 +673,55 @@ describe("a dropped connection", () => {
   });
 });
 
+describe("a failed credential endpoint", () => {
+  test("is named without the user info and query values of its URL", async () => {
+    process.env.AWS_CONTAINER_CREDENTIALS_FULL_URI =
+      "http://fake-user:fake-password@127.0.0.1/creds?key=fake-query";
+    const refused = Layer.succeed(HttpClient.HttpClient)(
+      HttpClient.make((request, url) =>
+        Effect.fail(
+          new HttpClientError.HttpClientError({
+            reason: new HttpClientError.TransportError({
+              request,
+              cause: new TypeError(`cannot fetch ${url}`),
+            }),
+          }),
+        ),
+      ),
+    );
+    const error = await runFail(containerMetadataSource().pipe(Effect.provide(refused)));
+    expect(error.message).toContain("127.0.0.1/creds");
+    const printed = inspect(error, { depth: Infinity, customInspect: false });
+    expect(printed).not.toMatch(/fake-(user|password|query)/);
+  });
+
+  test("keeps the values of a query out of the error's cause", async () => {
+    process.env.AWS_CONTAINER_CREDENTIALS_FULL_URI = "http://127.0.0.1/creds?key=fake-query";
+    const seen: string[] = [];
+    const refused = Layer.succeed(HttpClient.HttpClient)(
+      HttpClient.make((request, url) => {
+        seen.push(url.href);
+        return Effect.fail(
+          new HttpClientError.HttpClientError({
+            reason: new HttpClientError.TransportError({ request }),
+          }),
+        );
+      }),
+    );
+    const error = await runFail(containerMetadataSource().pipe(Effect.provide(refused)));
+    expect(seen).toEqual(["http://127.0.0.1/creds?key=fake-query"]);
+    expect(error).toMatchObject({ cause: { reason: { _tag: "TransportError" } } });
+    expect(inspect(error, { depth: Infinity, customInspect: false })).not.toContain("fake-query");
+  });
+
+  test("does not quote a malformed answer", async () => {
+    const malformed = fakeHttp(() => new Response("fake-secret"));
+    const error = await runFail(instanceMetadataSource().pipe(Effect.provide(malformed)));
+    expect(error.message).toBe("Invalid response received from instance metadata service.");
+    expect(inspect(error, { depth: Infinity, customInspect: false })).not.toContain("fake");
+  });
+});
+
 describe("fromNodeProviderChain", () => {
   test("the environment wins when AWS_PROFILE is unset", async () => {
     process.env.AWS_ACCESS_KEY_ID = "AKIA-env";
