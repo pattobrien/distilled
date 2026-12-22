@@ -540,23 +540,29 @@ test("the types refuse calls that the server refuses", () => {
   expect(calls).toHaveLength(5);
 });
 
-test("the types refuse to send an answer without toolUseID, and read a stored one", () => {
+test("the types refuse to send an incomplete answer, and read a stored one", () => {
   const type = "control_response";
-  const envelope = { subtype: "success", request_id: "a" };
+  const envelope = { subtype: "success", request_id: "a" } as const;
   const allow = { behavior: "allow", updatedInput: {} } as const;
   const deny = { behavior: "deny", message: "a" } as const;
   const toolUseID = "a";
   const sent: Array<SendSessionEventsRequestEventsItemPayload> = [
     { type, uuid: "a", response: { ...envelope, response: { ...allow, toolUseID } } },
     { type, uuid: "a", response: { ...envelope, response: { ...deny, toolUseID } } },
+    { type, uuid: "a", response: { ...envelope, response: { action: "accept", content: {} } } },
+    { type, uuid: "a", response: { ...envelope, response: { action: "decline" } } },
     // @ts-expect-error
     { type, uuid: "a", response: { ...envelope, response: allow } },
     // @ts-expect-error
     { type, uuid: "a", response: { ...envelope, response: deny } },
+    // @ts-expect-error
+    { type, uuid: "a", response: { ...envelope, response: { action: "cancel" } } },
+    // @ts-expect-error
+    { type, uuid: "a", response: envelope },
   ];
   const stored: Array<CodeSessionControlResponsePayload> = [
     { type, uuid: "a", response: { ...envelope, response: allow } },
     { type, uuid: "a", response: { ...envelope, response: deny } },
   ];
-  expect([...sent, ...stored]).toHaveLength(6);
+  expect([...sent, ...stored]).toHaveLength(10);
 });

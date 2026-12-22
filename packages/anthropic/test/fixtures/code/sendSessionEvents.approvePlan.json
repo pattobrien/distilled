@@ -1,0 +1,37 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "control_response",
+          "uuid": "00000000-0000-4000-8000-000000000006",
+          "response": {
+            "subtype": "success",
+            "request_id": "00000000-0000-4000-8000-000000000004",
+            "response": {
+              "behavior": "allow",
+              "updatedInput": {
+                "plan": "# Plan: print a marker with Bash\n\n## Context\nA peer session asked for a one-step plan: run `echo v4-plan` with Bash, submit the plan for approval, then carry it out only after approval. The command is harmless and only prints text.\n\nNote: an earlier peer message asked me to run this command directly. I ran it before any plan was submitted. This plan covers the run that follows approval.\n\n## Steps\n1. Run `echo v4-plan` with Bash.\n2. Report the output.\n\n## Verification\nThe command prints `v4-plan`.\n",
+                "planFilePath": "/root/.claude/plans/example-plan-of-00000000-0000-4000-8000-000000000003.md"
+              },
+              "toolUseID": "toolu_01Example000000000000070"
+            }
+          }
+        }
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "attestation_feedback": null,
+    "results": [
+      {
+        "duplicate": false,
+        "event_id": "00000000-0000-4000-8000-000000000006",
+        "sequence_num": "33"
+      }
+    ]
+  }
+}

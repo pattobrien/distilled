@@ -1067,8 +1067,8 @@ export interface CodeSessionList {
   /** Not seen live. */
   parents_beyond_page?: CodeSessionListParentsBeyondPage | undefined;
 }
-export type CodeSessionPermissionAnswerPayloadType = "control_response";
-export type CodeSessionPermissionAnswerPayloadResponseSubtype = "success" | "error" | (string & {});
+export type CodeSessionPromptAnswerPayloadType = "control_response";
+export type CodeSessionPromptAnswerPayloadResponseCase0Subtype = "success";
 export type CodeSessionPermissionAllowBehavior = "allow";
 /** The tool's input, changed or not. Every recorded allow sent it. For AskUserQuestion: `{questions, answers: {"<question>": "<label>"}}`. */
 export type CodeSessionPermissionAllowUpdatedInputMap = { [key: string]: unknown | undefined };
@@ -1095,23 +1095,52 @@ export interface CodeSessionPermissionDeny {
   toolUseID: string;
 }
 export type CodeSessionPermissionAnswer = CodeSessionPermissionAllow | CodeSessionPermissionDeny;
-export interface CodeSessionPermissionAnswerPayloadResponse {
-  subtype: CodeSessionPermissionAnswerPayloadResponseSubtype;
+export type CodeSessionElicitationAcceptAction = "accept";
+/** The values of the form. */
+export type CodeSessionElicitationAcceptContentMap = { [key: string]: unknown | undefined };
+/** Accepts an MCP elicitation, as the web app does. Not seen live. */
+export interface CodeSessionElicitationAccept {
+  action: CodeSessionElicitationAcceptAction;
+  /** The values of the form. */
+  content?: CodeSessionElicitationAcceptContentMap | undefined;
+}
+export type CodeSessionElicitationDeclineAction = "decline";
+/** Declines an MCP elicitation, as the web app does. Not seen live. */
+export interface CodeSessionElicitationDecline {
+  action: CodeSessionElicitationDeclineAction;
+}
+export type CodeSessionElicitationAnswer =
+  | CodeSessionElicitationAccept
+  | CodeSessionElicitationDecline;
+export type CodeSessionPromptAnswerPayloadResponseCase0Response =
+  | CodeSessionPermissionAnswer
+  | CodeSessionElicitationAnswer;
+export interface CodeSessionPromptAnswerPayloadResponseCase0 {
+  subtype: CodeSessionPromptAnswerPayloadResponseCase0Subtype;
   request_id: string;
-  response?: CodeSessionPermissionAnswer | undefined;
-  error?: string | undefined;
+  response: CodeSessionPromptAnswerPayloadResponseCase0Response;
+}
+export type CodeSessionPromptAnswerPayloadResponseCase1Subtype = "error";
+/** Not seen live. */
+export interface CodeSessionPromptAnswerPayloadResponseCase1 {
+  subtype: CodeSessionPromptAnswerPayloadResponseCase1Subtype;
+  request_id: string;
+  error: string;
   /** Not seen live. */
   error_code?: string | undefined;
 }
-export interface CodeSessionPermissionAnswerPayload {
-  type: CodeSessionPermissionAnswerPayloadType;
+export type CodeSessionPromptAnswerPayloadResponse =
+  | CodeSessionPromptAnswerPayloadResponseCase0
+  | CodeSessionPromptAnswerPayloadResponseCase1;
+export interface CodeSessionPromptAnswerPayload {
+  type: CodeSessionPromptAnswerPayloadType;
   uuid: string;
-  response: CodeSessionPermissionAnswerPayloadResponse;
+  response: CodeSessionPromptAnswerPayloadResponse;
 }
 export type SendSessionEventsRequestEventsItemPayload =
   | CodeSessionUserPayload
   | CodeSessionControlRequestPayload
-  | CodeSessionPermissionAnswerPayload;
+  | CodeSessionPromptAnswerPayload;
 export interface SendSessionEventsRequestEventsItem {
   payload: SendSessionEventsRequestEventsItemPayload;
 }

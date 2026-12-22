@@ -11843,6 +11843,53 @@
           "response"
         ]
       },
+      "CodeSessionElicitationAccept": {
+        "type": "object",
+        "description": "Accepts an MCP elicitation, as the web app does.",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept"
+            ]
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The values of the form."
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "x-unverified": true
+      },
+      "CodeSessionElicitationAnswer": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CodeSessionElicitationAccept"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionElicitationDecline"
+          }
+        ]
+      },
+      "CodeSessionElicitationDecline": {
+        "type": "object",
+        "description": "Declines an MCP elicitation, as the web app does.",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "decline"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "x-unverified": true
+      },
       "CodeSessionEvent": {
         "type": "object",
         "properties": {
@@ -12375,61 +12422,6 @@
           }
         ]
       },
-      "CodeSessionPermissionAnswerPayload": {
-        "type": "object",
-        "properties": {
-          "type": {
-            "type": "string",
-            "enum": [
-              "control_response"
-            ]
-          },
-          "uuid": {
-            "type": "string"
-          },
-          "response": {
-            "type": "object",
-            "properties": {
-              "subtype": {
-                "anyOf": [
-                  {
-                    "type": "string",
-                    "enum": [
-                      "success",
-                      "error"
-                    ]
-                  },
-                  {
-                    "type": "string"
-                  }
-                ]
-              },
-              "request_id": {
-                "type": "string"
-              },
-              "response": {
-                "$ref": "#/components/schemas/CodeSessionPermissionAnswer"
-              },
-              "error": {
-                "type": "string"
-              },
-              "error_code": {
-                "type": "string",
-                "x-unverified": true
-              }
-            },
-            "required": [
-              "subtype",
-              "request_id"
-            ]
-          }
-        },
-        "required": [
-          "type",
-          "uuid",
-          "response"
-        ]
-      },
       "CodeSessionPermissionDecision": {
         "anyOf": [
           {
@@ -12560,6 +12552,85 @@
           "status_category",
           "status_detail",
           "needs_action"
+        ]
+      },
+      "CodeSessionPromptAnswerPayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "control_response"
+            ]
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "subtype": {
+                    "type": "string",
+                    "enum": [
+                      "success"
+                    ]
+                  },
+                  "request_id": {
+                    "type": "string"
+                  },
+                  "response": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/CodeSessionPermissionAnswer"
+                      },
+                      {
+                        "$ref": "#/components/schemas/CodeSessionElicitationAnswer"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subtype",
+                  "request_id",
+                  "response"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "subtype": {
+                    "type": "string",
+                    "enum": [
+                      "error"
+                    ]
+                  },
+                  "request_id": {
+                    "type": "string"
+                  },
+                  "error": {
+                    "type": "string"
+                  },
+                  "error_code": {
+                    "type": "string",
+                    "x-unverified": true
+                  }
+                },
+                "required": [
+                  "subtype",
+                  "request_id",
+                  "error"
+                ],
+                "x-unverified": true
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "uuid",
+          "response"
         ]
       },
       "CodeSessionRawStreamEvent": {
@@ -12933,7 +13004,7 @@
                       "$ref": "#/components/schemas/CodeSessionControlRequestPayload"
                     },
                     {
-                      "$ref": "#/components/schemas/CodeSessionPermissionAnswerPayload"
+                      "$ref": "#/components/schemas/CodeSessionPromptAnswerPayload"
                     }
                   ]
                 }
