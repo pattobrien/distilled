@@ -898,7 +898,7 @@ export interface CodeSessionStreamCatchUpTruncated {
   data?: unknown | undefined;
 }
 export type CodeSessionStreamErrorEvent = "error";
-/** Not seen live. */
+/** The stream does not fail on it, so check for it. Not seen live. */
 export interface CodeSessionStreamError {
   event: CodeSessionStreamErrorEvent;
   data?: unknown | undefined;

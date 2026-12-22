@@ -1542,6 +1542,13 @@ export interface CodeStreamPrivateThreadStartingEvent {
   data: CodeThreadStarting;
   id?: string | undefined;
 }
+export type CodeStreamErrorEventEvent = "error";
+/** The stream does not fail on it, so check for it. Not seen live. */
+export interface CodeStreamErrorEvent {
+  event: CodeStreamErrorEventEvent;
+  data?: unknown | undefined;
+  id?: string | undefined;
+}
 /** An event this description does not name. Not seen live. */
 export interface CodeStreamOtherEvent {
   event: OpenTag;
@@ -1588,6 +1595,7 @@ export type CodeChannelStreamEvent =
   | CodeStreamPrivateSessionModelStartedEvent
   | CodeStreamPrivateSessionModelEvent
   | CodeStreamPrivateThreadStartingEvent
+  | CodeStreamErrorEvent
   | CodeStreamOtherEvent;
 export type StreamChannelMessagesResponseItemsList = Array<CodeChannelStreamEvent>;
 export interface StreamChannelMessagesResponse {

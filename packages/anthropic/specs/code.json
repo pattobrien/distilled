@@ -3693,6 +3693,9 @@
             "$ref": "#/components/schemas/CodeStreamPrivateThreadStartingEvent"
           },
           {
+            "$ref": "#/components/schemas/CodeStreamErrorEvent"
+          },
+          {
             "$ref": "#/components/schemas/CodeStreamOtherEvent"
           }
         ]
@@ -9193,7 +9196,8 @@
         "required": [
           "event"
         ],
-        "x-unverified": true
+        "x-unverified": true,
+        "description": "The stream does not fail on it, so check for it."
       },
       "CodeSessionStreamEvent": {
         "oneOf": [
@@ -10303,6 +10307,26 @@
           "respaced_tasks"
         ]
       },
+      "CodeStreamErrorEvent": {
+        "type": "object",
+        "description": "The stream does not fail on it, so check for it.",
+        "properties": {
+          "event": {
+            "type": "string",
+            "enum": [
+              "error"
+            ]
+          },
+          "data": {},
+          "id": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "event"
+        ],
+        "x-unverified": true
+      },
       "CodeStreamOtherEvent": {
         "type": "object",
         "description": "An event this description does not name.",
@@ -10349,7 +10373,8 @@
                 "private_session_recent_tools",
                 "private_session_model_started",
                 "private_session_model",
-                "private_thread_starting"
+                "private_thread_starting",
+                "error"
               ]
             }
           },

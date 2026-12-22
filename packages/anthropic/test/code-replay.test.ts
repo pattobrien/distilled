@@ -5,11 +5,24 @@ import { mockHttpClient, type MockResponse } from "@distilled.cloud/dev/testing"
 import * as Effect from "effect/Effect";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Redacted from "effect/Redacted";
+import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import { describe, expect, test } from "vitest";
 import { credentials } from "../src/credentials.ts";
 import type { AnthropicOpContext } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
+import { listAiboTasks } from "../src/unstable-services/code_aibo.ts";
+import {
+  getChannelThread,
+  getChannelTimeline,
+  listChannels,
+  streamChannelMessages,
+} from "../src/unstable-services/code_channels.ts";
+import {
+  listSessionEvents,
+  listSessions,
+  streamSessionEvents,
+} from "../src/unstable-services/code_sessions.ts";
 import * as Unstable from "../src/unstable-services/index.ts";
 import {
   endpointNamed,
@@ -22,21 +35,26 @@ import {
   type Operation,
 } from "./code-spec.ts";
 
-interface Recording {
-  readonly method: string;
-  readonly route: string;
-  readonly query?: Record<string, string | ReadonlyArray<string>>;
-  readonly body?: unknown;
-  readonly status: number;
-  readonly response: unknown;
-}
+const Recording = Schema.Struct({
+  method: Schema.String,
+  route: Schema.String,
+  query: Schema.optionalKey(
+    Schema.Record(Schema.String, Schema.Union([Schema.String, Schema.Array(Schema.String)])),
+  ),
+  body: Schema.optionalKey(Schema.Unknown),
+  status: Schema.Number,
+  response: Schema.Unknown,
+});
+const readRecording = Schema.decodeUnknownSync(Schema.fromJsonString(Recording), {
+  onExcessProperty: "error",
+});
 
 const directory = new URL("./fixtures/code/", import.meta.url);
 const files = readdirSync(directory, { recursive: true, encoding: "utf8" });
 const read = (file: string) => readFileSync(new URL(file, directory), "utf8");
 const calls = files
   .filter((file) => file.endsWith(".json"))
-  .map((file) => ({ file, recording: JSON.parse(read(file)) as Recording }));
+  .map((file) => ({ file, recording: readRecording(read(file)) }));
 const streams = files
   .filter((file) => file.endsWith(".sse"))
   .map((file) => ({ file, operationId: basename(file).split(".")[0]!, events: read(file) }));
@@ -152,7 +170,10 @@ describe("recorded calls", () => {
         .sort(),
       body: body ?? {},
     });
+    const received = jsonSchemaOf(operation.responses[status] ?? operation.responses.default);
+    if (received) expect(mismatch(received, response)).toBeUndefined();
     if (status >= 400) {
+      expect(received).toBeDefined();
       expect(result).toMatchObject({ _tag: "Failure", failure: { body: response } });
       expect(result).not.toMatchObject({ failure: { _tag: "AnthropicParseError" } });
       return;
@@ -160,8 +181,6 @@ describe("recorded calls", () => {
     expect(result).toMatchObject({ _tag: "Success", success: response });
     const sent = jsonSchemaOf(operation.requestBody);
     if (sent) expect(mismatch(sent, body)).toBeUndefined();
-    const received = jsonSchemaOf(operation.responses[status]);
-    if (received) expect(mismatch(received, response)).toBeUndefined();
   });
 });
 
@@ -182,5 +201,56 @@ describe("recorded streams", () => {
       return problem === undefined ? [] : [`${frame.event}: ${problem}`];
     });
     expect([...new Set(problems)]).toEqual([]);
+  });
+});
+
+describe("an error event mid-stream reaches the caller", () => {
+  const body = 'event: error\ndata: {"message":"gone"}\n\nevent: after\ndata: {}\n\n';
+  const { run } = respondingWith({ headers: { "content-type": "text/event-stream" }, body });
+
+  test("streamChannelMessages", async () => {
+    const errors = streamChannelMessages({ channel_id: "a" }).pipe(
+      Stream.filter((e) => e.event === "error"),
+      Stream.runCollect,
+    );
+    expect(await run(errors)).toMatchObject({ success: [{ data: { message: "gone" } }] });
+  });
+
+  test("streamSessionEvents", async () => {
+    const errors = streamSessionEvents({ session_id: "a" }).pipe(
+      Stream.filter((e) => e.event === "error"),
+      Stream.runCollect,
+    );
+    expect(await run(errors)).toMatchObject({ success: [{ data: { message: "gone" } }] });
+  });
+});
+
+describe("paging follows next_cursor past short and empty pages", () => {
+  const channel_id = "a";
+  test.each([
+    ["listChannels", "data", listChannels.items({ scope: "joined" })],
+    ["getChannelTimeline", "data", getChannelTimeline.items({ channel_id })],
+    ["getChannelThread", "data", getChannelThread.items({ channel_id, thread_root_id: "a" })],
+    ["listSessions", "data", listSessions.items({})],
+    ["listSessionEvents", "data", listSessionEvents.items({ session_id: "a" })],
+    ["listAiboTasks", "tasks", listAiboTasks.items({ channel_id })],
+  ] as const)("%s", async (_, list, items) => {
+    const cursors: Array<string | null> = [];
+    const pages = [
+      { [list]: [{ id: "1" }], next_cursor: "second" },
+      { [list]: [], next_cursor: "third" },
+      { [list]: [{ id: "2" }] },
+    ];
+    const http = mockHttpClient((request) => {
+      cursors.push(new URL(request.url).searchParams.get("cursor"));
+      return { body: JSON.stringify(pages[cursors.length - 1]) };
+    });
+    const collected = await Effect.runPromise(
+      Stream.runCollect<unknown, unknown, AnthropicOpContext>(items).pipe(
+        Effect.provide([http, credentials({ authToken: Redacted.make("token") })]),
+      ),
+    );
+    expect(collected).toEqual([{ id: "1" }, { id: "2" }]);
+    expect(cursors).toEqual([null, "second", "third"]);
   });
 });
