@@ -634,6 +634,7 @@ export const ensureAiboProject: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "EnsureAiboProject",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type GetAiboFileThumbnailError = AnthropicOpError;

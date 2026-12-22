@@ -1,5 +1,5 @@
 {
-  "description": "One attempt by default (`distilled.retry#policy`), as `packages/gcp` does for methods that Google does not retry: a repeat of `createChannel` can make a second project, and it has no key that identifies the call. `createChannelRoutine` starts a thread at once; its `idempotency_key` was accepted, but never sent twice. `sendChannelMessage` keeps the default: a repeat with the same `client_message_id` returned the first message with `deduplicated: true`.",
+  "description": "One attempt by default (`distilled.retry#policy`), as `packages/gcp` does for methods that Google does not retry: a repeat of `createChannel` can make a second project, and it has no key that identifies the call. `createChannelRoutine` starts a thread at once; its `idempotency_key` was accepted, but never sent twice. `sendChannelMessage` keeps the default: a repeat with the same `client_message_id` returned the first message with `deduplicated: true`. A repeat of `writeChannelProjectFiles` with `keep_both: true` saves a second copy.",
   "patches": [
     {
       "op": "add",
@@ -11,6 +11,13 @@
     {
       "op": "add",
       "path": "/shapes/com.anthropic.code_channels#CreateChannelRoutine/traits/distilled.retry#policy",
+      "value": {
+        "maxAttempts": 1
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.code_channels#WriteChannelProjectFiles/traits/distilled.retry#policy",
       "value": {
         "maxAttempts": 1
       }

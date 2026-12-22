@@ -1,5 +1,5 @@
 {
-  "description": "One attempt by default (`distilled.retry#policy`), as `packages/gcp` does for methods that Google does not retry: a repeat of `createAiboRoom` or `createAiboTask` can make a second room or task. The `client_request_id` of a room and the optional `task_id` of a task were never sent twice.",
+  "description": "One attempt by default (`distilled.retry#policy`), as `packages/gcp` does for methods that Google does not retry: a repeat of `createAiboRoom` or `createAiboTask` can make a second room or task. The `client_request_id` of a room and the optional `task_id` of a task were never sent twice. `ensureAiboProject` can create Duet, and a repeat was never tried.",
   "patches": [
     {
       "op": "add",
@@ -11,6 +11,13 @@
     {
       "op": "add",
       "path": "/shapes/com.anthropic.code_aibo#CreateAiboTask/traits/distilled.retry#policy",
+      "value": {
+        "maxAttempts": 1
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.code_aibo#EnsureAiboProject/traits/distilled.retry#policy",
       "value": {
         "maxAttempts": 1
       }

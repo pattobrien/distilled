@@ -10476,7 +10476,7 @@
               "updatedInput": {
                 "type": "object",
                 "additionalProperties": true,
-                "description": "The tool's input, changed or not. For AskUserQuestion: `{questions, answers: {\"<question>\": \"<label>\"}}`."
+                "description": "The tool's input, changed or not. Every recorded allow sent it. For AskUserQuestion: `{questions, answers: {\"<question>\": \"<label>\"}}`."
               },
               "updatedPermissions": {
                 "type": "array",

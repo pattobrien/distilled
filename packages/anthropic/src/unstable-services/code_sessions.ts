@@ -859,7 +859,7 @@ export interface CodeSessionStreamEventPayload {
 export type CodeSessionControlResponsePayloadType = "control_response";
 export type CodeSessionControlResponsePayloadResponseSubtype = "success" | "error" | (string & {});
 export type CodeSessionPermissionDecisionCase0Behavior = "allow";
-/** The tool's input, changed or not. For AskUserQuestion: `{questions, answers: {"<question>": "<label>"}}`. */
+/** The tool's input, changed or not. Every recorded allow sent it. For AskUserQuestion: `{questions, answers: {"<question>": "<label>"}}`. */
 export type CodeSessionPermissionDecisionCase0UpdatedInputMap = {
   [key: string]: unknown | undefined;
 };
@@ -871,7 +871,7 @@ export type CodeSessionPermissionDecisionCase0UpdatedPermissionsList =
   Array<CodeSessionPermissionDecisionCase0UpdatedPermissionsItemMap>;
 export interface CodeSessionPermissionDecisionCase0 {
   behavior: CodeSessionPermissionDecisionCase0Behavior;
-  /** The tool's input, changed or not. For AskUserQuestion: `{questions, answers: {"<question>": "<label>"}}`. */
+  /** The tool's input, changed or not. Every recorded allow sent it. For AskUserQuestion: `{questions, answers: {"<question>": "<label>"}}`. */
   updatedInput?: CodeSessionPermissionDecisionCase0UpdatedInputMap | undefined;
   /** Accepted, but not shown to change later prompts. Not seen live. */
   updatedPermissions?: CodeSessionPermissionDecisionCase0UpdatedPermissionsList | undefined;
@@ -1345,6 +1345,7 @@ export const unarchiveSession: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UnarchiveSession",
+  retryPolicy: { maxAttempts: 1 },
 }));
 
 export type UpdateSessionError = AnthropicOpError;

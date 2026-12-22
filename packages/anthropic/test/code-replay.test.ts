@@ -1,19 +1,22 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { basename } from "node:path";
 import * as ResponseValidation from "@distilled.cloud/core/response-validation";
+import { defaultBudget } from "@distilled.cloud/core/retry";
 import { mockHttpClient, type MockResponse } from "@distilled.cloud/dev/testing";
 import * as Effect from "effect/Effect";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Redacted from "effect/Redacted";
+import * as Result from "effect/Result";
 import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
-import { describe, expect, test } from "vitest";
+import { beforeEach, describe, expect, test } from "vitest";
 import { credentials } from "../src/credentials.ts";
 import type { AnthropicOpContext } from "../src/protocol.ts";
 import * as Retry from "../src/retry.ts";
 import {
   createAiboRoom,
   createAiboTask,
+  ensureAiboProject,
   listAiboFiles,
   listAiboTasks,
 } from "../src/unstable-services/code_aibo.ts";
@@ -29,14 +32,21 @@ import {
   sendChannelMessage,
   setChannelOwnerDeviceDisabled,
   streamChannelMessages,
+  writeChannelProjectFiles,
 } from "../src/unstable-services/code_channels.ts";
-import { listChannelMemories } from "../src/unstable-services/code_memory.ts";
+import {
+  createChannelMemory,
+  listChannelMemories,
+  updateChannelMemory,
+} from "../src/unstable-services/code_memory.ts";
 import {
   createSession,
+  getSession,
   listSessionEvents,
   listSessions,
   sendSessionEvents,
   streamSessionEvents,
+  unarchiveSession,
 } from "../src/unstable-services/code_sessions.ts";
 import { createTrigger, listTriggers, runTrigger } from "../src/unstable-services/code_triggers.ts";
 import * as Unstable from "../src/unstable-services/index.ts";
@@ -334,7 +344,40 @@ describe("listTriggers", () => {
   );
 });
 
+test("a question is answered with the suppressed_request_id of its pending action", async () => {
+  const session_id = "a";
+  const { response } = readRecording(read("getSession.askUserQuestion.json"));
+  const session = respondingWith({ body: JSON.stringify(response) });
+  const { response_shape } = Result.getOrThrow(await session.run(getSession({ session_id })));
+  const { suppressed_request_id: request_id = "", input } =
+    response_shape.external_metadata!.pending_actions![0]!;
+
+  const answer = readRecording(read("sendSessionEvents.answerQuestion.json"));
+  const { run, request } = respondingWith({ body: JSON.stringify(answer.response) });
+  const answers = { "Red or blue?": "Blue" };
+  const { uuid } = Object(answer.body).events[0].payload;
+  const sent = sendSessionEvents({
+    session_id,
+    events: [
+      {
+        payload: {
+          type: "control_response",
+          uuid,
+          response: {
+            subtype: "success",
+            request_id,
+            response: { behavior: "allow", updatedInput: { ...input, answers } },
+          },
+        },
+      },
+    ],
+  });
+  expect(await run(sent)).toMatchObject({ _tag: "Success" });
+  expect((await request()).body).toEqual(answer.body);
+});
+
 describe("a failed call is repeated only when the server recognizes the repeat", () => {
+  beforeEach(defaultBudget.reset);
   const anthropicBeta = ["ccr-triggers-2026-01-30"];
   const attemptsOf = async (effect: Effect.Effect<unknown, unknown, AnthropicOpContext>) => {
     const sent: Array<HttpClientRequest.HttpClientRequest> = [];
@@ -371,6 +414,33 @@ describe("a failed call is repeated only when the server recognizes the repeat",
     ["sendSessionEvents", sendSessionEvents({ session_id: "a", events: [] })],
     ["createTrigger", createTrigger({ anthropicBeta, name: "a", session_request: {} })],
     ["runTrigger", runTrigger({ anthropicBeta, trigger_id: "a" })],
+    [
+      "writeChannelProjectFiles",
+      writeChannelProjectFiles({
+        channel_id: "a",
+        files: [{ path: "a", content: "YQ==", keep_both: true }],
+      }),
+    ],
+    [
+      "createChannelMemory",
+      createChannelMemory({
+        channel_id: "a",
+        path: "/a",
+        content: "a",
+        precondition: { type: "not_exists" },
+      }),
+    ],
+    [
+      "updateChannelMemory",
+      updateChannelMemory({
+        channel_id: "a",
+        memory_id: "a",
+        content: "a",
+        precondition: { type: "content_sha256", content_sha256: "a" },
+      }),
+    ],
+    ["unarchiveSession", unarchiveSession({ session_id: "a" })],
+    ["ensureAiboProject", ensureAiboProject({})],
   ] as const)("%s is sent once", async (_, effect) => {
     expect(await attemptsOf(effect)).toHaveLength(1);
   });

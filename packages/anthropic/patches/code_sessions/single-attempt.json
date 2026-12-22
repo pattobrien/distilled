@@ -1,5 +1,5 @@
 {
-  "description": "One attempt by default (`distilled.retry#policy`), as `packages/gcp` does for methods that Google does not retry: a repeat of `createSession` can start a second session; its optional `idempotency_key` was never tried. `sendSessionEvents` answers `duplicate` for each event `uuid`, but no recording shows a repeated `uuid` with `duplicate: true`, so a repeat can prompt the session twice.",
+  "description": "One attempt by default (`distilled.retry#policy`), as `packages/gcp` does for methods that Google does not retry: a repeat of `createSession` can start a second session; its optional `idempotency_key` was never tried. `sendSessionEvents` answers `duplicate` for each event `uuid`, but no recording shows a repeated `uuid` with `duplicate: true`, so a repeat can prompt the session twice. A repeat of `unarchiveSession` that already worked is refused with a 409, `invalid_status_transition`.",
   "patches": [
     {
       "op": "add",
@@ -11,6 +11,13 @@
     {
       "op": "add",
       "path": "/shapes/com.anthropic.code_sessions#SendSessionEvents/traits/distilled.retry#policy",
+      "value": {
+        "maxAttempts": 1
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.code_sessions#UnarchiveSession/traits/distilled.retry#policy",
       "value": {
         "maxAttempts": 1
       }
