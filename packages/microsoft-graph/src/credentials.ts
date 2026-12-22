@@ -26,10 +26,12 @@
 import * as EffectConfig from "@distilled.cloud/core/config";
 import { ConfigError } from "@distilled.cloud/core/errors";
 import { encodeLabel } from "@distilled.cloud/core/protocol-http";
+import * as Send from "@distilled.cloud/core/send";
 import { refreshing } from "@distilled.cloud/core/token-cache";
 import * as Clock from "effect/Clock";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
+import * as FetchHttpClient from "effect/http/FetchHttpClient";
 import * as HttpClient from "effect/http/HttpClient";
 import type * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientRequest from "effect/http/HttpClientRequest";
@@ -136,7 +138,10 @@ const clientSecretCredentials = (
       }),
     );
     const issuedAt = yield* Clock.currentTimeMillis;
-    const response = yield* client.execute(request);
+    const context = Context.pick(FetchHttpClient.RequestInit)(
+      yield* Effect.context<HttpClient.HttpClient>(),
+    );
+    const response = yield* Send.send(context, client, request);
     const body = parseJsonObject(yield* response.text);
     const accessToken = body?.access_token;
     if (response.status !== 200 || typeof accessToken !== "string") {
