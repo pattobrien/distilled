@@ -62,6 +62,7 @@ describe.each([{ signQuery: false }, { signQuery: true }])("signQuery: $signQuer
         Effect.flip,
       ),
     );
+    if (!HttpClientError.isHttpClientError(error)) throw new Error("expected an HttpClientError");
     expect(error.reason._tag).toBe(tag);
     expect(error.request.url).toContain("list-type=2");
     expect(inspect(error, { customInspect: false, depth: Infinity })).not.toContain(sessionToken);
