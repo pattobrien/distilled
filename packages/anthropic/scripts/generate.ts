@@ -41,6 +41,19 @@ const camel = (slug: string): string =>
 const isCodeModel = (model: { readonly shapes: object }): boolean =>
   Object.keys(model.shapes).some((id) => id.startsWith("com.anthropic.code_"));
 
+const exportedShapes = (shapes: Readonly<Record<string, any>>): string[] =>
+  Object.keys(shapes).filter((id) => shapes[id].traits?.[EXPORT_TRAIT] !== undefined);
+
+const schemaExports = (names: ReadonlyArray<string>): string =>
+  names.length === 0
+    ? ""
+    : [
+        "",
+        ...names.map((name) => `const ${name}Schema: S.Schema<${name}> = ${name};`),
+        `export { ${names.map((name) => `${name}Schema`).join(", ")} };`,
+        "",
+      ].join("\n");
+
 const spec: SdkSpec = {
   nullableTrait: NULLABLE_TRAIT,
   errorMatchersTrait: ERROR_MATCHERS_TRAIT,
@@ -86,8 +99,7 @@ const spec: SdkSpec = {
     `export const ${name} = /*@__PURE__*/ S.Unknown as any as S.Schema<${name}>;\n`,
   ],
 
-  extraRoots: (_operations, shapes) =>
-    Object.keys(shapes).filter((id) => shapes[id].traits?.[EXPORT_TRAIT] !== undefined),
+  extraRoots: (_operations, shapes) => exportedShapes(shapes),
 
   // Two pagination profiles, stamped in scripts/convert.ts (see
   // `paginationFor` there): `after_id` → `last_id` while `has_more` (relay),
@@ -119,21 +131,23 @@ const spec: SdkSpec = {
     protocol: "AnthropicProtocol",
     retry: "Retry.Retry",
   },
+};
 
-  // `effect/Redacted` and `OpenTag` are only referenced by some modules —
-  // import each exactly there.
-  postProcess: (code) => {
-    const imports = [
-      ...(code.includes("Redacted.Redacted<")
-        ? [`import * as Redacted from "effect/Redacted";`]
-        : []),
-      ...(/: OpenTag\b/.test(code)
-        ? [`import type { OpenTag } from "@distilled.cloud/core/open-tag";`]
-        : []),
-    ];
-    const anchor = `import * as S from "@distilled.cloud/core/schema-lite";`;
-    return code.replace(anchor, [anchor, ...imports].join("\n"));
-  },
+/**
+ * `effect/Redacted` and `OpenTag` are only referenced by some modules —
+ * import each exactly there.
+ */
+const importUsed = (code: string): string => {
+  const imports = [
+    ...(code.includes("Redacted.Redacted<")
+      ? [`import * as Redacted from "effect/Redacted";`]
+      : []),
+    ...(/: OpenTag\b/.test(code)
+      ? [`import type { OpenTag } from "@distilled.cloud/core/open-tag";`]
+      : []),
+  ];
+  const anchor = `import * as S from "@distilled.cloud/core/schema-lite";`;
+  return code.replace(anchor, [anchor, ...imports].join("\n"));
 };
 
 runGeneratorCli({
@@ -145,6 +159,9 @@ runGeneratorCli({
   barrelExportName: camel,
   spec: (model) => ({
     ...spec,
+    postProcess: (code) =>
+      importUsed(code) +
+      schemaExports(exportedShapes(model.shapes).map((id) => id.slice(id.indexOf("#") + 1))),
     sourceNote: `.generated-specs (specs/${isCodeModel(model) ? "code.json" : "spec-mirror-anthropic/specs/openapi.json"})`,
   }),
 });

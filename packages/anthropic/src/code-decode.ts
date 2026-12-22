@@ -1,0 +1,44 @@
+import * as Category from "@distilled.cloud/core/category";
+import { mapKeys } from "@distilled.cloud/core/protocol-http";
+import { decoderFor } from "@distilled.cloud/core/response-validation-strict";
+import * as Schema from "@distilled.cloud/core/schema-lite-typed";
+import * as Effect from "effect/Effect";
+import type * as EffectSchema from "effect/Schema";
+import {
+  type CodeError,
+  CodeErrorSchema,
+  type CodeMessageNotice,
+  CodeMessageNoticeSchema,
+} from "./unstable-services/code_channels.ts";
+
+export class DecodeError
+  extends /*@__PURE__*/ Schema.TaggedError<DecodeError>()("DecodeError", {
+    message: Schema.String,
+    cause: Schema.Unknown,
+  }).pipe(Category.withParseError) {}
+
+const decodeAs = <A>(
+  name: string,
+  schema: EffectSchema.Schema<A>,
+  body: unknown,
+): Effect.Effect<A, DecodeError> =>
+  Effect.suspend(() => {
+    const value = mapKeys(schema.ast, body, "decode");
+    const mismatchOf = decoderFor(schema.ast);
+    const matches = (input: unknown): input is A => mismatchOf(input) === undefined;
+    if (matches(value)) return Effect.succeed(value);
+    const cause = mismatchOf(value);
+    return Effect.fail(
+      new DecodeError({ message: `not a ${name}: ${cause?.message ?? "mismatch"}`, cause }),
+    );
+  });
+
+export const decodeMessageNotice = (body: string): Effect.Effect<CodeMessageNotice, DecodeError> =>
+  Effect.try({
+    try: (): unknown => JSON.parse(body),
+    catch: (cause) =>
+      new DecodeError({ message: "not a CodeMessageNotice: the body is not JSON", cause }),
+  }).pipe(Effect.flatMap((json) => decodeAs("CodeMessageNotice", CodeMessageNoticeSchema, json)));
+
+export const decodeError = (body: unknown): Effect.Effect<CodeError, DecodeError> =>
+  decodeAs("CodeError", CodeErrorSchema, body);
