@@ -58,6 +58,18 @@
       "worker": "./src/traits.ts",
       "default": "./lib/traits.js"
     },
+    "./unstable/code_decode": {
+      "types": "./lib/code-decode.d.ts",
+      "bun": "./src/code-decode.ts",
+      "worker": "./src/code-decode.ts",
+      "default": "./lib/code-decode.js"
+    },
+    "./unstable/code_follow": {
+      "types": "./lib/code-follow.d.ts",
+      "bun": "./src/code-follow.ts",
+      "worker": "./src/code-follow.ts",
+      "default": "./lib/code-follow.js"
+    },
     "./unstable/*": {
       "types": "./lib/unstable-services/*.d.ts",
       "bun": "./src/unstable-services/*.ts",
