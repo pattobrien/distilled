@@ -1,0 +1,29 @@
+{
+  "method": "GET",
+  "route": "/v1/code/memory/channel/{channel_id}/memories",
+  "query": {
+    "path_prefix": "/api-live/",
+    "limit": "1"
+  },
+  "status": 200,
+  "response": {
+    "data": [
+      {
+        "content_sha256": "c4f1938a6086d2ec9a4b72219a2e810865ce7503baef533b1b8a0d3ba9523bbb",
+        "created_at": "2026-01-01T00:13:45.5Z",
+        "id": "mem_01Example000000000000003",
+        "line_count": 1,
+        "memory_store_id": "memstore_01Example000000000000004",
+        "path": "/api-live/test.md",
+        "size_bytes": 25,
+        "type": "memory_metadata",
+        "updated_at": "2026-01-01T00:13:45.5Z",
+        "updated_by": {
+          "type": "user_actor",
+          "user_id": "user_01Example000000000000006"
+        }
+      }
+    ],
+    "prefixes": []
+  }
+}

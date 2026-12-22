@@ -1,0 +1,12 @@
+{
+  "method": "POST",
+  "route": "/v1/code/aibo/channels/{channel_id}/files/thumbnail",
+  "body": {
+    "path": "api-live-run/pic.png"
+  },
+  "status": 200,
+  "response": {
+    "data": "UklGRgAAAABXRUJQ",
+    "mime_type": "image/webp"
+  }
+}

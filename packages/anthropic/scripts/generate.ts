@@ -19,6 +19,7 @@ import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
 import { type SdkSpec } from "@distilled.cloud/dev/codegen/generator";
 import { streamMediaTypeOf, streamsSseEvents } from "@distilled.cloud/dev/codegen/members";
 import {
+  BOOLEAN_CONST_TRAIT,
   ERROR_MATCHERS_TRAIT,
   NULLABLE_TRAIT,
   OPEN_TAG_TRAIT,
@@ -70,7 +71,11 @@ const spec: SdkSpec = {
     [SENSITIVE_TRAIT]: "T.SensitiveValue",
   },
 
-  memberTsType: (member) => (OPEN_TAG_TRAIT in member.traits ? "OpenTag" : undefined),
+  memberTsType: (member) => {
+    if (OPEN_TAG_TRAIT in member.traits) return "OpenTag";
+    const constant = member.traits[BOOLEAN_CONST_TRAIT];
+    return constant === undefined ? undefined : String(constant.value);
+  },
 
   // The spec's `oneOf`s (content blocks, tools, events) are discriminated
   // by a `type` member whose wire name is the TS name, so the TS type is

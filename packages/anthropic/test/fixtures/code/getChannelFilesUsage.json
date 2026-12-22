@@ -1,0 +1,13 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}/files/usage",
+  "status": 200,
+  "response": {
+    "enforced": true,
+    "limit_bytes": "53687091200",
+    "limit_file_bytes": "524288000",
+    "limit_files": "50000",
+    "used_bytes": "219965",
+    "used_files": "9"
+  }
+}

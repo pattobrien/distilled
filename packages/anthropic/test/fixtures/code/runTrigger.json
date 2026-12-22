@@ -1,0 +1,153 @@
+{
+  "method": "POST",
+  "route": "/v1/code/triggers/{trigger_id}/run",
+  "headers": {
+    "anthropic-beta": "ccr-triggers-2026-01-30"
+  },
+  "body": {},
+  "status": 200,
+  "response": {
+    "conversation_id": "",
+    "hearth_place": {
+      "channel_id": "chan_01111111114bZ6BZRUqUqZep",
+      "thread_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAA12"
+    },
+    "session_id": "cse_01ExampleSession00000010",
+    "trigger": {
+      "api_token_hint": "",
+      "browser_site_grants": [],
+      "created_at": "2026-01-01T00:11:55.5Z",
+      "created_kind": "routine",
+      "created_surface": "hearth",
+      "created_via": "meta_mcp",
+      "creator": {
+        "account_uuid": "00000000-0000-4000-8000-000000000008",
+        "display_name": "Example"
+      },
+      "cron_expression": "0 0 20 12 *",
+      "derived_state": {
+        "files": [],
+        "folders": [],
+        "folders_state": "FOLDERS_STATE_NONE",
+        "model": "",
+        "prompt": "Reply with OK. Use no tools."
+      },
+      "enabled": false,
+      "enabled_plugins": [],
+      "ended_reason": "",
+      "extra_marketplaces": [],
+      "hearth_channel_id": "chan_01111111114bZ6BZRUqUqZep",
+      "hearth_channel_name": "api-schema-test",
+      "id": "trig_01Example000000000000011",
+      "job_config": {
+        "ccr": {
+          "environment_id": "env_01Example000000000000008",
+          "events": [
+            {
+              "data": {
+                "isSynthetic": true,
+                "message": {
+                  "content": "Reply with OK. Use no tools.",
+                  "role": "user"
+                },
+                "parent_tool_use_id": null,
+                "type": "user",
+                "uuid": "00000000-0000-4000-8000-000000000009"
+              }
+            }
+          ],
+          "session_context": {
+            "allowed_tools": [
+              "preset:default",
+              "Task",
+              "Bash",
+              "Glob",
+              "Grep",
+              "Read",
+              "Edit",
+              "MultiEdit",
+              "Write",
+              "NotebookEdit",
+              "WebFetch",
+              "TodoWrite",
+              "WebSearch",
+              "BashOutput",
+              "KillBash",
+              "Skill",
+              "Tmux",
+              "Monitor",
+              "SendUserFile",
+              "REPL"
+            ],
+            "disallowed_tools": [
+              "mcp__claude-code-remote__create_session",
+              "ExitPlanMode",
+              "EnterPlanMode",
+              "SendUserFile"
+            ]
+          }
+        }
+      },
+      "last_fired_at": "2026-01-01T00:11:56.5Z",
+      "last_run": {
+        "failure_reason": "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED",
+        "finished_at": "2026-01-01T00:11:56.5Z",
+        "fired_at": "2026-01-01T00:11:56.5Z",
+        "session_id": "cse_01ExampleSession00000010",
+        "status": "ROUTINE_RUN_STATUS_SUCCEEDED"
+      },
+      "mcp_connections": [],
+      "name": "api live project routine",
+      "next_run_at": "2026-12-29T17:03:19.5Z",
+      "persist_session": true,
+      "persistent_session_id": "session_01ExampleSession00000010",
+      "session_request": {
+        "config": {
+          "account_plugins": [],
+          "account_skills": [],
+          "allowed_tools": [],
+          "auto_mode_allow": [],
+          "auto_mode_environment": [],
+          "builtin_tools": [],
+          "disallowed_tools": [
+            "mcp__claude-code-remote__create_session",
+            "ExitPlanMode",
+            "EnterPlanMode",
+            "SendUserFile"
+          ],
+          "file_mounts": [],
+          "mcp_servers": [],
+          "outcomes": [],
+          "sources": [],
+          "worktree": false
+        },
+        "environment_id": "env_01Example000000000000008",
+        "environment_variables": {},
+        "events": [
+          {
+            "ephemeral": false,
+            "historical": false,
+            "mentioned_account_ids": [],
+            "payload": {
+              "isSynthetic": true,
+              "message": {
+                "content": "Reply with OK. Use no tools.",
+                "role": "user"
+              },
+              "parent_tool_use_id": null,
+              "type": "user",
+              "uuid": "00000000-0000-4000-8000-000000000009"
+            },
+            "user_declared_urls": []
+          }
+        ],
+        "metadata": {},
+        "spend_tags": [],
+        "tags": []
+      },
+      "spend_tags": [],
+      "suspension_reason": "",
+      "updated_at": "2026-01-01T00:11:55.5Z"
+    }
+  }
+}

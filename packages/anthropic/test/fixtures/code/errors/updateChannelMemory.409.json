@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "route": "/v1/code/memory/channel/{channel_id}/memories/{memory_id}",
+  "body": {
+    "content": "stale\n",
+    "precondition": {
+      "type": "content_sha256",
+      "content_sha256": "c4f1938a6086d2ec9a4b72219a2e810865ce7503baef533b1b8a0d3ba9523bbb"
+    }
+  },
+  "status": 409,
+  "response": {
+    "type": "error",
+    "error": {
+      "type": "invalid_request_error",
+      "message": "conflict: resource state has changed"
+    }
+  }
+}

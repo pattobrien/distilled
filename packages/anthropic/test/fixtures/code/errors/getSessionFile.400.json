@@ -1,0 +1,17 @@
+{
+  "method": "GET",
+  "route": "/v1/code/sessions/{session_id}/file",
+  "query": {
+    "path": "zorbiquantlefip/hello.txt"
+  },
+  "status": 400,
+  "response": {
+    "error": {
+      "message": "path must be absolute",
+      "reason": "",
+      "type": "invalid_request_error"
+    },
+    "request_id": "req_01Example000000000000044",
+    "type": "error"
+  }
+}

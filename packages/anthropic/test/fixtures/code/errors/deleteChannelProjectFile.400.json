@@ -1,0 +1,17 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:delete",
+  "body": {
+    "path": "api-live-run"
+  },
+  "status": 400,
+  "response": {
+    "error": {
+      "message": "the path is a folder; set recursive to delete it and everything in it",
+      "reason": "project_file_is_directory",
+      "type": "invalid_request_error"
+    },
+    "request_id": "req_01Example000000000000028",
+    "type": "error"
+  }
+}

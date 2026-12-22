@@ -1,0 +1,22 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}/artifacts",
+  "query": {
+    "limit": "1"
+  },
+  "status": 200,
+  "response": {
+    "data": [
+      {
+        "paired_channel": null,
+        "slug": "00000000-0000-4000-8000-000000000013",
+        "thread_ids": ["cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAA16"],
+        "title": "api live test artifact",
+        "updated_at": "2026-01-01T00:18:36.5Z",
+        "url": "https://claude.ai/code/artifact/00000000-0000-4000-8000-000000000013"
+      }
+    ],
+    "total": 1,
+    "truncated": false
+  }
+}

@@ -1,0 +1,19 @@
+{
+  "method": "POST",
+  "route": "/v1/code/triggers/{trigger_id}/runs/{session_id}/cancel",
+  "headers": {
+    "anthropic-beta": "ccr-triggers-2026-01-30"
+  },
+  "body": {},
+  "status": 404,
+  "response": {
+    "error": {
+      "message": "run not found: cse_01ExampleSession00000010",
+      "resource_id": "cse_01ExampleSession00000010",
+      "resource_type": "trigger_run",
+      "type": "not_found_error"
+    },
+    "request_id": "req_01Example000000000000040",
+    "type": "error"
+  }
+}

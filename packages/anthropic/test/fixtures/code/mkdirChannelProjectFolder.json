@@ -1,0 +1,9 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:mkdir",
+  "body": {
+    "path": "api-live-run"
+  },
+  "status": 200,
+  "response": {}
+}

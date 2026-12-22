@@ -1,0 +1,30 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:write",
+  "body": {
+    "files": [
+      {
+        "path": "api-live-run/one.txt",
+        "content": "Zmlyc3QgdGVzdCBmaWxlCg=="
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "name_taken_question": null,
+    "own_files": false,
+    "results": [
+      {
+        "entry": {
+          "created_at": "2026-01-01T00:06:05.5Z",
+          "is_directory": false,
+          "mounted_path": "/mnt/project-files/api-live-run/one.txt",
+          "path": "api-live-run/one.txt",
+          "size_bytes": "16"
+        },
+        "existing": null,
+        "path": "api-live-run/one.txt"
+      }
+    ]
+  }
+}

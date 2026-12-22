@@ -1,0 +1,6 @@
+{
+  "method": "DELETE",
+  "route": "/v1/code/sessions/{session_id}",
+  "status": 200,
+  "response": {}
+}

@@ -1,0 +1,14 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}/attached_outputs/{attached_output_id}",
+  "status": 200,
+  "response": {
+    "content": "hi\n",
+    "content_revision": "764efa883dda1e11db47671c4a3bbd9e",
+    "filename": "note.txt",
+    "format": "plain",
+    "kind": "file",
+    "size_bytes": "3",
+    "type": "text"
+  }
+}

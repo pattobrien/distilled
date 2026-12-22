@@ -25,28 +25,20 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
-/** Not seen live. */
-export type CreateChannelMemberMemoryRequestPreconditionType = "not_exists";
-/** Not seen live. */
-export interface CreateChannelMemberMemoryRequestPrecondition {
-  /** Not seen live. */
-  type: CreateChannelMemberMemoryRequestPreconditionType | (string & {});
+export type CreateChannelMemoryRequestPreconditionType = "not_exists";
+export interface CreateChannelMemoryRequestPrecondition {
+  type: CreateChannelMemoryRequestPreconditionType | (string & {});
 }
-export interface CreateChannelMemberMemoryRequest {
+export interface CreateChannelMemoryRequest {
   channel_id: string;
-  /** Starts with `/`. Not seen live. */
+  /** Starts with `/`. */
   path: string;
-  /** Not seen live. */
   content: string;
-  /** Not seen live. */
-  precondition: CreateChannelMemberMemoryRequestPrecondition;
+  precondition: CreateChannelMemoryRequestPrecondition;
 }
-/** Not seen live. */
 export type CodeMemoryActorType = "user_actor" | (string & {});
 export interface CodeMemoryActor {
-  /** Not seen live. */
   type: CodeMemoryActorType;
-  /** Not seen live. */
   user_id?: string | undefined;
 }
 /** Not seen live. */
@@ -61,202 +53,102 @@ export interface CodeMemorySizeNotice {
   /** Not seen live. */
   make_room_request?: string | undefined;
 }
+export type CodeMemoryFileType = "memory" | (string & {});
 export interface CodeMemoryFile {
-  /** Not seen live. */
   id: string;
-  /** Not seen live. */
   path: string;
-  /** Not seen live. */
-  content?: string | undefined;
+  content: string;
   /** The text to show and edit, where it differs from `content`. Not seen live. */
   display_content?: string | undefined;
-  /** Not seen live. */
   content_sha256: string;
-  /** Not seen live. */
-  updated_at?: string | undefined;
-  /** Not seen live. */
-  updated_by?: CodeMemoryActor | undefined;
+  updated_at: string;
+  updated_by: CodeMemoryActor;
   /** Not seen live. */
   size_notice?: CodeMemorySizeNotice | undefined;
+  type: CodeMemoryFileType;
+  created_at: string;
+  line_count: number;
+  memory_store_id: string;
+  size_bytes: number;
+  memory_version_id: string;
 }
-/** Not seen live. */
-export type CreateChannelMemoryRequestPreconditionType = "not_exists";
-/** Not seen live. */
-export interface CreateChannelMemoryRequestPrecondition {
-  /** Not seen live. */
-  type: CreateChannelMemoryRequestPreconditionType | (string & {});
-}
-export interface CreateChannelMemoryRequest {
-  channel_id: string;
-  /** Starts with `/`. Not seen live. */
-  path: string;
-  /** Not seen live. */
-  content: string;
-  /** Not seen live. */
-  precondition: CreateChannelMemoryRequestPrecondition;
-}
-export interface DeleteChannelMemberMemoryRequest {
-  channel_id: string;
-  memory_id: string;
-  /** The hash you last read; a changed file is refused with a 409. Not seen live. */
-  expected_content_sha256: string;
-}
-export interface DeleteChannelMemberMemoryResponse {}
 export interface DeleteChannelMemoryRequest {
   channel_id: string;
   memory_id: string;
-  /** The hash you last read; a changed file is refused with a 409. Not seen live. */
+  /** The hash you last read; a changed file is refused with a 409. */
   expected_content_sha256: string;
 }
-export interface DeleteChannelMemoryResponse {}
-export interface DeleteChannelPublicMemoryRequest {
-  channel_id: string;
-  memory_id: string;
-  /** The hash you last read; a changed file is refused with a 409. Not seen live. */
-  expected_content_sha256: string;
-}
-export interface DeleteChannelPublicMemoryResponse {}
-export interface GetChannelMemberMemoryRequest {
-  channel_id: string;
-  memory_id: string;
+export type CodeMemoryDeleteResponseType = "memory_deleted" | (string & {});
+export interface CodeMemoryDeleteResponse {
+  id: string;
+  type: CodeMemoryDeleteResponseType;
 }
 export interface GetChannelMemoryRequest {
   channel_id: string;
   memory_id: string;
 }
-export interface GetChannelPublicMemoryRequest {
+export interface ListChannelMemoriesRequest {
   channel_id: string;
-  memory_id: string;
-}
-export interface ListChannelMemberMemoriesRequest {
-  channel_id: string;
-  /** Not seen live. */
   limit?: number | undefined;
   /** The `next_page` of the page before. Not seen live. */
   page?: string | undefined;
-  /** Not seen live. */
   path_prefix?: string | undefined;
-  /** Not seen live. */
   depth?: number | undefined;
 }
-/** Not seen live. */
-export type CodeMemoryListItemSizeBytes = number | string;
+export type CodeMemoryListItemType = "memory_metadata" | (string & {});
 export interface CodeMemoryListItem {
-  /** Not seen live. */
-  id?: string | undefined;
-  /** Starts with `/`; `/MEMORY.md` is the index. Not seen live. */
+  id: string;
+  /** Starts with `/`; `/MEMORY.md` is the index. */
   path: string;
-  /** Not seen live. */
-  content_sha256?: string | undefined;
-  /** Not seen live. */
-  size_bytes?: CodeMemoryListItemSizeBytes | undefined;
+  content_sha256: string;
+  size_bytes: number;
   /** Not seen live. */
   content?: string | undefined;
-  /** Not seen live. */
-  updated_at?: string | undefined;
-  /** Not seen live. */
-  updated_by?: CodeMemoryActor | undefined;
+  updated_at: string;
+  updated_by: CodeMemoryActor;
   /** Not seen live. */
   size_notice?: CodeMemorySizeNotice | undefined;
+  type: CodeMemoryListItemType;
+  created_at: string;
+  line_count: number;
+  memory_store_id: string;
 }
-/** Not seen live. */
 export type CodeMemoryListDataList = Array<CodeMemoryListItem>;
+/** The folders, when `depth` is sent. */
+export type CodeMemoryListPrefixesList = Array<string>;
 export interface CodeMemoryList {
-  /** Not seen live. */
   data: CodeMemoryListDataList;
   /** Not seen live. */
   next_page?: string | null | undefined;
   /** Not seen live. */
   memory_md_loads?: boolean | undefined;
+  /** The folders, when `depth` is sent. */
+  prefixes: CodeMemoryListPrefixesList;
 }
-export interface ListChannelMemoriesRequest {
-  channel_id: string;
-  /** Not seen live. */
-  limit?: number | undefined;
-  /** The `next_page` of the page before. Not seen live. */
-  page?: string | undefined;
-  /** Not seen live. */
-  path_prefix?: string | undefined;
-  /** Not seen live. */
-  depth?: number | undefined;
-}
-export interface ListChannelPublicMemoriesRequest {
-  channel_id: string;
-  /** Not seen live. */
-  limit?: number | undefined;
-  /** The `next_page` of the page before. Not seen live. */
-  page?: string | undefined;
-  /** Not seen live. */
-  path_prefix?: string | undefined;
-  /** Not seen live. */
-  depth?: number | undefined;
-}
-/** Not seen live. */
-export type UpdateChannelMemberMemoryRequestPreconditionType = "content_sha256";
-/** Not seen live. */
-export interface UpdateChannelMemberMemoryRequestPrecondition {
-  /** Not seen live. */
-  type: UpdateChannelMemberMemoryRequestPreconditionType | (string & {});
-  /** The hash you last read. Not seen live. */
-  content_sha256: string;
-}
-export interface UpdateChannelMemberMemoryRequest {
-  channel_id: string;
-  memory_id: string;
-  /** Not seen live. */
-  content?: string | undefined;
-  /** Not seen live. */
-  display_content?: string | undefined;
-  /** Not seen live. */
-  precondition: UpdateChannelMemberMemoryRequestPrecondition;
-}
-/** Not seen live. */
 export type UpdateChannelMemoryRequestPreconditionType = "content_sha256";
-/** Not seen live. */
 export interface UpdateChannelMemoryRequestPrecondition {
-  /** Not seen live. */
   type: UpdateChannelMemoryRequestPreconditionType | (string & {});
-  /** The hash you last read. Not seen live. */
+  /** The hash you last read. */
   content_sha256: string;
 }
 export interface UpdateChannelMemoryRequest {
   channel_id: string;
   memory_id: string;
-  /** Not seen live. */
   content?: string | undefined;
   /** Not seen live. */
   display_content?: string | undefined;
-  /** Not seen live. */
   precondition: UpdateChannelMemoryRequestPrecondition;
 }
-export type CreateChannelMemberMemoryError = AnthropicOpError;
-/** Create a file in the caller's own memories Not seen live. */
-export const createChannelMemberMemory: API.OperationMethod<
-  CreateChannelMemberMemoryRequest,
-  CodeMemoryFile,
-  CreateChannelMemberMemoryError,
-  AnthropicOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<CreateChannelMemberMemoryRequest>,
-  output: __S(8, __c2, 0) as any as S.Schema<CodeMemoryFile>,
-  errors: [],
-  serviceErrors: AnthropicServiceErrors,
-  protocol: AnthropicProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "CreateChannelMemberMemory",
-}));
-
 export type CreateChannelMemoryError = AnthropicOpError;
-/** Create a file in the project's memories Not seen live. */
+/** Create a file in the project's memories A `path` that is taken is refused with a 409. */
 export const createChannelMemory: API.OperationMethod<
   CreateChannelMemoryRequest,
   CodeMemoryFile,
   CreateChannelMemoryError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(16, __c4, 0) as any as S.Schema<CreateChannelMemoryRequest>,
-  output: __S(8, __c2, 0) as any as S.Schema<CodeMemoryFile>,
+  input: __S(1, __c0, 1) as any as S.Schema<CreateChannelMemoryRequest>,
+  output: __S(16, __c2, 0) as any as S.Schema<CodeMemoryFile>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -265,34 +157,16 @@ export const createChannelMemory: API.OperationMethod<
   span: "CreateChannelMemory",
 }));
 
-export type DeleteChannelMemberMemoryError = AnthropicOpError;
-/** Delete a file of the caller's own memories Not seen live. */
-export const deleteChannelMemberMemory: API.OperationMethod<
-  DeleteChannelMemberMemoryRequest,
-  DeleteChannelMemberMemoryResponse,
-  DeleteChannelMemberMemoryError,
-  AnthropicOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(36, __c9, 0) as any as S.Schema<DeleteChannelMemberMemoryRequest>,
-  output: __S(40, __c10, 0) as any as S.Schema<DeleteChannelMemberMemoryResponse>,
-  errors: [],
-  serviceErrors: AnthropicServiceErrors,
-  protocol: AnthropicProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteChannelMemberMemory",
-}));
-
 export type DeleteChannelMemoryError = AnthropicOpError;
-/** Delete a file of the project's memories Not seen live. */
+/** Delete a file of the project's memories */
 export const deleteChannelMemory: API.OperationMethod<
   DeleteChannelMemoryRequest,
-  DeleteChannelMemoryResponse,
+  CodeMemoryDeleteResponse,
   DeleteChannelMemoryError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(44, __c11, 0) as any as S.Schema<DeleteChannelMemoryRequest>,
-  output: __S(40, __c10, 0) as any as S.Schema<DeleteChannelMemoryResponse>,
+  input: __S(24, __c3, 0) as any as S.Schema<DeleteChannelMemoryRequest>,
+  output: __S(25, __c3, 1) as any as S.Schema<CodeMemoryDeleteResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -301,52 +175,16 @@ export const deleteChannelMemory: API.OperationMethod<
   span: "DeleteChannelMemory",
 }));
 
-export type DeleteChannelPublicMemoryError = AnthropicOpError;
-/** Delete a file of the public memories Not seen live. */
-export const deleteChannelPublicMemory: API.OperationMethod<
-  DeleteChannelPublicMemoryRequest,
-  DeleteChannelPublicMemoryResponse,
-  DeleteChannelPublicMemoryError,
-  AnthropicOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(48, __c12, 0) as any as S.Schema<DeleteChannelPublicMemoryRequest>,
-  output: __S(40, __c10, 0) as any as S.Schema<DeleteChannelPublicMemoryResponse>,
-  errors: [],
-  serviceErrors: AnthropicServiceErrors,
-  protocol: AnthropicProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "DeleteChannelPublicMemory",
-}));
-
-export type GetChannelMemberMemoryError = AnthropicOpError;
-/** Read a file of the caller's own memories Not seen live. */
-export const getChannelMemberMemory: API.OperationMethod<
-  GetChannelMemberMemoryRequest,
-  CodeMemoryFile,
-  GetChannelMemberMemoryError,
-  AnthropicOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(52, __c13, 0) as any as S.Schema<GetChannelMemberMemoryRequest>,
-  output: __S(8, __c2, 0) as any as S.Schema<CodeMemoryFile>,
-  errors: [],
-  serviceErrors: AnthropicServiceErrors,
-  protocol: AnthropicProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetChannelMemberMemory",
-}));
-
 export type GetChannelMemoryError = AnthropicOpError;
-/** Read a file of the project's memories Not seen live. */
+/** Read a file of the project's memories */
 export const getChannelMemory: API.OperationMethod<
   GetChannelMemoryRequest,
   CodeMemoryFile,
   GetChannelMemoryError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(56, __c14, 0) as any as S.Schema<GetChannelMemoryRequest>,
-  output: __S(8, __c2, 0) as any as S.Schema<CodeMemoryFile>,
+  input: __S(32, __c4, 0) as any as S.Schema<GetChannelMemoryRequest>,
+  output: __S(16, __c2, 0) as any as S.Schema<CodeMemoryFile>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -355,55 +193,8 @@ export const getChannelMemory: API.OperationMethod<
   span: "GetChannelMemory",
 }));
 
-export type GetChannelPublicMemoryError = AnthropicOpError;
-/** Read a file of the public memories Not seen live. */
-export const getChannelPublicMemory: API.OperationMethod<
-  GetChannelPublicMemoryRequest,
-  CodeMemoryFile,
-  GetChannelPublicMemoryError,
-  AnthropicOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(60, __c15, 0) as any as S.Schema<GetChannelPublicMemoryRequest>,
-  output: __S(8, __c2, 0) as any as S.Schema<CodeMemoryFile>,
-  errors: [],
-  serviceErrors: AnthropicServiceErrors,
-  protocol: AnthropicProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetChannelPublicMemory",
-}));
-
-export type ListChannelMemberMemoriesError = AnthropicOpError;
-/** List the caller's own memories Not seen live. */
-export const listChannelMemberMemories: API.PaginatedOperationMethod<
-  ListChannelMemberMemoriesRequest,
-  CodeMemoryList,
-  ListChannelMemberMemoriesError,
-  AnthropicOpContext,
-  CodeMemoryListItem
-> = /*@__PURE__*/ API.makePaginated(
-  () => ({
-    input: __S(64, __c16, 0) as any as S.Schema<ListChannelMemberMemoriesRequest>,
-    output: __S(70, __c17, 2) as any as S.Schema<CodeMemoryList>,
-    errors: [],
-    serviceErrors: AnthropicServiceErrors,
-    protocol: AnthropicProtocol,
-    retry: Retry.Retry,
-    telemetry: TELEMETRY,
-    span: "ListChannelMemberMemories",
-    pagination: {
-      mode: "cursor",
-      inputToken: "page",
-      outputToken: "next_page",
-      items: "data",
-      pageSize: "limit",
-    } as const,
-  }),
-  paginateCursor,
-) as any;
-
 export type ListChannelMemoriesError = AnthropicOpError;
-/** List the project's memories Not seen live. */
+/** List the project's memories */
 export const listChannelMemories: API.PaginatedOperationMethod<
   ListChannelMemoriesRequest,
   CodeMemoryList,
@@ -412,8 +203,8 @@ export const listChannelMemories: API.PaginatedOperationMethod<
   CodeMemoryListItem
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(72, __c18, 0) as any as S.Schema<ListChannelMemoriesRequest>,
-    output: __S(70, __c17, 2) as any as S.Schema<CodeMemoryList>,
+    input: __S(40, __c5, 0) as any as S.Schema<ListChannelMemoriesRequest>,
+    output: __S(44, __c5, 4) as any as S.Schema<CodeMemoryList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -431,63 +222,16 @@ export const listChannelMemories: API.PaginatedOperationMethod<
   paginateCursor,
 ) as any;
 
-export type ListChannelPublicMemoriesError = AnthropicOpError;
-/** List the public memories Not seen live. */
-export const listChannelPublicMemories: API.PaginatedOperationMethod<
-  ListChannelPublicMemoriesRequest,
-  CodeMemoryList,
-  ListChannelPublicMemoriesError,
-  AnthropicOpContext,
-  CodeMemoryListItem
-> = /*@__PURE__*/ API.makePaginated(
-  () => ({
-    input: __S(20, __c5, 0) as any as S.Schema<ListChannelPublicMemoriesRequest>,
-    output: __S(70, __c17, 2) as any as S.Schema<CodeMemoryList>,
-    errors: [],
-    serviceErrors: AnthropicServiceErrors,
-    protocol: AnthropicProtocol,
-    retry: Retry.Retry,
-    telemetry: TELEMETRY,
-    span: "ListChannelPublicMemories",
-    pagination: {
-      mode: "cursor",
-      inputToken: "page",
-      outputToken: "next_page",
-      items: "data",
-      pageSize: "limit",
-    } as const,
-  }),
-  paginateCursor,
-) as any;
-
-export type UpdateChannelMemberMemoryError = AnthropicOpError;
-/** Replace the text of a file in the caller's own memories Not seen live. */
-export const updateChannelMemberMemory: API.OperationMethod<
-  UpdateChannelMemberMemoryRequest,
-  CodeMemoryFile,
-  UpdateChannelMemberMemoryError,
-  AnthropicOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(24, __c6, 0) as any as S.Schema<UpdateChannelMemberMemoryRequest>,
-  output: __S(8, __c2, 0) as any as S.Schema<CodeMemoryFile>,
-  errors: [],
-  serviceErrors: AnthropicServiceErrors,
-  protocol: AnthropicProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "UpdateChannelMemberMemory",
-}));
-
 export type UpdateChannelMemoryError = AnthropicOpError;
-/** Replace the text of a file in the project's memories Not seen live. */
+/** Replace the text of a file in the project's memories A `content_sha256` that is no longer current is refused with a 409. */
 export const updateChannelMemory: API.OperationMethod<
   UpdateChannelMemoryRequest,
   CodeMemoryFile,
   UpdateChannelMemoryError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c8, 0) as any as S.Schema<UpdateChannelMemoryRequest>,
-  output: __S(8, __c2, 0) as any as S.Schema<CodeMemoryFile>,
+  input: __S(49, __c6, 1) as any as S.Schema<UpdateChannelMemoryRequest>,
+  output: __S(16, __c2, 0) as any as S.Schema<CodeMemoryFile>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -502,48 +246,27 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          type: S.String,
+        }),
+      ).annotate({ identifier: "CreateChannelMemoryRequestPrecondition" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
           channel_id: S.String.pipe(T.Label()),
           path: S.String,
           content: S.String,
-          precondition: __S(4, __c1, 0),
+          precondition: __S(0, __c0, 0),
         }).pipe(
           T.Http({
             method: "POST",
-            uri: "/v1/code/memory/channel/{channel_id}/member/memories",
+            uri: "/v1/code/memory/channel/{channel_id}/memories",
             code: 200,
           }),
         ),
-      ).annotate({ identifier: "CreateChannelMemberMemoryRequest" });
+      ).annotate({ identifier: "CreateChannelMemoryRequest" });
   }
 }
 function __c1(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
-        }),
-      ).annotate({ identifier: "CreateChannelMemberMemoryRequestPrecondition" });
-  }
-}
-function __c2(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          path: S.String,
-          content: S.optional(S.String),
-          display_content: S.optional(S.String),
-          content_sha256: S.String,
-          updated_at: S.optional(S.String),
-          updated_by: S.optional(__S(12, __c3, 0)),
-          size_notice: S.optional(__S(13, __c3, 1)),
-        }),
-      ).annotate({ identifier: "CodeMemoryFile" });
-  }
-}
-function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -563,123 +286,30 @@ function __c3(j: number): any {
       ).annotate({ identifier: "CodeMemorySizeNotice" });
   }
 }
-function __c4(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channel_id: S.String.pipe(T.Label()),
+          id: S.String,
           path: S.String,
           content: S.String,
-          precondition: __S(4, __c1, 0),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/v1/code/memory/channel/{channel_id}/memories",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "CreateChannelMemoryRequest" });
-  }
-}
-function __c5(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          page: S.optional(S.String.pipe(T.Query())),
-          path_prefix: S.optional(S.String.pipe(T.Query())),
-          depth: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/code/memory/channel/{channel_id}/public/memories",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ListChannelPublicMemoriesRequest" });
-  }
-}
-function __c6(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          memory_id: S.String.pipe(T.Label()),
-          content: S.optional(S.String),
           display_content: S.optional(S.String),
-          precondition: __S(28, __c7, 0),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/v1/code/memory/channel/{channel_id}/member/memories/{memory_id}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "UpdateChannelMemberMemoryRequest" });
-  }
-}
-function __c7(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          type: S.String,
           content_sha256: S.String,
+          updated_at: S.String,
+          updated_by: __S(8, __c1, 0),
+          size_notice: S.optional(__S(9, __c1, 1)),
+          type: S.String,
+          created_at: S.String,
+          line_count: S.Number,
+          memory_store_id: S.String,
+          size_bytes: S.Number,
+          memory_version_id: S.String,
         }),
-      ).annotate({ identifier: "UpdateChannelMemberMemoryRequestPrecondition" });
+      ).annotate({ identifier: "CodeMemoryFile" });
   }
 }
-function __c8(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          memory_id: S.String.pipe(T.Label()),
-          content: S.optional(S.String),
-          display_content: S.optional(S.String),
-          precondition: __S(28, __c7, 0),
-        }).pipe(
-          T.Http({
-            method: "POST",
-            uri: "/v1/code/memory/channel/{channel_id}/memories/{memory_id}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "UpdateChannelMemoryRequest" });
-  }
-}
-function __c9(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          memory_id: S.String.pipe(T.Label()),
-          expected_content_sha256: S.String.pipe(T.Query()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/v1/code/memory/channel/{channel_id}/member/memories/{memory_id}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "DeleteChannelMemberMemoryRequest" });
-  }
-}
-function __c10(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({})).annotate({
-        identifier: "DeleteChannelMemberMemoryResponse",
-      });
-  }
-}
-function __c11(j: number): any {
+function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -695,44 +325,16 @@ function __c11(j: number): any {
           }),
         ),
       ).annotate({ identifier: "DeleteChannelMemoryRequest" });
-  }
-}
-function __c12(j: number): any {
-  switch (j) {
-    case 0:
+    case 1:
       return S.suspend(() =>
         S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          memory_id: S.String.pipe(T.Label()),
-          expected_content_sha256: S.String.pipe(T.Query()),
-        }).pipe(
-          T.Http({
-            method: "DELETE",
-            uri: "/v1/code/memory/channel/{channel_id}/public/memories/{memory_id}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "DeleteChannelPublicMemoryRequest" });
+          id: S.String,
+          type: S.String,
+        }),
+      ).annotate({ identifier: "CodeMemoryDeleteResponse" });
   }
 }
-function __c13(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          memory_id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/code/memory/channel/{channel_id}/member/memories/{memory_id}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetChannelMemberMemoryRequest" });
-  }
-}
-function __c14(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -749,71 +351,7 @@ function __c14(j: number): any {
       ).annotate({ identifier: "GetChannelMemoryRequest" });
   }
 }
-function __c15(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          memory_id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/code/memory/channel/{channel_id}/public/memories/{memory_id}",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "GetChannelPublicMemoryRequest" });
-  }
-}
-function __c16(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          channel_id: S.String.pipe(T.Label()),
-          limit: S.optional(S.Number.pipe(T.Query())),
-          page: S.optional(S.String.pipe(T.Query())),
-          path_prefix: S.optional(S.String.pipe(T.Query())),
-          depth: S.optional(S.Number.pipe(T.Query())),
-        }).pipe(
-          T.Http({
-            method: "GET",
-            uri: "/v1/code/memory/channel/{channel_id}/member/memories",
-            code: 200,
-          }),
-        ),
-      ).annotate({ identifier: "ListChannelMemberMemoriesRequest" });
-  }
-}
-function __c17(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.optional(S.String),
-          path: S.String,
-          content_sha256: S.optional(S.String),
-          size_bytes: S.optional(S.Unknown),
-          content: S.optional(S.String),
-          updated_at: S.optional(S.String),
-          updated_by: S.optional(__S(12, __c3, 0)),
-          size_notice: S.optional(__S(13, __c3, 1)),
-        }),
-      ).annotate({ identifier: "CodeMemoryListItem" });
-    case 1:
-      return S.Array(__S(68, __c17, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          data: __S(69, __c17, 1),
-          next_page: S.optional(S.NullOr(S.String)),
-          memory_md_loads: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "CodeMemoryList" });
-  }
-}
-function __c18(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -831,6 +369,63 @@ function __c18(j: number): any {
           }),
         ),
       ).annotate({ identifier: "ListChannelMemoriesRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          path: S.String,
+          content_sha256: S.String,
+          size_bytes: S.Number,
+          content: S.optional(S.String),
+          updated_at: S.String,
+          updated_by: __S(8, __c1, 0),
+          size_notice: S.optional(__S(9, __c1, 1)),
+          type: S.String,
+          created_at: S.String,
+          line_count: S.Number,
+          memory_store_id: S.String,
+        }),
+      ).annotate({ identifier: "CodeMemoryListItem" });
+    case 2:
+      return S.Array(__S(41, __c5, 1));
+    case 3:
+      return S.Array(S.String);
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          data: __S(42, __c5, 2),
+          next_page: S.optional(S.NullOr(S.String)),
+          memory_md_loads: S.optional(S.Boolean),
+          prefixes: __S(43, __c5, 3),
+        }),
+      ).annotate({ identifier: "CodeMemoryList" });
+  }
+}
+function __c6(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          type: S.String,
+          content_sha256: S.String,
+        }),
+      ).annotate({ identifier: "UpdateChannelMemoryRequestPrecondition" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String.pipe(T.Label()),
+          memory_id: S.String.pipe(T.Label()),
+          content: S.optional(S.String),
+          display_content: S.optional(S.String),
+          precondition: __S(48, __c6, 0),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/v1/code/memory/channel/{channel_id}/memories/{memory_id}",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "UpdateChannelMemoryRequest" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

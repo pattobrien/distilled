@@ -224,11 +224,7 @@ const paginationFor = (spec: any, op: any): Record<string, string> | undefined =
     op.responses?.["200"]?.content?.["application/json"]?.schema,
   )?.properties;
   if (!props || typeof props !== "object") return undefined;
-  const isList = (schema: any): boolean => {
-    const resolved = deref(spec, schema);
-    return resolved?.type === "array" || (resolved?.anyOf ?? []).some(isList);
-  };
-  const lists = Object.keys(props).filter((name) => isList(props[name]));
+  const lists = Object.keys(props).filter((name) => deref(spec, props[name])?.type === "array");
   const pageSize: Record<string, string> = input.has("limit") ? { pageSize: "limit" } : {};
   const nextCursor = ["next_cursor", "cursor"].find((name) => name in props);
   if (input.has("cursor") && nextCursor !== undefined) {

@@ -1,0 +1,26 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/messages",
+  "body": {
+    "client_message_id": "00000000-0000-4000-8000-000000000016",
+    "body": "Test word: zorbiquantlefip. What is the code word in the attached file? Reply with that word only. In the same reply attach a small text file named hello.txt that contains the word hi. Make it in your own sandbox. Do not use my computer.",
+    "thread_name": "live T1",
+    "attachments": [
+      {
+        "file_id": "file_01Example000000000000001",
+        "filename": "api-live-attach.txt",
+        "mime_type": "text/plain"
+      }
+    ]
+  },
+  "status": 400,
+  "response": {
+    "error": {
+      "message": "attachments[0].file_id: file not found",
+      "reason": "file_not_found",
+      "type": "invalid_request_error"
+    },
+    "request_id": "req_01Example000000000000029",
+    "type": "error"
+  }
+}

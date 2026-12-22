@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/unarchive",
+  "body": {},
+  "status": 409,
+  "response": {
+    "error": {
+      "from_status": "active",
+      "message": "invalid status transition from \"active\" to \"active\" for session cse_01ExampleSession00000047",
+      "to_status": "active",
+      "type": "invalid_status_transition"
+    },
+    "request_id": "req_01Example000000000000048",
+    "type": "error"
+  }
+}

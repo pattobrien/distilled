@@ -1,0 +1,25 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/files:write",
+  "body": {
+    "files": [
+      {
+        "path": "api-live-run/from-public.txt",
+        "source_file_id": "file_01Example000000000000001"
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "name_taken_question": null,
+    "own_files": false,
+    "results": [
+      {
+        "entry": null,
+        "error_reason": "source_file_unavailable",
+        "existing": null,
+        "path": "api-live-run/from-public.txt"
+      }
+    ]
+  }
+}

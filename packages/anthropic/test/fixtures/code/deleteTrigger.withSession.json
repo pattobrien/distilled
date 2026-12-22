@@ -1,0 +1,11 @@
+{
+  "method": "DELETE",
+  "route": "/v1/code/triggers/{trigger_id}",
+  "headers": {
+    "anthropic-beta": "ccr-triggers-2026-01-30"
+  },
+  "status": 200,
+  "response": {
+    "deleted_session_count": "1"
+  }
+}

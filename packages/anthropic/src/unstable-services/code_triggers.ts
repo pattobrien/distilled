@@ -30,10 +30,12 @@ export type CancelTriggerRunRequestAnthropicBeta = "ccr-triggers-2026-01-30";
 export interface CancelTriggerRunRequest {
   trigger_id: string;
   session_id: string;
-  /** Every client sends it on the trigger routes. Not seen live. */
+  /** Without it the route answers 404. */
   anthropicBeta: CancelTriggerRunRequestAnthropicBeta | (string & {});
 }
-export interface CancelTriggerRunResponse {}
+export interface CodeTriggerCancelRunResponse {
+  cancelled: boolean;
+}
 export type CreateTriggerRequestAnthropicBeta = "ccr-triggers-2026-01-30";
 export interface CodeTriggerMcpConnection {
   /** Not seen live. */
@@ -70,7 +72,6 @@ export interface CodeSessionSource {
   sparse_checkout_paths?: CodeSessionSourceSparseCheckoutPathsList | undefined;
   sparse_checkout_exclude_patterns?: CodeSessionSourceSparseCheckoutExcludePatternsList | undefined;
 }
-/** Not seen live. */
 export type CodeSessionCreateConfigSourcesList = Array<CodeSessionSource>;
 export type CodeSessionOutcomeType = "git_repository" | (string & {});
 export type CodeSessionOutcomeGitInfoType = "github" | (string & {});
@@ -91,7 +92,6 @@ export interface CodeSessionOutcome {
   type: CodeSessionOutcomeType;
   git_info: CodeSessionOutcomeGitInfo;
 }
-/** Not seen live. */
 export type CodeSessionCreateConfigOutcomesList = Array<CodeSessionOutcome>;
 /** Not seen live. */
 export type CodeSessionCreateConfigEffortLevel =
@@ -120,9 +120,7 @@ export type CodeSessionCreateConfigMemoryMode =
   | "MEMORY_MODE_DISABLED"
   | (string & {});
 export interface CodeSessionCreateConfig {
-  /** Not seen live. */
   sources?: CodeSessionCreateConfigSourcesList | undefined;
-  /** Not seen live. */
   outcomes?: CodeSessionCreateConfigOutcomesList | undefined;
   /** Not seen live. */
   subdirectory?: string | undefined;
@@ -277,7 +275,11 @@ export interface CodeSessionControlRequestBodyCase4 {
   subtype: CodeSessionControlRequestBodyCase4Subtype;
   settings: CodeSessionControlRequestBodyCase4Settings;
 }
+export type CodeSessionControlRequestBodyCase5Subtype = "detach_tool_host";
 export interface CodeSessionControlRequestBodyCase5 {
+  subtype: CodeSessionControlRequestBodyCase5Subtype;
+}
+export interface CodeSessionControlRequestBodyCase6 {
   subtype: OpenTag;
   [key: string]: unknown;
 }
@@ -287,35 +289,33 @@ export type CodeSessionControlRequestBody =
   | CodeSessionControlRequestBodyCase2
   | CodeSessionControlRequestBodyCase3
   | CodeSessionControlRequestBodyCase4
-  | CodeSessionControlRequestBodyCase5;
+  | CodeSessionControlRequestBodyCase5
+  | CodeSessionControlRequestBodyCase6;
 export interface CodeSessionControlRequestPayload {
   type: CodeSessionControlRequestPayloadType;
   uuid: string;
   request_id: string;
   request: CodeSessionControlRequestBody;
 }
-/** Not seen live. */
 export type CodeTriggerSessionRequestEventsItemPayload =
   | CodeSessionUserPayload
   | CodeSessionControlRequestPayload;
 export interface CodeTriggerSessionRequestEventsItem {
-  /** Not seen live. */
   payload: CodeTriggerSessionRequestEventsItemPayload;
 }
-/** The prompt that each run starts with. Not seen live. */
+/** The prompt that each run starts with. */
 export type CodeTriggerSessionRequestEventsList = Array<CodeTriggerSessionRequestEventsItem>;
 /** Not seen live. */
 export type CodeTriggerSessionRequestProductSurface = "code-remote" | (string & {});
 /** Not seen live. */
 export type CodeTriggerSessionRequestTagsList = Array<string>;
 export interface CodeTriggerSessionRequest {
-  /** Send this or `self_hosted_runner_pool_id`. Not seen live. */
+  /** Send this or `self_hosted_runner_pool_id`; a request with neither is refused. */
   environment_id?: string | undefined;
   /** Not seen live. */
   self_hosted_runner_pool_id?: string | undefined;
-  /** Not seen live. */
   config?: CodeSessionCreateConfig | undefined;
-  /** The prompt that each run starts with. Not seen live. */
+  /** The prompt that each run starts with. */
   events?: CodeTriggerSessionRequestEventsList | undefined;
   /** Not seen live. */
   product_surface?: CodeTriggerSessionRequestProductSurface | undefined;
@@ -323,36 +323,34 @@ export interface CodeTriggerSessionRequest {
   tags?: CodeTriggerSessionRequestTagsList | undefined;
 }
 export interface CreateTriggerRequest {
-  /** Every client sends it on the trigger routes. Not seen live. */
+  /** Without it the route answers 404. */
   anthropicBeta: CreateTriggerRequestAnthropicBeta | (string & {});
-  /** Not seen live. */
   name: string;
-  /** True when left out. Not seen live. */
+  /** True when left out. */
   enabled?: boolean | undefined;
   /** Five fields, read as UTC unless prefixed with `CRON_TZ=<IANA zone> `; the shortest interval is one hour. Not seen live. */
   cron_expression?: string | undefined;
-  /** Fires once at this future time, then the trigger disables itself. Not seen live. */
+  /** Fires once at this future time, then the trigger disables itself. */
   run_once_at?: string | undefined;
   /** Not seen live. */
   mcp_connections?: CreateTriggerRequestMcpConnectionsList | undefined;
-  /** Send true to attach no connectors; without it the server attaches the account's own. Refused beside a filled `mcp_connections`. Not seen live. */
+  /** Send true to attach no connectors; without it the server attaches the account's own. Refused beside a filled `mcp_connections`. */
   clear_mcp_connections?: boolean | undefined;
   /** Not seen live. */
   notifications?: CodeTriggerNotifications | undefined;
   /** Not seen live. */
   spend_tags?: CreateTriggerRequestSpendTagsList | undefined;
-  /** Not seen live. */
   session_request: CodeTriggerSessionRequest;
   /** Not seen live. */
   idempotency_key?: string | undefined;
 }
-/** Not seen live. */
+/** An empty string when unset. */
 export type CodeTriggerEndedReason =
   | "run_once_fired"
   | "moved_to_project"
   | "admin_removed"
   | (string & {});
-/** Not seen live. */
+/** An empty string when unset. */
 export type CodeTriggerSuspensionReason =
   | "device_absent"
   | "subscription_paused"
@@ -365,25 +363,24 @@ export type CodeTriggerSuspensionReason =
   | "member_removed"
   | "task_done"
   | (string & {});
-/** Not seen live. */
 export type CodeTriggerCreatedVia = "http_api" | "meta_mcp" | "fork" | (string & {});
-/** Not seen live. */
 export type CodeTriggerMcpConnectionsList = Array<CodeTriggerMcpConnection>;
-/** The stored form of `session_request` in createTrigger. Not seen live. */
+/** The stored form of `session_request` in createTrigger. */
 export type CodeTriggerSessionRequestMap = { [key: string]: unknown | undefined };
-/** An older form of `session_request`. Not seen live. */
+/** An older form of `session_request`. */
 export type CodeTriggerJobConfigMap = { [key: string]: unknown | undefined };
-/** Not seen live. */
+export type CodeTriggerDerivedStateFilesList = Array<unknown>;
+export type CodeTriggerDerivedStateFoldersList = Array<unknown>;
 export interface CodeTriggerDerivedState {
-  /** Not seen live. */
   prompt?: string | undefined;
   /** Not seen live. */
   permission_mode?: string | undefined;
-  /** Not seen live. */
   model?: string | undefined;
+  files?: CodeTriggerDerivedStateFilesList | undefined;
+  folders?: CodeTriggerDerivedStateFoldersList | undefined;
+  folders_state?: string | undefined;
   [key: string]: unknown;
 }
-/** Not seen live. */
 export type CodeTriggerLastRunStatus =
   | "ROUTINE_RUN_STATUS_PENDING"
   | "ROUTINE_RUN_STATUS_SUCCEEDED"
@@ -391,7 +388,6 @@ export type CodeTriggerLastRunStatus =
   | "ROUTINE_RUN_STATUS_ABANDONED"
   | "ROUTINE_RUN_STATUS_CANCELLED"
   | (string & {});
-/** Not seen live. */
 export type CodeTriggerLastRunFailureReason =
   | "ROUTINE_RUN_FAILURE_REASON_UNSPECIFIED"
   | "ROUTINE_RUN_FAILURE_REASON_CONTAINER_LIMIT_REACHED"
@@ -403,48 +399,224 @@ export type CodeTriggerLastRunFailureReason =
   | "ROUTINE_RUN_FAILURE_REASON_ACCESS_DENIED"
   | "ROUTINE_RUN_FAILURE_REASON_USAGE_LIMIT_REACHED"
   | (string & {});
-export interface CodeTriggerLastRun {
-  /** Not seen live. */
-  status?: CodeTriggerLastRunStatus | undefined;
-  /** Not seen live. */
-  session_id?: string | undefined;
-  /** Not seen live. */
-  fired_at?: string | undefined;
-  /** Not seen live. */
-  finished_at?: string | undefined;
-  /** Not seen live. */
-  failure_reason?: CodeTriggerLastRunFailureReason | undefined;
+export type CodeSessionStatus = "active" | "paused" | "archived" | "failed" | (string & {});
+export type CodeSessionWorkerStatus =
+  | "running"
+  | "idle"
+  | "requires_action"
+  | "WORKER_STATUS_UNSPECIFIED"
+  | (string & {});
+export type CodeSessionConnectionStatus = "connected" | "disconnected" | (string & {});
+export type CodeSessionStatusBucket =
+  | "working"
+  | "blocked"
+  | "completed"
+  | "review_ready"
+  | "failed"
+  | (string & {});
+export type CodeSessionEnvironmentKind =
+  | "ccs"
+  | "bridge"
+  | "anthropic_cloud"
+  | "byoc"
+  | (string & {});
+/** Can be absent on a new session. */
+export type CodeSessionConfigEffortLevel =
+  | "low"
+  | "medium"
+  | "high"
+  | "xhigh"
+  | "max"
+  | (string & {});
+export type CodeSessionConfigSourcesList = Array<CodeSessionSource>;
+export type CodeSessionConfigOutcomesList = Array<CodeSessionOutcome>;
+export type CodeSessionConfigMcpConnectorIdsList = Array<string>;
+export interface CodeSessionConfig {
+  /** Can be absent on a new session. */
+  model?: string | undefined;
+  /** Can be absent on a new session. */
+  effort_level?: CodeSessionConfigEffortLevel | undefined;
+  permission_mode?: string | undefined;
+  /** Can be absent on a new session. */
+  origin?: string | undefined;
+  sources: CodeSessionConfigSourcesList;
+  outcomes: CodeSessionConfigOutcomesList;
+  mcp_connector_ids: CodeSessionConfigMcpConnectorIdsList;
+  autofix_on_pr_create?: boolean | undefined;
+  append_system_prompt?: string | undefined;
 }
-/** Not seen live. */
-export interface CodeTriggerCreator {
-  /** Not seen live. */
-  account_uuid?: string | undefined;
+export type CodeSessionPendingActionInputMap = { [key: string]: unknown | undefined };
+export type CodeSessionPendingActionPermissionSuggestionsItemMap = {
+  [key: string]: unknown | undefined;
+};
+export type CodeSessionPendingActionPermissionSuggestionsList =
+  Array<CodeSessionPendingActionPermissionSuggestionsItemMap>;
+export interface CodeSessionPendingAction {
+  /** The `request_id` to put in the `control_response`. */
+  request_id: string;
+  tool_name: string;
+  display_tool_name?: string | undefined;
+  tool_use_id: string;
+  input: CodeSessionPendingActionInputMap;
+  action_description?: string | undefined;
+  raw_command?: string | undefined;
+  decision_reason_type?: string | undefined;
+  permission_suggestions?: CodeSessionPendingActionPermissionSuggestionsList | undefined;
   [key: string]: unknown;
 }
-export interface CodeTrigger {
-  /** Not seen live. */
+/** Present while the session waits for an answer to a permission prompt. */
+export type CodeSessionExternalMetadataPendingActionsList = Array<CodeSessionPendingAction>;
+export type CodeSessionPostTurnSummaryStatusCategory =
+  | "completed"
+  | "need_input"
+  | "review_ready"
+  | "failed"
+  | "blocked"
+  | (string & {});
+export interface CodeSessionPostTurnSummary {
+  status_category: CodeSessionPostTurnSummaryStatusCategory;
+  status_detail: string;
+  needs_action: string;
+  recent_action: string;
+  standing?: string | undefined;
+  title?: string | undefined;
+  description?: string | undefined;
+  is_noteworthy?: boolean | undefined;
+  blocked_tool_name?: string | undefined;
+}
+export interface CodeSessionExternalMetadataContextUsage {
+  used_tokens: number;
+  max_tokens: number;
+  after_boundary?: string | undefined;
+}
+export interface CodeSessionExternalMetadataUsage {
+  input_tokens: number;
+  output_tokens: number;
+  cache_read_tokens: number;
+  cache_write_tokens: number;
+  cost_usd: number;
+}
+/** Keyed by `owner/repo`. */
+export type CodeSessionExternalMetadataCurrentBranchesMap = { [key: string]: string | undefined };
+export interface CodeSessionExternalMetadata {
+  /** Present while the session waits for an answer to a permission prompt. */
+  pending_actions?: CodeSessionExternalMetadataPendingActionsList | undefined;
+  post_turn_summary?: CodeSessionPostTurnSummary | undefined;
+  task_summary?: string | undefined;
+  permission_mode?: string | undefined;
+  model?: string | undefined;
+  last_served_model?: string | undefined;
+  effort_level?: string | undefined;
+  context_usage?: CodeSessionExternalMetadataContextUsage | undefined;
+  usage?: CodeSessionExternalMetadataUsage | undefined;
+  /** Keyed by `owner/repo`. */
+  current_branches?: CodeSessionExternalMetadataCurrentBranchesMap | undefined;
+  [key: string]: unknown;
+}
+export type CodeSessionTagsList = Array<string>;
+export type CodeSessionUnavailableActionsList = Array<string>;
+export type CodeSessionParticipantsList = Array<unknown>;
+export type CodeSessionRelationsItem = "started_by" | "participated" | (string & {});
+export type CodeSessionRelationsList = Array<CodeSessionRelationsItem>;
+export interface CodeSessionBoundDevice {
   id: string;
+  display_name: string;
+}
+/** Sent for one session, never in a list. */
+export interface CodeSessionHearthBinding {
+  channel_id: string;
+  thread_id: string;
+}
+export type CodeSessionRequiresActionDetailsListList = Array<CodeSessionPendingAction>;
+export type CodeSessionSecurityTier = "standard" | "elevated" | (string & {});
+export type CodeSessionSpendTagsList = Array<unknown>;
+export type CodeSessionClientPresenceList = Array<unknown>;
+export type CodeSessionMetadataMap = { [key: string]: unknown | undefined };
+export interface CodeSession {
+  id: string;
+  title: string;
+  status: CodeSessionStatus;
+  worker_status: CodeSessionWorkerStatus;
+  connection_status: CodeSessionConnectionStatus;
+  status_bucket: CodeSessionStatusBucket;
+  status_line?: string | undefined;
+  environment_id: string;
+  environment_kind: CodeSessionEnvironmentKind;
+  created_at: string;
+  updated_at: string;
+  last_event_at: string;
+  foreground_active: boolean;
+  foreground_started_at?: string | undefined;
+  config: CodeSessionConfig;
+  /** Absent on a session that has just been created. */
+  external_metadata?: CodeSessionExternalMetadata | undefined;
+  tags: CodeSessionTagsList;
+  unavailable_actions: CodeSessionUnavailableActionsList;
+  unread: boolean;
+  conversation_service_available: boolean;
+  /** An integer sent as a string. */
+  user_message_count?: string | undefined;
+  participants: CodeSessionParticipantsList;
+  relations?: CodeSessionRelationsList | undefined;
+  parent_session_id?: string | undefined;
+  trigger_id?: string | undefined;
   /** Not seen live. */
-  name?: string | undefined;
-  /** Not seen live. */
-  enabled?: boolean | undefined;
-  /** Not seen live. */
-  cron_expression?: string | undefined;
-  /** A year of 0001 means never. Not seen live. */
+  agent_id?: string | undefined;
+  bound_device?: CodeSessionBoundDevice | undefined;
+  bound_device_uuid?: string | undefined;
+  /** Sent for one session, never in a list. */
+  created_for_hearth_channel_id?: string | undefined;
+  /** Sent for one session, never in a list. */
+  hearth_binding?: CodeSessionHearthBinding | undefined;
+  post_turn_summary?: CodeSessionPostTurnSummary | undefined;
+  task_summary?: string | undefined;
+  requires_action_details?: CodeSessionPendingAction | undefined;
+  requires_action_details_list?: CodeSessionRequiresActionDetailsListList | undefined;
+  security_tier?: CodeSessionSecurityTier | undefined;
+  session_url?: string | undefined;
+  spend_tags?: CodeSessionSpendTagsList | undefined;
+  client_presence?: CodeSessionClientPresenceList | undefined;
+  metadata?: CodeSessionMetadataMap | undefined;
+  delete_stops_work?: boolean | undefined;
+}
+export interface CodeTriggerLastRun {
+  status: CodeTriggerLastRunStatus;
+  session_id?: string | undefined;
+  fired_at: string;
+  finished_at?: string | undefined;
+  failure_reason?: CodeTriggerLastRunFailureReason | undefined;
+  status_bucket?: string | undefined;
+  unread?: boolean | undefined;
+  /** Sent when `include_last_run_session` is set. */
+  session?: CodeSession | undefined;
+}
+export interface CodeTriggerCreator {
+  account_uuid?: string | undefined;
+  display_name?: string | undefined;
+  [key: string]: unknown;
+}
+export type CodeTriggerBrowserSiteGrantsList = Array<unknown>;
+export type CodeTriggerEnabledPluginsList = Array<unknown>;
+export type CodeTriggerExtraMarketplacesList = Array<unknown>;
+export type CodeTriggerSpendTagsList = Array<string>;
+export interface CodeTrigger {
+  id: string;
+  name: string;
+  enabled: boolean;
+  /** An empty string when unset. */
+  cron_expression: string;
+  /** A year of 0001 means never. */
   run_once_at?: string | undefined;
-  /** Not seen live. */
-  created_at?: string | undefined;
-  /** Not seen live. */
-  updated_at?: string | undefined;
-  /** A year of 0001 means never. Not seen live. */
-  next_run_at?: string | undefined;
-  /** A year of 0001 means never. Not seen live. */
+  created_at: string;
+  updated_at: string;
+  /** A year of 0001 means never. */
+  next_run_at: string;
+  /** A year of 0001 means never. */
   last_fired_at?: string | undefined;
-  /** The project (`chan_...`) this trigger belongs to. Not seen live. */
+  /** The project (`chan_...`) this trigger belongs to. */
   hearth_channel_id?: string | undefined;
-  /** Every run continues the session in `persistent_session_id`. Not seen live. */
-  persist_session?: boolean | undefined;
-  /** Not seen live. */
+  /** Every run continues the session in `persistent_session_id`. */
+  persist_session: boolean;
   persistent_session_id?: string | undefined;
   /** Not seen live. */
   session_grouping_id?: string | undefined;
@@ -452,25 +624,20 @@ export interface CodeTrigger {
   chat_project_id?: string | undefined;
   /** Not seen live. */
   agent_id?: string | undefined;
-  /** Not seen live. */
-  ended_reason?: CodeTriggerEndedReason | undefined;
-  /** Not seen live. */
-  suspension_reason?: CodeTriggerSuspensionReason | undefined;
-  /** Not seen live. */
-  created_kind?: string | undefined;
-  /** Not seen live. */
-  created_via?: CodeTriggerCreatedVia | undefined;
+  /** An empty string when unset. */
+  ended_reason: CodeTriggerEndedReason;
+  /** An empty string when unset. */
+  suspension_reason: CodeTriggerSuspensionReason;
+  created_kind: string;
+  created_via: CodeTriggerCreatedVia;
   /** Not seen live. */
   notifications?: CodeTriggerNotifications | undefined;
-  /** Not seen live. */
-  mcp_connections?: CodeTriggerMcpConnectionsList | undefined;
-  /** The stored form of `session_request` in createTrigger. Not seen live. */
-  session_request?: CodeTriggerSessionRequestMap | undefined;
-  /** An older form of `session_request`. Not seen live. */
-  job_config?: CodeTriggerJobConfigMap | undefined;
-  /** Not seen live. */
-  derived_state?: CodeTriggerDerivedState | undefined;
-  /** Not seen live. */
+  mcp_connections: CodeTriggerMcpConnectionsList;
+  /** The stored form of `session_request` in createTrigger. */
+  session_request: CodeTriggerSessionRequestMap;
+  /** An older form of `session_request`. */
+  job_config: CodeTriggerJobConfigMap;
+  derived_state: CodeTriggerDerivedState;
   last_run?: CodeTriggerLastRun | undefined;
   /** Not seen live. */
   moved_to_channel_id?: string | undefined;
@@ -482,42 +649,51 @@ export interface CodeTrigger {
   moved_from_trigger_id?: string | undefined;
   /** Not seen live. */
   governed_by_projects?: boolean | undefined;
-  /** Not seen live. */
   default_model?: string | undefined;
-  /** Not seen live. */
-  creator?: CodeTriggerCreator | undefined;
+  creator: CodeTriggerCreator;
+  api_token_hint: string;
+  browser_site_grants: CodeTriggerBrowserSiteGrantsList;
+  created_surface: string;
+  enabled_plugins: CodeTriggerEnabledPluginsList;
+  extra_marketplaces: CodeTriggerExtraMarketplacesList;
+  spend_tags: CodeTriggerSpendTagsList;
+  hearth_channel_name?: string | undefined;
   [key: string]: unknown;
 }
+/** Sent by createTrigger only. */
+export type CodeTriggerResponseOutcome = "CREATE_TRIGGER_OUTCOME_CREATED" | (string & {});
 export interface CodeTriggerResponse {
-  /** Not seen live. */
   trigger: CodeTrigger;
   /** The `idempotency_key` matched an earlier create. Not seen live. */
   deduplicated?: boolean | undefined;
+  /** Sent by createTrigger only. */
+  outcome?: CodeTriggerResponseOutcome | undefined;
 }
 export type DeleteTriggerRequestAnthropicBeta = "ccr-triggers-2026-01-30";
 export interface DeleteTriggerRequest {
   trigger_id: string;
-  /** Every client sends it on the trigger routes. Not seen live. */
+  /** Without it the route answers 404. */
   anthropicBeta: DeleteTriggerRequestAnthropicBeta | (string & {});
 }
-export interface DeleteTriggerResponse {}
+export interface CodeTriggerDeleteResponse {
+  /** An integer sent as a string. */
+  deleted_session_count: string;
+}
 export type GetTriggerRequestAnthropicBeta = "ccr-triggers-2026-01-30";
 export interface GetTriggerRequest {
   trigger_id: string;
-  /** Not seen live. */
   include_last_run_session?: boolean | undefined;
-  /** Not seen live. */
   include_default_model?: boolean | undefined;
-  /** Every client sends it on the trigger routes. Not seen live. */
+  /** Without it the route answers 404. */
   anthropicBeta: GetTriggerRequestAnthropicBeta | (string & {});
 }
 export interface CodeTriggerGetResponse {
-  /** Not seen live. */
   trigger: CodeTrigger;
   /** Not seen live. */
   review_required?: boolean | undefined;
   /** Not seen live. */
   last_run_detail?: string | undefined;
+  no_trusted_device_stamp: boolean;
 }
 export type ListTriggersRequestPersistentSessionIdsList = Array<string>;
 export type ListTriggersRequestKindsItem = "reminder" | (string & {});
@@ -526,7 +702,6 @@ export type ListTriggersRequestTagsList = Array<string>;
 export type ListTriggersRequestExcludeTagsList = Array<string>;
 export type ListTriggersRequestAnthropicBeta = "ccr-triggers-2026-01-30";
 export interface ListTriggersRequest {
-  /** Not seen live. */
   limit?: number | undefined;
   /** Not seen live. */
   cursor?: string | undefined;
@@ -554,19 +729,16 @@ export interface ListTriggersRequest {
   exclude_session_bound_one_shots?: boolean | undefined;
   /** Not seen live. */
   omit_system_prompts?: boolean | undefined;
-  /** Every client sends it on the trigger routes. Not seen live. */
+  /** Without it the route answers 404. */
   anthropicBeta: ListTriggersRequestAnthropicBeta | (string & {});
 }
-/** Not seen live. */
 export type CodeTriggerListDataList = Array<CodeTrigger>;
 /** Not seen live. */
 export type CodeTriggerListReviewRequiredIdsList = Array<string>;
 export interface CodeTriggerList {
-  /** Not seen live. */
   data: CodeTriggerListDataList;
-  /** Not seen live. */
   next_cursor?: string | null | undefined;
-  /** When true without a `next_cursor`, page with `offset`. Not seen live. */
+  /** When true without a `next_cursor`, page with `offset`. */
   has_more?: boolean | undefined;
   /** Not seen live. */
   review_required_ids?: CodeTriggerListReviewRequiredIdsList | undefined;
@@ -574,18 +746,21 @@ export interface CodeTriggerList {
 export type RunTriggerRequestAnthropicBeta = "ccr-triggers-2026-01-30";
 export interface RunTriggerRequest {
   trigger_id: string;
-  /** Every client sends it on the trigger routes. Not seen live. */
+  /** Without it the route answers 404. */
   anthropicBeta: RunTriggerRequestAnthropicBeta | (string & {});
   /** Extra text for this run. Not seen live. */
   text?: string | undefined;
 }
+/** Sent for a project's routine. */
+export type CodeTriggerRunResponseHearthPlace = CodeSessionHearthBinding;
 export interface CodeTriggerRunResponse {
-  /** Not seen live. */
-  trigger?: CodeTrigger | undefined;
-  /** Can be empty. Not seen live. */
-  session_id?: string | undefined;
-  /** Can be empty. Not seen live. */
-  conversation_id?: string | undefined;
+  trigger: CodeTrigger;
+  /** Can be empty. */
+  session_id: string;
+  /** Can be empty. */
+  conversation_id: string;
+  /** Sent for a project's routine. */
+  hearth_place?: CodeSessionHearthBinding | undefined;
 }
 export type UpdateTriggerRequestAnthropicBeta = "ccr-triggers-2026-01-30";
 /** Not seen live. */
@@ -594,11 +769,11 @@ export type UpdateTriggerRequestMcpConnectionsList = Array<CodeTriggerMcpConnect
 export type UpdateTriggerRequestSpendTagsList = Array<string>;
 export interface UpdateTriggerRequest {
   trigger_id: string;
-  /** Every client sends it on the trigger routes. Not seen live. */
+  /** Without it the route answers 404. */
   anthropicBeta: UpdateTriggerRequestAnthropicBeta | (string & {});
-  /** Not seen live. */
   name?: string | undefined;
-  /** Not seen live. */
+  /** Links the routine to a project; its runs still start ordinary sessions, not project threads. */
+  hearth_channel_id?: string | undefined;
   enabled?: boolean | undefined;
   /** Five fields, read as UTC unless prefixed with `CRON_TZ=<IANA zone> `; the shortest interval is one hour. Not seen live. */
   cron_expression?: string | undefined;
@@ -620,15 +795,15 @@ export interface UpdateTriggerRequest {
   skip_until?: string | undefined;
 }
 export type CancelTriggerRunError = AnthropicOpError;
-/** Stop a routine's run Not seen live. */
+/** Stop a routine's run A finished run of a project's routine was refused with a 404. */
 export const cancelTriggerRun: API.OperationMethod<
   CancelTriggerRunRequest,
-  CancelTriggerRunResponse,
+  CodeTriggerCancelRunResponse,
   CancelTriggerRunError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<CancelTriggerRunRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<CancelTriggerRunResponse>,
+  output: __S(1, __c0, 1) as any as S.Schema<CodeTriggerCancelRunResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -638,15 +813,15 @@ export const cancelTriggerRun: API.OperationMethod<
 }));
 
 export type CreateTriggerError = AnthropicOpError;
-/** Create a routine Makes a routine outside any project; use createChannelRoutine for a project. Not seen live. */
+/** Create a routine Makes a routine outside any project; use createChannelRoutine for a project. */
 export const createTrigger: API.OperationMethod<
   CreateTriggerRequest,
   CodeTriggerResponse,
   CreateTriggerError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(32, __c2, 0) as any as S.Schema<CreateTriggerRequest>,
-  output: __S(90, __c5, 10) as any as S.Schema<CodeTriggerResponse>,
+  input: __S(32, __c1, 0) as any as S.Schema<CreateTriggerRequest>,
+  output: __S(100, __c3, 4) as any as S.Schema<CodeTriggerResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -656,15 +831,15 @@ export const createTrigger: API.OperationMethod<
 }));
 
 export type DeleteTriggerError = AnthropicOpError;
-/** Delete a routine Cannot be undone. Not seen live. */
+/** Delete a routine Also deletes the sessions of the routine's runs. Cannot be undone. */
 export const deleteTrigger: API.OperationMethod<
   DeleteTriggerRequest,
-  DeleteTriggerResponse,
+  CodeTriggerDeleteResponse,
   DeleteTriggerError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c6, 0) as any as S.Schema<DeleteTriggerRequest>,
-  output: __S(16, __c1, 0) as any as S.Schema<DeleteTriggerResponse>,
+  input: __S(128, __c4, 0) as any as S.Schema<DeleteTriggerRequest>,
+  output: __S(129, __c4, 1) as any as S.Schema<CodeTriggerDeleteResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -674,15 +849,15 @@ export const deleteTrigger: API.OperationMethod<
 }));
 
 export type GetTriggerError = AnthropicOpError;
-/** Read a routine Not seen live. */
+/** Read a routine */
 export const getTrigger: API.OperationMethod<
   GetTriggerRequest,
   CodeTriggerGetResponse,
   GetTriggerError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c7, 0) as any as S.Schema<GetTriggerRequest>,
-  output: __S(113, __c7, 1) as any as S.Schema<CodeTriggerGetResponse>,
+  input: __S(160, __c5, 0) as any as S.Schema<GetTriggerRequest>,
+  output: __S(161, __c5, 1) as any as S.Schema<CodeTriggerGetResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -692,7 +867,7 @@ export const getTrigger: API.OperationMethod<
 }));
 
 export type ListTriggersError = AnthropicOpError;
-/** List routines No parameter selects a project; filter on `hearth_channel_id`. A routine's runs come from listSessions with `trigger_id`. Not seen live. */
+/** List routines No parameter selects a project; filter on `hearth_channel_id`. A routine's runs come from listSessions with `trigger_id`. */
 export const listTriggers: API.PaginatedOperationMethod<
   ListTriggersRequest,
   CodeTriggerList,
@@ -701,8 +876,8 @@ export const listTriggers: API.PaginatedOperationMethod<
   CodeTrigger
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(129, __c8, 1) as any as S.Schema<ListTriggersRequest>,
-    output: __S(131, __c8, 3) as any as S.Schema<CodeTriggerList>,
+    input: __S(192, __c6, 0) as any as S.Schema<ListTriggersRequest>,
+    output: __S(194, __c6, 2) as any as S.Schema<CodeTriggerList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -721,15 +896,15 @@ export const listTriggers: API.PaginatedOperationMethod<
 ) as any;
 
 export type RunTriggerError = AnthropicOpError;
-/** Run a routine now Starts a session that uses quota. Not seen live. */
+/** Run a routine now Starts a session that uses quota. */
 export const runTrigger: API.OperationMethod<
   RunTriggerRequest,
   CodeTriggerRunResponse,
   RunTriggerError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(144, __c9, 0) as any as S.Schema<RunTriggerRequest>,
-  output: __S(145, __c9, 1) as any as S.Schema<CodeTriggerRunResponse>,
+  input: __S(224, __c7, 0) as any as S.Schema<RunTriggerRequest>,
+  output: __S(225, __c7, 1) as any as S.Schema<CodeTriggerRunResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -739,15 +914,15 @@ export const runTrigger: API.OperationMethod<
 }));
 
 export type UpdateTriggerError = AnthropicOpError;
-/** Change a routine Not seen live. */
+/** Change a routine */
 export const updateTrigger: API.OperationMethod<
   UpdateTriggerRequest,
   CodeTriggerResponse,
   UpdateTriggerError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c10, 0) as any as S.Schema<UpdateTriggerRequest>,
-  output: __S(90, __c5, 10) as any as S.Schema<CodeTriggerResponse>,
+  input: __S(256, __c8, 0) as any as S.Schema<UpdateTriggerRequest>,
+  output: __S(100, __c3, 4) as any as S.Schema<CodeTriggerResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -773,15 +948,15 @@ function __c0(j: number): any {
           }),
         ),
       ).annotate({ identifier: "CancelTriggerRunRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          cancelled: S.Boolean,
+        }),
+      ).annotate({ identifier: "CodeTriggerCancelRunResponse" });
   }
 }
 function __c1(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() => S.Struct({})).annotate({ identifier: "CancelTriggerRunResponse" });
-  }
-}
-function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -791,17 +966,17 @@ function __c2(j: number): any {
           enabled: S.optional(S.Boolean),
           cron_expression: S.optional(S.String),
           run_once_at: S.optional(S.String),
-          mcp_connections: S.optional(__S(49, __c3, 1)),
+          mcp_connections: S.optional(__S(65, __c2, 1)),
           clear_mcp_connections: S.optional(S.Boolean),
-          notifications: S.optional(__S(51, __c3, 3)),
-          spend_tags: S.optional(__S(64, __c4, 0)),
-          session_request: __S(89, __c5, 9),
+          notifications: S.optional(__S(67, __c2, 3)),
+          spend_tags: S.optional(__S(68, __c2, 4)),
+          session_request: __S(99, __c3, 3),
           idempotency_key: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/v1/code/triggers", code: 200 })),
       ).annotate({ identifier: "CreateTriggerRequest" });
   }
 }
-function __c3(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -812,7 +987,7 @@ function __c3(j: number): any {
         }),
       ).annotate({ identifier: "CodeTriggerMcpConnection" });
     case 1:
-      return S.Array(__S(48, __c3, 0));
+      return S.Array(__S(64, __c2, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -824,104 +999,24 @@ function __c3(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          channel: S.optional(__S(50, __c3, 2)),
+          channel: S.optional(__S(66, __c2, 2)),
         }),
       ).annotate({ identifier: "CodeTriggerNotifications" });
     case 4:
-      return S.Record(S.String, S.Unknown);
-    case 5:
-      return S.suspend(() =>
-        S.StructWithRest(
-          S.Struct({
-            prompt: S.optional(S.String),
-            permission_mode: S.optional(S.String),
-            model: S.optional(S.String),
-          }),
-          [S.Record(S.String, S.Unknown)],
-        ),
-      ).annotate({ identifier: "CodeTriggerDerivedState" });
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          status: S.optional(S.String),
-          session_id: S.optional(S.String),
-          fired_at: S.optional(S.String),
-          finished_at: S.optional(S.String),
-          failure_reason: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeTriggerLastRun" });
-    case 7:
-      return S.suspend(() =>
-        S.StructWithRest(
-          S.Struct({
-            account_uuid: S.optional(S.String),
-          }),
-          [S.Record(S.String, S.Unknown)],
-        ),
-      ).annotate({ identifier: "CodeTriggerCreator" });
-    case 8:
-      return S.suspend(() =>
-        S.StructWithRest(
-          S.Struct({
-            id: S.String,
-            name: S.optional(S.String),
-            enabled: S.optional(S.Boolean),
-            cron_expression: S.optional(S.String),
-            run_once_at: S.optional(S.String),
-            created_at: S.optional(S.String),
-            updated_at: S.optional(S.String),
-            next_run_at: S.optional(S.String),
-            last_fired_at: S.optional(S.String),
-            hearth_channel_id: S.optional(S.String),
-            persist_session: S.optional(S.Boolean),
-            persistent_session_id: S.optional(S.String),
-            session_grouping_id: S.optional(S.String),
-            chat_project_id: S.optional(S.String),
-            agent_id: S.optional(S.String),
-            ended_reason: S.optional(S.String),
-            suspension_reason: S.optional(S.String),
-            created_kind: S.optional(S.String),
-            created_via: S.optional(S.String),
-            notifications: S.optional(__S(51, __c3, 3)),
-            mcp_connections: S.optional(__S(49, __c3, 1)),
-            session_request: S.optional(__S(52, __c3, 4)),
-            job_config: S.optional(__S(52, __c3, 4)),
-            derived_state: S.optional(__S(53, __c3, 5)),
-            last_run: S.optional(__S(54, __c3, 6)),
-            moved_to_channel_id: S.optional(S.String),
-            moved_to_channel_name: S.optional(S.String),
-            moved_to_trigger_id: S.optional(S.String),
-            moved_from_trigger_id: S.optional(S.String),
-            governed_by_projects: S.optional(S.Boolean),
-            default_model: S.optional(S.String),
-            creator: S.optional(__S(55, __c3, 7)),
-          }),
-          [S.Record(S.String, S.Unknown)],
-        ),
-      ).annotate({ identifier: "CodeTrigger" });
-  }
-}
-function __c4(j: number): any {
-  switch (j) {
-    case 0:
       return S.Array(S.String);
-  }
-}
-function __c5(j: number): any {
-  switch (j) {
-    case 0:
+    case 5:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
           url: S.String,
           revision: S.optional(S.String),
-          sparse_checkout_paths: S.optional(__S(64, __c4, 0)),
-          sparse_checkout_exclude_patterns: S.optional(__S(64, __c4, 0)),
+          sparse_checkout_paths: S.optional(__S(68, __c2, 4)),
+          sparse_checkout_exclude_patterns: S.optional(__S(68, __c2, 4)),
         }),
       ).annotate({ identifier: "CodeSessionSource" });
-    case 1:
-      return S.Array(__S(80, __c5, 0));
-    case 2:
+    case 6:
+      return S.Array(__S(69, __c2, 5));
+    case 7:
       return S.suspend(() =>
         S.Struct({
           host: S.String,
@@ -929,71 +1024,312 @@ function __c5(j: number): any {
           repo: S.String,
         }),
       ).annotate({ identifier: "CodeSessionOutcomeGitInfoRef" });
-    case 3:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
           repo: S.String,
           host: S.optional(S.String),
-          branches: __S(64, __c4, 0),
-          ref: S.optional(S.NullOr(__S(82, __c5, 2))),
+          branches: __S(68, __c2, 4),
+          ref: S.optional(S.NullOr(__S(71, __c2, 7))),
         }),
       ).annotate({ identifier: "CodeSessionOutcomeGitInfo" });
-    case 4:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
-          git_info: __S(83, __c5, 3),
+          git_info: __S(72, __c2, 8),
         }),
       ).annotate({ identifier: "CodeSessionOutcome" });
-    case 5:
-      return S.Array(__S(84, __c5, 4));
-    case 6:
+    case 10:
+      return S.Array(__S(73, __c2, 9));
+    case 11:
+      return S.Record(S.String, S.Unknown);
+    case 12:
+      return S.Array(__S(75, __c2, 11));
+    case 13:
+      return S.Array(S.Unknown);
+    case 14:
+      return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            prompt: S.optional(S.String),
+            permission_mode: S.optional(S.String),
+            model: S.optional(S.String),
+            files: S.optional(__S(77, __c2, 13)),
+            folders: S.optional(__S(77, __c2, 13)),
+            folders_state: S.optional(S.String),
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "CodeTriggerDerivedState" });
+    case 15:
       return S.suspend(() =>
         S.Struct({
-          sources: S.optional(__S(81, __c5, 1)),
-          outcomes: S.optional(__S(85, __c5, 5)),
+          model: S.optional(S.String),
+          effort_level: S.optional(S.String),
+          permission_mode: S.optional(S.String),
+          origin: S.optional(S.String),
+          sources: __S(70, __c2, 6),
+          outcomes: __S(74, __c2, 10),
+          mcp_connector_ids: __S(68, __c2, 4),
+          autofix_on_pr_create: S.optional(S.Boolean),
+          append_system_prompt: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeSessionConfig" });
+    case 16:
+      return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            request_id: S.String,
+            tool_name: S.String,
+            display_tool_name: S.optional(S.String),
+            tool_use_id: S.String,
+            input: __S(75, __c2, 11),
+            action_description: S.optional(S.String),
+            raw_command: S.optional(S.String),
+            decision_reason_type: S.optional(S.String),
+            permission_suggestions: S.optional(__S(76, __c2, 12)),
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "CodeSessionPendingAction" });
+    case 17:
+      return S.Array(__S(80, __c2, 16));
+    case 18:
+      return S.suspend(() =>
+        S.Struct({
+          status_category: S.String,
+          status_detail: S.String,
+          needs_action: S.String,
+          recent_action: S.String,
+          standing: S.optional(S.String),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          is_noteworthy: S.optional(S.Boolean),
+          blocked_tool_name: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeSessionPostTurnSummary" });
+    case 19:
+      return S.suspend(() =>
+        S.Struct({
+          used_tokens: S.Number,
+          max_tokens: S.Number,
+          after_boundary: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CodeSessionExternalMetadataContextUsage" });
+    case 20:
+      return S.suspend(() =>
+        S.Struct({
+          input_tokens: S.Number,
+          output_tokens: S.Number,
+          cache_read_tokens: S.Number,
+          cache_write_tokens: S.Number,
+          cost_usd: S.Number,
+        }),
+      ).annotate({ identifier: "CodeSessionExternalMetadataUsage" });
+    case 21:
+      return S.Record(S.String, S.String);
+    case 22:
+      return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            pending_actions: S.optional(__S(81, __c2, 17)),
+            post_turn_summary: S.optional(__S(82, __c2, 18)),
+            task_summary: S.optional(S.String),
+            permission_mode: S.optional(S.String),
+            model: S.optional(S.String),
+            last_served_model: S.optional(S.String),
+            effort_level: S.optional(S.String),
+            context_usage: S.optional(__S(83, __c2, 19)),
+            usage: S.optional(__S(84, __c2, 20)),
+            current_branches: S.optional(__S(85, __c2, 21)),
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "CodeSessionExternalMetadata" });
+    case 23:
+      return S.Array(S.String);
+    case 24:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          display_name: S.String,
+        }),
+      ).annotate({ identifier: "CodeSessionBoundDevice" });
+    case 25:
+      return S.suspend(() =>
+        S.Struct({
+          channel_id: S.String,
+          thread_id: S.String,
+        }),
+      ).annotate({ identifier: "CodeSessionHearthBinding" });
+    case 26:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          title: S.String,
+          status: S.String,
+          worker_status: S.String,
+          connection_status: S.String,
+          status_bucket: S.String,
+          status_line: S.optional(S.String),
+          environment_id: S.String,
+          environment_kind: S.String,
+          created_at: S.String,
+          updated_at: S.String,
+          last_event_at: S.String,
+          foreground_active: S.Boolean,
+          foreground_started_at: S.optional(S.String),
+          config: __S(79, __c2, 15),
+          external_metadata: S.optional(__S(86, __c2, 22)),
+          tags: __S(68, __c2, 4),
+          unavailable_actions: __S(68, __c2, 4),
+          unread: S.Boolean,
+          conversation_service_available: S.Boolean,
+          user_message_count: S.optional(S.String),
+          participants: __S(77, __c2, 13),
+          relations: S.optional(__S(87, __c2, 23)),
+          parent_session_id: S.optional(S.String),
+          trigger_id: S.optional(S.String),
+          agent_id: S.optional(S.String),
+          bound_device: S.optional(__S(88, __c2, 24)),
+          bound_device_uuid: S.optional(S.String),
+          created_for_hearth_channel_id: S.optional(S.String),
+          hearth_binding: S.optional(__S(89, __c2, 25)),
+          post_turn_summary: S.optional(__S(82, __c2, 18)),
+          task_summary: S.optional(S.String),
+          requires_action_details: S.optional(__S(80, __c2, 16)),
+          requires_action_details_list: S.optional(__S(81, __c2, 17)),
+          security_tier: S.optional(S.String),
+          session_url: S.optional(S.String),
+          spend_tags: S.optional(__S(77, __c2, 13)),
+          client_presence: S.optional(__S(77, __c2, 13)),
+          metadata: S.optional(__S(75, __c2, 11)),
+          delete_stops_work: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "CodeSession" });
+    case 27:
+      return S.suspend(() =>
+        S.Struct({
+          status: S.String,
+          session_id: S.optional(S.String),
+          fired_at: S.String,
+          finished_at: S.optional(S.String),
+          failure_reason: S.optional(S.String),
+          status_bucket: S.optional(S.String),
+          unread: S.optional(S.Boolean),
+          session: S.optional(__S(90, __c2, 26)),
+        }),
+      ).annotate({ identifier: "CodeTriggerLastRun" });
+    case 28:
+      return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            account_uuid: S.optional(S.String),
+            display_name: S.optional(S.String),
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "CodeTriggerCreator" });
+    case 29:
+      return S.suspend(() =>
+        S.StructWithRest(
+          S.Struct({
+            id: S.String,
+            name: S.String,
+            enabled: S.Boolean,
+            cron_expression: S.String,
+            run_once_at: S.optional(S.String),
+            created_at: S.String,
+            updated_at: S.String,
+            next_run_at: S.String,
+            last_fired_at: S.optional(S.String),
+            hearth_channel_id: S.optional(S.String),
+            persist_session: S.Boolean,
+            persistent_session_id: S.optional(S.String),
+            session_grouping_id: S.optional(S.String),
+            chat_project_id: S.optional(S.String),
+            agent_id: S.optional(S.String),
+            ended_reason: S.String,
+            suspension_reason: S.String,
+            created_kind: S.String,
+            created_via: S.String,
+            notifications: S.optional(__S(67, __c2, 3)),
+            mcp_connections: __S(65, __c2, 1),
+            session_request: __S(75, __c2, 11),
+            job_config: __S(75, __c2, 11),
+            derived_state: __S(78, __c2, 14),
+            last_run: S.optional(__S(91, __c2, 27)),
+            moved_to_channel_id: S.optional(S.String),
+            moved_to_channel_name: S.optional(S.String),
+            moved_to_trigger_id: S.optional(S.String),
+            moved_from_trigger_id: S.optional(S.String),
+            governed_by_projects: S.optional(S.Boolean),
+            default_model: S.optional(S.String),
+            creator: __S(92, __c2, 28),
+            api_token_hint: S.String,
+            browser_site_grants: __S(77, __c2, 13),
+            created_surface: S.String,
+            enabled_plugins: __S(77, __c2, 13),
+            extra_marketplaces: __S(77, __c2, 13),
+            spend_tags: __S(68, __c2, 4),
+            hearth_channel_name: S.optional(S.String),
+          }),
+          [S.Record(S.String, S.Unknown)],
+        ),
+      ).annotate({ identifier: "CodeTrigger" });
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          sources: S.optional(__S(70, __c2, 6)),
+          outcomes: S.optional(__S(74, __c2, 10)),
           subdirectory: S.optional(S.String),
           model: S.optional(S.String),
           effort_level: S.optional(S.String),
           permission_mode: S.optional(S.String),
           append_system_prompt: S.optional(S.String),
-          allowed_tools: S.optional(__S(64, __c4, 0)),
-          disallowed_tools: S.optional(__S(64, __c4, 0)),
+          allowed_tools: S.optional(__S(68, __c2, 4)),
+          disallowed_tools: S.optional(__S(68, __c2, 4)),
           max_budget_usd: S.optional(S.Number),
           memory_mode: S.optional(S.String),
           reuse_outcome_branches: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeSessionCreateConfig" });
-    case 7:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           payload: S.Unknown,
         }),
       ).annotate({ identifier: "CodeTriggerSessionRequestEventsItem" });
-    case 8:
-      return S.Array(__S(87, __c5, 7));
-    case 9:
+    case 2:
+      return S.Array(__S(97, __c3, 1));
+    case 3:
       return S.suspend(() =>
         S.Struct({
           environment_id: S.optional(S.String),
           self_hosted_runner_pool_id: S.optional(S.String),
-          config: S.optional(__S(86, __c5, 6)),
-          events: S.optional(__S(88, __c5, 8)),
+          config: S.optional(__S(96, __c3, 0)),
+          events: S.optional(__S(98, __c3, 2)),
           product_surface: S.optional(S.String),
-          tags: S.optional(__S(64, __c4, 0)),
+          tags: S.optional(__S(68, __c2, 4)),
         }),
       ).annotate({ identifier: "CodeTriggerSessionRequest" });
-    case 10:
+    case 4:
       return S.suspend(() =>
         S.Struct({
-          trigger: __S(56, __c3, 8),
+          trigger: __S(93, __c2, 29),
           deduplicated: S.optional(S.Boolean),
+          outcome: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeTriggerResponse" });
   }
 }
-function __c6(j: number): any {
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1002,9 +1338,15 @@ function __c6(j: number): any {
           anthropicBeta: S.String.pipe(T.Header("anthropic-beta")),
         }).pipe(T.Http({ method: "DELETE", uri: "/v1/code/triggers/{trigger_id}", code: 200 })),
       ).annotate({ identifier: "DeleteTriggerRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          deleted_session_count: S.String,
+        }),
+      ).annotate({ identifier: "CodeTriggerDeleteResponse" });
   }
 }
-function __c7(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1018,29 +1360,28 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          trigger: __S(56, __c3, 8),
+          trigger: __S(93, __c2, 29),
           review_required: S.optional(S.Boolean),
           last_run_detail: S.optional(S.String),
+          no_trusted_device_stamp: S.Boolean,
         }),
       ).annotate({ identifier: "CodeTriggerGetResponse" });
   }
 }
-function __c8(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.String);
-    case 1:
       return S.suspend(() =>
         S.Struct({
           limit: S.optional(S.Number.pipe(T.Query())),
           cursor: S.optional(S.String.pipe(T.Query())),
           offset: S.optional(S.Number.pipe(T.Query())),
           persistent_session_id: S.optional(S.String.pipe(T.Query())),
-          persistent_session_ids: S.optional(__S(64, __c4, 0).pipe(T.Query())),
+          persistent_session_ids: S.optional(__S(68, __c2, 4).pipe(T.Query())),
           agent_id: S.optional(S.String.pipe(T.Query())),
-          kinds: S.optional(__S(128, __c8, 0).pipe(T.Query())),
-          tags: S.optional(__S(64, __c4, 0).pipe(T.Query())),
-          exclude_tags: S.optional(__S(64, __c4, 0).pipe(T.Query())),
+          kinds: S.optional(__S(87, __c2, 23).pipe(T.Query())),
+          tags: S.optional(__S(68, __c2, 4).pipe(T.Query())),
+          exclude_tags: S.optional(__S(68, __c2, 4).pipe(T.Query())),
           enabled: S.optional(S.Boolean.pipe(T.Query())),
           recurring: S.optional(S.Boolean.pipe(T.Query())),
           exclude_completed_run_once: S.optional(S.Boolean.pipe(T.Query())),
@@ -1049,20 +1390,20 @@ function __c8(j: number): any {
           anthropicBeta: S.String.pipe(T.Header("anthropic-beta")),
         }).pipe(T.Http({ method: "GET", uri: "/v1/code/triggers", code: 200 })),
       ).annotate({ identifier: "ListTriggersRequest" });
+    case 1:
+      return S.Array(__S(93, __c2, 29));
     case 2:
-      return S.Array(__S(56, __c3, 8));
-    case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(130, __c8, 2),
+          data: __S(193, __c6, 1),
           next_cursor: S.optional(S.NullOr(S.String)),
           has_more: S.optional(S.Boolean),
-          review_required_ids: S.optional(__S(64, __c4, 0)),
+          review_required_ids: S.optional(__S(68, __c2, 4)),
         }),
       ).annotate({ identifier: "CodeTriggerList" });
   }
 }
-function __c9(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1075,14 +1416,15 @@ function __c9(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          trigger: S.optional(__S(56, __c3, 8)),
-          session_id: S.optional(S.String),
-          conversation_id: S.optional(S.String),
+          trigger: __S(93, __c2, 29),
+          session_id: S.String,
+          conversation_id: S.String,
+          hearth_place: S.optional(__S(89, __c2, 25)),
         }),
       ).annotate({ identifier: "CodeTriggerRunResponse" });
   }
 }
-function __c10(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1090,14 +1432,15 @@ function __c10(j: number): any {
           trigger_id: S.String.pipe(T.Label()),
           anthropicBeta: S.String.pipe(T.Header("anthropic-beta")),
           name: S.optional(S.String),
+          hearth_channel_id: S.optional(S.String),
           enabled: S.optional(S.Boolean),
           cron_expression: S.optional(S.String),
           run_once_at: S.optional(S.String),
-          mcp_connections: S.optional(__S(49, __c3, 1)),
+          mcp_connections: S.optional(__S(65, __c2, 1)),
           clear_mcp_connections: S.optional(S.Boolean),
-          notifications: S.optional(__S(51, __c3, 3)),
-          spend_tags: S.optional(__S(64, __c4, 0)),
-          session_request: S.optional(__S(89, __c5, 9)),
+          notifications: S.optional(__S(67, __c2, 3)),
+          spend_tags: S.optional(__S(68, __c2, 4)),
+          session_request: S.optional(__S(99, __c3, 3)),
           permission_mode: S.optional(S.String),
           skip_until: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/v1/code/triggers/{trigger_id}", code: 200 })),

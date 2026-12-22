@@ -1,0 +1,12 @@
+{
+  "method": "GET",
+  "route": "/v1/code/sessions/{session_id}/file",
+  "query": {
+    "path": "/mnt/project-files/zorbiquantlefip/hello.txt"
+  },
+  "status": 200,
+  "response": {
+    "content": "aGkK",
+    "content_type": "text/plain; charset=utf-8"
+  }
+}

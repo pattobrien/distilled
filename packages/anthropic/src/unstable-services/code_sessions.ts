@@ -30,7 +30,12 @@ export interface ArchiveSessionRequest {
   session_id: string;
 }
 export type CodeSessionStatus = "active" | "paused" | "archived" | "failed" | (string & {});
-export type CodeSessionWorkerStatus = "running" | "idle" | "requires_action" | (string & {});
+export type CodeSessionWorkerStatus =
+  | "running"
+  | "idle"
+  | "requires_action"
+  | "WORKER_STATUS_UNSPECIFIED"
+  | (string & {});
 export type CodeSessionConnectionStatus = "connected" | "disconnected" | (string & {});
 export type CodeSessionStatusBucket =
   | "working"
@@ -45,6 +50,7 @@ export type CodeSessionEnvironmentKind =
   | "anthropic_cloud"
   | "byoc"
   | (string & {});
+/** Can be absent on a new session. */
 export type CodeSessionConfigEffortLevel =
   | "low"
   | "medium"
@@ -85,14 +91,18 @@ export interface CodeSessionOutcome {
 export type CodeSessionConfigOutcomesList = Array<CodeSessionOutcome>;
 export type CodeSessionConfigMcpConnectorIdsList = Array<string>;
 export interface CodeSessionConfig {
-  model: string;
-  effort_level: CodeSessionConfigEffortLevel;
+  /** Can be absent on a new session. */
+  model?: string | undefined;
+  /** Can be absent on a new session. */
+  effort_level?: CodeSessionConfigEffortLevel | undefined;
   permission_mode?: string | undefined;
-  origin: string;
+  /** Can be absent on a new session. */
+  origin?: string | undefined;
   sources: CodeSessionConfigSourcesList;
   outcomes: CodeSessionConfigOutcomesList;
   mcp_connector_ids: CodeSessionConfigMcpConnectorIdsList;
   autofix_on_pr_create?: boolean | undefined;
+  append_system_prompt?: string | undefined;
 }
 export type CodeSessionPendingActionInputMap = { [key: string]: unknown | undefined };
 export type CodeSessionPendingActionPermissionSuggestionsItemMap = {
@@ -197,7 +207,8 @@ export interface CodeSession {
   foreground_active: boolean;
   foreground_started_at?: string | undefined;
   config: CodeSessionConfig;
-  external_metadata: CodeSessionExternalMetadata;
+  /** Absent on a session that has just been created. */
+  external_metadata?: CodeSessionExternalMetadata | undefined;
   tags: CodeSessionTagsList;
   unavailable_actions: CodeSessionUnavailableActionsList;
   unread: boolean;
@@ -207,7 +218,6 @@ export interface CodeSession {
   participants: CodeSessionParticipantsList;
   relations?: CodeSessionRelationsList | undefined;
   parent_session_id?: string | undefined;
-  /** Not seen live. */
   trigger_id?: string | undefined;
   /** Not seen live. */
   agent_id?: string | undefined;
@@ -231,9 +241,7 @@ export interface CodeSession {
 export interface CodeSessionResponse {
   session: CodeSession;
 }
-/** Not seen live. */
 export type CodeSessionCreateConfigSourcesList = Array<CodeSessionSource>;
-/** Not seen live. */
 export type CodeSessionCreateConfigOutcomesList = Array<CodeSessionOutcome>;
 /** Not seen live. */
 export type CodeSessionCreateConfigEffortLevel =
@@ -262,9 +270,7 @@ export type CodeSessionCreateConfigMemoryMode =
   | "MEMORY_MODE_DISABLED"
   | (string & {});
 export interface CodeSessionCreateConfig {
-  /** Not seen live. */
   sources?: CodeSessionCreateConfigSourcesList | undefined;
-  /** Not seen live. */
   outcomes?: CodeSessionCreateConfigOutcomesList | undefined;
   /** Not seen live. */
   subdirectory?: string | undefined;
@@ -419,7 +425,11 @@ export interface CodeSessionControlRequestBodyCase4 {
   subtype: CodeSessionControlRequestBodyCase4Subtype;
   settings: CodeSessionControlRequestBodyCase4Settings;
 }
+export type CodeSessionControlRequestBodyCase5Subtype = "detach_tool_host";
 export interface CodeSessionControlRequestBodyCase5 {
+  subtype: CodeSessionControlRequestBodyCase5Subtype;
+}
+export interface CodeSessionControlRequestBodyCase6 {
   subtype: OpenTag;
   [key: string]: unknown;
 }
@@ -429,22 +439,21 @@ export type CodeSessionControlRequestBody =
   | CodeSessionControlRequestBodyCase2
   | CodeSessionControlRequestBodyCase3
   | CodeSessionControlRequestBodyCase4
-  | CodeSessionControlRequestBodyCase5;
+  | CodeSessionControlRequestBodyCase5
+  | CodeSessionControlRequestBodyCase6;
 export interface CodeSessionControlRequestPayload {
   type: CodeSessionControlRequestPayloadType;
   uuid: string;
   request_id: string;
   request: CodeSessionControlRequestBody;
 }
-/** Not seen live. */
 export type CreateSessionRequestEventsItemPayload =
   | CodeSessionUserPayload
   | CodeSessionControlRequestPayload;
 export interface CreateSessionRequestEventsItem {
-  /** Not seen live. */
   payload: CreateSessionRequestEventsItemPayload;
 }
-/** The first prompt can go here, or in a later sendSessionEvents call. Not seen live. */
+/** The first prompt can go here, or in a later sendSessionEvents call. */
 export type CreateSessionRequestEventsList = Array<CreateSessionRequestEventsItem>;
 /** Not seen live. */
 export type CreateSessionRequestProductSurface = "code-remote" | "claude-ai" | (string & {});
@@ -453,15 +462,13 @@ export type CreateSessionRequestTagsList = Array<string>;
 /** Not seen live. */
 export type CreateSessionRequestSpendTagsList = Array<string>;
 export interface CreateSessionRequest {
-  /** Not seen live. */
   title?: string | undefined;
-  /** Send this or `self_hosted_runner_pool_id`. Not seen live. */
+  /** Send this or `self_hosted_runner_pool_id`. */
   environment_id?: string | undefined;
   /** Not seen live. */
   self_hosted_runner_pool_id?: string | undefined;
-  /** Not seen live. */
   config: CodeSessionCreateConfig;
-  /** The first prompt can go here, or in a later sendSessionEvents call. Not seen live. */
+  /** The first prompt can go here, or in a later sendSessionEvents call. */
   events: CreateSessionRequestEventsList;
   /** Not seen live. */
   product_surface?: CreateSessionRequestProductSurface | undefined;
@@ -471,6 +478,10 @@ export interface CreateSessionRequest {
   spend_tags?: CreateSessionRequestSpendTagsList | undefined;
   /** Not seen live. */
   idempotency_key?: string | undefined;
+}
+export interface CodeSessionCreateResponse {
+  session: CodeSession;
+  deduplicated: boolean;
 }
 export interface DeleteSessionRequest {
   session_id: string;
@@ -490,41 +501,15 @@ export interface CodeSessionGetResponse {
 export type GetSessionFileRequestAs = "pdf" | (string & {});
 export interface GetSessionFileRequest {
   session_id: string;
-  /** The path in the container, such as `/mnt/user-data/outputs/a.md`. Not seen live. */
+  /** An absolute path in the container, such as `/mnt/user-data/outputs/a.md`. */
   path: string;
   /** Not seen live. */
   as?: GetSessionFileRequestAs | undefined;
 }
 export interface CodeSessionFileContent {
-  /** Base64. Not seen live. */
+  /** Base64. */
   content: string;
-  /** Not seen live. */
-  content_type?: string | undefined;
-}
-export interface GetSessionGraphRequest {
-  session_id: string;
-}
-export interface CodeSessionGraphNode {
-  /** Not seen live. */
-  session: CodeSession;
-  /** Not seen live. */
-  parent_session_id?: string | undefined;
-}
-/** Not seen live. */
-export type CodeSessionGraphAncestorsList = Array<CodeSessionGraphNode>;
-/** For a project's coordinator session, its thread sessions. Not seen live. */
-export type CodeSessionGraphChildrenList = Array<CodeSessionGraphNode>;
-/** Not seen live. */
-export type CodeSessionGraphConversationList = Array<CodeSessionGraphNode>;
-export interface CodeSessionGraph {
-  /** Not seen live. */
-  session: CodeSessionGraphNode;
-  /** Not seen live. */
-  ancestors?: CodeSessionGraphAncestorsList | undefined;
-  /** For a project's coordinator session, its thread sessions. Not seen live. */
-  children?: CodeSessionGraphChildrenList | undefined;
-  /** Not seen live. */
-  conversation?: CodeSessionGraphConversationList | undefined;
+  content_type: string;
 }
 export type ListSessionEventsRequestSortOrder = "asc" | "desc";
 export type ListSessionEventsRequestExcludeTypesList = Array<string>;
@@ -882,27 +867,6 @@ export interface CodeSessionEventList {
   next_cursor?: string | undefined;
   resume_cursor: string;
 }
-export interface ListSessionFilesRequest {
-  session_id: string;
-}
-/** Not seen live. */
-export type CodeSessionFileSizeBytes = string | number;
-export interface CodeSessionFile {
-  /** Not seen live. */
-  id: string;
-  /** Starts with `/outputs/` or `/uploads/`; prefix `/mnt/user-data` for the path in the container. Not seen live. */
-  mount_path: string;
-  /** Not seen live. */
-  size_bytes?: CodeSessionFileSizeBytes | undefined;
-  /** Not seen live. */
-  created_at?: string | undefined;
-}
-/** Not seen live. */
-export type CodeSessionFileListFilesList = Array<CodeSessionFile>;
-export interface CodeSessionFileList {
-  /** Not seen live. */
-  files: CodeSessionFileListFilesList;
-}
 export type ListSessionsRequestTagsList = Array<string>;
 export type ListSessionsRequestExcludeTagsList = Array<string>;
 export type ListSessionsRequestStatusesItem =
@@ -922,7 +886,6 @@ export interface ListSessionsRequest {
   exclude_tags?: ListSessionsRequestExcludeTagsList | undefined;
   /** Archived sessions are listed too when this is not set. Not seen live. */
   statuses?: ListSessionsRequestStatusesList | undefined;
-  /** Not seen live. */
   trigger_id?: string | undefined;
   /** Not seen live. */
   include_trigger_sessions?: boolean | undefined;
@@ -930,7 +893,6 @@ export interface ListSessionsRequest {
   only_trigger_sessions?: boolean | undefined;
   /** Not seen live. */
   chat_project_id?: string | undefined;
-  /** Not seen live. */
   omit_bound_device?: boolean | undefined;
   /** Not seen live. */
   include_marks?: boolean | undefined;
@@ -957,110 +919,6 @@ export interface CodeSessionList {
   pinned_beyond_page?: CodeSessionListPinnedBeyondPage | undefined;
   /** Not seen live. */
   parents_beyond_page?: CodeSessionListParentsBeyondPage | undefined;
-}
-export type SearchSessionsRequestSurfacesItem =
-  | "claude_code"
-  | "cowork_remote"
-  | "hearth"
-  | (string & {});
-/** `hearth` searches the messages of the channel in `channel_id`; the others search session titles and transcripts. Not seen live. */
-export type SearchSessionsRequestSurfacesList = Array<SearchSessionsRequestSurfacesItem>;
-export interface SearchSessionsRequest {
-  /** 512 characters at most. Not seen live. */
-  query: string;
-  /** `hearth` searches the messages of the channel in `channel_id`; the others search session titles and transcripts. Not seen live. */
-  surfaces: SearchSessionsRequestSurfacesList;
-  /** Sent with the `hearth` surface. Not seen live. */
-  channel_id?: string | undefined;
-  /** Not seen live. */
-  limit?: number | undefined;
-  /** Not seen live. */
-  cursor?: string | undefined;
-}
-export interface CodeTextSpan {
-  /** Not seen live. */
-  start: number;
-  /** Not seen live. */
-  end: number;
-}
-/** Not seen live. */
-export type CodeMessageSearchHitSnippetHighlightsList = Array<CodeTextSpan>;
-/** Not seen live. */
-export type CodeMessageSearchHitThreadBoundSessionIdsList = Array<string>;
-export interface CodeMessageSearchHit {
-  /** Not seen live. */
-  id: string;
-  /** Not seen live. */
-  channel_id?: string | undefined;
-  /** Not seen live. */
-  thread_root_id?: string | undefined;
-  /** Not seen live. */
-  in_timeline?: boolean | undefined;
-  /** Not seen live. */
-  created_at: string;
-  /** Not seen live. */
-  snippet: string;
-  /** Not seen live. */
-  snippet_highlights?: CodeMessageSearchHitSnippetHighlightsList | undefined;
-  /** Not seen live. */
-  client_message_id?: string | undefined;
-  /** Not seen live. */
-  author_account_id?: string | undefined;
-  /** Not seen live. */
-  author_session_id?: string | undefined;
-  /** Not seen live. */
-  author_routine_id?: string | undefined;
-  /** Not seen live. */
-  author_session_routine_fired?: boolean | undefined;
-  /** Not seen live. */
-  author_session_bound_to_thread?: boolean | undefined;
-  /** Not seen live. */
-  thread_root_in_timeline?: boolean | undefined;
-  /** Not seen live. */
-  thread_bound_session_ids?: CodeMessageSearchHitThreadBoundSessionIdsList | undefined;
-  /** Not seen live. */
-  timeline_cursor?: string | undefined;
-  /** Not seen live. */
-  thread_cursor?: string | undefined;
-  /** Not seen live. */
-  task_id?: string | undefined;
-  /** Not seen live. */
-  task_title?: string | undefined;
-}
-export interface CodeSessionSearchResponseDataItemMatchesItem {
-  /** Not seen live. */
-  event_at?: string | undefined;
-  /** Sent for the `hearth` surface. Not seen live. */
-  message?: CodeMessageSearchHit | undefined;
-}
-/** Not seen live. */
-export type CodeSessionSearchResponseDataItemMatchesList =
-  Array<CodeSessionSearchResponseDataItemMatchesItem>;
-export interface CodeSessionSearchResponseDataItem {
-  /** Not seen live. */
-  session_id?: string | undefined;
-  /** Not seen live. */
-  title?: string | undefined;
-  /** Lines start with `Title: `, `Human: ` or `Assistant: `. Not seen live. */
-  excerpt?: string | undefined;
-  /** Not seen live. */
-  matches?: CodeSessionSearchResponseDataItemMatchesList | undefined;
-}
-export type CodeSessionSearchResponseDataList = Array<CodeSessionSearchResponseDataItem>;
-export type CodeSessionSearchResponseArchivedSessionIdsList = Array<string>;
-export interface CodeSessionSearchResponse {
-  /** Not seen live. */
-  data: CodeSessionSearchResponseDataList | null;
-  /** Not seen live. */
-  archived_session_ids?: CodeSessionSearchResponseArchivedSessionIdsList | null | undefined;
-  /** Not seen live. */
-  next_cursor?: string | null | undefined;
-  /** Not seen live. */
-  truncated?: boolean | undefined;
-  /** Not seen live. */
-  channels_searched?: number | undefined;
-  /** Not seen live. */
-  channels_skipped?: number | undefined;
 }
 export type SendSessionEventsRequestEventsItemPayload =
   | CodeSessionUserPayload
@@ -1201,182 +1059,6 @@ export interface UpdateSessionRequest {
   /** Merged into the stored object; a null value removes its key. Not seen live. */
   client_metadata?: UpdateSessionRequestClientMetadataMap | undefined;
 }
-export type WatchSessionsRequestExcludeTagsList = Array<string>;
-export type WatchSessionsRequestSessionIdsList = Array<string>;
-export type WatchSessionsRequestClientVisibility = "visible" | "hidden" | (string & {});
-export type WatchSessionsRequestClientFocus = "focused" | "unfocused" | (string & {});
-export type WatchSessionsRequestNoticesList = Array<string>;
-export interface WatchSessionsRequest {
-  /** From listSessions or the last event id. A 400 means it is missing, a 410 that it expired. Not seen live. */
-  resume_token?: string | undefined;
-  /** The app sends `-`. Not seen live. */
-  exclude_tags?: WatchSessionsRequestExcludeTagsList | undefined;
-  /** Not seen live. */
-  session_ids?: WatchSessionsRequestSessionIdsList | undefined;
-  /** Not seen live. */
-  include_trigger_sessions?: boolean | undefined;
-  /** Not seen live. */
-  omit_bound_device?: boolean | undefined;
-  /** Not seen live. */
-  include_marks?: boolean | undefined;
-  /** Not seen live. */
-  channels_changed?: boolean | undefined;
-  /** Not seen live. */
-  chats_changed?: boolean | undefined;
-  /** Not seen live. */
-  artifacts_changed?: boolean | undefined;
-  /** Not seen live. */
-  routines_changed?: boolean | undefined;
-  /** Not seen live. */
-  client_visibility?: WatchSessionsRequestClientVisibility | undefined;
-  /** Not seen live. */
-  client_focus?: WatchSessionsRequestClientFocus | undefined;
-  /** Not seen live. */
-  keepalive_tolerance_seconds?: number | undefined;
-  /** Not seen live. */
-  notices?: WatchSessionsRequestNoticesList | undefined;
-  /** Used like `resume_token`. Not seen live. */
-  lastEventID?: string | undefined;
-}
-/** Not seen live. */
-export type CodeSessionWatchSyncEventEvent = "sync";
-/** Sent when the stream is ready. */
-export interface CodeSessionWatchSyncEvent {
-  /** Not seen live. */
-  event: CodeSessionWatchSyncEventEvent;
-  /** Not seen live. */
-  data?: unknown | undefined;
-  /** A resume token. Not seen live. */
-  id: string;
-}
-/** Not seen live. */
-export type CodeSessionWatchAddedEventEvent = "added";
-export interface CodeSessionWatchAddedEvent {
-  /** Not seen live. */
-  event: CodeSessionWatchAddedEventEvent;
-  /** Not seen live. */
-  data: CodeSession;
-  /** A resume token. Not seen live. */
-  id?: string | undefined;
-}
-/** Not seen live. */
-export type CodeSessionWatchChangedEventEvent = "changed";
-export interface CodeSessionWatchChangedEvent {
-  /** Not seen live. */
-  event: CodeSessionWatchChangedEventEvent;
-  /** Not seen live. */
-  data: CodeSession;
-  /** A resume token. Not seen live. */
-  id?: string | undefined;
-}
-/** Not seen live. */
-export type CodeSessionWatchRemovedEventEvent = "removed";
-/** Not seen live. */
-export interface CodeSessionWatchRemovedEventData {
-  /** Not seen live. */
-  id: string;
-  /** The session was deleted, not just filtered out. Not seen live. */
-  final?: boolean | undefined;
-}
-export interface CodeSessionWatchRemovedEvent {
-  /** Not seen live. */
-  event: CodeSessionWatchRemovedEventEvent;
-  /** Not seen live. */
-  data: CodeSessionWatchRemovedEventData;
-  /** A resume token. Not seen live. */
-  id?: string | undefined;
-}
-/** Not seen live. */
-export type CodeSessionWatchChannelsChangedEventEvent = "channels_changed";
-/** Not seen live. */
-export interface CodeSessionWatchChannelsChangedEventData {
-  /** Not seen live. */
-  channel_id?: string | undefined;
-  [key: string]: unknown;
-}
-export interface CodeSessionWatchChannelsChangedEvent {
-  /** Not seen live. */
-  event: CodeSessionWatchChannelsChangedEventEvent;
-  /** Not seen live. */
-  data: CodeSessionWatchChannelsChangedEventData;
-  /** A resume token. Not seen live. */
-  id?: string | undefined;
-}
-/** Not seen live. */
-export type CodeSessionWatchChatsChangedEventEvent = "chats_changed";
-/** Not seen live. */
-export type CodeSessionWatchChatsChangedEventDataMap = { [key: string]: unknown | undefined };
-export interface CodeSessionWatchChatsChangedEvent {
-  /** Not seen live. */
-  event: CodeSessionWatchChatsChangedEventEvent;
-  /** Not seen live. */
-  data?: CodeSessionWatchChatsChangedEventDataMap | undefined;
-  /** A resume token. Not seen live. */
-  id?: string | undefined;
-}
-/** Not seen live. */
-export type CodeSessionWatchRoutinesChangedEventEvent = "routines_changed";
-export interface CodeSessionWatchRoutinesChangedEvent {
-  /** Not seen live. */
-  event: CodeSessionWatchRoutinesChangedEventEvent;
-  /** Not seen live. */
-  data?: unknown | undefined;
-  /** A resume token. Not seen live. */
-  id?: string | undefined;
-}
-/** Not seen live. */
-export type CodeSessionWatchArtifactChangedEventEvent = "artifact_changed";
-export interface CodeSessionWatchArtifactChangedEvent {
-  /** Not seen live. */
-  event: CodeSessionWatchArtifactChangedEventEvent;
-  /** Not seen live. */
-  data?: unknown | undefined;
-  /** A resume token. Not seen live. */
-  id?: string | undefined;
-}
-/** Not seen live. */
-export type CodeSessionWatchNoticeEventEvent = "notice";
-/** Not seen live. */
-export interface CodeSessionWatchNoticeEventData {
-  /** Not seen live. */
-  kind?: string | undefined;
-  /** Not seen live. */
-  id?: string | undefined;
-  [key: string]: unknown;
-}
-export interface CodeSessionWatchNoticeEvent {
-  /** Not seen live. */
-  event: CodeSessionWatchNoticeEventEvent;
-  /** Not seen live. */
-  data: CodeSessionWatchNoticeEventData;
-  /** A resume token. Not seen live. */
-  id?: string | undefined;
-}
-/** An event this description does not name. */
-export interface CodeSessionWatchOtherEvent {
-  /** Not seen live. */
-  event: OpenTag;
-  /** Not seen live. */
-  data?: unknown | undefined;
-  /** Not seen live. */
-  id?: string | undefined;
-}
-export type CodeSessionWatchEvent =
-  | CodeSessionWatchSyncEvent
-  | CodeSessionWatchAddedEvent
-  | CodeSessionWatchChangedEvent
-  | CodeSessionWatchRemovedEvent
-  | CodeSessionWatchChannelsChangedEvent
-  | CodeSessionWatchChatsChangedEvent
-  | CodeSessionWatchRoutinesChangedEvent
-  | CodeSessionWatchArtifactChangedEvent
-  | CodeSessionWatchNoticeEvent
-  | CodeSessionWatchOtherEvent;
-export type WatchSessionsResponseItemsList = Array<CodeSessionWatchEvent>;
-export interface WatchSessionsResponse {
-  /** Every message of the stream, in order, as the server wrote them. */
-  items: WatchSessionsResponseItemsList;
-}
 export type ArchiveSessionError = AnthropicOpError;
 /** Archive a session Archiving an archived session also returns 200. */
 export const archiveSession: API.OperationMethod<
@@ -1386,7 +1068,7 @@ export const archiveSession: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<ArchiveSessionRequest>,
-  output: __S(32, __c1, 0) as any as S.Schema<CodeSessionResponse>,
+  output: __S(96, __c3, 0) as any as S.Schema<CodeSessionResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1396,15 +1078,15 @@ export const archiveSession: API.OperationMethod<
 }));
 
 export type CreateSessionError = AnthropicOpError;
-/** Start a session Starts a session outside any project. Not seen live. */
+/** Start a session Starts a session outside any project. */
 export const createSession: API.OperationMethod<
   CreateSessionRequest,
-  CodeSessionResponse,
+  CodeSessionCreateResponse,
   CreateSessionError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(163, __c5, 3) as any as S.Schema<CreateSessionRequest>,
-  output: __S(32, __c1, 0) as any as S.Schema<CodeSessionResponse>,
+  input: __S(131, __c4, 3) as any as S.Schema<CreateSessionRequest>,
+  output: __S(132, __c4, 4) as any as S.Schema<CodeSessionCreateResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1414,15 +1096,15 @@ export const createSession: API.OperationMethod<
 }));
 
 export type DeleteSessionError = AnthropicOpError;
-/** Delete a session Cannot be undone. Not seen live. */
+/** Delete a session Cannot be undone. */
 export const deleteSession: API.OperationMethod<
   DeleteSessionRequest,
   DeleteSessionResponse,
   DeleteSessionError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c11, 0) as any as S.Schema<DeleteSessionRequest>,
-  output: __S(353, __c11, 1) as any as S.Schema<DeleteSessionResponse>,
+  input: __S(192, __c6, 0) as any as S.Schema<DeleteSessionRequest>,
+  output: __S(193, __c6, 1) as any as S.Schema<DeleteSessionResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1439,8 +1121,8 @@ export const getSession: API.OperationMethod<
   GetSessionError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c12, 0) as any as S.Schema<GetSessionRequest>,
-  output: __S(385, __c12, 1) as any as S.Schema<CodeSessionGetResponse>,
+  input: __S(224, __c7, 0) as any as S.Schema<GetSessionRequest>,
+  output: __S(225, __c7, 1) as any as S.Schema<CodeSessionGetResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1450,39 +1132,21 @@ export const getSession: API.OperationMethod<
 }));
 
 export type GetSessionFileError = AnthropicOpError;
-/** Read a session's file Not seen live. */
+/** Read a session's file */
 export const getSessionFile: API.OperationMethod<
   GetSessionFileRequest,
   CodeSessionFileContent,
   GetSessionFileError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c13, 0) as any as S.Schema<GetSessionFileRequest>,
-  output: __S(417, __c13, 1) as any as S.Schema<CodeSessionFileContent>,
+  input: __S(256, __c8, 0) as any as S.Schema<GetSessionFileRequest>,
+  output: __S(257, __c8, 1) as any as S.Schema<CodeSessionFileContent>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetSessionFile",
-}));
-
-export type GetSessionGraphError = AnthropicOpError;
-/** Read a session's parents and children Not seen live. */
-export const getSessionGraph: API.OperationMethod<
-  GetSessionGraphRequest,
-  CodeSessionGraph,
-  GetSessionGraphError,
-  AnthropicOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(448, __c14, 0) as any as S.Schema<GetSessionGraphRequest>,
-  output: __S(451, __c14, 3) as any as S.Schema<CodeSessionGraph>,
-  errors: [],
-  serviceErrors: AnthropicServiceErrors,
-  protocol: AnthropicProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "GetSessionGraph",
 }));
 
 export type ListSessionEventsError = AnthropicOpError;
@@ -1495,8 +1159,8 @@ export const listSessionEvents: API.PaginatedOperationMethod<
   CodeSessionEvent
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(480, __c15, 0) as any as S.Schema<ListSessionEventsRequest>,
-    output: __S(483, __c15, 3) as any as S.Schema<CodeSessionEventList>,
+    input: __S(288, __c9, 0) as any as S.Schema<ListSessionEventsRequest>,
+    output: __S(291, __c9, 3) as any as S.Schema<CodeSessionEventList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -1514,24 +1178,6 @@ export const listSessionEvents: API.PaginatedOperationMethod<
   paginateCursor,
 ) as any;
 
-export type ListSessionFilesError = AnthropicOpError;
-/** List a session's files Not seen live. */
-export const listSessionFiles: API.OperationMethod<
-  ListSessionFilesRequest,
-  CodeSessionFileList,
-  ListSessionFilesError,
-  AnthropicOpContext
-> = /*@__PURE__*/ API.make(() => ({
-  input: __S(512, __c16, 0) as any as S.Schema<ListSessionFilesRequest>,
-  output: __S(515, __c16, 3) as any as S.Schema<CodeSessionFileList>,
-  errors: [],
-  serviceErrors: AnthropicServiceErrors,
-  protocol: AnthropicProtocol,
-  retry: Retry.Retry,
-  telemetry: TELEMETRY,
-  span: "ListSessionFiles",
-}));
-
 export type ListSessionsError = AnthropicOpError;
 /** List sessions Unknown parameters are ignored without an error. */
 export const listSessions: API.PaginatedOperationMethod<
@@ -1542,43 +1188,14 @@ export const listSessions: API.PaginatedOperationMethod<
   CodeSession
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(544, __c17, 0) as any as S.Schema<ListSessionsRequest>,
-    output: __S(547, __c17, 3) as any as S.Schema<CodeSessionList>,
+    input: __S(320, __c10, 0) as any as S.Schema<ListSessionsRequest>,
+    output: __S(323, __c10, 3) as any as S.Schema<CodeSessionList>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
     span: "ListSessions",
-    pagination: {
-      mode: "cursor",
-      inputToken: "cursor",
-      outputToken: "next_cursor",
-      items: "data",
-      pageSize: "limit",
-    } as const,
-  }),
-  paginateCursor,
-) as any;
-
-export type SearchSessionsError = AnthropicOpError;
-/** Search sessions or a project's messages Not seen live. */
-export const searchSessions: API.PaginatedOperationMethod<
-  SearchSessionsRequest,
-  CodeSessionSearchResponse,
-  SearchSessionsError,
-  AnthropicOpContext,
-  CodeSessionSearchResponseDataItem
-> = /*@__PURE__*/ API.makePaginated(
-  () => ({
-    input: __S(576, __c18, 0) as any as S.Schema<SearchSessionsRequest>,
-    output: __S(584, __c18, 8) as any as S.Schema<CodeSessionSearchResponse>,
-    errors: [],
-    serviceErrors: AnthropicServiceErrors,
-    protocol: AnthropicProtocol,
-    retry: Retry.Retry,
-    telemetry: TELEMETRY,
-    span: "SearchSessions",
     pagination: {
       mode: "cursor",
       inputToken: "cursor",
@@ -1598,8 +1215,8 @@ export const sendSessionEvents: API.OperationMethod<
   SendSessionEventsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(194, __c6, 2) as any as S.Schema<SendSessionEventsRequest>,
-  output: __S(197, __c6, 5) as any as S.Schema<CodeSessionSendEventsResponse>,
+  input: __S(354, __c11, 2) as any as S.Schema<SendSessionEventsRequest>,
+  output: __S(357, __c11, 5) as any as S.Schema<CodeSessionSendEventsResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1616,8 +1233,8 @@ export const streamSessionEvents: API.StreamingOperationMethod<
   StreamSessionEventsError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.makeStreaming(() => ({
-  input: __S(224, __c7, 0) as any as S.Schema<StreamSessionEventsRequest>,
-  output: __S(226, __c7, 2) as any as S.Schema<StreamSessionEventsResponse>,
+  input: __S(384, __c12, 0) as any as S.Schema<StreamSessionEventsRequest>,
+  output: __S(386, __c12, 2) as any as S.Schema<StreamSessionEventsResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1628,15 +1245,15 @@ export const streamSessionEvents: API.StreamingOperationMethod<
 }));
 
 export type UnarchiveSessionError = AnthropicOpError;
-/** Unarchive a session A 409 means the session is not archived. Not seen live. */
+/** Unarchive a session A session that is not archived is refused with a 409 and `error.type` `invalid_status_transition`. */
 export const unarchiveSession: API.OperationMethod<
   UnarchiveSessionRequest,
   CodeSessionResponse,
   UnarchiveSessionError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(256, __c8, 0) as any as S.Schema<UnarchiveSessionRequest>,
-  output: __S(32, __c1, 0) as any as S.Schema<CodeSessionResponse>,
+  input: __S(416, __c13, 0) as any as S.Schema<UnarchiveSessionRequest>,
+  output: __S(96, __c3, 0) as any as S.Schema<CodeSessionResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -1653,33 +1270,14 @@ export const updateSession: API.OperationMethod<
   UpdateSessionError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c9, 0) as any as S.Schema<UpdateSessionRequest>,
-  output: __S(32, __c1, 0) as any as S.Schema<CodeSessionResponse>,
+  input: __S(160, __c5, 0) as any as S.Schema<UpdateSessionRequest>,
+  output: __S(96, __c3, 0) as any as S.Schema<CodeSessionResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "UpdateSession",
-}));
-
-export type WatchSessionsError = AnthropicOpError;
-/** Stream session changes Not seen live. */
-export const watchSessions: API.StreamingOperationMethod<
-  WatchSessionsRequest,
-  WatchSessionsResponse,
-  WatchSessionsError,
-  AnthropicOpContext
-> = /*@__PURE__*/ API.makeStreaming(() => ({
-  input: __S(320, __c10, 0) as any as S.Schema<WatchSessionsRequest>,
-  output: __S(322, __c10, 2) as any as S.Schema<WatchSessionsResponse>,
-  errors: [],
-  serviceErrors: AnthropicServiceErrors,
-  protocol: AnthropicProtocol,
-  retry: Retry.Retry,
-  framing: T.sseEvents,
-  telemetry: TELEMETRY,
-  span: "WatchSessions",
 }));
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
@@ -1698,20 +1296,10 @@ function __c0(j: number): any {
 function __c1(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({
-          session: __S(115, __c3, 19),
-        }),
-      ).annotate({ identifier: "CodeSessionResponse" });
-  }
-}
-function __c2(j: number): any {
-  switch (j) {
-    case 0:
       return S.Array(S.String);
   }
 }
-function __c3(j: number): any {
+function __c2(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1719,12 +1307,12 @@ function __c3(j: number): any {
           type: S.String,
           url: S.String,
           revision: S.optional(S.String),
-          sparse_checkout_paths: S.optional(__S(64, __c2, 0)),
-          sparse_checkout_exclude_patterns: S.optional(__S(64, __c2, 0)),
+          sparse_checkout_paths: S.optional(__S(32, __c1, 0)),
+          sparse_checkout_exclude_patterns: S.optional(__S(32, __c1, 0)),
         }),
       ).annotate({ identifier: "CodeSessionSource" });
     case 1:
-      return S.Array(__S(96, __c3, 0));
+      return S.Array(__S(64, __c2, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -1739,36 +1327,37 @@ function __c3(j: number): any {
           type: S.String,
           repo: S.String,
           host: S.optional(S.String),
-          branches: __S(64, __c2, 0),
-          ref: S.optional(S.NullOr(__S(98, __c3, 2))),
+          branches: __S(32, __c1, 0),
+          ref: S.optional(S.NullOr(__S(66, __c2, 2))),
         }),
       ).annotate({ identifier: "CodeSessionOutcomeGitInfo" });
     case 4:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
-          git_info: __S(99, __c3, 3),
+          git_info: __S(67, __c2, 3),
         }),
       ).annotate({ identifier: "CodeSessionOutcome" });
     case 5:
-      return S.Array(__S(100, __c3, 4));
+      return S.Array(__S(68, __c2, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
-          model: S.String,
-          effort_level: S.String,
+          model: S.optional(S.String),
+          effort_level: S.optional(S.String),
           permission_mode: S.optional(S.String),
-          origin: S.String,
-          sources: __S(97, __c3, 1),
-          outcomes: __S(101, __c3, 5),
-          mcp_connector_ids: __S(64, __c2, 0),
+          origin: S.optional(S.String),
+          sources: __S(65, __c2, 1),
+          outcomes: __S(69, __c2, 5),
+          mcp_connector_ids: __S(32, __c1, 0),
           autofix_on_pr_create: S.optional(S.Boolean),
+          append_system_prompt: S.optional(S.String),
         }),
       ).annotate({ identifier: "CodeSessionConfig" });
     case 7:
       return S.Record(S.String, S.Unknown);
     case 8:
-      return S.Array(__S(103, __c3, 7));
+      return S.Array(__S(71, __c2, 7));
     case 9:
       return S.suspend(() =>
         S.StructWithRest(
@@ -1777,17 +1366,17 @@ function __c3(j: number): any {
             tool_name: S.String,
             display_tool_name: S.optional(S.String),
             tool_use_id: S.String,
-            input: __S(103, __c3, 7),
+            input: __S(71, __c2, 7),
             action_description: S.optional(S.String),
             raw_command: S.optional(S.String),
             decision_reason_type: S.optional(S.String),
-            permission_suggestions: S.optional(__S(104, __c3, 8)),
+            permission_suggestions: S.optional(__S(72, __c2, 8)),
           }),
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "CodeSessionPendingAction" });
     case 10:
-      return S.Array(__S(105, __c3, 9));
+      return S.Array(__S(73, __c2, 9));
     case 11:
       return S.suspend(() =>
         S.Struct({
@@ -1826,16 +1415,16 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
-            pending_actions: S.optional(__S(106, __c3, 10)),
-            post_turn_summary: S.optional(__S(107, __c3, 11)),
+            pending_actions: S.optional(__S(74, __c2, 10)),
+            post_turn_summary: S.optional(__S(75, __c2, 11)),
             task_summary: S.optional(S.String),
             permission_mode: S.optional(S.String),
             model: S.optional(S.String),
             last_served_model: S.optional(S.String),
             effort_level: S.optional(S.String),
-            context_usage: S.optional(__S(108, __c3, 12)),
-            usage: S.optional(__S(109, __c3, 13)),
-            current_branches: S.optional(__S(110, __c3, 14)),
+            context_usage: S.optional(__S(76, __c2, 12)),
+            usage: S.optional(__S(77, __c2, 13)),
+            current_branches: S.optional(__S(78, __c2, 14)),
           }),
           [S.Record(S.String, S.Unknown)],
         ),
@@ -1843,20 +1432,22 @@ function __c3(j: number): any {
     case 16:
       return S.Array(S.Unknown);
     case 17:
+      return S.Array(S.String);
+    case 18:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
           display_name: S.String,
         }),
       ).annotate({ identifier: "CodeSessionBoundDevice" });
-    case 18:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           channel_id: S.String,
           thread_id: S.String,
         }),
       ).annotate({ identifier: "CodeSessionHearthBinding" });
-    case 19:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
@@ -1873,56 +1464,60 @@ function __c3(j: number): any {
           last_event_at: S.String,
           foreground_active: S.Boolean,
           foreground_started_at: S.optional(S.String),
-          config: __S(102, __c3, 6),
-          external_metadata: __S(111, __c3, 15),
-          tags: __S(64, __c2, 0),
-          unavailable_actions: __S(64, __c2, 0),
+          config: __S(70, __c2, 6),
+          external_metadata: S.optional(__S(79, __c2, 15)),
+          tags: __S(32, __c1, 0),
+          unavailable_actions: __S(32, __c1, 0),
           unread: S.Boolean,
           conversation_service_available: S.Boolean,
           user_message_count: S.optional(S.String),
-          participants: __S(112, __c3, 16),
-          relations: S.optional(__S(128, __c4, 0)),
+          participants: __S(80, __c2, 16),
+          relations: S.optional(__S(81, __c2, 17)),
           parent_session_id: S.optional(S.String),
           trigger_id: S.optional(S.String),
           agent_id: S.optional(S.String),
-          bound_device: S.optional(__S(113, __c3, 17)),
+          bound_device: S.optional(__S(82, __c2, 18)),
           bound_device_uuid: S.optional(S.String),
           created_for_hearth_channel_id: S.optional(S.String),
-          hearth_binding: S.optional(__S(114, __c3, 18)),
-          post_turn_summary: S.optional(__S(107, __c3, 11)),
+          hearth_binding: S.optional(__S(83, __c2, 19)),
+          post_turn_summary: S.optional(__S(75, __c2, 11)),
           task_summary: S.optional(S.String),
-          requires_action_details: S.optional(__S(105, __c3, 9)),
-          requires_action_details_list: S.optional(__S(106, __c3, 10)),
+          requires_action_details: S.optional(__S(73, __c2, 9)),
+          requires_action_details_list: S.optional(__S(74, __c2, 10)),
           security_tier: S.optional(S.String),
           session_url: S.optional(S.String),
-          spend_tags: S.optional(__S(112, __c3, 16)),
-          client_presence: S.optional(__S(112, __c3, 16)),
-          metadata: S.optional(__S(103, __c3, 7)),
+          spend_tags: S.optional(__S(80, __c2, 16)),
+          client_presence: S.optional(__S(80, __c2, 16)),
+          metadata: S.optional(__S(71, __c2, 7)),
           delete_stops_work: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CodeSession" });
   }
 }
-function __c4(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(S.String);
-  }
-}
-function __c5(j: number): any {
+function __c3(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sources: S.optional(__S(97, __c3, 1)),
-          outcomes: S.optional(__S(101, __c3, 5)),
+          session: __S(84, __c2, 20),
+        }),
+      ).annotate({ identifier: "CodeSessionResponse" });
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          sources: S.optional(__S(65, __c2, 1)),
+          outcomes: S.optional(__S(69, __c2, 5)),
           subdirectory: S.optional(S.String),
           model: S.optional(S.String),
           effort_level: S.optional(S.String),
           permission_mode: S.optional(S.String),
           append_system_prompt: S.optional(S.String),
-          allowed_tools: S.optional(__S(64, __c2, 0)),
-          disallowed_tools: S.optional(__S(64, __c2, 0)),
+          allowed_tools: S.optional(__S(32, __c1, 0)),
+          disallowed_tools: S.optional(__S(32, __c1, 0)),
           max_budget_usd: S.optional(S.Number),
           memory_mode: S.optional(S.String),
           reuse_outcome_branches: S.optional(S.Boolean),
@@ -1935,144 +1530,45 @@ function __c5(j: number): any {
         }),
       ).annotate({ identifier: "CreateSessionRequestEventsItem" });
     case 2:
-      return S.Array(__S(161, __c5, 1));
+      return S.Array(__S(129, __c4, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           title: S.optional(S.String),
           environment_id: S.optional(S.String),
           self_hosted_runner_pool_id: S.optional(S.String),
-          config: __S(160, __c5, 0),
-          events: __S(162, __c5, 2),
+          config: __S(128, __c4, 0),
+          events: __S(130, __c4, 2),
           product_surface: S.optional(S.String),
-          tags: S.optional(__S(64, __c2, 0)),
-          spend_tags: S.optional(__S(64, __c2, 0)),
+          tags: S.optional(__S(32, __c1, 0)),
+          spend_tags: S.optional(__S(32, __c1, 0)),
           idempotency_key: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/v1/code/sessions", code: 200 })),
       ).annotate({ identifier: "CreateSessionRequest" });
-  }
-}
-function __c6(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          payload: S.Unknown,
-        }),
-      ).annotate({ identifier: "SendSessionEventsRequestEventsItem" });
-    case 1:
-      return S.Array(__S(192, __c6, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          session_id: S.String.pipe(T.Label()),
-          events: __S(193, __c6, 1),
-        }).pipe(
-          T.Http({ method: "POST", uri: "/v1/code/sessions/{session_id}/events", code: 200 }),
-        ),
-      ).annotate({ identifier: "SendSessionEventsRequest" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          event_id: S.String,
-          sequence_num: S.String,
-          duplicate: S.Boolean,
-        }),
-      ).annotate({ identifier: "CodeSessionSendEventsResponseResultsItem" });
     case 4:
-      return S.Array(__S(195, __c6, 3));
-    case 5:
       return S.suspend(() =>
         S.Struct({
-          results: __S(196, __c6, 4),
-          attestation_feedback: S.optional(S.Unknown),
+          session: __S(84, __c2, 20),
+          deduplicated: S.Boolean,
         }),
-      ).annotate({ identifier: "CodeSessionSendEventsResponse" });
+      ).annotate({ identifier: "CodeSessionCreateResponse" });
   }
 }
-function __c7(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          session_id: S.String.pipe(T.Label()),
-          from_sequence_num: S.optional(S.Number.pipe(T.Query())),
-          renders: S.optional(S.String.pipe(T.Query())),
-          keepalive_tolerance_seconds: S.optional(S.Number.pipe(T.Query())),
-          lastEventID: S.optional(S.String.pipe(T.Header("Last-Event-ID"))),
-        }).pipe(
-          T.Http({ method: "GET", uri: "/v1/code/sessions/{session_id}/events/stream", code: 200 }),
-        ),
-      ).annotate({ identifier: "StreamSessionEventsRequest" });
-    case 1:
-      return S.Array(S.Unknown);
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          items: __S(225, __c7, 1),
-        }),
-      ).annotate({ identifier: "StreamSessionEventsResponse" });
-  }
-}
-function __c8(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          session_id: S.String.pipe(T.Label()),
-        }).pipe(
-          T.Http({ method: "POST", uri: "/v1/code/sessions/{session_id}/unarchive", code: 200 }),
-        ),
-      ).annotate({ identifier: "UnarchiveSessionRequest" });
-  }
-}
-function __c9(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String.pipe(T.Label()),
           title: S.optional(S.String),
-          add_tags: S.optional(__S(64, __c2, 0)),
-          remove_tags: S.optional(__S(64, __c2, 0)),
-          client_metadata: S.optional(__S(103, __c3, 7)),
+          add_tags: S.optional(__S(32, __c1, 0)),
+          remove_tags: S.optional(__S(32, __c1, 0)),
+          client_metadata: S.optional(__S(71, __c2, 7)),
         }).pipe(T.Http({ method: "PUT", uri: "/v1/code/sessions/{session_id}", code: 200 })),
       ).annotate({ identifier: "UpdateSessionRequest" });
   }
 }
-function __c10(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          resume_token: S.optional(S.String.pipe(T.Query())),
-          exclude_tags: S.optional(__S(64, __c2, 0).pipe(T.Query())),
-          session_ids: S.optional(__S(64, __c2, 0).pipe(T.Query())),
-          include_trigger_sessions: S.optional(S.Boolean.pipe(T.Query())),
-          omit_bound_device: S.optional(S.Boolean.pipe(T.Query())),
-          include_marks: S.optional(S.Boolean.pipe(T.Query())),
-          channels_changed: S.optional(S.Boolean.pipe(T.Query())),
-          chats_changed: S.optional(S.Boolean.pipe(T.Query())),
-          artifacts_changed: S.optional(S.Boolean.pipe(T.Query())),
-          routines_changed: S.optional(S.Boolean.pipe(T.Query())),
-          client_visibility: S.optional(S.String.pipe(T.Query())),
-          client_focus: S.optional(S.String.pipe(T.Query())),
-          keepalive_tolerance_seconds: S.optional(S.Number.pipe(T.Query())),
-          notices: S.optional(__S(64, __c2, 0).pipe(T.Query())),
-          lastEventID: S.optional(S.String.pipe(T.Header("Last-Event-ID"))),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/code/sessions/watch", code: 200 })),
-      ).annotate({ identifier: "WatchSessionsRequest" });
-    case 1:
-      return S.Array(S.Unknown);
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          items: __S(321, __c10, 1),
-        }),
-      ).annotate({ identifier: "WatchSessionsResponse" });
-  }
-}
-function __c11(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2084,7 +1580,7 @@ function __c11(j: number): any {
       return S.suspend(() => S.Struct({})).annotate({ identifier: "DeleteSessionResponse" });
   }
 }
-function __c12(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2097,12 +1593,12 @@ function __c12(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          response_shape: __S(115, __c3, 19),
+          response_shape: __S(84, __c2, 20),
         }),
       ).annotate({ identifier: "CodeSessionGetResponse" });
   }
 }
-function __c13(j: number): any {
+function __c8(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2116,40 +1612,12 @@ function __c13(j: number): any {
       return S.suspend(() =>
         S.Struct({
           content: S.String,
-          content_type: S.optional(S.String),
+          content_type: S.String,
         }),
       ).annotate({ identifier: "CodeSessionFileContent" });
   }
 }
-function __c14(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          session_id: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/code/sessions/{session_id}/graph", code: 200 })),
-      ).annotate({ identifier: "GetSessionGraphRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          session: __S(115, __c3, 19),
-          parent_session_id: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeSessionGraphNode" });
-    case 2:
-      return S.Array(__S(449, __c14, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          session: __S(449, __c14, 1),
-          ancestors: S.optional(__S(450, __c14, 2)),
-          children: S.optional(__S(450, __c14, 2)),
-          conversation: S.optional(__S(450, __c14, 2)),
-        }),
-      ).annotate({ identifier: "CodeSessionGraph" });
-  }
-}
-function __c15(j: number): any {
+function __c9(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2158,7 +1626,7 @@ function __c15(j: number): any {
           limit: S.optional(S.Number.pipe(T.Query())),
           sort_order: S.optional(S.String.pipe(T.Query())),
           cursor: S.optional(S.String.pipe(T.Query())),
-          exclude_types: S.optional(__S(64, __c2, 0).pipe(T.Query())),
+          exclude_types: S.optional(__S(32, __c1, 0).pipe(T.Query())),
         }).pipe(T.Http({ method: "GET", uri: "/v1/code/sessions/{session_id}/events", code: 200 })),
       ).annotate({ identifier: "ListSessionEventsRequest" });
     case 1:
@@ -2178,54 +1646,27 @@ function __c15(j: number): any {
         }),
       ).annotate({ identifier: "CodeSessionEvent" });
     case 2:
-      return S.Array(__S(481, __c15, 1));
+      return S.Array(__S(289, __c9, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(482, __c15, 2),
+          data: __S(290, __c9, 2),
           next_cursor: S.optional(S.String),
           resume_cursor: S.String,
         }),
       ).annotate({ identifier: "CodeSessionEventList" });
   }
 }
-function __c16(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          session_id: S.String.pipe(T.Label()),
-        }).pipe(T.Http({ method: "GET", uri: "/v1/code/sessions/{session_id}/files", code: 200 })),
-      ).annotate({ identifier: "ListSessionFilesRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          id: S.String,
-          mount_path: S.String,
-          size_bytes: S.optional(S.Unknown),
-          created_at: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CodeSessionFile" });
-    case 2:
-      return S.Array(__S(513, __c16, 1));
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          files: __S(514, __c16, 2),
-        }),
-      ).annotate({ identifier: "CodeSessionFileList" });
-  }
-}
-function __c17(j: number): any {
+function __c10(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           limit: S.optional(S.Number.pipe(T.Query())),
           cursor: S.optional(S.String.pipe(T.Query())),
-          tags: S.optional(__S(64, __c2, 0).pipe(T.Query())),
-          exclude_tags: S.optional(__S(64, __c2, 0).pipe(T.Query())),
-          statuses: S.optional(__S(128, __c4, 0).pipe(T.Query())),
+          tags: S.optional(__S(32, __c1, 0).pipe(T.Query())),
+          exclude_tags: S.optional(__S(32, __c1, 0).pipe(T.Query())),
+          statuses: S.optional(__S(81, __c2, 17).pipe(T.Query())),
           trigger_id: S.optional(S.String.pipe(T.Query())),
           include_trigger_sessions: S.optional(S.Boolean.pipe(T.Query())),
           only_trigger_sessions: S.optional(S.Boolean.pipe(T.Query())),
@@ -2236,101 +1677,97 @@ function __c17(j: number): any {
         }).pipe(T.Http({ method: "GET", uri: "/v1/code/sessions", code: 200 })),
       ).annotate({ identifier: "ListSessionsRequest" });
     case 1:
-      return S.Array(__S(115, __c3, 19));
+      return S.Array(__S(84, __c2, 20));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          sessions: __S(545, __c17, 1),
+          sessions: __S(321, __c10, 1),
         }),
       ).annotate({ identifier: "CodeSessionListPinnedBeyondPage" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          data: __S(545, __c17, 1),
+          data: __S(321, __c10, 1),
           next_cursor: S.optional(S.String),
           resume_token: S.String,
-          pinned_beyond_page: S.optional(__S(546, __c17, 2)),
-          parents_beyond_page: S.optional(__S(546, __c17, 2)),
+          pinned_beyond_page: S.optional(__S(322, __c10, 2)),
+          parents_beyond_page: S.optional(__S(322, __c10, 2)),
         }),
       ).annotate({ identifier: "CodeSessionList" });
   }
 }
-function __c18(j: number): any {
+function __c11(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          query: S.String,
-          surfaces: __S(128, __c4, 0),
-          channel_id: S.optional(S.String),
-          limit: S.optional(S.Number),
-          cursor: S.optional(S.String),
-        }).pipe(T.Http({ method: "POST", uri: "/v1/code/sessions/search", code: 200 })),
-      ).annotate({ identifier: "SearchSessionsRequest" });
+          payload: S.Unknown,
+        }),
+      ).annotate({ identifier: "SendSessionEventsRequestEventsItem" });
     case 1:
+      return S.Array(__S(352, __c11, 0));
+    case 2:
       return S.suspend(() =>
         S.Struct({
-          start: S.Number,
-          end: S.Number,
-        }),
-      ).annotate({ identifier: "CodeTextSpan" });
-    case 2:
-      return S.Array(__S(577, __c18, 1));
+          session_id: S.String.pipe(T.Label()),
+          events: __S(353, __c11, 1),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/sessions/{session_id}/events", code: 200 }),
+        ),
+      ).annotate({ identifier: "SendSessionEventsRequest" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          id: S.String,
-          channel_id: S.optional(S.String),
-          thread_root_id: S.optional(S.String),
-          in_timeline: S.optional(S.Boolean),
-          created_at: S.String,
-          snippet: S.String,
-          snippet_highlights: S.optional(__S(578, __c18, 2)),
-          client_message_id: S.optional(S.String),
-          author_account_id: S.optional(S.String),
-          author_session_id: S.optional(S.String),
-          author_routine_id: S.optional(S.String),
-          author_session_routine_fired: S.optional(S.Boolean),
-          author_session_bound_to_thread: S.optional(S.Boolean),
-          thread_root_in_timeline: S.optional(S.Boolean),
-          thread_bound_session_ids: S.optional(__S(64, __c2, 0)),
-          timeline_cursor: S.optional(S.String),
-          thread_cursor: S.optional(S.String),
-          task_id: S.optional(S.String),
-          task_title: S.optional(S.String),
+          event_id: S.String,
+          sequence_num: S.String,
+          duplicate: S.Boolean,
         }),
-      ).annotate({ identifier: "CodeMessageSearchHit" });
+      ).annotate({ identifier: "CodeSessionSendEventsResponseResultsItem" });
     case 4:
-      return S.suspend(() =>
-        S.Struct({
-          event_at: S.optional(S.String),
-          message: S.optional(__S(579, __c18, 3)),
-        }),
-      ).annotate({ identifier: "CodeSessionSearchResponseDataItemMatchesItem" });
+      return S.Array(__S(355, __c11, 3));
     case 5:
-      return S.Array(__S(580, __c18, 4));
-    case 6:
       return S.suspend(() =>
         S.Struct({
-          session_id: S.optional(S.String),
-          title: S.optional(S.String),
-          excerpt: S.optional(S.String),
-          matches: S.optional(__S(581, __c18, 5)),
+          results: __S(356, __c11, 4),
+          attestation_feedback: S.optional(S.Unknown),
         }),
-      ).annotate({ identifier: "CodeSessionSearchResponseDataItem" });
-    case 7:
-      return S.Array(__S(582, __c18, 6));
-    case 8:
+      ).annotate({ identifier: "CodeSessionSendEventsResponse" });
+  }
+}
+function __c12(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
-          data: S.NullOr(__S(583, __c18, 7)),
-          archived_session_ids: S.optional(S.NullOr(__S(64, __c2, 0))),
-          next_cursor: S.optional(S.NullOr(S.String)),
-          truncated: S.optional(S.Boolean),
-          channels_searched: S.optional(S.Number),
-          channels_skipped: S.optional(S.Number),
+          session_id: S.String.pipe(T.Label()),
+          from_sequence_num: S.optional(S.Number.pipe(T.Query())),
+          renders: S.optional(S.String.pipe(T.Query())),
+          keepalive_tolerance_seconds: S.optional(S.Number.pipe(T.Query())),
+          lastEventID: S.optional(S.String.pipe(T.Header("Last-Event-ID"))),
+        }).pipe(
+          T.Http({ method: "GET", uri: "/v1/code/sessions/{session_id}/events/stream", code: 200 }),
+        ),
+      ).annotate({ identifier: "StreamSessionEventsRequest" });
+    case 1:
+      return S.Array(S.Unknown);
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          items: __S(385, __c12, 1),
         }),
-      ).annotate({ identifier: "CodeSessionSearchResponse" });
+      ).annotate({ identifier: "StreamSessionEventsResponse" });
+  }
+}
+function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/v1/code/sessions/{session_id}/unarchive", code: 200 }),
+        ),
+      ).annotate({ identifier: "UnarchiveSessionRequest" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

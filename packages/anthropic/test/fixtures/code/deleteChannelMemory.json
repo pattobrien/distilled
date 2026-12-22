@@ -1,0 +1,12 @@
+{
+  "method": "DELETE",
+  "route": "/v1/code/memory/channel/{channel_id}/memories/{memory_id}",
+  "query": {
+    "expected_content_sha256": "6f20d9d156dd6a34fe85e5db13df1ad8c5339687cad0ab3a440034433c5358fc"
+  },
+  "status": 200,
+  "response": {
+    "id": "mem_01Example000000000000003",
+    "type": "memory_deleted"
+  }
+}
