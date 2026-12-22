@@ -31,3 +31,11 @@ test("the organization is sent only when the credentials name one", async () => 
   });
   expect(await headersSentWith({ apiKey })).not.toHaveProperty("x-organization-uuid");
 });
+
+test("the credentials need an API key or an auth token", () => {
+  const authToken = Redacted.make("token");
+  credentials({ apiKey: Redacted.make("key") });
+  credentials({ authToken, organizationUuid: "org" });
+  // @ts-expect-error neither is given
+  credentials({ organizationUuid: "org" });
+});

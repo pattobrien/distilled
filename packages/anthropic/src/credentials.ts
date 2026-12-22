@@ -83,13 +83,22 @@ export const CredentialsFromEnv = /*@__PURE__*/ Layer.effect(
  * and API version. Give `authToken` for the operations that take a bearer
  * token; `apiKey` may then be left out.
  */
-export const credentials = (config: {
-  readonly apiKey?: Redacted.Redacted<string>;
-  readonly authToken?: Redacted.Redacted<string>;
-  readonly apiBaseUrl?: string;
-  readonly version?: string;
-  readonly organizationUuid?: string;
-}): Layer.Layer<Credentials> =>
+export const credentials = (
+  config: (
+    | {
+        readonly apiKey: Redacted.Redacted<string>;
+        readonly authToken?: Redacted.Redacted<string>;
+      }
+    | {
+        readonly apiKey?: Redacted.Redacted<string>;
+        readonly authToken: Redacted.Redacted<string>;
+      }
+  ) & {
+    readonly apiBaseUrl?: string;
+    readonly version?: string;
+    readonly organizationUuid?: string;
+  },
+): Layer.Layer<Credentials> =>
   Layer.succeed(
     Credentials,
     Effect.succeed({
