@@ -594,11 +594,13 @@ export type ListSessionEventsRequestSortOrder = "asc" | "desc";
 export type ListSessionEventsRequestExcludeTypesList = Array<string>;
 export interface ListSessionEventsRequest {
   session_id: string;
+  /** 1 to 1000, 50 by default. Other values are refused with a 400. */
   limit?: number | undefined;
+  /** `desc` by default. */
   sort_order?: ListSessionEventsRequestSortOrder | (string & {}) | undefined;
   /** A `sequence_num`; `asc` returns the events after it. */
   cursor?: string | undefined;
-  /** Event types to leave out. Not seen live. */
+  /** Event types to leave out. */
   exclude_types?: ListSessionEventsRequestExcludeTypesList | undefined;
 }
 /** `client` for an app or this API, `worker` for Claude Code. */
@@ -895,21 +897,37 @@ export type CodeSessionControlResponsePayloadResponseResponseCase1Map = {
 export type CodeSessionControlResponsePayloadResponseResponse =
   | CodeSessionPermissionDecision
   | CodeSessionControlResponsePayloadResponseResponseCase1Map;
-/** The prompts that still wait for an answer, each a whole `control_request` payload with its `request_id`. */
-export type CodeSessionControlResponsePayloadResponsePendingPermissionRequestsList = Array<unknown>;
+export type CodeSessionControlResponsePayloadResponsePendingPermissionRequestsItemType =
+  "control_request";
+/** A whole `control_request`, without its `uuid`. */
+export interface CodeSessionControlResponsePayloadResponsePendingPermissionRequestsItem {
+  type: CodeSessionControlResponsePayloadResponsePendingPermissionRequestsItemType | (string & {});
+  request_id: string;
+  request: CodeSessionControlRequestBody;
+}
+/** The prompts that still wait for an answer, in the reply to `initialize`. Unlike in `pending_actions`, a question has its real `request_id` too. */
+export type CodeSessionControlResponsePayloadResponsePendingPermissionRequestsList =
+  Array<CodeSessionControlResponsePayloadResponsePendingPermissionRequestsItem>;
 /** Seen only empty. */
 export type CodeSessionControlResponsePayloadResponsePendingUserDialogRequestsList = Array<unknown>;
+/** Seen only empty. */
+export type CodeSessionControlResponsePayloadResponsePendingElicitationRequestsList =
+  Array<unknown>;
 export interface CodeSessionControlResponsePayloadResponse {
   subtype: CodeSessionControlResponsePayloadResponseSubtype;
   request_id: string;
   response?: CodeSessionControlResponsePayloadResponseResponse | undefined;
-  /** The prompts that still wait for an answer, each a whole `control_request` payload with its `request_id`. */
+  /** The prompts that still wait for an answer, in the reply to `initialize`. Unlike in `pending_actions`, a question has its real `request_id` too. */
   pending_permission_requests?:
     | CodeSessionControlResponsePayloadResponsePendingPermissionRequestsList
     | undefined;
   /** Seen only empty. */
   pending_user_dialog_requests?:
     | CodeSessionControlResponsePayloadResponsePendingUserDialogRequestsList
+    | undefined;
+  /** Seen only empty. */
+  pending_elicitation_requests?:
+    | CodeSessionControlResponsePayloadResponsePendingElicitationRequestsList
     | undefined;
   error?: string | undefined;
   /** Not seen live. */
@@ -1020,6 +1038,7 @@ export interface CodeSessionSendEventsResponseResultsItem {
   event_id: string;
   /** An integer sent as a string. */
   sequence_num: string;
+  /** With a real `sequence_num`, a harmless repeat of a stored event. With `sequence_num: "0"`, a refused event (seen once, in a batch). */
   duplicate: boolean;
 }
 export type CodeSessionSendEventsResponseResultsList =
@@ -1034,9 +1053,8 @@ export interface StreamSessionEventsRequest {
   from_sequence_num?: number | undefined;
   /** Comma-separated feature names. Not seen live. */
   renders?: string | undefined;
-  /** Not seen live. */
   keepalive_tolerance_seconds?: number | undefined;
-  /** Not seen live. */
+  /** Resumes like `from_sequence_num`, and wins when both are sent. */
   lastEventID?: string | undefined;
 }
 export type CodeSessionStreamClientEventEvent = "client_event";
@@ -1292,7 +1310,7 @@ export const listSessions: API.PaginatedOperationMethod<
 ) as any;
 
 export type SendSessionEventsError = AnthropicOpError;
-/** Send events to a session The `uuid` of an event is its idempotency key: a repeat is ignored and answers `duplicate: true`, even when its content differs, so new content needs a new `uuid`. `request_id` is not a key: an event with the same `request_id` and a new `uuid` is handled again. A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: "error"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live. */
+/** Send events to a session The `uuid` of an event is its idempotency key: a repeat is ignored and answers `duplicate: true` with the first `sequence_num`, even when its content differs, so new content needs a new `uuid`. Repeats were tested up to about 11 minutes later, almost all on standalone sessions. In a batch, `duplicate: true` with `sequence_num: "0"` marked a new event that the session refused (seen once). `request_id` is not a key: an event with the same `request_id` and a new `uuid` is handled again. A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: "error"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live. */
 export const sendSessionEvents: API.OperationMethod<
   SendSessionEventsRequest,
   CodeSessionSendEventsResponse,
@@ -1310,7 +1328,7 @@ export const sendSessionEvents: API.OperationMethod<
 }));
 
 export type StreamSessionEventsError = AnthropicOpError;
-/** Stream session events */
+/** Stream session events A resume replays the numbered events after the given position, then goes live. Take the position from `client_event` only. A position past the newest event answers 200 and hides every numbered event that follows, without an error, so compare it with the newest event of listSessionEvents. Partial text is never replayed: after a resume, drop it and read the complete `assistant` event that follows. A prompt is not repeated when the position is its own number or later, so also read `pending_actions` of getSession. */
 export const streamSessionEvents: API.StreamingOperationMethod<
   StreamSessionEventsRequest,
   StreamSessionEventsResponse,

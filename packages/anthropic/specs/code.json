@@ -1673,7 +1673,8 @@
             "in": "query",
             "schema": {
               "type": "integer"
-            }
+            },
+            "description": "1 to 1000, 50 by default. Other values are refused with a 400."
           },
           {
             "name": "sort_order",
@@ -1684,7 +1685,8 @@
                 "asc",
                 "desc"
               ]
-            }
+            },
+            "description": "`desc` by default."
           },
           {
             "name": "cursor",
@@ -1703,8 +1705,7 @@
               "items": {
                 "type": "string"
               }
-            },
-            "x-unverified": true
+            }
           }
         ],
         "responses": {
@@ -1733,7 +1734,7 @@
       "post": {
         "operationId": "sendSessionEvents",
         "summary": "Send events to a session",
-        "description": "The `uuid` of an event is its idempotency key: a repeat is ignored and answers `duplicate: true`, even when its content differs, so new content needs a new `uuid`. `request_id` is not a key: an event with the same `request_id` and a new `uuid` is handled again. A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: \"error\"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live.",
+        "description": "The `uuid` of an event is its idempotency key: a repeat is ignored and answers `duplicate: true` with the first `sequence_num`, even when its content differs, so new content needs a new `uuid`. Repeats were tested up to about 11 minutes later, almost all on standalone sessions. In a batch, `duplicate: true` with `sequence_num: \"0\"` marked a new event that the session refused (seen once). `request_id` is not a key: an event with the same `request_id` and a new `uuid` is handled again. A 200 means the events were stored, not that a control request was applied. Its result arrives later, as a `control_response` event with the same `request_id`, and that can have `subtype: \"error\"`. In a project thread `set_permission_mode` fails with 400 and `error.reason` `project_always_auto`. On an archived session the call fails with 409 and `error.type` `session_not_active`. For an answer to a prompt that is no longer open, the web app also handles a refusal with `control_response_replayed`, `control_response_stale`, `control_response_unknown_request` or `control_response_historical_replay`. Not seen live.",
         "parameters": [
           {
             "name": "session_id",
@@ -1782,6 +1783,7 @@
       "get": {
         "operationId": "streamSessionEvents",
         "summary": "Stream session events",
+        "description": "A resume replays the numbered events after the given position, then goes live. Take the position from `client_event` only. A position past the newest event answers 200 and hides every numbered event that follows, without an error, so compare it with the newest event of listSessionEvents. Partial text is never replayed: after a resume, drop it and read the complete `assistant` event that follows. A prompt is not repeated when the position is its own number or later, so also read `pending_actions` of getSession.",
         "parameters": [
           {
             "name": "session_id",
@@ -1802,10 +1804,10 @@
           {
             "name": "Last-Event-ID",
             "in": "header",
+            "description": "Resumes like `from_sequence_num`, and wins when both are sent.",
             "schema": {
               "type": "string"
-            },
-            "x-unverified": true
+            }
           },
           {
             "name": "renders",
@@ -1821,8 +1823,7 @@
             "in": "query",
             "schema": {
               "type": "integer"
-            },
-            "x-unverified": true
+            }
           }
         ],
         "responses": {
@@ -1923,7 +1924,7 @@
             }
           }
         },
-        "description": "The Duet app also handles a refusal with `client_request_id_conflict`. Not seen live."
+        "description": "The Duet app lists the refusal reason `client_request_id_conflict`; how it handles it is unknown. Not seen live."
       }
     },
     "/v1/code/aibo/channels/{channel_id}/tasks": {
@@ -10092,10 +10093,37 @@
               },
               "pending_permission_requests": {
                 "type": "array",
-                "description": "The prompts that still wait for an answer, each a whole `control_request` payload with its `request_id`.",
-                "items": {}
+                "description": "The prompts that still wait for an answer, in the reply to `initialize`. Unlike in `pending_actions`, a question has its real `request_id` too.",
+                "items": {
+                  "type": "object",
+                  "description": "A whole `control_request`, without its `uuid`.",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "control_request"
+                      ]
+                    },
+                    "request_id": {
+                      "type": "string"
+                    },
+                    "request": {
+                      "$ref": "#/components/schemas/CodeSessionControlRequestBody"
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "request_id",
+                    "request"
+                  ]
+                }
               },
               "pending_user_dialog_requests": {
+                "type": "array",
+                "description": "Seen only empty.",
+                "items": {}
+              },
+              "pending_elicitation_requests": {
                 "type": "array",
                 "description": "Seen only empty.",
                 "items": {}
@@ -11114,7 +11142,8 @@
                   "pattern": "^[0-9]+$"
                 },
                 "duplicate": {
-                  "type": "boolean"
+                  "type": "boolean",
+                  "description": "With a real `sequence_num`, a harmless repeat of a stored event. With `sequence_num: \"0\"`, a refused event (seen once, in a batch)."
                 }
               },
               "required": [

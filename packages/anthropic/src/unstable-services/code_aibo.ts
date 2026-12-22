@@ -603,7 +603,7 @@ export const archiveAiboFile: API.OperationMethod<
 }));
 
 export type CreateAiboRoomError = AnthropicOpError;
-/** Create a Duet room The Duet app also handles a refusal with `client_request_id_conflict`. Not seen live. */
+/** Create a Duet room The Duet app lists the refusal reason `client_request_id_conflict`; how it handles it is unknown. Not seen live. */
 export const createAiboRoom: API.OperationMethod<
   CreateAiboRoomRequest,
   CodeAiboRoomCreateResponse,
