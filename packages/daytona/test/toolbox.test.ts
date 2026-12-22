@@ -1,5 +1,13 @@
+import { inspect } from "node:util";
+import * as Effect from "effect/Effect";
+import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
+import * as Redacted from "effect/Redacted";
 import { describe, expect, test } from "vitest";
-import { makeLogDemuxer, parseMultipart } from "../src/toolbox.ts";
+import * as Credentials from "../src/credentials.ts";
+import { makeLogDemuxer, parseMultipart, uploadFiles } from "../src/toolbox.ts";
+import * as CredentialsV2 from "../src/v2/credentials.ts";
+import { uploadFiles as uploadFilesV2 } from "../src/v2/toolbox.ts";
 
 const bytes = (...parts: Array<string | number[]>) =>
   new Uint8Array(
@@ -94,5 +102,34 @@ describe("parseMultipart", () => {
 
   test("an empty body has no parts", () => {
     expect(parseMultipart(bytes(`--${boundary}--\r\n`), boundary)).toEqual([]);
+  });
+});
+
+describe("uploadFiles", () => {
+  const dropped = HttpClient.make((request) =>
+    Effect.fail(
+      new HttpClientError.HttpClientError({
+        reason: new HttpClientError.TransportError({ request }),
+      }),
+    ),
+  );
+  const failureOf = <A, E>(upload: Effect.Effect<A, E, HttpClient.HttpClient>) =>
+    Effect.runPromise(
+      Effect.flip(upload).pipe(Effect.provideService(HttpClient.HttpClient, dropped)),
+    );
+  const config = { apiKey: Redacted.make("fake-key"), sandboxId: "sandbox" };
+  const files = [{ path: "/tmp/a.txt", content: "alpha" }];
+  const v1 = uploadFiles({ files }).pipe(Effect.provide(Credentials.credentials(config)));
+  const v2 = uploadFilesV2({ files }).pipe(Effect.provide(CredentialsV2.credentials(config)));
+
+  test.each([
+    ["v1", () => failureOf(v1)],
+    ["v2", () => failureOf(v2)],
+  ])("%s fails a dropped connection without the API key", async (_, failure) => {
+    const error = await failure();
+    expect(error).toMatchObject({ _tag: "HttpClientError", reason: { _tag: "TransportError" } });
+    const printed = inspect(error, { depth: Infinity, customInspect: false });
+    expect(printed).toContain("<redacted>");
+    expect(printed).not.toContain("fake-key");
   });
 });
