@@ -228,6 +228,21 @@ describe.each(clients)("%s client", (_, layer) => {
     expect(error).toMatchObject({ request: { url: `${refusedOrigin}/path${redacted}` } });
   });
 
+  test("a refused connection fails without the user info", async () => {
+    const { host } = new URL(refusedOrigin);
+    const sent = HttpClientRequest.get(`http://${organization}:${token}@${host}/path`);
+    const error = failureOf(await run(layer, sent, (response) => response.text));
+    expect(error).toMatchObject({
+      reason: { _tag: "TransportError" },
+      request: { url: `http://REDACTED:REDACTED@${host}/path` },
+    });
+  });
+
+  test("a refused connection keeps its cause", async () => {
+    const error = failureOf(await run(layer, request(refusedOrigin), (r) => r.text));
+    expect(error).toMatchObject({ reason: { cause: expect.any(Error) } });
+  });
+
   test("a URL that does not parse fails without its query values", async () => {
     const sent = HttpClientRequest.get(`http://127.0.0.1:port/ok?api_key=${token}`);
     const error = failureOf(await run(layer, sent, (response) => response.text));

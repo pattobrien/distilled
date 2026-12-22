@@ -183,10 +183,12 @@ const withoutCredentials = ({
   reason,
 }: HttpClientError.HttpClientError): HttpClientError.HttpClientError => {
   const { cause, description } = reason;
+  const { url } = reason.request;
+  const quotesUrl = reason._tag === "InvalidUrlError" || redactUserInfo(url) !== url;
   const request = redactRequest(reason.request);
   const props = {
     request,
-    ...(cause === undefined || reason._tag === "InvalidUrlError" ? {} : { cause }),
+    ...(cause === undefined || quotesUrl ? {} : { cause }),
     ...(description === undefined ? {} : { description }),
   };
   return new HttpClientError.HttpClientError({
