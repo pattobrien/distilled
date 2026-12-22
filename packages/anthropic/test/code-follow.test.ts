@@ -209,6 +209,31 @@ test("the id copied onto an unnumbered event does not move the position", async 
   expect(requests[1]).toBe("stream?from_sequence_num=1");
 });
 
+test("events without an id of their own are kept", async () => {
+  const { run } = await serve(
+    (response) => {
+      open(response);
+      send(response, "client_event", { sequence_num: "1" }, 1);
+      send(response, "client_event", { sequence_num: "2" });
+    },
+    (response) => {
+      open(response);
+      send(response, "channel_message", { id: "a" }, "a");
+      send(response, "channel_message", { id: "b" });
+    },
+  );
+  expect(await run(take(3, session()))).toEqual([
+    "connected 1",
+    "client_event @1",
+    "client_event @2",
+  ]);
+  expect(await run(take(3, channel()))).toEqual([
+    "connected 1",
+    "channel_message @a",
+    "channel_message @b",
+  ]);
+});
+
 describe("a refused open", () => {
   test("waits for retry-after on a 429", async () => {
     const { run, times } = await serve(refuse(429, { "retry-after": "1" }), numbered(1));
@@ -219,6 +244,18 @@ describe("a refused open", () => {
   test("is tried again on a 503", async () => {
     const { run } = await serve(refuse(503), refuse(503), numbered(1));
     expect(await run(take(1, session()))).toEqual(["connected 3"]);
+  });
+
+  test("is tried again when its body never ends", async () => {
+    const { run, closed } = await serve((response) => {
+      response.writeHead(503);
+      response.write("x");
+    }, numbered(1));
+    expect(await run(take(2, session({ stallTimeout: "150 millis" })))).toEqual([
+      "connected 2",
+      "client_event @1",
+    ]);
+    await expect.poll(() => closed).toHaveLength(2);
   });
 
   test.each([
@@ -303,9 +340,19 @@ describe("a session position that cannot be used", () => {
     expect(requests.slice(1)).toEqual(["stream?from_sequence_num=4", "stream?from_sequence_num=5"]);
   });
 
-  test("is checked again when the check fails", async () => {
-    const { run, requests } = await serve(refuse(503), newest(4), numbered(5));
-    expect(await run(take(1, session({ after: 4 })))).toEqual(["connected 2"]);
+  test.each<[string, Answer]>([
+    ["fails", refuse(503)],
+    [
+      "never ends",
+      (response) => {
+        response.writeHead(200, { "content-type": "application/json" });
+        response.write('{"data":[');
+      },
+    ],
+  ])("is checked again when the check %s", async (_, answer) => {
+    const { run, requests } = await serve(answer, newest(4), numbered(5));
+    const following = session({ after: 4, stallTimeout: "150 millis" });
+    expect(await run(take(1, following))).toEqual(["connected 2"]);
     expect(requests).toHaveLength(3);
   });
 });
@@ -338,8 +385,8 @@ describe("skipped numbered events", () => {
       "client_event @5",
     ]);
     expect(requests.slice(1)).toEqual([
-      "events?limit=1000&sort_order=asc&cursor=1",
-      "events?limit=1000&sort_order=asc&cursor=3",
+      "events?limit=200&sort_order=asc&cursor=1",
+      "events?limit=200&sort_order=asc&cursor=3",
     ]);
   });
 

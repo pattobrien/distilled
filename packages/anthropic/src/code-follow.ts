@@ -67,17 +67,17 @@ const failingWhenStalled = (
   stallTimeout: Duration.Duration,
 ): HttpClient.HttpClient =>
   HttpClient.transform(client, (opening, request) => {
-    const stalled = () =>
+    const stalled = (description: string) =>
       new HttpClientError.HttpClientError({
         reason: new HttpClientError.TransportError({
           request,
-          description: `no bytes for ${Duration.format(stallTimeout)}`,
+          description: `${description} ${Duration.format(stallTimeout)}`,
         }),
       });
     return opening.pipe(
       Effect.timeoutOrElse({
         duration: stallTimeout,
-        orElse: () => Effect.fail(stalled()),
+        orElse: () => Effect.fail(stalled("no response within")),
       }),
       Effect.map((response): HttpClientResponse.HttpClientResponse =>
         Object.create(response, {
@@ -85,7 +85,14 @@ const failingWhenStalled = (
             get: () =>
               Stream.timeoutOrElse(response.stream, {
                 duration: stallTimeout,
-                orElse: () => Stream.fail(stalled()),
+                orElse: () => Stream.fail(stalled("no bytes for")),
+              }),
+          },
+          text: {
+            get: () =>
+              Effect.timeoutOrElse(response.text, {
+                duration: stallTimeout,
+                orElse: () => Effect.fail(stalled("the body did not end within")),
               }),
           },
         }),
@@ -217,7 +224,7 @@ export const followChannelMessages = ({
     {
       beginning: undefined,
       open: (from_id) => streamChannelMessages({ channel_id, from_id, caught_up: true }),
-      positionOf: (event) => (event.event === "channel_message" ? event.id : undefined),
+      positionOf: (event) => (event.event === "channel_message" ? event.data?.id : undefined),
       skippedBefore: () => Stream.empty,
       isRepeated: (position, last) => position === last,
       startedOver: (headers) => headers[STREAM_FROM_HEADER] === "start",
@@ -232,15 +239,16 @@ const storedEvents = (
   after: number,
 ): Stream.Stream<CodeSessionStreamEvent, AnthropicOpError, AnthropicOpContext> =>
   listSessionEvents
-    .items({ session_id, sort_order: "asc", cursor: String(after), limit: 1000 })
+    .items({ session_id, sort_order: "asc", cursor: String(after), limit: 200 })
     .pipe(
       Stream.provideService(Retry.Retry, { while: () => false }),
       Stream.map((data) => ({ event: "client_event", id: data.sequence_num, data })),
     );
 
-const sequenceNumber = (text: string): number | undefined => {
-  const number = Number(text);
-  return Number.isSafeInteger(number) ? number : undefined;
+const sequenceNumberOf = (event: CodeSessionStreamEvent): number | undefined => {
+  if (event.event !== "client_event") return undefined;
+  const number = Number(event.data?.sequence_num);
+  return Number.isSafeInteger(number) && number > 0 ? number : undefined;
 };
 
 export const followSessionEvents = ({
@@ -256,17 +264,14 @@ export const followSessionEvents = ({
     {
       beginning: 0,
       open: (from_sequence_num) => streamSessionEvents({ session_id, from_sequence_num }),
-      positionOf: (event) =>
-        event.event === "client_event" ? sequenceNumber(event.id) : undefined,
+      positionOf: sequenceNumberOf,
       skippedBefore: (event, last) => {
         if (event.event === "catch_up_truncated") return storedEvents(session_id, last);
-        const next = event.event === "client_event" ? sequenceNumber(event.id) : undefined;
+        const next = sequenceNumberOf(event);
         return next === undefined || next <= last + 1
           ? Stream.empty
           : storedEvents(session_id, last).pipe(
-              Stream.takeWhile(
-                (stored) => stored.event === "client_event" && Number(stored.id) < next,
-              ),
+              Stream.takeWhile((stored) => (sequenceNumberOf(stored) ?? next) < next),
             );
       },
       isRepeated: (position, last) => position <= last,

@@ -1,7 +1,8 @@
 import { readFileSync } from "node:fs";
+import { inspect } from "node:util";
 import * as Effect from "effect/Effect";
 import { describe, expect, test } from "vitest";
-import { decodeError, decodeMessageNotice } from "../src/code-decode.ts";
+import { type DecodeError, decodeError, decodeMessageNotice } from "../src/code-decode.ts";
 
 const fixture = (file: string) =>
   JSON.parse(readFileSync(new URL(`./fixtures/code/${file}.json`, import.meta.url), "utf8"));
@@ -43,4 +44,14 @@ describe("decodeError", () => {
       expect(await failureOf(decodeError(body))).toMatchObject({ _tag: "DecodeError" });
     },
   );
+});
+
+test.each<[string, Effect.Effect<unknown, DecodeError>]>([
+  ["a body that is not JSON", decodeMessageNotice("private words")],
+  ["a notice of another shape", decodeMessageNotice('{"kind":["private words"]}')],
+  ["a string in place of a notice", decodeMessageNotice('"private words"')],
+  ["an error of another shape", decodeError({ type: "error", error: "private words" })],
+])("a failure on %s does not hold its content", async (_, decoding) => {
+  const error = await failureOf(decoding);
+  expect(inspect(error, { depth: null, showHidden: true })).not.toContain("private");
 });
