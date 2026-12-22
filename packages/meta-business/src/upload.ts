@@ -50,6 +50,7 @@ import * as Category from "@distilled.cloud/core/category";
 import type { Checked } from "@distilled.cloud/core/config";
 import { InvalidInput } from "@distilled.cloud/core/protocol-http";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
+import * as Send from "@distilled.cloud/core/send";
 import { chunksOf, sizeOf, streamOf, type UploadBody } from "@distilled.cloud/upload";
 import * as Effect from "effect/Effect";
 import * as HttpBody from "effect/http/HttpBody";
@@ -176,6 +177,7 @@ const upload = (
   Effect.gen(function* () {
     const creds: Checked<Config> = yield* Effect.flatten(Credentials);
     const http = yield* HttpClient.HttpClient;
+    const context = yield* Effect.context<HttpClient.HttpClient>();
     const base = (source.baseUrl ?? DEFAULT_RUPLOAD_BASE_URL).replace(/\/+$/, "");
     // oxlint-disable-next-line distilled/no-unguarded-throwing-builtin -- `encodeURIComponent` throws on one kind of text only: a string that holds half of an emoji (a "lone surrogate", such as "\ud83d"). `check` (./credentials.ts) refused such a version when the layer was built
     const version = encodeURIComponent(creds.apiVersion);
@@ -195,7 +197,7 @@ const upload = (
           HttpClientRequest.setHeaders({ ...headers, ...extra }),
         );
         if (body !== undefined) request = HttpClientRequest.setBody(request, body);
-        const response = yield* http.execute(request);
+        const response = yield* Send.send(context, http, request);
         const ok = response.status >= 200 && response.status < 300;
         const text = yield* response.text;
         const parsed = yield* Effect.try({
