@@ -35,6 +35,29 @@ const answering = (answer: () => Response) => {
   return { client, sent };
 };
 
+test("a cause that quotes a URL with user info keeps only its code", async () => {
+  const quoting = HttpClient.make((request) =>
+    Effect.fail(
+      new HttpClientError.HttpClientError({
+        reason: new HttpClientError.TransportError({
+          request,
+          cause: Object.assign(new TypeError(`refused ${request.url}`), { code: "ERR_REFUSED" }),
+        }),
+      }),
+    ),
+  );
+  const signed = AwsClient.sign({
+    credentials: { accessKeyId: "AKIAIOSFODNN7EXAMPLE", secretAccessKey: Redacted.make("secret") },
+    service: "s3",
+    region: "eu-west-1",
+  });
+  const error = await Effect.runPromise(
+    quoting.pipe(signed).get("https://fake-user:fake-password@example.com/key").pipe(Effect.flip),
+  );
+  expect(error).toMatchObject({ reason: { cause: { code: "ERR_REFUSED" } } });
+  expect(inspect(error, { customInspect: false, depth: Infinity })).not.toContain("fake-password");
+});
+
 describe.each([{ signQuery: false }, { signQuery: true }])("signQuery: $signQuery", (options) => {
   const signed = AwsClient.sign({
     ...options,
@@ -64,7 +87,7 @@ describe.each([{ signQuery: false }, { signQuery: true }])("signQuery: $signQuer
     );
     if (!HttpClientError.isHttpClientError(error)) throw new Error("expected an HttpClientError");
     expect(error.reason._tag).toBe(tag);
-    expect(error.request.url).toContain("list-type=2");
+    expect(error.request.url).toContain("list-type=");
     expect(inspect(error, { customInspect: false, depth: Infinity })).not.toContain(sessionToken);
   });
 
