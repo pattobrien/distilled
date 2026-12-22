@@ -3,8 +3,10 @@
  * HttpClient answers the token endpoint and Graph.
  */
 
+import { inspect } from "node:util";
 import * as Effect from "effect/Effect";
 import * as HttpClient from "effect/http/HttpClient";
+import * as HttpClientError from "effect/http/HttpClientError";
 import * as HttpClientResponse from "effect/http/HttpClientResponse";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
@@ -49,6 +51,17 @@ const fakeHttp = (pages: ReadonlyArray<unknown>) => {
   );
   return { calls, layer };
 };
+
+const unreachable = Layer.succeed(
+  HttpClient.HttpClient,
+  HttpClient.make((request) =>
+    Effect.fail(
+      new HttpClientError.HttpClientError({
+        reason: new HttpClientError.TransportError({ request }),
+      }),
+    ),
+  ),
+);
 
 const credentials = fromClientSecret({
   tenantId: "tenant-1",
@@ -100,6 +113,25 @@ describe("MicrosoftGraphProtocol", () => {
       ).pipe(Retry.none, Effect.provide(Layer.merge(fresh, layer))) as Effect.Effect<unknown>,
     );
     expect(calls.filter((c) => c.url.toString() === LOGIN)).toHaveLength(1);
+  });
+
+  test("a token request with no answer fails without the client secret", async () => {
+    const cold = fromClientSecret({
+      tenantId: "tenant-1",
+      clientId: "client-1",
+      clientSecret: Redacted.make("fake-client-secret"),
+    });
+    const error = await Effect.runPromise(
+      listApplication({}).pipe(
+        Retry.none,
+        Effect.flip,
+        Effect.provide(Layer.merge(cold, unreachable)),
+      ),
+    );
+    expect(error).toMatchObject({ _tag: "HttpClientError", reason: { _tag: "TransportError" } });
+    expect(inspect(error, { depth: Infinity, customInspect: false })).not.toContain(
+      "fake-client-secret",
+    );
   });
 
   test("a nextLink off the Graph origin fails with InvalidInput and is never requested", async () => {
