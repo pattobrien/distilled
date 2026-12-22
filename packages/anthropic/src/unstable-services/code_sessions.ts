@@ -428,7 +428,7 @@ export type CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap = {
 };
 export type CodeSessionControlRequestBodyCase0PermissionSuggestionsList =
   Array<CodeSessionControlRequestBodyCase0PermissionSuggestionsItemMap>;
-/** Sent by the worker; answer it by posting a `control_response` with the same `request_id`. For AskUserQuestion, allow it with `updatedInput: {questions, answers: {"<question>": "<label>"}}`, where `questions` is copied from `input`. For ExitPlanMode, allow it to approve the plan. */
+/** Sent by the worker; answer it by posting a `control_response` with the same `request_id`, and with `tool_use_id` as its `toolUseID`. For AskUserQuestion, allow it with `updatedInput: {questions, answers: {"<question>": "<label>"}}`, where `questions` is copied from `input`. For ExitPlanMode, allow it to approve the plan. */
 export interface CodeSessionControlRequestBodyCase0 {
   subtype: CodeSessionControlRequestBodyCase0Subtype;
   tool_name: string;
@@ -878,14 +878,14 @@ export interface CodeSessionPermissionDecisionCase0 {
   updatedInput?: CodeSessionPermissionDecisionCase0UpdatedInputMap | undefined;
   /** Accepted, but not shown to change later prompts. Not seen live. */
   updatedPermissions?: CodeSessionPermissionDecisionCase0UpdatedPermissionsList | undefined;
-  /** Always send the prompt's `tool_use_id`. Without it, an answer to a disconnected worker returns 200 but can be ignored. */
+  /** The prompt's `tool_use_id`. Missing when the answer was sent without it. */
   toolUseID?: string | undefined;
 }
 export type CodeSessionPermissionDecisionCase1Behavior = "deny";
 export interface CodeSessionPermissionDecisionCase1 {
   behavior: CodeSessionPermissionDecisionCase1Behavior;
   message: string;
-  /** Always send the prompt's `tool_use_id`. Without it, an answer to a disconnected worker returns 200 but can be ignored. */
+  /** The prompt's `tool_use_id`. Missing when the answer was sent without it. */
   toolUseID?: string | undefined;
 }
 export type CodeSessionPermissionDecision =
@@ -901,7 +901,7 @@ export type CodeSessionControlResponsePayloadResponsePendingPermissionRequestsIt
   "control_request";
 /** A whole `control_request`, without its `uuid`. */
 export interface CodeSessionControlResponsePayloadResponsePendingPermissionRequestsItem {
-  type: CodeSessionControlResponsePayloadResponsePendingPermissionRequestsItemType | (string & {});
+  type: CodeSessionControlResponsePayloadResponsePendingPermissionRequestsItemType;
   request_id: string;
   request: CodeSessionControlRequestBody;
 }
@@ -1067,10 +1067,80 @@ export interface CodeSessionList {
   /** Not seen live. */
   parents_beyond_page?: CodeSessionListParentsBeyondPage | undefined;
 }
+export type CodeSessionPromptAnswerPayloadType = "control_response";
+export type CodeSessionPromptAnswerPayloadResponseCase0Subtype = "success";
+export type CodeSessionPermissionAllowBehavior = "allow";
+/** The tool's input, changed or not. Every recorded allow sent it. For AskUserQuestion: `{questions, answers: {"<question>": "<label>"}}`. */
+export type CodeSessionPermissionAllowUpdatedInputMap = { [key: string]: unknown | undefined };
+export type CodeSessionPermissionAllowUpdatedPermissionsItemMap = {
+  [key: string]: unknown | undefined;
+};
+/** Accepted, but not shown to change later prompts. Not seen live. */
+export type CodeSessionPermissionAllowUpdatedPermissionsList =
+  Array<CodeSessionPermissionAllowUpdatedPermissionsItemMap>;
+export interface CodeSessionPermissionAllow {
+  behavior: CodeSessionPermissionAllowBehavior;
+  /** The tool's input, changed or not. Every recorded allow sent it. For AskUserQuestion: `{questions, answers: {"<question>": "<label>"}}`. */
+  updatedInput?: CodeSessionPermissionAllowUpdatedInputMap | undefined;
+  /** Accepted, but not shown to change later prompts. Not seen live. */
+  updatedPermissions?: CodeSessionPermissionAllowUpdatedPermissionsList | undefined;
+  /** The prompt's `tool_use_id`, from the `control_request` or from `pending_actions`. Without it, an answer to a disconnected worker returns 200 but can be ignored. */
+  toolUseID: string;
+}
+export type CodeSessionPermissionDenyBehavior = "deny";
+export interface CodeSessionPermissionDeny {
+  behavior: CodeSessionPermissionDenyBehavior;
+  message: string;
+  /** The prompt's `tool_use_id`, from the `control_request` or from `pending_actions`. Without it, an answer to a disconnected worker returns 200 but can be ignored. */
+  toolUseID: string;
+}
+export type CodeSessionPermissionAnswer = CodeSessionPermissionAllow | CodeSessionPermissionDeny;
+export type CodeSessionElicitationAcceptAction = "accept";
+/** The values of the form. */
+export type CodeSessionElicitationAcceptContentMap = { [key: string]: unknown | undefined };
+/** Accepts an MCP elicitation, as the web app does. Not seen live. */
+export interface CodeSessionElicitationAccept {
+  action: CodeSessionElicitationAcceptAction;
+  /** The values of the form. */
+  content?: CodeSessionElicitationAcceptContentMap | undefined;
+}
+export type CodeSessionElicitationDeclineAction = "decline";
+/** Declines an MCP elicitation, as the web app does. Not seen live. */
+export interface CodeSessionElicitationDecline {
+  action: CodeSessionElicitationDeclineAction;
+}
+export type CodeSessionElicitationAnswer =
+  | CodeSessionElicitationAccept
+  | CodeSessionElicitationDecline;
+export type CodeSessionPromptAnswerPayloadResponseCase0Response =
+  | CodeSessionPermissionAnswer
+  | CodeSessionElicitationAnswer;
+export interface CodeSessionPromptAnswerPayloadResponseCase0 {
+  subtype: CodeSessionPromptAnswerPayloadResponseCase0Subtype;
+  request_id: string;
+  response: CodeSessionPromptAnswerPayloadResponseCase0Response;
+}
+export type CodeSessionPromptAnswerPayloadResponseCase1Subtype = "error";
+/** Not seen live. */
+export interface CodeSessionPromptAnswerPayloadResponseCase1 {
+  subtype: CodeSessionPromptAnswerPayloadResponseCase1Subtype;
+  request_id: string;
+  error: string;
+  /** Not seen live. */
+  error_code?: string | undefined;
+}
+export type CodeSessionPromptAnswerPayloadResponse =
+  | CodeSessionPromptAnswerPayloadResponseCase0
+  | CodeSessionPromptAnswerPayloadResponseCase1;
+export interface CodeSessionPromptAnswerPayload {
+  type: CodeSessionPromptAnswerPayloadType;
+  uuid: string;
+  response: CodeSessionPromptAnswerPayloadResponse;
+}
 export type SendSessionEventsRequestEventsItemPayload =
   | CodeSessionUserPayload
   | CodeSessionControlRequestPayload
-  | CodeSessionControlResponsePayload;
+  | CodeSessionPromptAnswerPayload;
 export interface SendSessionEventsRequestEventsItem {
   payload: SendSessionEventsRequestEventsItemPayload;
 }

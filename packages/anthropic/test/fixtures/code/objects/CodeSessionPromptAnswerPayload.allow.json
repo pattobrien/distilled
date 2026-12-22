@@ -1,0 +1,16 @@
+{
+  "type": "control_response",
+  "uuid": "00000000-0000-4000-8000-000000000060",
+  "response": {
+    "request_id": "00000000-0000-4000-8000-000000000061",
+    "response": {
+      "behavior": "allow",
+      "toolUseID": "toolu_01Example000000000000062",
+      "updatedInput": {
+        "command": "touch v3-sleep-b.txt",
+        "description": "Create empty file v3-sleep-b.txt once"
+      }
+    },
+    "subtype": "success"
+  }
+}

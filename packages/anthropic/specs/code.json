@@ -11420,7 +11420,7 @@
         "anyOf": [
           {
             "type": "object",
-            "description": "Sent by the worker; answer it by posting a `control_response` with the same `request_id`. For AskUserQuestion, allow it with `updatedInput: {questions, answers: {\"<question>\": \"<label>\"}}`, where `questions` is copied from `input`. For ExitPlanMode, allow it to approve the plan.",
+            "description": "Sent by the worker; answer it by posting a `control_response` with the same `request_id`, and with `tool_use_id` as its `toolUseID`. For AskUserQuestion, allow it with `updatedInput: {questions, answers: {\"<question>\": \"<label>\"}}`, where `questions` is copied from `input`. For ExitPlanMode, allow it to approve the plan.",
             "properties": {
               "subtype": {
                 "type": "string",
@@ -11842,6 +11842,53 @@
           "uuid",
           "response"
         ]
+      },
+      "CodeSessionElicitationAccept": {
+        "type": "object",
+        "description": "Accepts an MCP elicitation, as the web app does.",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "accept"
+            ]
+          },
+          "content": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The values of the form."
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "x-unverified": true
+      },
+      "CodeSessionElicitationAnswer": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CodeSessionElicitationAccept"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionElicitationDecline"
+          }
+        ]
+      },
+      "CodeSessionElicitationDecline": {
+        "type": "object",
+        "description": "Declines an MCP elicitation, as the web app does.",
+        "properties": {
+          "action": {
+            "type": "string",
+            "enum": [
+              "decline"
+            ]
+          }
+        },
+        "required": [
+          "action"
+        ],
+        "x-unverified": true
       },
       "CodeSessionEvent": {
         "type": "object",
@@ -12332,6 +12379,49 @@
         ],
         "additionalProperties": true
       },
+      "CodeSessionPermissionAllow": {
+        "type": "object",
+        "properties": {
+          "behavior": {
+            "type": "string",
+            "enum": [
+              "allow"
+            ]
+          },
+          "updatedInput": {
+            "type": "object",
+            "additionalProperties": true,
+            "description": "The tool's input, changed or not. Every recorded allow sent it. For AskUserQuestion: `{questions, answers: {\"<question>\": \"<label>\"}}`."
+          },
+          "updatedPermissions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": true
+            },
+            "description": "Accepted, but not shown to change later prompts.",
+            "x-unverified": true
+          },
+          "toolUseID": {
+            "type": "string",
+            "description": "The prompt's `tool_use_id`, from the `control_request` or from `pending_actions`. Without it, an answer to a disconnected worker returns 200 but can be ignored."
+          }
+        },
+        "required": [
+          "behavior",
+          "toolUseID"
+        ]
+      },
+      "CodeSessionPermissionAnswer": {
+        "anyOf": [
+          {
+            "$ref": "#/components/schemas/CodeSessionPermissionAllow"
+          },
+          {
+            "$ref": "#/components/schemas/CodeSessionPermissionDeny"
+          }
+        ]
+      },
       "CodeSessionPermissionDecision": {
         "anyOf": [
           {
@@ -12359,7 +12449,7 @@
               },
               "toolUseID": {
                 "type": "string",
-                "description": "Always send the prompt's `tool_use_id`. Without it, an answer to a disconnected worker returns 200 but can be ignored."
+                "description": "The prompt's `tool_use_id`. Missing when the answer was sent without it."
               }
             },
             "required": [
@@ -12380,7 +12470,7 @@
               },
               "toolUseID": {
                 "type": "string",
-                "description": "Always send the prompt's `tool_use_id`. Without it, an answer to a disconnected worker returns 200 but can be ignored."
+                "description": "The prompt's `tool_use_id`. Missing when the answer was sent without it."
               }
             },
             "required": [
@@ -12388,6 +12478,29 @@
               "message"
             ]
           }
+        ]
+      },
+      "CodeSessionPermissionDeny": {
+        "type": "object",
+        "properties": {
+          "behavior": {
+            "type": "string",
+            "enum": [
+              "deny"
+            ]
+          },
+          "message": {
+            "type": "string"
+          },
+          "toolUseID": {
+            "type": "string",
+            "description": "The prompt's `tool_use_id`, from the `control_request` or from `pending_actions`. Without it, an answer to a disconnected worker returns 200 but can be ignored."
+          }
+        },
+        "required": [
+          "behavior",
+          "message",
+          "toolUseID"
         ]
       },
       "CodeSessionPostTurnSummary": {
@@ -12439,6 +12552,85 @@
           "status_category",
           "status_detail",
           "needs_action"
+        ]
+      },
+      "CodeSessionPromptAnswerPayload": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string",
+            "enum": [
+              "control_response"
+            ]
+          },
+          "uuid": {
+            "type": "string"
+          },
+          "response": {
+            "anyOf": [
+              {
+                "type": "object",
+                "properties": {
+                  "subtype": {
+                    "type": "string",
+                    "enum": [
+                      "success"
+                    ]
+                  },
+                  "request_id": {
+                    "type": "string"
+                  },
+                  "response": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/components/schemas/CodeSessionPermissionAnswer"
+                      },
+                      {
+                        "$ref": "#/components/schemas/CodeSessionElicitationAnswer"
+                      }
+                    ]
+                  }
+                },
+                "required": [
+                  "subtype",
+                  "request_id",
+                  "response"
+                ]
+              },
+              {
+                "type": "object",
+                "properties": {
+                  "subtype": {
+                    "type": "string",
+                    "enum": [
+                      "error"
+                    ]
+                  },
+                  "request_id": {
+                    "type": "string"
+                  },
+                  "error": {
+                    "type": "string"
+                  },
+                  "error_code": {
+                    "type": "string",
+                    "x-unverified": true
+                  }
+                },
+                "required": [
+                  "subtype",
+                  "request_id",
+                  "error"
+                ],
+                "x-unverified": true
+              }
+            ]
+          }
+        },
+        "required": [
+          "type",
+          "uuid",
+          "response"
         ]
       },
       "CodeSessionRawStreamEvent": {
@@ -12812,7 +13004,7 @@
                       "$ref": "#/components/schemas/CodeSessionControlRequestPayload"
                     },
                     {
-                      "$ref": "#/components/schemas/CodeSessionControlResponsePayload"
+                      "$ref": "#/components/schemas/CodeSessionPromptAnswerPayload"
                     }
                   ]
                 }
