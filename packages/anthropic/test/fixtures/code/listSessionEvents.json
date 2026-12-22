@@ -1,0 +1,157 @@
+{
+  "method": "GET",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "query": {
+    "limit": "4",
+    "sort_order": "asc",
+    "cursor": "50"
+  },
+  "status": 200,
+  "response": {
+    "data": [
+      {
+        "created_at": "2026-12-22T05:36:57.461945Z",
+        "device_attestation_status": "DEVICE_ATTESTATION_STATUS_UNSPECIFIED",
+        "event_id": "00000000-0000-4000-8000-000000000015",
+        "event_type": "control_request",
+        "payload": {
+          "request": {
+            "analytics_tool_name": "Bash",
+            "decision_reason": "This session's cloud environment says: This Bash command contains multiple operations. The following parts require approval: touch /tmp/schema-test.txt, ls -l /tmp/schema-test.txt",
+            "decision_reason_type": "other",
+            "description": "Create empty test file in sandbox /tmp",
+            "display_name": "Bash",
+            "input": {
+              "command": "touch /tmp/schema-test.txt && ls -l /tmp/schema-test.txt",
+              "description": "Create empty test file in sandbox /tmp"
+            },
+            "permission_suggestions": [
+              {
+                "behavior": "allow",
+                "destination": "localSettings",
+                "rules": [
+                  {
+                    "ruleContent": "touch /tmp/schema-test.txt",
+                    "toolName": "Bash"
+                  }
+                ],
+                "type": "addRules"
+              }
+            ],
+            "server_always_rules": [
+              {
+                "line": "Bash(touch /tmp/schema-test.txt)",
+                "rule": {
+                  "ruleContent": "touch /tmp/schema-test.txt",
+                  "toolName": "Bash"
+                }
+              }
+            ],
+            "server_heading": "Claude wants to run a command",
+            "server_rows": [
+              {
+                "at": ["command"],
+                "label": "Command",
+                "role": "command"
+              },
+              {
+                "at": ["description"],
+                "label": "Description"
+              }
+            ],
+            "subtype": "can_use_tool",
+            "tool_name": "Bash",
+            "tool_use_id": "toolu_01Example000000000000017"
+          },
+          "request_id": "00000000-0000-4000-8000-000000000014",
+          "type": "control_request",
+          "uuid": "00000000-0000-4000-8000-000000000015"
+        },
+        "sent_by_account_id": null,
+        "sequence_num": "51",
+        "source": "worker"
+      },
+      {
+        "created_at": "2026-12-22T05:36:58.109279Z",
+        "device_attestation_status": "DEVICE_ATTESTATION_STATUS_UNSPECIFIED",
+        "event_id": "00000000-0000-4000-8000-000000000016",
+        "event_type": "control_response",
+        "payload": {
+          "response": {
+            "request_id": "00000000-0000-4000-8000-000000000014",
+            "response": {
+              "behavior": "deny",
+              "message": "Not needed for this test. Stop here."
+            },
+            "subtype": "success"
+          },
+          "type": "control_response",
+          "uuid": "00000000-0000-4000-8000-000000000016"
+        },
+        "processed_at": "2026-12-22T05:36:58.177202Z",
+        "processing_at": "2026-12-22T05:36:58.177202Z",
+        "received_at": "2026-12-22T05:36:58.177202Z",
+        "sent_by_account_id": null,
+        "sequence_num": "52",
+        "source": "client"
+      },
+      {
+        "created_at": "2026-12-22T05:36:58.144365Z",
+        "device_attestation_status": "DEVICE_ATTESTATION_STATUS_UNSPECIFIED",
+        "event_id": "00000000-0000-4000-8000-000000000017",
+        "event_type": "user",
+        "payload": {
+          "message": {
+            "content": [
+              {
+                "content": "Not needed for this test. Stop here.",
+                "is_error": true,
+                "tool_use_id": "toolu_01Example000000000000017",
+                "type": "tool_result"
+              }
+            ],
+            "role": "user"
+          },
+          "parent_tool_use_id": null,
+          "session_id": "00000000-0000-4000-8000-000000000018",
+          "timestamp": "2026-12-22T05:36:58.130Z",
+          "tool_result_meta": [
+            {
+              "id": "toolu_01Example000000000000017",
+              "non_execution_kind": "permission-rule",
+              "permission_decision": {
+                "decision": "reject",
+                "source": "user_reject"
+              }
+            }
+          ],
+          "tool_use_result": "Error: Not needed for this test. Stop here.",
+          "type": "user",
+          "uuid": "00000000-0000-4000-8000-000000000017"
+        },
+        "sent_by_account_id": null,
+        "sequence_num": "53",
+        "source": "worker"
+      },
+      {
+        "created_at": "2026-12-22T05:36:58.173905Z",
+        "device_attestation_status": "DEVICE_ATTESTATION_STATUS_UNSPECIFIED",
+        "event_id": "00000000-0000-4000-8000-000000000019",
+        "event_type": "system",
+        "payload": {
+          "session_id": "00000000-0000-4000-8000-000000000018",
+          "status": "requesting",
+          "subtype": "status",
+          "type": "system",
+          "user_message_uuids": ["00000000-0000-4000-8000-000000000020"],
+          "uuid": "00000000-0000-4000-8000-000000000019"
+        },
+        "sent_by_account_id": null,
+        "sequence_num": "54",
+        "source": "worker"
+      }
+    ],
+    "next_cursor": "54",
+    "resume_cursor": "54"
+  }
+}

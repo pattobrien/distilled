@@ -15,3 +15,6 @@ export * as betaSkills from "./beta_skills.ts";
 export * as betaTunnels from "./beta_tunnels.ts";
 export * as betaUserProfiles from "./beta_user_profiles.ts";
 export * as betaVaults from "./beta_vaults.ts";
+export * as codeAibo from "./code_aibo.ts";
+export * as codeChannels from "./code_channels.ts";
+export * as codeSessions from "./code_sessions.ts";

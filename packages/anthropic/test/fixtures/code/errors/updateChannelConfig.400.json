@@ -1,0 +1,17 @@
+{
+  "method": "PATCH",
+  "route": "/v1/code/channels/{channel_id}/config",
+  "body": {
+    "default_model": "not-a-model"
+  },
+  "status": 400,
+  "response": {
+    "error": {
+      "message": "default_model \"not-a-model\" is not available to this organization",
+      "reason": "invalid_default_model",
+      "type": "invalid_request_error"
+    },
+    "request_id": "req_01Example000000000000033",
+    "type": "error"
+  }
+}

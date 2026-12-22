@@ -78,6 +78,13 @@ import { UNSTABLE_TRAIT } from "./stability.ts";
 
 /** Member-level nullability (`S.NullOr` + `| null` via `SdkSpec.nullableTrait`). */
 export const NULLABLE_TRAIT = "com.distilled.openapi#nullable";
+/**
+ * A string member that takes any value but the ones a union's other arms name
+ * (`{ type: "string", not: { enum } }`). Value: `{ known: string[] }`. An SDK
+ * types it `OpenTag` (core `open-tag`) through `SdkSpec.memberTsType`, so the
+ * catch-all arm does not stop the others from narrowing.
+ */
+export const OPEN_TAG_TRAIT = "com.distilled.openapi#openTag";
 /** Defined next to the generator, which emits binary bodies from it. */
 export { COMMA_DELIMITED_TRAIT, DEEP_OBJECT_TRAIT, QUERY_PARAMS_TRAIT, RAW_RESPONSE_TRAIT };
 /**
@@ -1629,6 +1636,9 @@ const buildMembers = (
     if (required.has(name)) traits["smithy.api#required"] = {};
     if (mn !== name) traits["smithy.api#jsonName"] = name;
     if (conv.nullable) traits[NULLABLE_TRAIT] = {};
+    if (conv.target === PRELUDE.String && Array.isArray(prop?.not?.enum)) {
+      traits[OPEN_TAG_TRAIT] = { known: prop.not.enum };
+    }
     markIfSensitive(ctx, traits, {
       name,
       def: prop,

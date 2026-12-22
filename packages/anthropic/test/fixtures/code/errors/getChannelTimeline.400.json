@@ -1,0 +1,16 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}/timeline",
+  "query": {
+    "limit": "notanumber"
+  },
+  "status": 400,
+  "response": {
+    "type": "error",
+    "error": {
+      "type": "invalid_request_error",
+      "message": "Failed to parse request body: invalid value for int32 field limit: \"notanumber\""
+    },
+    "request_id": "req_01Example000000000000032"
+  }
+}

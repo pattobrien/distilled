@@ -1,0 +1,109 @@
+{
+  "method": "PATCH",
+  "route": "/v1/code/channels/{channel_id}",
+  "body": {
+    "disabled": true
+  },
+  "status": 200,
+  "response": {
+    "channel": {
+      "agent_id": "cagt_01Example000000000000002",
+      "archived_at": null,
+      "badge": "Paused",
+      "caller_own_project": true,
+      "caller_relations": ["owner", "member"],
+      "card_draft_edits_taken": false,
+      "channel_session_id": "cse_01ExampleSession00000001",
+      "context_sources": [],
+      "created_at": "2026-12-22T05:29:42.432372Z",
+      "created_by_account_id": "user_01Example000000000000003",
+      "custom_views": [],
+      "default_plugin_ids": [],
+      "default_skill_ids": [],
+      "device_protected_at": null,
+      "disabled_at": "2026-12-22T05:30:04.398655Z",
+      "disabled_by_plan": false,
+      "file_mounts": [
+        {
+          "mounted_prefix": "/mnt/project-files/",
+          "path_prefix": ""
+        }
+      ],
+      "from_chat": null,
+      "groups": [],
+      "guests": [],
+      "has_unread": false,
+      "id": "chan_01111111114bZ6BZRUqUqZep",
+      "in_call_account_ids": [],
+      "last_activity_at": "2026-12-22T05:29:43.759615Z",
+      "last_message_at": "2026-12-22T05:29:43.759615Z",
+      "last_message_seq": "0",
+      "last_timeline_seq": "0",
+      "members": [
+        {
+          "account_id": "user_01Example000000000000003",
+          "effective_notify_settings": null,
+          "joined_at": "2026-12-22T05:29:42.432372Z",
+          "last_active_at": null,
+          "notify_level": "CHANNEL_NOTIFY_LEVEL_UNSPECIFIED",
+          "notify_settings": null,
+          "phone_notify_kinds": [],
+          "role": "owner",
+          "unavailable_notify_kinds": []
+        }
+      ],
+      "members_truncated": false,
+      "membership": {
+        "account_id": "user_01Example000000000000003",
+        "effective_notify_settings": {
+          "muted": false,
+          "muted_kinds": ["digest", "thread_replies", "member_messages"],
+          "only_kinds": []
+        },
+        "joined_at": "2026-12-22T05:29:42.432372Z",
+        "last_active_at": null,
+        "notify_level": "CHANNEL_NOTIFY_LEVEL_UNSPECIFIED",
+        "notify_settings": null,
+        "phone_notify_kinds": ["needs_input", "coordinator_posts"],
+        "role": "owner",
+        "thread_notify": {
+          "offered": ["every_reply", "needs_you", "never"],
+          "picked": "needs_you",
+          "replaces": ["needs_input", "thread_replies"]
+        },
+        "unavailable_notify_kinds": ["mentions", "member_messages"]
+      },
+      "memory_enabled": true,
+      "name": "api-schema-test",
+      "notice": {
+        "action_label": "Resume",
+        "kind": "paused",
+        "text": "Claude won’t start anything new here until you resume.",
+        "title": "This project is paused"
+      },
+      "overview_session_id": "cse_01ExampleSession00000001",
+      "private_chat_features": ["connectors"],
+      "read_state": {
+        "acked_at": "2026-12-22T05:29:43.786576Z",
+        "last_read_at": "2026-12-22T05:29:43.759615Z",
+        "last_read_message_id": "cmsg_01111111114bZ6BZRUqUqZepAAAAAAAAAAAAAAAAAAAAA5"
+      },
+      "resume_offered": true,
+      "routine_feedback_available": false,
+      "slack_agent": null,
+      "tasks_multiplayer": false,
+      "template": "",
+      "thread_count": "0",
+      "thread_import_refusal": "project_paused",
+      "topic": "",
+      "unavailable_actions": [
+        "CONVERSATION_USER_ACTION_SEND_MESSAGE",
+        "CONVERSATION_USER_ACTION_LEAVE_CONVERSATION",
+        "CONVERSATION_USER_ACTION_MOVE_TO_PROJECT"
+      ],
+      "unread_count": "0",
+      "updated_at": "2026-12-22T05:30:04.398655Z",
+      "visibility": "private"
+    }
+  }
+}

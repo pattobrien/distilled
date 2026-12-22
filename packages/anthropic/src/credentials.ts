@@ -1,10 +1,17 @@
 /**
  * Claude Platform (Anthropic) credentials -- hand-written.
  *
- * The `Credentials` service resolves `{ apiKey, apiBaseUrl, version }` per
- * request; the protocol formats the `x-api-key` and `anthropic-version`
- * headers from it. The key is a Claude API key, or an Admin API key for the
- * `organizations` operations.
+ * The `Credentials` service resolves `{ apiKey, authToken, apiBaseUrl,
+ * version }` per request; the protocol formats the credential and
+ * `anthropic-version` headers from it.
+ *
+ * - `apiKey` is sent as `x-api-key`: a Claude API key, or an Admin API key
+ *   for the `organizations` operations.
+ * - `authToken` is sent as `Authorization: Bearer` instead, and no
+ *   `x-api-key` goes with it: an OAuth access token (`ant auth login`, which
+ *   the service-account and federation operations require with the
+ *   `org:admin` scope), or a self-hosted environment's key for the worker
+ *   endpoints. Those endpoints answer 401 to an API key.
  *
  * The API requires `anthropic-version` on every request. It defaults to the
  * version this package is generated against; an operation's own
@@ -25,9 +32,14 @@ export const DEFAULT_API_BASE_URL = "https://api.anthropic.com";
 export const DEFAULT_ANTHROPIC_VERSION = "2026-10-21";
 
 export interface Config {
+  /** Sent as `x-api-key`. Ignored when `authToken` is set. */
   readonly apiKey: Redacted.Redacted<string>;
+  /** Sent as `Authorization: Bearer`, in place of `x-api-key`. */
+  readonly authToken?: Redacted.Redacted<string> | undefined;
   readonly apiBaseUrl: string;
   readonly version: string;
+  /** Sent as `x-organization-uuid` when set. */
+  readonly organizationUuid?: string | undefined;
 }
 
 export class Credentials
@@ -66,17 +78,34 @@ export const CredentialsFromEnv = /*@__PURE__*/ Layer.effect(
   ),
 );
 
-/** Layer from a redacted API key + optional base URL and API version. */
-export const credentials = (config: {
-  readonly apiKey: Redacted.Redacted<string>;
-  readonly apiBaseUrl?: string;
-  readonly version?: string;
-}): Layer.Layer<Credentials> =>
+/**
+ * Layer from a redacted API key or auth token, plus an optional base URL
+ * and API version. Give `authToken` for the operations that take a bearer
+ * token; `apiKey` may then be left out.
+ */
+export const credentials = (
+  config: (
+    | {
+        readonly apiKey: Redacted.Redacted<string>;
+        readonly authToken?: Redacted.Redacted<string>;
+      }
+    | {
+        readonly apiKey?: Redacted.Redacted<string>;
+        readonly authToken: Redacted.Redacted<string>;
+      }
+  ) & {
+    readonly apiBaseUrl?: string;
+    readonly version?: string;
+    readonly organizationUuid?: string;
+  },
+): Layer.Layer<Credentials> =>
   Layer.succeed(
     Credentials,
     Effect.succeed({
-      apiKey: config.apiKey,
+      apiKey: config.apiKey ?? Redacted.make(""),
+      authToken: config.authToken,
       apiBaseUrl: config.apiBaseUrl ?? DEFAULT_API_BASE_URL,
       version: config.version ?? DEFAULT_ANTHROPIC_VERSION,
+      organizationUuid: config.organizationUuid,
     }),
   );

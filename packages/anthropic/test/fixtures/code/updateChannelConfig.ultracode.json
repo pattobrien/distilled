@@ -1,0 +1,54 @@
+{
+  "method": "PATCH",
+  "route": "/v1/code/channels/{channel_id}/config",
+  "body": {
+    "default_effort_level": "ultracode"
+  },
+  "status": 200,
+  "response": {
+    "config": {
+      "agent_id": "cagt_01Example000000000000002",
+      "allow_worker_chrome": true,
+      "auto_mode_rules": null,
+      "can_change_auto_mode_rules": false,
+      "channel_session_effort_level": "low",
+      "channel_session_effort_offered": false,
+      "channel_session_model": "claude-haiku-5-5",
+      "cross_project_switches": [],
+      "default_effort_level": "ultracode",
+      "default_effort_level_display_name": "Ultracode",
+      "default_environment_id": "",
+      "default_model": "claude-haiku-5-5",
+      "default_plugin_ids": [],
+      "default_skill_ids": [],
+      "default_source_urls": [],
+      "eval_feature_overrides": {},
+      "inherited_channel_session_model": "claude-opus-5-6",
+      "inherited_default_model": "claude-opus-5-6",
+      "limit_auto_continue": true,
+      "made_from_outside_template": false,
+      "mcp_servers": [],
+      "member_config_disabled": false,
+      "member_plugin_ids": [],
+      "memory_enabled": true,
+      "memory_page": {
+        "intro": "",
+        "off_note": "",
+        "switches": [
+          {
+            "can_turn_off": true,
+            "can_turn_on": true,
+            "setting": "use_account_memory"
+          }
+        ]
+      },
+      "owner_device_disabled": false,
+      "project_messaging_enabled": true,
+      "system_prompt_addendum": "This is a throwaway test project. Keep every reply under 20 words. Do not schedule anything.",
+      "system_prompt_addendum_max_bytes": 32768,
+      "tasks_enabled": false,
+      "use_account_memory": true
+    },
+    "threads_above_effort": []
+  }
+}

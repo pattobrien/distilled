@@ -1,0 +1,18 @@
+{
+  "method": "POST",
+  "route": "/v1/code/channels/{channel_id}/messages",
+  "body": {
+    "client_message_id": "00000000-0000-4000-8000-000000000027",
+    "body": "Should be refused."
+  },
+  "status": 400,
+  "response": {
+    "error": {
+      "message": "this project is archived; unarchive it to send messages",
+      "reason": "channel_archived",
+      "type": "invalid_request_error"
+    },
+    "request_id": "req_01Example000000000000035",
+    "type": "error"
+  }
+}

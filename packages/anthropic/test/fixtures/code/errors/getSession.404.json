@@ -1,0 +1,15 @@
+{
+  "method": "GET",
+  "route": "/v1/code/sessions/{session_id}",
+  "status": 404,
+  "response": {
+    "error": {
+      "message": "Session cse_01ExampleSession00000030 not found",
+      "resource_id": "cse_01ExampleSession00000030",
+      "resource_type": "session",
+      "type": "not_found_error"
+    },
+    "request_id": "req_01Example000000000000031",
+    "type": "error"
+  }
+}

@@ -1,0 +1,27 @@
+{
+  "method": "POST",
+  "route": "/v1/code/sessions/{session_id}/events",
+  "body": {
+    "events": [
+      {
+        "payload": {
+          "type": "control_request",
+          "uuid": "00000000-0000-4000-8000-000000000029",
+          "request_id": "test-00000000-0000-4000-8000-000000000030",
+          "request": {
+            "subtype": "interrupt"
+          }
+        }
+      }
+    ]
+  },
+  "status": 409,
+  "response": {
+    "error": {
+      "message": "Session cse_01ExampleSession00000007 is not active",
+      "type": "session_not_active"
+    },
+    "request_id": "req_01Example000000000000038",
+    "type": "error"
+  }
+}

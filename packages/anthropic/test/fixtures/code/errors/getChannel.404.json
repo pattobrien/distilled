@@ -1,0 +1,15 @@
+{
+  "method": "GET",
+  "route": "/v1/code/channels/{channel_id}",
+  "status": 404,
+  "response": {
+    "error": {
+      "message": "channel chan_01111111114bZ6BZRUqUqZfS not found",
+      "resource_id": "chan_01111111114bZ6BZRUqUqZfS",
+      "resource_type": "channel",
+      "type": "not_found_error"
+    },
+    "request_id": "req_01Example000000000000029",
+    "type": "error"
+  }
+}
