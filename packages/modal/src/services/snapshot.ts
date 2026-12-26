@@ -119,7 +119,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          snapshotId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SnapshotDelete", code: 200 }),
         ),
@@ -133,7 +133,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          snapshotId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SnapshotGet", code: 200 }),
         ),
@@ -147,14 +147,14 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          snapshotId: S.String.pipe(S.withDecodingDefaultKey("")),
-          status: S.String.pipe(S.withDecodingDefaultKey("SNAPSHOT_STATUS_UNSPECIFIED")),
+          snapshotId: S.String,
+          status: S.String,
           rootFilesystemImageId: S.optional(S.String),
-          directoryImageIds: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey({})),
+          directoryImageIds: __S(8, __c2, 0),
           memorySnapshotId: S.optional(S.String),
           errorCode: S.optional(S.String),
           errorMessage: S.optional(S.String),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          createdAt: S.Number,
         }),
       ).annotate({ identifier: "SnapshotMetadata" });
     case 2:
@@ -170,8 +170,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          snapshotId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          timeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          snapshotId: S.optional(S.String),
+          timeout: S.optional(S.Number),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SnapshotWait", code: 200 }),
         ),

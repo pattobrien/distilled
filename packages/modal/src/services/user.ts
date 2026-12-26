@@ -64,10 +64,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          userGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          role: S.optional(S.String).pipe(S.withDecodingDefaultKey("ENVIRONMENT_ROLE_UNSPECIFIED")),
-          environmentRoleDefinitionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentId: S.optional(S.String),
+          userGroupId: S.optional(S.String),
+          role: S.optional(S.String),
+          environmentRoleDefinitionId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

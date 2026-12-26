@@ -987,8 +987,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          hostSpecs: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          clusterId: S.String.pipe(T.Label()),
+          hostSpecs: S.optional(__S(17, __c2, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1033,9 +1033,9 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          zoneId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          assignPublicIp: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          zoneId: S.optional(S.String),
+          subnetId: S.optional(S.String),
+          assignPublicIp: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "HostSpec" });
     case 1:
@@ -1047,7 +1047,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1064,9 +1064,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1092,17 +1092,15 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          backupId: S.optional(S.String),
           time: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(104, __c13, 0)).pipe(S.withDecodingDefaultKey({})),
-          environment: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ENVIRONMENT_UNSPECIFIED"),
-          ),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(104, __c13, 0)),
+          environment: S.optional(S.String),
           configSpec: S.optional(__S(80, __c10, 0)),
-          hostSpecs: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
-          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          hostSpecs: S.optional(__S(17, __c2, 1)),
+          networkId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1119,7 +1117,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1136,7 +1134,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1153,12 +1151,12 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(104, __c13, 0)).pipe(S.withDecodingDefaultKey({})),
+          description: S.optional(S.String),
+          labels: S.optional(__S(104, __c13, 0)),
           configSpec: S.optional(__S(80, __c10, 0)),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -1175,7 +1173,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
         }),
       ).annotate({ identifier: "DatabaseSpec" });
     case 1:
@@ -1185,8 +1183,8 @@ function __c9(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          databaseName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          roles: S.optional(__S(74, __c9, 2)).pipe(S.withDecodingDefaultKey([])),
+          databaseName: S.optional(S.String),
+          roles: S.optional(__S(74, __c9, 2)),
         }),
       ).annotate({ identifier: "Permission" });
     case 4:
@@ -1194,11 +1192,9 @@ function __c9(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          password: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          permissions: S.optional(__S(76, __c9, 4)).pipe(S.withDecodingDefaultKey([])),
+          name: S.optional(S.String),
+          password: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          permissions: S.optional(__S(76, __c9, 4)),
         }),
       ).annotate({ identifier: "UserSpec" });
     case 6:
@@ -1206,18 +1202,16 @@ function __c9(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(104, __c13, 0)).pipe(S.withDecodingDefaultKey({})),
-          environment: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ENVIRONMENT_UNSPECIFIED"),
-          ),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(104, __c13, 0)),
+          environment: S.optional(S.String),
           configSpec: S.optional(__S(80, __c10, 0)),
-          databaseSpecs: S.optional(__S(73, __c9, 1)).pipe(S.withDecodingDefaultKey([])),
-          userSpecs: S.optional(__S(78, __c9, 6)).pipe(S.withDecodingDefaultKey([])),
-          hostSpecs: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
-          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          databaseSpecs: S.optional(__S(73, __c9, 1)),
+          userSpecs: S.optional(__S(78, __c9, 6)),
+          hostSpecs: S.optional(__S(17, __c2, 1)),
+          networkId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1234,7 +1228,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          version: S.optional(S.String),
           mysqlConfig57: S.optional(__S(88, __c11, 0).pipe(T.Body("mysqlConfig_5_7"))),
           resources: S.optional(__S(96, __c12, 0)),
           backupWindowStart: S.optional(__S(89, __c11, 1)),
@@ -1286,7 +1280,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1303,8 +1297,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          hostNames: S.optional(__S(128, __c16, 0)).pipe(S.withDecodingDefaultKey([])),
+          clusterId: S.String.pipe(T.Label()),
+          hostNames: S.optional(__S(128, __c16, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1327,7 +1321,7 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1392,9 +1386,9 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1430,10 +1424,10 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1459,9 +1453,9 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1510,20 +1504,14 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          columnFilter: S.optional(__S(128, __c16, 0).pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey([]),
-          ),
-          serviceType: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey("SERVICE_TYPE_UNSPECIFIED"),
-          ),
+          clusterId: S.String.pipe(T.Label()),
+          columnFilter: S.optional(__S(128, __c16, 0).pipe(T.Query())),
+          serviceType: S.optional(S.String.pipe(T.Query())),
           fromTime: S.optional(S.String.pipe(T.Query())),
           toTime: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          alwaysNextPageToken: S.optional(S.Boolean.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey(false),
-          ),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          alwaysNextPageToken: S.optional(S.Boolean.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

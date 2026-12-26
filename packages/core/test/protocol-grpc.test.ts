@@ -436,6 +436,7 @@ describe("gRPC over node:http2", () => {
     expect(call.headers["content-type"]).toBe("application/grpc");
     expect(call.headers.te).toBe("trailers");
     expect(call.headers["x-test"]).toBe("1");
+    expect(call.headers.accept).toBeUndefined();
   });
 
   test("a status in the trailers is the operation's typed error", async () => {
@@ -455,11 +456,11 @@ describe("gRPC over node:http2", () => {
     expect(items.map((item) => item.index)).toEqual([1, 2, 3]);
   });
 
-  test(".stream emits each message as it arrives", async () => {
+  test("the call emits each message as it arrives", async () => {
     const started = Date.now();
     const arrivals: number[] = [];
     const items = await succeed(
-      count.stream({ text: "n", count: 4 }).pipe(
+      count({ text: "n", count: 4 }).pipe(
         Stream.tap(() => Effect.sync(() => arrivals.push(Date.now() - started))),
         Stream.runCollect,
       ),
@@ -472,7 +473,7 @@ describe("gRPC over node:http2", () => {
 
   test("taking part of a stream cancels the call", async () => {
     const items = await succeed(
-      count.stream({ text: "n", count: 50 }).pipe(Stream.take(2), Stream.runCollect),
+      count({ text: "n", count: 50 }).pipe(Stream.take(2), Stream.runCollect),
       overHttp2(),
     );
     expect(Array.from(items).map((item) => item.index)).toEqual([1, 2]);
@@ -481,9 +482,9 @@ describe("gRPC over node:http2", () => {
   test("a stream that ends with an error status fails after its messages", async () => {
     const received: number[] = [];
     const error = await fail(
-      count
-        .stream({ text: "boom", count: 2 })
-        .pipe(Stream.runForEach((item) => Effect.sync(() => received.push(item.index)))),
+      count({ text: "boom", count: 2 }).pipe(
+        Stream.runForEach((item) => Effect.sync(() => received.push(item.index))),
+      ),
       overHttp2(),
     );
     expect(received).toEqual([1, 2]);
@@ -503,11 +504,11 @@ describe("gRPC over node:http2", () => {
     expect(call.headers["grpc-timeout"]).toBe("200m");
   });
 
-  test("a call bound with yield* keeps .stream", async () => {
+  test("a call bound with yield* returns the stream", async () => {
     const items = await succeed(
       Effect.gen(function* () {
         const bound = yield* count;
-        return yield* Stream.runCollect(bound.stream({ text: "n", count: 2 }));
+        return yield* Stream.runCollect(bound({ text: "n", count: 2 }));
       }),
       overHttp2(),
     );

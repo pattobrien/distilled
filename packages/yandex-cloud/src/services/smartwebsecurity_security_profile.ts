@@ -674,20 +674,18 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          defaultAction: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("DEFAULT_ACTION_UNSPECIFIED"),
-          ),
-          securityRules: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
-          captchaId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          advancedRateLimiterProfileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          disallowDataProcessing: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          folderId: S.optional(S.String),
+          labels: S.optional(__S(64, __c2, 0)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          defaultAction: S.optional(S.String),
+          securityRules: S.optional(__S(96, __c3, 0)),
+          captchaId: S.optional(S.String),
+          advancedRateLimiterProfileId: S.optional(S.String),
+          disallowDataProcessing: S.optional(S.Boolean),
           analyzeRequestBody: S.optional(__S(97, __c3, 1)),
           logOptions: S.optional(__S(99, __c3, 3)),
-          customPageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          customPageId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -986,7 +984,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          securityProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          securityProfileId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1003,7 +1001,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          securityProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          securityProfileId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1046,7 +1044,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1071,21 +1069,19 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          securityProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          securityProfileId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          defaultAction: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("DEFAULT_ACTION_UNSPECIFIED"),
-          ),
-          securityRules: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
-          captchaId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          advancedRateLimiterProfileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          disallowDataProcessing: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          labels: S.optional(__S(64, __c2, 0)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          defaultAction: S.optional(S.String),
+          securityRules: S.optional(__S(96, __c3, 0)),
+          captchaId: S.optional(S.String),
+          advancedRateLimiterProfileId: S.optional(S.String),
+          disallowDataProcessing: S.optional(S.Boolean),
           analyzeRequestBody: S.optional(__S(97, __c3, 1)),
           logOptions: S.optional(__S(99, __c3, 3)),
-          customPageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          customPageId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "PATCH",

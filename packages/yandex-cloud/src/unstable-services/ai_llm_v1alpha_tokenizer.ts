@@ -72,8 +72,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          text: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          model: S.optional(S.String),
+          text: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

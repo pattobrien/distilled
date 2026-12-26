@@ -229,9 +229,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          region: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          environmentName: S.optional(S.String),
+          region: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ProxyCreate", code: 200 }),
         ),
@@ -255,12 +255,12 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
-          proxyIps: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
-          proxyId: S.String.pipe(S.withDecodingDefaultKey("")),
-          region: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String,
+          createdAt: S.Number,
+          environmentName: S.String,
+          proxyIps: __S(8, __c2, 0),
+          proxyId: S.String,
+          region: S.String,
           createdBy: S.optional(S.String),
           createdByAvatarUrl: S.optional(S.String),
           createdByUserId: S.optional(S.String),
@@ -273,10 +273,10 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          proxyIp: S.String.pipe(S.withDecodingDefaultKey("")),
-          status: S.String.pipe(S.withDecodingDefaultKey("PROXY_IP_STATUS_UNSPECIFIED")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          proxyIp: S.String,
+          status: S.String,
+          createdAt: S.Number,
+          environmentName: S.String,
         }),
       ).annotate({ identifier: "ProxyIp" });
   }
@@ -286,7 +286,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          proxyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          proxyId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ProxyDelete", code: 200 }),
         ),
@@ -304,8 +304,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          environmentName: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/ProxyGet", code: 200 })),
       ).annotate({ identifier: "GetProxyRequest" });
   }
@@ -323,7 +323,7 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          proxies: __S(29, __c7, 1).pipe(S.withDecodingDefaultKey([])),
+          proxies: __S(29, __c7, 1),
         }),
       ).annotate({ identifier: "ListProxyResponse" });
   }
@@ -333,7 +333,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          proxyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          proxyId: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/ProxyAddIp", code: 200 })),
       ).annotate({ identifier: "ProxyAddIpRequest" });
     case 1:
@@ -349,7 +349,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          proxyIp: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          proxyIp: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ProxyRemoveIp", code: 200 }),
         ),

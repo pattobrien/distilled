@@ -128,6 +128,14 @@ export interface WorkspaceSetDefaultEnvironmentSettingsRequest {
   /** Omitted = no-op. INHERIT clears the workspace default so environments with no override have no block. Rejects UNSPECIFIED. */
   blockUnauthenticatedResources?: EnvironmentBlockUnauthenticatedResources | undefined;
 }
+/** Geographic groups for an environment's compute and routing settings. */
+export type EnvironmentRegion =
+  | "ENVIRONMENT_REGION_UNSPECIFIED"
+  | "ENVIRONMENT_REGION_ALL"
+  | "ENVIRONMENT_REGION_US"
+  | "ENVIRONMENT_REGION_EU"
+  | (string & {});
+export type EnvironmentRegionList = Array<EnvironmentRegion>;
 /** Environment-scoped settings, with workspace-level defaults. Note that we use MergeFrom to combine workspace / environment settings, which will *append* any `repeated` fields! */
 export interface EnvironmentSettings {
   imageBuilderVersion: string;
@@ -136,6 +144,10 @@ export interface EnvironmentSettings {
   maxConcurrentTasks?: number | undefined;
   /** When true, new unauthenticated web functions, Servers, tunnels, and Endpoints in this environment are rejected. Unset inherits the workspace default. */
   blockUnauthenticatedResources?: boolean | undefined;
+  /** Where workloads in this environment can run. */
+  computeRegions: EnvironmentRegionList;
+  /** Where Modal can route requests for this environment. */
+  routingRegion?: EnvironmentRegion | undefined;
 }
 export interface WorkspaceSetDefaultEnvironmentSettingsResponse {
   defaultEnvironmentSettings?: EnvironmentSettings | undefined;
@@ -279,7 +291,7 @@ export const workspaceSetDefaultEnvironmentSettings: API.OperationMethod<
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(64, __c8, 0) as any as S.Schema<WorkspaceSetDefaultEnvironmentSettingsRequest>,
-  output: __S(66, __c8, 2) as any as S.Schema<WorkspaceSetDefaultEnvironmentSettingsResponse>,
+  output: __S(67, __c8, 3) as any as S.Schema<WorkspaceSetDefaultEnvironmentSettingsResponse>,
   errors: [],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
@@ -328,7 +340,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -340,7 +352,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          url: S.String.pipe(S.withDecodingDefaultKey("")),
+          url: S.String,
         }),
       ).annotate({ identifier: "GetWorkspaceDashboardUrlResponse" });
   }
@@ -360,19 +372,17 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          memberId: S.String.pipe(S.withDecodingDefaultKey("")),
-          memberDisplayname: S.String.pipe(S.withDecodingDefaultKey("")),
-          memberRole: S.String.pipe(S.withDecodingDefaultKey("MEMBER_ROLE_UNSPECIFIED")),
-          joinedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          lastActiveAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          deletedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          userId: S.String.pipe(S.withDecodingDefaultKey("")),
-          identityProviderType: S.String.pipe(
-            S.withDecodingDefaultKey("IDENTITY_PROVIDER_TYPE_UNSPECIFIED"),
-          ),
-          email: S.String.pipe(S.withDecodingDefaultKey("")),
-          avatarUrl: S.String.pipe(S.withDecodingDefaultKey("")),
-          idpExternalId: S.String.pipe(S.withDecodingDefaultKey("")),
+          memberId: S.String,
+          memberDisplayname: S.String,
+          memberRole: S.String,
+          joinedAt: S.Number,
+          lastActiveAt: S.Number,
+          deletedAt: S.Number,
+          userId: S.String,
+          identityProviderType: S.String,
+          email: S.String,
+          avatarUrl: S.String,
+          idpExternalId: S.String,
         }),
       ).annotate({ identifier: "WorkspaceMembersListItem" });
     case 2:
@@ -380,7 +390,7 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          members: __S(10, __c1, 2).pipe(S.withDecodingDefaultKey([])),
+          members: __S(10, __c1, 2),
         }),
       ).annotate({ identifier: "ListWorkspaceMembersResponse" });
   }
@@ -400,8 +410,8 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          workspaceName: S.String.pipe(S.withDecodingDefaultKey("")),
-          username: S.String.pipe(S.withDecodingDefaultKey("")),
+          workspaceName: S.String,
+          username: S.String,
         }),
       ).annotate({ identifier: "LookupWorkspaceNameResponse" });
   }
@@ -421,10 +431,10 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          rates: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey({})),
-          deprecationWarnings: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey({})),
-          deprecationErrors: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey({})),
-          formatted: S.String.pipe(S.withDecodingDefaultKey("")),
+          rates: __S(32, __c4, 0),
+          deprecationWarnings: __S(32, __c4, 0),
+          deprecationErrors: __S(32, __c4, 0),
+          formatted: S.String,
         }),
       ).annotate({ identifier: "WorkspaceBillingRatesResponse" });
   }
@@ -444,10 +454,10 @@ function __c5(j: number): any {
         S.Struct({
           startTimestamp: S.optional(S.String),
           endTimestamp: S.optional(S.String),
-          resolution: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tagNames: S.optional(__S(40, __c5, 0)).pipe(S.withDecodingDefaultKey([])),
-          environmentIds: S.optional(__S(40, __c5, 0)).pipe(S.withDecodingDefaultKey([])),
-          appIds: S.optional(__S(40, __c5, 0)).pipe(S.withDecodingDefaultKey([])),
+          resolution: S.optional(S.String),
+          tagNames: S.optional(__S(40, __c5, 0)),
+          environmentIds: S.optional(__S(40, __c5, 0)),
+          appIds: S.optional(__S(40, __c5, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -459,13 +469,13 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          objectId: S.String.pipe(S.withDecodingDefaultKey("")),
-          description: S.String.pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          objectId: S.String,
+          description: S.String,
+          environmentName: S.String,
           interval: S.optional(S.String),
-          cost: S.String.pipe(S.withDecodingDefaultKey("")),
-          tags: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey({})),
-          costByResource: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey({})),
+          cost: S.String,
+          tags: __S(32, __c4, 0),
+          costByResource: __S(32, __c4, 0),
         }),
       ).annotate({ identifier: "WorkspaceBillingReportItem" });
     case 3:
@@ -497,10 +507,10 @@ function __c6(j: number): any {
         S.Struct({
           startTimestamp: S.optional(S.String),
           endTimestamp: S.optional(S.String),
-          meteredCost: S.String.pipe(S.withDecodingDefaultKey("")),
-          billedCost: S.String.pipe(S.withDecodingDefaultKey("")),
-          meteredCostBreakdown: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey({})),
-          adjustments: __S(32, __c4, 0).pipe(S.withDecodingDefaultKey({})),
+          meteredCost: S.String,
+          billedCost: S.String,
+          meteredCostBreakdown: __S(32, __c4, 0),
+          adjustments: __S(32, __c4, 0),
         }),
       ).annotate({ identifier: "WorkspaceBillingSummaryResponse" });
   }
@@ -510,7 +520,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -540,19 +550,23 @@ function __c8(j: number): any {
         ),
       ).annotate({ identifier: "WorkspaceSetDefaultEnvironmentSettingsRequest" });
     case 1:
-      return S.suspend(() =>
-        S.Struct({
-          imageBuilderVersion: S.String.pipe(S.withDecodingDefaultKey("")),
-          webhookSuffix: S.String.pipe(S.withDecodingDefaultKey("")),
-          maxConcurrentGpus: S.optional(S.Number),
-          maxConcurrentTasks: S.optional(S.Number),
-          blockUnauthenticatedResources: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "EnvironmentSettings" });
+      return S.Array(S.String);
     case 2:
       return S.suspend(() =>
         S.Struct({
-          defaultEnvironmentSettings: S.optional(__S(65, __c8, 1)),
+          imageBuilderVersion: S.String,
+          webhookSuffix: S.String,
+          maxConcurrentGpus: S.optional(S.Number),
+          maxConcurrentTasks: S.optional(S.Number),
+          blockUnauthenticatedResources: S.optional(S.Boolean),
+          computeRegions: __S(65, __c8, 1),
+          routingRegion: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "EnvironmentSettings" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          defaultEnvironmentSettings: S.optional(__S(66, __c8, 2)),
         }),
       ).annotate({ identifier: "WorkspaceSetDefaultEnvironmentSettingsResponse" });
   }
@@ -562,7 +576,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          newImageBuilderVersion: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          newImageBuilderVersion: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -574,7 +588,7 @@ function __c9(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          imageBuilderVersion: S.String.pipe(S.withDecodingDefaultKey("")),
+          imageBuilderVersion: S.String,
         }),
       ).annotate({ identifier: "WorkspaceSetImageBuilderVersionResponse" });
   }
@@ -590,8 +604,8 @@ function __c10(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          defaultEnvironmentName: S.String.pipe(S.withDecodingDefaultKey("")),
-          imageBuilderVersion: S.String.pipe(S.withDecodingDefaultKey("")),
+          defaultEnvironmentName: S.String,
+          imageBuilderVersion: S.String,
         }),
       ).annotate({ identifier: "WorkspaceSettingsResponse" });
   }

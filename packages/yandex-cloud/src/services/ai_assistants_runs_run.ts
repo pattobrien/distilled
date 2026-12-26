@@ -737,7 +737,7 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           author: S.optional(__S(33, __c1, 1)),
-          labels: S.optional(__S(32, __c1, 0)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(32, __c1, 0)),
           content: S.optional(__S(37, __c1, 5)),
         }),
       ).annotate({ identifier: "MessageData" });
@@ -746,14 +746,14 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          assistantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          threadId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(32, __c1, 0)).pipe(S.withDecodingDefaultKey({})),
-          additionalMessages: S.optional(__S(1, __c0, 1)).pipe(S.withDecodingDefaultKey([])),
+          assistantId: S.optional(S.String),
+          threadId: S.optional(S.String),
+          labels: S.optional(__S(32, __c1, 0)),
+          additionalMessages: S.optional(__S(1, __c0, 1)),
           customPromptTruncationOptions: S.optional(__S(39, __c1, 7)),
           customCompletionOptions: S.optional(__S(40, __c1, 8)),
-          stream: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          tools: S.optional(__S(55, __c1, 23)).pipe(S.withDecodingDefaultKey([])),
+          stream: S.optional(S.Boolean),
+          tools: S.optional(__S(55, __c1, 23)),
           customResponseFormat: S.optional(__S(57, __c1, 25)),
         }).pipe(
           T.Http({
@@ -1169,7 +1169,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          threadId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          threadId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1186,7 +1186,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          runId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1203,9 +1203,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1231,7 +1231,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
           content: S.optional(S.String),
         }),
       ).annotate({ identifier: "FunctionResult" });
@@ -1246,13 +1246,13 @@ function __c7(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          toolResults: S.optional(__S(226, __c7, 2)).pipe(S.withDecodingDefaultKey([])),
+          toolResults: S.optional(__S(226, __c7, 2)),
         }),
       ).annotate({ identifier: "ToolResultList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          runId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          runId: S.optional(S.String),
           toolResultList: S.optional(__S(227, __c7, 3)),
         }).pipe(
           T.Http({

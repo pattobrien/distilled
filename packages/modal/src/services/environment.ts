@@ -78,6 +78,14 @@ export class EnvironmentNotFound
   declare readonly headers?: { readonly [key: string]: string };
 }
 
+/** Geographic groups for an environment's compute and routing settings. */
+export type EnvironmentRegion =
+  | "ENVIRONMENT_REGION_UNSPECIFIED"
+  | "ENVIRONMENT_REGION_ALL"
+  | "ENVIRONMENT_REGION_US"
+  | "ENVIRONMENT_REGION_EU"
+  | (string & {});
+export type EnvironmentRegionList = Array<EnvironmentRegion>;
 /** Environment-scoped settings, with workspace-level defaults. Note that we use MergeFrom to combine workspace / environment settings, which will *append* any `repeated` fields! */
 export interface EnvironmentSettings {
   imageBuilderVersion?: string | undefined;
@@ -86,6 +94,10 @@ export interface EnvironmentSettings {
   maxConcurrentTasks?: number | undefined;
   /** When true, new unauthenticated web functions, Servers, tunnels, and Endpoints in this environment are rejected. Unset inherits the workspace default. */
   blockUnauthenticatedResources?: boolean | undefined;
+  /** Where workloads in this environment can run. */
+  computeRegions?: EnvironmentRegionList | undefined;
+  /** Where Modal can route requests for this environment. */
+  routingRegion?: EnvironmentRegion | undefined;
 }
 /** Creation-time environment classification. Captures whether an environment is public or administered by Modal. is_managed and machine_generated may be folded in as future values. */
 export type EnvironmentType =
@@ -272,6 +284,8 @@ export interface EnvironmentListItem {
   isIsolated?: boolean | undefined;
   /** string repr of default_member_role for use in the client */
   defaultMemberRoleStr?: string | undefined;
+  computeRegions: EnvironmentRegionList;
+  routingRegion?: EnvironmentRegion | undefined;
 }
 export type EnvironmentListItemList = Array<EnvironmentListItem>;
 export interface ListEnvironmentResponse {
@@ -336,6 +350,8 @@ export interface UpdateEnvironmentResponse {
   isIsolated?: boolean | undefined;
   /** string repr of default_member_role for use in the client */
   defaultMemberRoleStr?: string | undefined;
+  computeRegions: EnvironmentRegionList;
+  routingRegion?: EnvironmentRegion | undefined;
 }
 export type CreateEnvironmentError = EnvironmentAlreadyExists | ModalOpError;
 export const createEnvironment: API.OperationMethod<
@@ -361,7 +377,7 @@ export const deleteEnvironment: API.OperationMethod<
   DeleteEnvironmentError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(88, __c11, 0) as any as S.Schema<DeleteEnvironmentRequest>,
+  input: __S(96, __c12, 0) as any as S.Schema<DeleteEnvironmentRequest>,
   output: __S(64, __c8, 0) as any as S.Schema<DeleteEnvironmentResponse>,
   errors: [EnvironmentNotFound],
   serviceErrors: ModalServiceErrors,
@@ -379,8 +395,8 @@ export const environmentBillingSummary: API.OperationMethod<
   EnvironmentBillingSummaryError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(96, __c12, 0) as any as S.Schema<EnvironmentBillingSummaryRequest>,
-  output: __S(97, __c12, 1) as any as S.Schema<EnvironmentBillingSummaryResponse>,
+  input: __S(104, __c13, 0) as any as S.Schema<EnvironmentBillingSummaryRequest>,
+  output: __S(105, __c13, 1) as any as S.Schema<EnvironmentBillingSummaryResponse>,
   errors: [],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
@@ -399,8 +415,8 @@ export const environmentGetBudget: API.OperationMethod<
   EnvironmentGetBudgetError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(104, __c13, 0) as any as S.Schema<EnvironmentGetBudgetRequest>,
-  output: __S(105, __c13, 1) as any as S.Schema<EnvironmentGetBudgetResponse>,
+  input: __S(112, __c14, 0) as any as S.Schema<EnvironmentGetBudgetRequest>,
+  output: __S(113, __c14, 1) as any as S.Schema<EnvironmentGetBudgetResponse>,
   errors: [EnvironmentNotFound, EnvironmentBudgetsNotEnabled],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
@@ -416,8 +432,8 @@ export const environmentGetManaged: API.OperationMethod<
   EnvironmentGetManagedError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(112, __c14, 0) as any as S.Schema<EnvironmentGetManagedRequest>,
-  output: __S(115, __c14, 3) as any as S.Schema<EnvironmentGetManagedResponse>,
+  input: __S(120, __c15, 0) as any as S.Schema<EnvironmentGetManagedRequest>,
+  output: __S(123, __c15, 3) as any as S.Schema<EnvironmentGetManagedResponse>,
   errors: [EnvironmentNotFound],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
@@ -433,8 +449,8 @@ export const environmentGetOrCreate: API.OperationMethod<
   EnvironmentGetOrCreateError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(120, __c15, 0) as any as S.Schema<EnvironmentGetOrCreateRequest>,
-  output: __S(122, __c15, 2) as any as S.Schema<EnvironmentGetOrCreateResponse>,
+  input: __S(128, __c16, 0) as any as S.Schema<EnvironmentGetOrCreateRequest>,
+  output: __S(130, __c16, 2) as any as S.Schema<EnvironmentGetOrCreateResponse>,
   errors: [EnvironmentNotFound],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
@@ -450,8 +466,8 @@ export const environmentGetRoles: API.OperationMethod<
   EnvironmentGetRolesError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(128, __c16, 0) as any as S.Schema<EnvironmentGetRolesRequest>,
-  output: __S(135, __c16, 7) as any as S.Schema<EnvironmentGetRolesResponse>,
+  input: __S(136, __c17, 0) as any as S.Schema<EnvironmentGetRolesRequest>,
+  output: __S(142, __c17, 6) as any as S.Schema<EnvironmentGetRolesResponse>,
   errors: [EnvironmentNotFound],
   serviceErrors: ModalServiceErrors,
   protocol: ModalProtocol,
@@ -571,9 +587,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentId: S.optional(S.String),
           cycleBudgetDollars: S.optional(S.Number),
-          clearBudget: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          clearBudget: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",
@@ -589,10 +605,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          defaultMemberRole: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ENVIRONMENT_ROLE_UNSPECIFIED"),
-          ),
+          environmentId: S.optional(S.String),
+          defaultMemberRole: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -608,8 +622,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          managed: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          environmentId: S.optional(S.String),
+          managed: S.optional(S.Boolean),
           defaultMemberRole: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -634,8 +648,8 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          items: __S(25, __c3, 1).pipe(S.withDecodingDefaultKey([])),
-          restrictedEnvironmentIsolationExempt: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          items: __S(25, __c3, 1),
+          restrictedEnvironmentIsolationExempt: S.Boolean,
         }),
       ).annotate({ identifier: "ListEnvironmentResponse" });
   }
@@ -645,21 +659,21 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          webhookSuffix: S.String.pipe(S.withDecodingDefaultKey("")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          default: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
-          isManaged: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
-          environmentId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String,
+          webhookSuffix: S.String,
+          createdAt: S.Number,
+          default: S.Boolean,
+          isManaged: S.Boolean,
+          environmentId: S.String,
           maxConcurrentTasks: S.optional(S.Number),
           maxConcurrentGpus: S.optional(S.Number),
-          currentConcurrentTasks: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          currentConcurrentGpus: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          currentConcurrentTasks: S.Number,
+          currentConcurrentGpus: S.Number,
           cycleBudgetDollars: S.optional(S.Number),
-          effectiveCycleSpendLimit: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          currentCycleUsage: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          spendLimitReached: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
-          environmentType: S.String.pipe(S.withDecodingDefaultKey("ENVIRONMENT_TYPE_UNSPECIFIED")),
+          effectiveCycleSpendLimit: S.Number,
+          currentCycleUsage: S.Number,
+          spendLimitReached: S.Boolean,
+          environmentType: S.String,
           defaultMemberRole: S.optional(S.String),
           blockUnauthenticatedResources: S.optional(S.Boolean),
           effectiveRole: S.optional(S.String),
@@ -670,6 +684,8 @@ function __c4(j: number): any {
           createdByUserId: S.optional(S.String),
           isIsolated: S.optional(S.Boolean),
           defaultMemberRoleStr: S.optional(S.String),
+          computeRegions: __S(88, __c11, 0),
+          routingRegion: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnvironmentListItem" });
   }
@@ -679,14 +695,14 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          userId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          serviceUserId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          role: S.optional(S.String).pipe(S.withDecodingDefaultKey("ENVIRONMENT_ROLE_UNSPECIFIED")),
-          roleStr: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          serviceUserName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentRoleDefinitionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentId: S.optional(S.String),
+          userId: S.optional(S.String),
+          serviceUserId: S.optional(S.String),
+          role: S.optional(S.String),
+          roleStr: S.optional(S.String),
+          serviceUserName: S.optional(S.String),
+          environmentName: S.optional(S.String),
+          environmentRoleDefinitionId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -702,7 +718,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          currentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          currentName: S.optional(S.String),
           name: S.optional(S.String),
           webSuffix: S.optional(S.String),
           maxConcurrentTasks: S.optional(S.Number),
@@ -720,15 +736,13 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          isManaged: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          name: S.optional(S.String),
+          isManaged: S.optional(S.Boolean),
           settings: S.optional(__S(80, __c10, 0)),
-          environmentType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ENVIRONMENT_TYPE_UNSPECIFIED"),
-          ),
+          environmentType: S.optional(S.String),
           defaultMemberRole: S.optional(S.String),
-          defaultMemberRoleStr: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          experimentalOptions: S.optional(__S(72, __c9, 0)).pipe(S.withDecodingDefaultKey({})),
+          defaultMemberRoleStr: S.optional(S.String),
+          experimentalOptions: S.optional(__S(72, __c9, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/EnvironmentCreate", code: 200 }),
         ),
@@ -752,11 +766,13 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageBuilderVersion: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          webhookSuffix: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          imageBuilderVersion: S.optional(S.String),
+          webhookSuffix: S.optional(S.String),
           maxConcurrentGpus: S.optional(S.Number),
           maxConcurrentTasks: S.optional(S.Number),
           blockUnauthenticatedResources: S.optional(S.Boolean),
+          computeRegions: S.optional(__S(88, __c11, 0)),
+          routingRegion: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnvironmentSettings" });
   }
@@ -764,13 +780,7 @@ function __c10(j: number): any {
 function __c11(j: number): any {
   switch (j) {
     case 0:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-        }).pipe(
-          T.Http({ method: "POST", uri: "/modal.client.ModalClient/EnvironmentDelete", code: 200 }),
-        ),
-      ).annotate({ identifier: "DeleteEnvironmentRequest" });
+      return S.Array(S.String);
   }
 }
 function __c12(j: number): any {
@@ -778,8 +788,20 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          name: S.optional(S.String),
+        }).pipe(
+          T.Http({ method: "POST", uri: "/modal.client.ModalClient/EnvironmentDelete", code: 200 }),
+        ),
+      ).annotate({ identifier: "DeleteEnvironmentRequest" });
+  }
+}
+function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           startTimestamp: S.optional(S.String),
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -793,18 +815,18 @@ function __c12(j: number): any {
         S.Struct({
           startTimestamp: S.optional(S.String),
           endTimestamp: S.optional(S.String),
-          meteredCost: S.String.pipe(S.withDecodingDefaultKey("")),
-          meteredCostBreakdown: __S(72, __c9, 0).pipe(S.withDecodingDefaultKey({})),
+          meteredCost: S.String,
+          meteredCostBreakdown: __S(72, __c9, 0),
         }),
       ).annotate({ identifier: "EnvironmentBillingSummaryResponse" });
   }
 }
-function __c13(j: number): any {
+function __c14(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -817,19 +839,19 @@ function __c13(j: number): any {
       return S.suspend(() =>
         S.Struct({
           cycleBudgetDollars: S.optional(S.Number),
-          effectiveCycleSpendLimit: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          currentCycleUsage: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          spendLimitReached: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          effectiveCycleSpendLimit: S.Number,
+          currentCycleUsage: S.Number,
+          spendLimitReached: S.Boolean,
         }),
       ).annotate({ identifier: "EnvironmentGetBudgetResponse" });
   }
 }
-function __c14(j: number): any {
+function __c15(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -841,39 +863,37 @@ function __c14(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(S.withDecodingDefaultKey("")),
-          serviceUserId: S.String.pipe(S.withDecodingDefaultKey("")),
-          email: S.String.pipe(S.withDecodingDefaultKey("")),
-          avatarUrl: S.String.pipe(S.withDecodingDefaultKey("")),
-          serviceUserName: S.String.pipe(S.withDecodingDefaultKey("")),
-          role: S.String.pipe(S.withDecodingDefaultKey("ENVIRONMENT_ROLE_UNSPECIFIED")),
-          memberRole: S.String.pipe(S.withDecodingDefaultKey("MEMBER_ROLE_UNSPECIFIED")),
-          userName: S.String.pipe(S.withDecodingDefaultKey("")),
+          userId: S.String,
+          serviceUserId: S.String,
+          email: S.String,
+          avatarUrl: S.String,
+          serviceUserName: S.String,
+          role: S.String,
+          memberRole: S.String,
+          userName: S.String,
         }),
       ).annotate({ identifier: "EnvironmentGetManagedResponsePrincipalEnvRole" });
     case 2:
-      return S.Array(__S(113, __c14, 1));
+      return S.Array(__S(121, __c15, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.String.pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          principalRoles: __S(114, __c14, 2).pipe(S.withDecodingDefaultKey([])),
-          additionalRoles: __S(114, __c14, 2).pipe(S.withDecodingDefaultKey([])),
+          environmentId: S.String,
+          name: S.String,
+          createdAt: S.Number,
+          principalRoles: __S(122, __c15, 2),
+          additionalRoles: __S(122, __c15, 2),
         }),
       ).annotate({ identifier: "EnvironmentGetManagedResponse" });
   }
 }
-function __c15(j: number): any {
+function __c16(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deploymentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          objectCreationType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("OBJECT_CREATION_TYPE_UNSPECIFIED"),
-          ),
+          deploymentName: S.optional(S.String),
+          objectCreationType: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -885,26 +905,26 @@ function __c15(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String,
           settings: S.optional(__S(80, __c10, 0)),
-          environmentType: S.String.pipe(S.withDecodingDefaultKey("ENVIRONMENT_TYPE_UNSPECIFIED")),
+          environmentType: S.String,
         }),
       ).annotate({ identifier: "EnvironmentMetadata" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.String.pipe(S.withDecodingDefaultKey("")),
-          metadata: S.optional(__S(121, __c15, 1)),
+          environmentId: S.String,
+          metadata: S.optional(__S(129, __c16, 1)),
         }),
       ).annotate({ identifier: "EnvironmentGetOrCreateResponse" });
   }
 }
-function __c16(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -918,44 +938,42 @@ function __c16(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          environmentRoleDefinitionId: S.String.pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          description: S.String.pipe(S.withDecodingDefaultKey("")),
-          permissions: __S(129, __c16, 1).pipe(S.withDecodingDefaultKey([])),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          environmentRoleDefinitionId: S.String,
+          name: S.String,
+          description: S.String,
+          permissions: __S(137, __c17, 1),
+          createdAt: S.Number,
         }),
       ).annotate({ identifier: "EnvironmentRoleDefinition" });
     case 3:
-      return S.Array(S.String);
+      return S.Array(__S(138, __c17, 2));
     case 4:
-      return S.Array(__S(130, __c16, 2));
-    case 5:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(S.withDecodingDefaultKey("")),
-          serviceUserId: S.String.pipe(S.withDecodingDefaultKey("")),
-          email: S.String.pipe(S.withDecodingDefaultKey("")),
-          avatarUrl: S.String.pipe(S.withDecodingDefaultKey("")),
-          userName: S.String.pipe(S.withDecodingDefaultKey("")),
-          serviceUserName: S.String.pipe(S.withDecodingDefaultKey("")),
-          roleStr: S.String.pipe(S.withDecodingDefaultKey("")),
-          role: S.String.pipe(S.withDecodingDefaultKey("ENVIRONMENT_ROLE_UNSPECIFIED")),
-          roleDefinition: S.optional(__S(130, __c16, 2)),
-          choosableRoles: __S(131, __c16, 3).pipe(S.withDecodingDefaultKey([])),
-          choosableRoleDefinitions: __S(132, __c16, 4).pipe(S.withDecodingDefaultKey([])),
-          memberRole: S.String.pipe(S.withDecodingDefaultKey("MEMBER_ROLE_UNSPECIFIED")),
+          userId: S.String,
+          serviceUserId: S.String,
+          email: S.String,
+          avatarUrl: S.String,
+          userName: S.String,
+          serviceUserName: S.String,
+          roleStr: S.String,
+          role: S.String,
+          roleDefinition: S.optional(__S(138, __c17, 2)),
+          choosableRoles: __S(88, __c11, 0),
+          choosableRoleDefinitions: __S(139, __c17, 3),
+          memberRole: S.String,
           inheritsDefaultMemberRole: S.optional(S.Boolean),
           hasRoleAssignment: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "EnvironmentGetRolesResponsePrincipal" });
+    case 5:
+      return S.Array(__S(140, __c17, 4));
     case 6:
-      return S.Array(__S(133, __c16, 5));
-    case 7:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          principalRoles: __S(134, __c16, 6).pipe(S.withDecodingDefaultKey([])),
+          name: S.String,
+          createdAt: S.Number,
+          principalRoles: __S(141, __c17, 5),
           defaultMemberRole: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnvironmentGetRolesResponse" });

@@ -169,10 +169,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
           spec: S.optional(__S(6, __c1, 2)),
           startTimeout: S.optional(S.String),
-          launchId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          launchId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -237,7 +237,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -262,8 +262,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          launchId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          launchId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

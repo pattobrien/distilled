@@ -198,9 +198,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          aadContext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          ciphertext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          keyId: S.String.pipe(T.Label()),
+          aadContext: S.optional(S.Uint8ArrayFromBase64),
+          ciphertext: S.optional(S.Uint8ArrayFromBase64),
         }).pipe(
           T.Http({
             method: "POST",
@@ -227,12 +227,12 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          versionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          aadContext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          sourceKeyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sourceAadContext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          ciphertext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          keyId: S.String.pipe(T.Label()),
+          versionId: S.optional(S.String),
+          aadContext: S.optional(S.Uint8ArrayFromBase64),
+          sourceKeyId: S.optional(S.String),
+          sourceAadContext: S.optional(S.Uint8ArrayFromBase64),
+          ciphertext: S.optional(S.Uint8ArrayFromBase64),
         }).pipe(
           T.Http({
             method: "POST",
@@ -259,12 +259,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          versionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          aadContext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          plaintext: S.optional(S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
+          keyId: S.String.pipe(T.Label()),
+          versionId: S.optional(S.String),
+          aadContext: S.optional(S.Uint8ArrayFromBase64),
+          plaintext: S.optional(S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({}))),
         }).pipe(
           T.Http({
             method: "POST",
@@ -289,13 +287,11 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          versionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          aadContext: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          dataKeySpec: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("SYMMETRIC_ALGORITHM_UNSPECIFIED"),
-          ),
-          skipPlaintext: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          keyId: S.String.pipe(T.Label()),
+          versionId: S.optional(S.String),
+          aadContext: S.optional(S.Uint8ArrayFromBase64),
+          dataKeySpec: S.optional(S.String),
+          skipPlaintext: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",

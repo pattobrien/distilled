@@ -642,13 +642,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          zoneId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          securityGroupIds: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String),
+          zoneId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(64, __c2, 0)),
+          subnetId: S.optional(S.String),
+          securityGroupIds: S.optional(__S(65, __c2, 1)),
           spec: S.optional(__S(86, __c2, 22)),
           maintenanceWindow: S.optional(__S(89, __c2, 25)),
           cidrBlocksWhitelist: S.optional(__S(90, __c2, 26)),
@@ -879,7 +879,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -896,7 +896,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -949,10 +949,10 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(__S(65, __c2, 1).pipe(T.Query())).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(__S(65, __c2, 1).pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -978,7 +978,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -995,7 +995,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1012,13 +1012,13 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.optional(S.String),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          securityGroupIds: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(64, __c2, 0)),
+          subnetId: S.optional(S.String),
+          securityGroupIds: S.optional(__S(65, __c2, 1)),
           spec: S.optional(__S(86, __c2, 22)),
           maintenanceWindow: S.optional(__S(89, __c2, 25)),
           cidrBlocksWhitelist: S.optional(__S(90, __c2, 26)),

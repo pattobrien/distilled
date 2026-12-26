@@ -80,7 +80,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -254,8 +254,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
-          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
+          values: S.optional(__S(0, __c0, 0)),
+          op: S.optional(S.String),
         }),
       ).annotate({ identifier: "StringMatcher" });
     case 2:
@@ -264,7 +264,7 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           labels: S.optional(__S(1, __c0, 1)),
-          releaseStages: S.optional(__S(2, __c0, 2)).pipe(S.withDecodingDefaultKey([])),
+          releaseStages: S.optional(__S(2, __c0, 2)),
         }).pipe(
           T.Http({
             method: "POST",

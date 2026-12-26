@@ -537,26 +537,20 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          allowedSites: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          complexity: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("CAPTCHA_COMPLEXITY_UNSPECIFIED"),
-          ),
-          styleJson: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          turnOffHostnameCheck: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          preCheckType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("CAPTCHA_PRE_CHECK_TYPE_UNSPECIFIED"),
-          ),
-          challengeType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("CAPTCHA_CHALLENGE_TYPE_UNSPECIFIED"),
-          ),
-          securityRules: S.optional(__S(78, __c2, 14)).pipe(S.withDecodingDefaultKey([])),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          overrideVariants: S.optional(__S(80, __c2, 16)).pipe(S.withDecodingDefaultKey([])),
-          disallowDataProcessing: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(81, __c2, 17)).pipe(S.withDecodingDefaultKey({})),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          allowedSites: S.optional(__S(64, __c2, 0)),
+          complexity: S.optional(S.String),
+          styleJson: S.optional(S.String),
+          turnOffHostnameCheck: S.optional(S.Boolean),
+          preCheckType: S.optional(S.String),
+          challengeType: S.optional(S.String),
+          securityRules: S.optional(__S(78, __c2, 14)),
+          deletionProtection: S.optional(S.Boolean),
+          overrideVariants: S.optional(__S(80, __c2, 16)),
+          disallowDataProcessing: S.optional(S.Boolean),
+          description: S.optional(S.String),
+          labels: S.optional(__S(81, __c2, 17)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -714,7 +708,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          captchaId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          captchaId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -731,7 +725,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          captchaId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          captchaId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -780,7 +774,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          captchaId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          captchaId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -804,7 +798,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          captchaId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          captchaId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -827,7 +821,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -852,27 +846,21 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          captchaId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          captchaId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          allowedSites: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          complexity: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("CAPTCHA_COMPLEXITY_UNSPECIFIED"),
-          ),
-          styleJson: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          turnOffHostnameCheck: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          preCheckType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("CAPTCHA_PRE_CHECK_TYPE_UNSPECIFIED"),
-          ),
-          challengeType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("CAPTCHA_CHALLENGE_TYPE_UNSPECIFIED"),
-          ),
-          securityRules: S.optional(__S(78, __c2, 14)).pipe(S.withDecodingDefaultKey([])),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          overrideVariants: S.optional(__S(80, __c2, 16)).pipe(S.withDecodingDefaultKey([])),
-          disallowDataProcessing: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(81, __c2, 17)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          allowedSites: S.optional(__S(64, __c2, 0)),
+          complexity: S.optional(S.String),
+          styleJson: S.optional(S.String),
+          turnOffHostnameCheck: S.optional(S.Boolean),
+          preCheckType: S.optional(S.String),
+          challengeType: S.optional(S.String),
+          securityRules: S.optional(__S(78, __c2, 14)),
+          deletionProtection: S.optional(S.Boolean),
+          overrideVariants: S.optional(__S(80, __c2, 16)),
+          disallowDataProcessing: S.optional(S.Boolean),
+          description: S.optional(S.String),
+          labels: S.optional(__S(81, __c2, 17)),
         }).pipe(
           T.Http({
             method: "PATCH",

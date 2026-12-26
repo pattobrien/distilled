@@ -379,7 +379,7 @@ export class ResourceNotFoundException
       message: /*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.ErrorMessage()),
     },
     /*@__PURE__*/ T.HttpError(404),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withNotFoundError) {}
 export class ServiceQuotaExceededException
   extends /*@__PURE__*/ S.TaggedError<ServiceQuotaExceededException>()(
     "ServiceQuotaExceededException",
@@ -788,7 +788,7 @@ export const createOAuth2Token: API.OperationMethod<
   CreateOAuth2TokenRequest & RegionInput,
   CreateOAuth2TokenResponse,
   CreateOAuth2TokenError,
-  Credentials | HttpClient.HttpClient
+  HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(33, __c4, 1) as any as S.Schema<CreateOAuth2TokenRequest>,
   output: __S(36, __c4, 4) as any as S.Schema<CreateOAuth2TokenResponse>,
@@ -852,7 +852,7 @@ export const createOAuth2TokenWithTokenExchange: API.OperationMethod<
   CreateOAuth2TokenWithTokenExchangeRequest & RegionInput,
   CreateOAuth2TokenWithTokenExchangeResponse,
   CreateOAuth2TokenWithTokenExchangeError,
-  Credentials | HttpClient.HttpClient
+  HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(48, __c6, 0) as any as S.Schema<CreateOAuth2TokenWithTokenExchangeRequest>,
   output: __S(49, __c6, 1) as any as S.Schema<CreateOAuth2TokenWithTokenExchangeResponse>,

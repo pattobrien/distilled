@@ -98,9 +98,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          uuid: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          skuId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          quantity: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          uuid: S.optional(S.String),
+          skuId: S.optional(S.String),
+          quantity: S.optional(S.String),
           timestamp: S.optional(S.String),
         }),
       ).annotate({ identifier: "UsageRecord" });
@@ -109,9 +109,9 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          validateOnly: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          productId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          usageRecords: S.optional(__S(1, __c0, 1)).pipe(S.withDecodingDefaultKey([])),
+          validateOnly: S.optional(S.Boolean),
+          productId: S.optional(S.String),
+          usageRecords: S.optional(__S(1, __c0, 1)),
         }).pipe(
           T.Http({
             method: "POST",

@@ -942,8 +942,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          domain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
+          domain: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -988,8 +988,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          nameIds: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          federationId: S.String.pipe(T.Label()),
+          nameIds: S.optional(__S(24, __c3, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1012,9 +1012,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1040,10 +1040,10 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1100,8 +1100,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          subjectIds: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          federationId: S.String.pipe(T.Label()),
+          subjectIds: S.optional(__S(24, __c3, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1118,9 +1118,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          subjectIds: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
-          reason: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
+          subjectIds: S.optional(__S(24, __c3, 0)),
+          reason: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1137,20 +1137,18 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
           cookieMaxAge: S.optional(S.String),
-          autoCreateAccountOnLogin: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          issuer: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          ssoBinding: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("BINDING_TYPE_UNSPECIFIED"),
-          ),
-          ssoUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          autoCreateAccountOnLogin: S.optional(S.Boolean),
+          issuer: S.optional(S.String),
+          ssoBinding: S.optional(S.String),
+          ssoUrl: S.optional(S.String),
           securitySettings: S.optional(__S(88, __c11, 0)),
-          caseInsensitiveNameIds: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          labels: S.optional(__S(89, __c11, 1)).pipe(S.withDecodingDefaultKey({})),
+          caseInsensitiveNameIds: S.optional(S.Boolean),
+          labels: S.optional(__S(89, __c11, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -1167,8 +1165,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          domain: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
+          domain: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1185,19 +1183,17 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
           cookieMaxAge: S.optional(S.String),
-          autoCreateAccountOnLogin: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          issuer: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          ssoBinding: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("BINDING_TYPE_UNSPECIFIED"),
-          ),
-          ssoUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          autoCreateAccountOnLogin: S.optional(S.Boolean),
+          issuer: S.optional(S.String),
+          ssoBinding: S.optional(S.String),
+          ssoUrl: S.optional(S.String),
           securitySettings: S.optional(__S(88, __c11, 0)),
-          caseInsensitiveNameIds: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          labels: S.optional(__S(89, __c11, 1)).pipe(S.withDecodingDefaultKey({})),
+          caseInsensitiveNameIds: S.optional(S.Boolean),
+          labels: S.optional(__S(89, __c11, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1227,8 +1223,8 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          domain: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
+          domain: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1245,7 +1241,7 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1262,8 +1258,8 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          subjectIds: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          federationId: S.String.pipe(T.Label()),
+          subjectIds: S.optional(__S(24, __c3, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1280,8 +1276,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          domain: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
+          domain: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1333,7 +1329,7 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1372,10 +1368,10 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          federationId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1401,10 +1397,10 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          organizationId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
+          organizationId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

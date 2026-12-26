@@ -274,7 +274,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serviceId: S.String.pipe(T.Label()),
           resource: S.optional(__S(8, __c2, 0)),
         }).pipe(
           T.Http({
@@ -331,7 +331,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serviceId: S.String.pipe(T.Label()),
           resource: S.optional(__S(8, __c2, 0)),
         }).pipe(
           T.Http({
@@ -349,7 +349,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serviceId: S.String.pipe(T.Label()),
           resource: S.optional(__S(8, __c2, 0).pipe(T.Query())),
         }).pipe(
           T.Http({
@@ -381,8 +381,8 @@ function __c6(j: number): any {
       return S.suspend(() =>
         S.Struct({
           resource: S.optional(__S(8, __c2, 0).pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -408,8 +408,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          microserviceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serviceId: S.String.pipe(T.Label()),
+          microserviceId: S.String.pipe(T.Label()),
           resource: S.optional(__S(8, __c2, 0).pipe(T.Query())),
         }).pipe(
           T.Http({

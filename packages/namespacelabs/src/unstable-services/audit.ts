@@ -81,7 +81,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -312,8 +312,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          maxEntries: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
+          maxEntries: S.optional(S.Number),
           filter: S.optional(__S(19, __c1, 3)),
         }).pipe(
           T.Http({
@@ -347,8 +347,8 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(17, __c1, 1)).pipe(S.withDecodingDefaultKey([])),
-          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
+          values: S.optional(__S(17, __c1, 1)),
+          op: S.optional(S.String),
         }),
       ).annotate({ identifier: "StringMatcher" });
     case 3:
@@ -417,7 +417,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           filter: S.optional(__S(19, __c1, 3)),
-          resumeCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          resumeCursor: S.optional(S.Uint8ArrayFromBase64),
         }).pipe(
           T.Http({
             method: "POST",

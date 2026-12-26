@@ -337,9 +337,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          threadId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          threadId: S.optional(S.String),
           author: S.optional(__S(32, __c1, 0)),
-          labels: S.optional(__S(33, __c1, 1)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(33, __c1, 1)),
           content: S.optional(__S(37, __c1, 5)),
         }).pipe(
           T.Http({
@@ -555,8 +555,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          threadId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          messageId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          threadId: S.optional(S.String.pipe(T.Query())),
+          messageId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",

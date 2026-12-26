@@ -81,7 +81,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -407,7 +407,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sessionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

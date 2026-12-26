@@ -211,8 +211,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          instanceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String.pipe(T.Query())),
+          instanceId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -275,7 +275,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          lockId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          lockId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -292,10 +292,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          resourceId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

@@ -270,8 +270,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.optional(S.String),
+          environmentId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -295,8 +295,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          scoped: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          scoped: S.optional(S.Boolean),
+          name: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -308,8 +308,8 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
-          tokenSecret: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.String,
+          tokenSecret: S.String.pipe(T.SensitiveValue({})),
         }),
       ).annotate({ identifier: "CreateWebhookTokenResponse" });
   }
@@ -319,9 +319,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tokenIds: S.optional(__S(8, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
-          allowMissing: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          tokenId: S.optional(S.String),
+          tokenIds: S.optional(__S(8, __c4, 0)),
+          allowMissing: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",
@@ -353,19 +353,19 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(S.withDecodingDefaultKey("")),
-          username: S.String.pipe(S.withDecodingDefaultKey("")),
+          userId: S.String,
+          username: S.String,
         }),
       ).annotate({ identifier: "UserIdentity" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          scoped: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.String,
+          createdAt: S.Number,
+          scoped: S.Boolean,
+          name: S.String,
           createdBy: S.optional(__S(12, __c6, 0)),
-          createdByAvatarUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdByAvatarUrl: S.String,
         }),
       ).annotate({ identifier: "WebhookToken" });
   }
@@ -377,7 +377,7 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tokens: __S(14, __c7, 0).pipe(S.withDecodingDefaultKey([])),
+          tokens: __S(14, __c7, 0),
         }),
       ).annotate({ identifier: "ListWebhookTokenResponse" });
   }
@@ -387,7 +387,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -399,7 +399,7 @@ function __c8(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          environmentIds: __S(8, __c4, 0).pipe(S.withDecodingDefaultKey([])),
+          environmentIds: __S(8, __c4, 0),
         }),
       ).annotate({ identifier: "ListWebhookTokenEnvironmentResponse" });
   }
@@ -409,8 +409,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.optional(S.String),
+          environmentId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -426,7 +426,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.optional(S.String),
           name: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -443,7 +443,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

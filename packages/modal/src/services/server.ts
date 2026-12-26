@@ -271,7 +271,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          count: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          count: S.optional(S.Number),
         }),
       ).annotate({ identifier: "FetchServerRequestRequestTail" });
     case 1:
@@ -279,13 +279,13 @@ function __c0(j: number): any {
         S.Struct({
           since: S.optional(S.String),
           until: S.optional(S.String),
-          limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          limit: S.optional(S.Number),
         }),
       ).annotate({ identifier: "FetchServerRequestRequestRange" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionId: S.optional(S.String),
           tail: S.optional(__S(0, __c0, 0)),
           range: S.optional(__S(1, __c0, 1)),
         }).pipe(
@@ -299,11 +299,11 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          route: S.String.pipe(S.withDecodingDefaultKey("")),
+          route: S.String,
           timestamp: S.optional(S.String),
-          containerId: S.String.pipe(S.withDecodingDefaultKey("")),
-          durationSeconds: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          status: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          containerId: S.String,
+          durationSeconds: S.Number,
+          status: S.Number,
         }),
       ).annotate({ identifier: "ServerRequestInfo" });
     case 4:
@@ -311,7 +311,7 @@ function __c0(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          requests: __S(4, __c0, 4).pipe(S.withDecodingDefaultKey([])),
+          requests: __S(4, __c0, 4),
         }),
       ).annotate({ identifier: "FetchServerRequestResponse" });
   }
@@ -321,10 +321,10 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionId: S.optional(S.String),
           since: S.optional(S.String),
           until: S.optional(S.String),
-          bucketSecs: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          bucketSecs: S.optional(S.Number),
         }).pipe(
           T.Http({
             method: "POST",
@@ -337,7 +337,7 @@ function __c1(j: number): any {
       return S.suspend(() =>
         S.Struct({
           bucketStartAt: S.optional(S.String),
-          count: S.String.pipe(S.withDecodingDefaultKey("0")),
+          count: S.String,
         }),
       ).annotate({ identifier: "ServerCountRequestsResponseRequestBucket" });
     case 2:
@@ -345,7 +345,7 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          buckets: __S(18, __c1, 2).pipe(S.withDecodingDefaultKey([])),
+          buckets: __S(18, __c1, 2),
         }),
       ).annotate({ identifier: "ServerCountRequestsResponse" });
   }
@@ -357,11 +357,11 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionId: S.optional(S.String),
           since: S.optional(S.String),
           until: S.optional(S.String),
           bucketSecs: S.optional(S.Number),
-          groups: S.optional(__S(32, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          groups: S.optional(__S(32, __c2, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ServerGetMetrics", code: 200 }),
         ),
@@ -378,10 +378,10 @@ function __c2(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          unit: S.String.pipe(S.withDecodingDefaultKey("")),
-          points: __S(35, __c2, 3).pipe(S.withDecodingDefaultKey([])),
-          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String,
+          unit: S.String,
+          points: __S(35, __c2, 3),
+          description: S.String,
         }),
       ).annotate({ identifier: "FunctionMetricSeries" });
     case 5:
@@ -391,8 +391,8 @@ function __c2(j: number): any {
         S.Struct({
           since: S.optional(S.String),
           until: S.optional(S.String),
-          bucketSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          series: __S(37, __c2, 5).pipe(S.withDecodingDefaultKey([])),
+          bucketSecs: S.Number,
+          series: __S(37, __c2, 5),
         }),
       ).annotate({ identifier: "ServerGetMetricsResponse" });
   }
@@ -402,7 +402,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionId: S.optional(S.String),
           since: S.optional(S.String),
           until: S.optional(S.String),
           containerId: S.optional(S.String),
@@ -417,8 +417,8 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          statusCode: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          count: S.String.pipe(S.withDecodingDefaultKey("0")),
+          statusCode: S.Number,
+          count: S.String,
         }),
       ).annotate({ identifier: "ServerGetTimeRangeStatsResponseServerStatusCodeCount" });
     case 2:
@@ -426,8 +426,8 @@ function __c3(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          percentileBasisPoints: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          value: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          percentileBasisPoints: S.Number,
+          value: S.Number,
         }),
       ).annotate({ identifier: "StatsPercentile" });
     case 4:
@@ -435,8 +435,8 @@ function __c3(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          unit: S.String.pipe(S.withDecodingDefaultKey("")),
-          percentiles: __S(52, __c3, 4).pipe(S.withDecodingDefaultKey([])),
+          unit: S.String,
+          percentiles: __S(52, __c3, 4),
         }),
       ).annotate({ identifier: "StatsPercentileDistribution" });
     case 6:
@@ -446,12 +446,10 @@ function __c3(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          engine: S.String.pipe(S.withDecodingDefaultKey("LLM_ENGINE_UNSPECIFIED")),
-          status: S.String.pipe(
-            S.withDecodingDefaultKey("SERVER_INFERENCE_STATS_STATUS_UNSPECIFIED"),
-          ),
-          percentileStats: __S(54, __c3, 6).pipe(S.withDecodingDefaultKey({})),
-          scalarStats: __S(55, __c3, 7).pipe(S.withDecodingDefaultKey({})),
+          engine: S.String,
+          status: S.String,
+          percentileStats: __S(54, __c3, 6),
+          scalarStats: __S(55, __c3, 7),
         }),
       ).annotate({ identifier: "ServerGetTimeRangeStatsResponseServerInferenceStats" });
     case 9:
@@ -459,16 +457,16 @@ function __c3(j: number): any {
         S.Struct({
           since: S.optional(S.String),
           until: S.optional(S.String),
-          requestCount: S.String.pipe(S.withDecodingDefaultKey("0")),
-          requestCountByStatusCode: __S(50, __c3, 2).pipe(S.withDecodingDefaultKey([])),
-          requestRatePerSecond: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          requestPercentileStats: __S(54, __c3, 6).pipe(S.withDecodingDefaultKey({})),
-          containerPercentileStats: __S(54, __c3, 6).pipe(S.withDecodingDefaultKey({})),
+          requestCount: S.String,
+          requestCountByStatusCode: __S(50, __c3, 2),
+          requestRatePerSecond: S.Number,
+          requestPercentileStats: __S(54, __c3, 6),
+          containerPercentileStats: __S(54, __c3, 6),
           inference: S.optional(__S(56, __c3, 8)),
-          containerStartedCount: S.String.pipe(S.withDecodingDefaultKey("0")),
-          containerErrorCount: S.String.pipe(S.withDecodingDefaultKey("0")),
-          containerCreatingAtEndCount: S.String.pipe(S.withDecodingDefaultKey("0")),
-          containerTotalCount: S.String.pipe(S.withDecodingDefaultKey("0")),
+          containerStartedCount: S.String,
+          containerErrorCount: S.String,
+          containerCreatingAtEndCount: S.String,
+          containerTotalCount: S.String,
         }),
       ).annotate({ identifier: "ServerGetTimeRangeStatsResponse" });
   }

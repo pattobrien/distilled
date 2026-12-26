@@ -1447,7 +1447,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          transferId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          transferId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1492,14 +1492,14 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          targetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sourceId: S.optional(S.String),
+          targetId: S.optional(S.String),
+          description: S.optional(S.String),
+          folderId: S.optional(S.String),
           runtime: S.optional(__S(98, __c3, 2)),
-          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("TRANSFER_TYPE_UNSPECIFIED")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(99, __c3, 3)).pipe(S.withDecodingDefaultKey({})),
+          type: S.optional(S.String),
+          name: S.optional(S.String),
+          labels: S.optional(__S(99, __c3, 3)),
           regularSnapshot: S.optional(__S(105, __c3, 9)),
           transformation: S.optional(__S(124, __c3, 28)),
           dataObjects: S.optional(__S(125, __c3, 29)),
@@ -1717,7 +1717,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          transferId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          transferId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1734,7 +1734,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          transferId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          transferId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1751,7 +1751,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          transferId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          transferId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2495,9 +2495,9 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2523,12 +2523,12 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          transferId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          transferId: S.String.pipe(T.Label()),
+          description: S.optional(S.String),
           runtime: S.optional(__S(98, __c3, 2)),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
           updateMask: S.optional(S.String),
-          labels: S.optional(__S(99, __c3, 3)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(99, __c3, 3)),
           regularSnapshot: S.optional(__S(105, __c3, 9)),
           transformation: S.optional(__S(124, __c3, 28)),
           dataObjects: S.optional(__S(125, __c3, 29)),

@@ -262,8 +262,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
           privateCloudConnection: S.optional(__S(8, __c2, 0).pipe(T.HttpBody())),
         }).pipe(
           T.Http({
@@ -327,9 +327,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          privateCloudConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          privateCloudConnectionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -346,9 +346,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          privateCloudConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          privateCloudConnectionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -379,12 +379,12 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

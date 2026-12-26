@@ -102,7 +102,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          partialResults: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          partialResults: S.optional(S.Boolean),
           temperature: S.optional(S.Number),
           maxTokens: S.optional(S.String),
         }),
@@ -110,7 +110,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          model: S.optional(S.String),
           generationOptions: S.optional(__S(0, __c0, 0)),
           instructionText: S.optional(S.String),
           instructionUri: S.optional(S.String),

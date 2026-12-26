@@ -757,6 +757,7 @@ export type PaymentProcessor =
   | "nmi_direct"
   | "mvb"
   | "fifththird"
+  | "worldpaycanada"
   | "natwest"
   | "crb"
   | "highnote"
@@ -807,7 +808,6 @@ export interface NatWestNamedMid {
   entityId: string;
   mcc?: string | null | undefined;
   name: string;
-  label?: string | undefined;
   enabled: boolean;
   currencies?: NatWestNamedMidCurrenciesList | undefined;
 }
@@ -823,6 +823,8 @@ export interface CrbMerchantSettings {
   environment?: CrbEnvironment | undefined;
   mcc?: string | undefined;
   businessType?: CrbBusinessType | undefined;
+  p2cVisaEnabled?: boolean | undefined;
+  p2cMastercardEnabled?: boolean | undefined;
 }
 export interface HighnoteMerchantSettings {
   businessId: string;
@@ -2352,7 +2354,6 @@ export interface IMerchantString {
   onboardingStepStates?: PartialRecordOnboardingStepKeyOnboardingStepState | undefined;
   creditSeed: string;
   withdrawSettlementLocation: SettlementLocations;
-  enforceJwt: boolean;
   enforceCheckoutJwt?: boolean | undefined;
   externalVerificationLinks?: boolean | undefined;
   whitelistedAncestorUrls?: IMerchantStringWhitelistedAncestorUrlsList | undefined;
@@ -2560,6 +2561,7 @@ export interface ICustomerString {
   fraudOverrideWhitelist?: boolean | undefined;
   excludeBlockCardReuseAcrossCustomers?: boolean | undefined;
   verisoul?: ICustomerVerisoulString | undefined;
+  updatedAt?: string | undefined;
 }
 export type IRefundCustomer = string | ICustomerString;
 export type IRefundMerchant = string | IMerchantString;
@@ -3397,10 +3399,47 @@ export interface OrchestrationTraversalStep {
   operation?: string | undefined;
 }
 export type OrchestrationInfoGraphTraversalList = Array<OrchestrationTraversalStep>;
-export type OrchestrationInfoProcessorListList = Array<PaymentProcessor>;
+/** What an orchestration rule can route a payment to. */
+export type RoutingTarget =
+  | "payarc"
+  | "mock"
+  | "shift4"
+  | "greenlight"
+  | "netevia"
+  | "nmi_direct"
+  | "mvb"
+  | "fifththird"
+  | "worldpaycanada"
+  | "natwest"
+  | "crb"
+  | "highnote"
+  | "highnote2"
+  | "nuveiv1"
+  | "koard"
+  | "fallback_payarc_shift4"
+  | "fallback_shift4_payarc"
+  | "fallback_shift4_nuvei"
+  | "fallback_nuvei_payarc"
+  | "fallback_payarc_nuvei"
+  | "fallback_shift4_greenlight"
+  | "fallback_greenlight_shift4"
+  | "fallback_natwest_shift4"
+  | "fallback_natwest_nuvei"
+  | "fallback_natwest_shift4_payarc"
+  | "fallback_natwest_shift4_nuvei"
+  | "fallback_shift4_natwest_payarc"
+  | "fallback_nuvei_natwest_payarc"
+  | "fallback_natwest_nuvei_payarc"
+  | "fallback_mvb_fifththird_shift4_payarc"
+  | "fallback_fifththird_mvb_shift4_payarc"
+  | "fallback_mvb_nuvei"
+  | "fallback_nuvei_fifththird"
+  | "fallback_fifththird_nuvei"
+  | (string & {});
+export type OrchestrationInfoProcessorListList = Array<RoutingTarget>;
 export type OrchestrationFailedAttemptModifiersList = Array<ProcessorModifierKind>;
 export interface OrchestrationFailedAttempt {
-  processor: PaymentProcessor;
+  processor: RoutingTarget;
   paymentId?: string | undefined;
   authCode?: string | undefined;
   panType?: PanType | undefined;
@@ -3415,7 +3454,7 @@ export interface OrchestrationInfo {
   resolvedPath?: string | undefined;
   graphTraversal?: OrchestrationInfoGraphTraversalList | undefined;
   processorList?: OrchestrationInfoProcessorListList | undefined;
-  successfulProcessor?: PaymentProcessor | undefined;
+  successfulProcessor?: RoutingTarget | undefined;
   usedFallback?: boolean | undefined;
   failedAttempts?: OrchestrationInfoFailedAttemptsList | undefined;
   storedCredentialSent?: StoredCredentialSent | undefined;
@@ -3479,6 +3518,10 @@ export interface IPaymentStringCardInfo {
   smartBinReordered?: SmartBinArm | undefined;
   normalizedIssuer?: string | null | undefined;
   storedTransactionType?: StoredCardTransactionType | undefined;
+  /** The decline came from Coinflow before the charge reached the card network. */
+  declinedBeforeNetwork?: boolean | undefined;
+  /** Mastercard merchant advice code returned with a decline. */
+  merchantAdviceCode?: string | undefined;
   /** Mastercard Transaction Link ID. */
   tlid?: string | undefined;
   /** Merchant that supplied an external `networkTransactionId`. */
@@ -4391,7 +4434,6 @@ export interface IMerchantMongooseTypesObjectId {
   onboardingStepStates?: PartialRecordOnboardingStepKeyOnboardingStepState | undefined;
   creditSeed: string;
   withdrawSettlementLocation: SettlementLocations;
-  enforceJwt: boolean;
   enforceCheckoutJwt?: boolean | undefined;
   externalVerificationLinks?: boolean | undefined;
   whitelistedAncestorUrls?: IMerchantMongooseTypesObjectIdWhitelistedAncestorUrlsList | undefined;
@@ -4525,6 +4567,7 @@ export interface ICustomerMongooseTypesObjectId {
   fraudOverrideWhitelist?: boolean | undefined;
   excludeBlockCardReuseAcrossCustomers?: boolean | undefined;
   verisoul?: ICustomerVerisoulMongooseTypesObjectId | undefined;
+  updatedAt?: string | undefined;
 }
 export type IPaymentMongooseTypesObjectIdCustomer = string | ICustomerMongooseTypesObjectId;
 export type IPaymentMongooseTypesObjectIdMerchant = string | IMerchantMongooseTypesObjectId;
@@ -4543,6 +4586,10 @@ export interface IPaymentMongooseTypesObjectIdCardInfo {
   smartBinReordered?: SmartBinArm | undefined;
   normalizedIssuer?: string | null | undefined;
   storedTransactionType?: StoredCardTransactionType | undefined;
+  /** The decline came from Coinflow before the charge reached the card network. */
+  declinedBeforeNetwork?: boolean | undefined;
+  /** Mastercard merchant advice code returned with a decline. */
+  merchantAdviceCode?: string | undefined;
   /** Mastercard Transaction Link ID. */
   tlid?: string | undefined;
   /** Merchant that supplied an external `networkTransactionId`. */

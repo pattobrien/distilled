@@ -1755,18 +1755,18 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           folderId: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          widgets: S.optional(__S(124, __c3, 28)).pipe(S.withDecodingDefaultKey([])),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(64, __c2, 0)),
+          title: S.optional(S.String),
+          widgets: S.optional(__S(124, __c3, 28)),
           parametrization: S.optional(__S(141, __c4, 13)),
-          managedBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          managedLink: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          managedBy: S.optional(S.String),
+          managedLink: S.optional(S.String),
           timeline: S.optional(__S(142, __c4, 14)),
-          links: S.optional(__S(118, __c3, 22)).pipe(S.withDecodingDefaultKey([])),
-          presetItems: S.optional(__S(150, __c4, 22)).pipe(S.withDecodingDefaultKey([])),
-          defaultPresetTitle: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          links: S.optional(__S(118, __c3, 22)),
+          presetItems: S.optional(__S(150, __c4, 22)),
+          defaultPresetTitle: S.optional(S.String),
           annotationsSettings: S.optional(__S(151, __c4, 23)),
         }).pipe(
           T.Http({
@@ -2528,8 +2528,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dashboardId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          etag: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          dashboardId: S.String.pipe(T.Label()),
+          etag: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -2546,7 +2546,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dashboardId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          dashboardId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2593,10 +2593,10 @@ function __c8(j: number): any {
       return S.suspend(() =>
         S.Struct({
           folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          selectors: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
+          selectors: S.optional(S.String.pipe(T.Query())),
           readMask: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
@@ -2623,9 +2623,9 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dashboardId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          dashboardId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2651,21 +2651,21 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dashboardId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          widgets: S.optional(__S(124, __c3, 28)).pipe(S.withDecodingDefaultKey([])),
+          dashboardId: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(64, __c2, 0)),
+          title: S.optional(S.String),
+          widgets: S.optional(__S(124, __c3, 28)),
           parametrization: S.optional(__S(141, __c4, 13)),
-          etag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          managedBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          managedLink: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          etag: S.optional(S.String),
+          managedBy: S.optional(S.String),
+          managedLink: S.optional(S.String),
           timeline: S.optional(__S(142, __c4, 14)),
-          links: S.optional(__S(118, __c3, 22)).pipe(S.withDecodingDefaultKey([])),
-          comment: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          presetItems: S.optional(__S(150, __c4, 22)).pipe(S.withDecodingDefaultKey([])),
-          defaultPresetTitle: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          links: S.optional(__S(118, __c3, 22)),
+          comment: S.optional(S.String),
+          presetItems: S.optional(__S(150, __c4, 22)),
+          defaultPresetTitle: S.optional(S.String),
           annotationsSettings: S.optional(__S(151, __c4, 23)),
         }).pipe(
           T.Http({

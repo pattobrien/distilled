@@ -252,11 +252,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
           cron: S.optional(__S(8, __c2, 0)),
-          retainForDays: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          policyName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          retainForDays: S.optional(S.String),
+          description: S.optional(S.String),
+          policyName: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -315,8 +315,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -333,8 +333,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          policyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -367,9 +367,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

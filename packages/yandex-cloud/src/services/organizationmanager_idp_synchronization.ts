@@ -593,20 +593,16 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectContainerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subjectContainerId: S.optional(S.String),
           filter: S.optional(__S(27, __c3, 3)),
-          replacementDomain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          removeUserBehavior: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("REMOVE_USER_BEHAVIOR_UNSPECIFIED"),
-          ),
+          replacementDomain: S.optional(S.String),
+          removeUserBehavior: S.optional(S.String),
           synchronizationInterval: S.optional(S.String),
-          allowToCaptureUsers: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          allowToCaptureGroups: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          userAttributeMappings: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
-          groupAttributeMappings: S.optional(__S(31, __c3, 7)).pipe(S.withDecodingDefaultKey([])),
-          enablePasswordWriteback: S.optional(S.Boolean.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(false),
-          ),
+          allowToCaptureUsers: S.optional(S.Boolean),
+          allowToCaptureGroups: S.optional(S.Boolean),
+          userAttributeMappings: S.optional(__S(29, __c3, 5)),
+          groupAttributeMappings: S.optional(__S(31, __c3, 7)),
+          enablePasswordWriteback: S.optional(S.Boolean.pipe(T.SensitiveValue({}))),
           ldapSettings: S.optional(__S(32, __c4, 0)),
         }).pipe(
           T.Http({
@@ -715,20 +711,16 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          externalIdAttribute: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          dnAttribute: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          userObjectClass: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          groupObjectClass: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          accountDisabledAttribute: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          accountDisabledValue: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          accountEnabledValue: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          passwordAttribute: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          deltaSyncMode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("LDAP_DELTA_SYNC_MODE_UNSPECIFIED"),
-          ),
-          useRecursiveMembershipFilter: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          externalIdAttribute: S.optional(S.String),
+          dnAttribute: S.optional(S.String),
+          userObjectClass: S.optional(S.String),
+          groupObjectClass: S.optional(S.String),
+          accountDisabledAttribute: S.optional(S.String),
+          accountDisabledValue: S.optional(S.String),
+          accountEnabledValue: S.optional(S.String),
+          passwordAttribute: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          deltaSyncMode: S.optional(S.String),
+          useRecursiveMembershipFilter: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "CreateLdapSettingsRequest" });
   }
@@ -738,7 +730,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectContainerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subjectContainerId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -755,12 +747,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectContainerId: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          sessionType: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey("SESSION_TYPE_UNSPECIFIED"),
-          ),
+          subjectContainerId: S.optional(S.String.pipe(T.Query())),
+          sessionType: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -783,7 +771,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectContainerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subjectContainerId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -838,9 +826,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          flavor: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey("ATTRIBUTES_FLAVOR_UNSPECIFIED"),
-          ),
+          flavor: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -895,7 +881,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectContainerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subjectContainerId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -912,13 +898,9 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectContainerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          replicationToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          sessionType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("SESSION_TYPE_UNSPECIFIED"),
-          ),
+          subjectContainerId: S.optional(S.String),
+          replicationToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          sessionType: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -935,21 +917,17 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectContainerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subjectContainerId: S.String.pipe(T.Label()),
           filter: S.optional(__S(27, __c3, 3)),
-          replacementDomain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          removeUserBehavior: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("REMOVE_USER_BEHAVIOR_UNSPECIFIED"),
-          ),
+          replacementDomain: S.optional(S.String),
+          removeUserBehavior: S.optional(S.String),
           synchronizationInterval: S.optional(S.String),
-          allowToCaptureUsers: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          allowToCaptureGroups: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          userAttributeMappings: S.optional(__S(29, __c3, 5)).pipe(S.withDecodingDefaultKey([])),
-          groupAttributeMappings: S.optional(__S(31, __c3, 7)).pipe(S.withDecodingDefaultKey([])),
+          allowToCaptureUsers: S.optional(S.Boolean),
+          allowToCaptureGroups: S.optional(S.Boolean),
+          userAttributeMappings: S.optional(__S(29, __c3, 5)),
+          groupAttributeMappings: S.optional(__S(31, __c3, 7)),
           updateMask: S.optional(S.String),
-          enablePasswordWriteback: S.optional(S.Boolean.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(false),
-          ),
+          enablePasswordWriteback: S.optional(S.Boolean.pipe(T.SensitiveValue({}))),
           ldapSettings: S.optional(__S(32, __c4, 0)),
         }).pipe(
           T.Http({

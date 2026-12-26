@@ -81,7 +81,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -452,7 +452,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
         }).pipe(
           T.Http({
             method: "POST",
@@ -477,7 +477,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          blueprintName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          blueprintName: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -495,9 +495,9 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          blueprintName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          blueprintId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          blueprintName: S.optional(S.String),
+          blueprintId: S.optional(S.String),
+          site: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -595,7 +595,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          blueprintName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          blueprintName: S.optional(S.String),
           spec: S.optional(__S(53, __c3, 5)),
         }).pipe(
           T.Http({
@@ -622,8 +622,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          blueprintName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          blueprintId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          blueprintName: S.optional(S.String),
+          blueprintId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

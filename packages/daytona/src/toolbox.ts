@@ -652,8 +652,7 @@ const bulkRequest = Effect.fn(function* (path: string, body: HttpBody.HttpBody) 
   const root = yield* toolboxRoot(creds);
   const client = yield* HttpClient.HttpClient;
   const headers = requestHeaders(creds);
-  const response = yield* Send.send(
-    yield* Effect.context<HttpClient.HttpClient>(),
+  const response = yield* Send.execute(
     client,
     HttpClientRequest.post(`${root}${path}`).pipe(
       HttpClientRequest.setHeaders(headers),

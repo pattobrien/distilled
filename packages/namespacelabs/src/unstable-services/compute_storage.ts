@@ -81,7 +81,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -824,8 +824,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(8, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
+          values: S.optional(__S(8, __c1, 0)),
+          op: S.optional(S.String),
         }),
       ).annotate({ identifier: "StringMatcher" });
     case 1:
@@ -837,9 +837,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String),
+          tag: S.optional(S.String),
+          site: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -861,7 +861,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -954,7 +954,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tag: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1017,9 +1017,9 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          tag: S.optional(S.String),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
+          maxEntries: S.optional(S.String),
           site: S.optional(__S(16, __c2, 0)),
         }).pipe(
           T.Http({
@@ -1043,9 +1043,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String),
+          tag: S.optional(S.String),
+          site: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1091,9 +1091,9 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String),
+          tag: S.optional(S.String),
+          site: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1133,9 +1133,9 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String),
+          tag: S.optional(S.String),
+          site: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1189,7 +1189,7 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tag: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

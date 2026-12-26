@@ -457,11 +457,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
-          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(12, __c3, 0)),
+          networkId: S.optional(S.String),
           addressSpec: S.optional(__S(17, __c4, 1)),
           dnsOptions: S.optional(__S(13, __c3, 1)),
           objectStorage: S.optional(__S(8, __c2, 0)),
@@ -528,8 +528,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          address: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subnetId: S.optional(S.String),
+          address: S.optional(S.String),
         }),
       ).annotate({ identifier: "InternalIpv4AddressSpec" });
     case 1:
@@ -546,7 +546,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateEndpointId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          privateEndpointId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -563,7 +563,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateEndpointId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          privateEndpointId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -618,9 +618,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateEndpointId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          privateEndpointId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -647,9 +647,9 @@ function __c9(j: number): any {
       return S.suspend(() =>
         S.Struct({
           folderId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -705,11 +705,11 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateEndpointId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          privateEndpointId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(12, __c3, 0)),
           addressSpec: S.optional(__S(17, __c4, 1)),
           dnsOptions: S.optional(__S(13, __c3, 1)),
         }).pipe(

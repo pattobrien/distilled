@@ -86,7 +86,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          artifactId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          artifactId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",

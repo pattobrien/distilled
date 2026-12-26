@@ -287,9 +287,9 @@ export interface CreateInstancesRequest {
   InstanceCount: number;
   Period: number;
   Charset: string;
-  AdminName: string;
-  AdminPassword: Redacted.Redacted<string>;
   Zone: string;
+  AdminName?: string | undefined;
+  AdminPassword?: Redacted.Redacted<string> | undefined;
   DBMajorVersion?: string | undefined;
   DBVersion?: string | undefined;
   DBKernelVersion?: string | undefined;
@@ -1634,6 +1634,8 @@ export interface DescribeTasksRequest {
   Offset?: number | undefined;
   OrderBy?: string | undefined;
   OrderByType?: string | undefined;
+  TaskType?: StringList | undefined;
+  Status?: StringList | undefined;
   /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
   region?: string | undefined;
 }
@@ -5364,9 +5366,9 @@ function __c45(j: number): any {
           InstanceCount: S.Number,
           Period: S.Number,
           Charset: S.String,
-          AdminName: S.String,
-          AdminPassword: S.String.pipe(T.SensitiveValue({})),
           Zone: S.String,
+          AdminName: S.optional(S.String),
+          AdminPassword: S.optional(S.String.pipe(T.SensitiveValue({}))),
           DBMajorVersion: S.optional(S.String),
           DBVersion: S.optional(S.String),
           DBKernelVersion: S.optional(S.String),
@@ -7732,6 +7734,8 @@ function __c120(j: number): any {
           Offset: S.optional(S.Number),
           OrderBy: S.optional(S.String),
           OrderByType: S.optional(S.String),
+          TaskType: S.optional(__S(40, __c5, 0)),
+          Status: S.optional(__S(40, __c5, 0)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(T.Action({ service: "postgres", version: "2017-03-12", action: "DescribeTasks" })),
       ).annotate({ identifier: "DescribeTasksRequest" });

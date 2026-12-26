@@ -272,7 +272,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          operationId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          operationId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -291,19 +291,15 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          audioEncoding: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("AUDIO_ENCODING_UNSPECIFIED"),
-          ),
-          sampleRateHertz: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          audioChannelCount: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          audioEncoding: S.optional(S.String),
+          sampleRateHertz: S.optional(S.String),
+          audioChannelCount: S.optional(S.String),
         }),
       ).annotate({ identifier: "RawAudio" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          containerAudioType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("CONTAINER_AUDIO_TYPE_UNSPECIFIED"),
-          ),
+          containerAudioType: S.optional(S.String),
         }),
       ).annotate({ identifier: "ContainerAudio" });
     case 2:
@@ -316,14 +312,10 @@ function __c1(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          textNormalization: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("TEXT_NORMALIZATION_UNSPECIFIED"),
-          ),
-          profanityFilter: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          literatureText: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          phoneFormattingMode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("PHONE_FORMATTING_MODE_UNSPECIFIED"),
-          ),
+          textNormalization: S.optional(S.String),
+          profanityFilter: S.optional(S.Boolean),
+          literatureText: S.optional(S.Boolean),
+          phoneFormattingMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "TextNormalizationOptions" });
     case 4:
@@ -331,22 +323,18 @@ function __c1(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          restrictionType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("LANGUAGE_RESTRICTION_TYPE_UNSPECIFIED"),
-          ),
-          languageCode: S.optional(__S(36, __c1, 4)).pipe(S.withDecodingDefaultKey([])),
+          restrictionType: S.optional(S.String),
+          languageCode: S.optional(__S(36, __c1, 4)),
         }),
       ).annotate({ identifier: "LanguageRestrictionOptions" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          model: S.optional(S.String),
           audioFormat: S.optional(__S(34, __c1, 2)),
           textNormalization: S.optional(__S(35, __c1, 3)),
           languageRestriction: S.optional(__S(37, __c1, 5)),
-          audioProcessingType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("AUDIO_PROCESSING_TYPE_UNSPECIFIED"),
-          ),
+          audioProcessingType: S.optional(S.String),
         }),
       ).annotate({ identifier: "RecognitionModelOptions" });
     case 7:
@@ -354,8 +342,8 @@ function __c1(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          classifier: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          triggers: S.optional(__S(39, __c1, 7)).pipe(S.withDecodingDefaultKey([])),
+          classifier: S.optional(S.String),
+          triggers: S.optional(__S(39, __c1, 7)),
         }),
       ).annotate({ identifier: "RecognitionClassifier" });
     case 9:
@@ -363,7 +351,7 @@ function __c1(j: number): any {
     case 10:
       return S.suspend(() =>
         S.Struct({
-          classifiers: S.optional(__S(41, __c1, 9)).pipe(S.withDecodingDefaultKey([])),
+          classifiers: S.optional(__S(41, __c1, 9)),
         }),
       ).annotate({ identifier: "RecognitionClassifierOptions" });
     case 11:
@@ -371,24 +359,22 @@ function __c1(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          silenceThresholdMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          silenceThresholdMs: S.optional(S.String),
         }),
       ).annotate({ identifier: "SpeakerAnalysisOptions" });
     case 13:
       return S.suspend(() =>
         S.Struct({
-          simultaneousSilenceThresholdMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          simultaneousSpeechThresholdMs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          simultaneousSilenceThresholdMs: S.optional(S.String),
+          simultaneousSpeechThresholdMs: S.optional(S.String),
         }),
       ).annotate({ identifier: "ConversationAnalysisOptions" });
     case 14:
       return S.suspend(() =>
         S.Struct({
-          enableSpeakerAnalysis: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          enableConversationAnalysis: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          descriptiveStatisticsQuantiles: S.optional(__S(43, __c1, 11)).pipe(
-            S.withDecodingDefaultKey([]),
-          ),
+          enableSpeakerAnalysis: S.optional(S.Boolean),
+          enableConversationAnalysis: S.optional(S.Boolean),
+          descriptiveStatisticsQuantiles: S.optional(__S(43, __c1, 11)),
           speakerOptions: S.optional(__S(44, __c1, 12)),
           converstationOptions: S.optional(__S(45, __c1, 13)),
         }),
@@ -396,9 +382,7 @@ function __c1(j: number): any {
     case 15:
       return S.suspend(() =>
         S.Struct({
-          speakerLabeling: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("SPEAKER_LABELING_UNSPECIFIED"),
-          ),
+          speakerLabeling: S.optional(S.String),
         }),
       ).annotate({ identifier: "SpeakerLabelingOptions" });
     case 16:
@@ -410,7 +394,7 @@ function __c1(j: number): any {
     case 17:
       return S.suspend(() =>
         S.Struct({
-          instruction: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instruction: S.optional(S.String),
           jsonObject: S.optional(S.Boolean),
           jsonSchema: S.optional(__S(48, __c1, 16)),
         }),
@@ -420,8 +404,8 @@ function __c1(j: number): any {
     case 19:
       return S.suspend(() =>
         S.Struct({
-          modelUri: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          properties: S.optional(__S(50, __c1, 18)).pipe(S.withDecodingDefaultKey([])),
+          modelUri: S.optional(S.String),
+          properties: S.optional(__S(50, __c1, 18)),
         }),
       ).annotate({ identifier: "SummarizationOptions" });
     case 20:

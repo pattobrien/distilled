@@ -591,11 +591,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          advancedRateLimiterRules: S.optional(__S(99, __c3, 3)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String),
+          labels: S.optional(__S(64, __c2, 0)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          advancedRateLimiterRules: S.optional(__S(99, __c3, 3)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -895,7 +895,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          advancedRateLimiterProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          advancedRateLimiterProfileId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -912,7 +912,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          advancedRateLimiterProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          advancedRateLimiterProfileId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -947,7 +947,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -972,12 +972,12 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          advancedRateLimiterProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          advancedRateLimiterProfileId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          advancedRateLimiterRules: S.optional(__S(99, __c3, 3)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(64, __c2, 0)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          advancedRateLimiterRules: S.optional(__S(99, __c3, 3)),
         }).pipe(
           T.Http({
             method: "PATCH",

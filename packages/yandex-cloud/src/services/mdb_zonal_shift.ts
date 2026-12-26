@@ -495,7 +495,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          taskId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -567,11 +567,11 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          clusterIds: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String),
+          clusterIds: S.optional(__S(8, __c2, 0)),
           drillConfig: S.optional(__S(5, __c1, 1)),
           duration: S.optional(S.String),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String),
           schedule: S.optional(__S(20, __c5, 0)),
         }).pipe(
           T.Http({
@@ -613,7 +613,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          configId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          configId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -634,7 +634,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          configId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          configId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -651,9 +651,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -713,9 +713,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          configId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          configId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -741,9 +741,9 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -760,12 +760,12 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          configId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          configId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          clusterIds: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          clusterIds: S.optional(__S(8, __c2, 0)),
           drillConfig: S.optional(__S(5, __c1, 1)),
           duration: S.optional(S.String),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String),
           schedule: S.optional(__S(20, __c5, 0)),
         }).pipe(
           T.Http({

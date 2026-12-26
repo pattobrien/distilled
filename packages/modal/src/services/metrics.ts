@@ -95,13 +95,11 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          targetType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("METRICS_TARGET_TYPE_UNSPECIFIED"),
-          ),
+          targetType: S.optional(S.String),
           since: S.optional(S.String),
           until: S.optional(S.String),
           bucketSecs: S.optional(S.Number),
-          groups: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
+          groups: S.optional(__S(0, __c0, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/MetricsGetInfo", code: 200 }),
         ),
@@ -109,9 +107,9 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          unit: S.String.pipe(S.withDecodingDefaultKey("")),
-          description: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String,
+          unit: S.String,
+          description: S.String,
         }),
       ).annotate({ identifier: "MetricDefinition" });
     case 3:
@@ -119,10 +117,10 @@ function __c0(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          description: S.String.pipe(S.withDecodingDefaultKey("")),
-          metrics: __S(3, __c0, 3).pipe(S.withDecodingDefaultKey([])),
-          displayName: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String,
+          description: S.String,
+          metrics: __S(3, __c0, 3),
+          displayName: S.String,
         }),
       ).annotate({ identifier: "MetricGroupDefinition" });
     case 5:
@@ -130,9 +128,9 @@ function __c0(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          groups: __S(5, __c0, 5).pipe(S.withDecodingDefaultKey([])),
-          bucketSecs: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          bucketCount: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          groups: __S(5, __c0, 5),
+          bucketSecs: S.Number,
+          bucketCount: S.Number,
         }),
       ).annotate({ identifier: "MetricsGetInfoResponse" });
   }

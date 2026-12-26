@@ -80,7 +80,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -128,7 +128,7 @@ export class RunnerProfileNotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError, C.withNotFoundError),
+    }).pipe(C.withNotFoundError),
     [
       { status: 404, body: { "/code": "not_found" }, message: { includes: "profile not found" } },
       {
@@ -580,7 +580,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          profileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          profileId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -602,9 +602,9 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          profileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          profileId: S.optional(S.String),
           spec: S.optional(__S(88, __c5, 8)),
-          updateVersion: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          updateVersion: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -788,7 +788,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          profileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          profileId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

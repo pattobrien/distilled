@@ -329,10 +329,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          includeEntry: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          allowNetworkMounts: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          path: S.optional(S.String),
+          recursive: S.optional(S.Boolean),
+          includeEntry: S.optional(S.Boolean),
+          allowNetworkMounts: S.optional(S.Boolean),
         }).pipe(T.Http({ method: "POST", uri: "/filesystem.Filesystem/CreateWatcher", code: 200 })),
       ).annotate({ identifier: "CreateWatcherRequest" });
     case 1:
@@ -348,7 +348,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          watcherId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          watcherId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/filesystem.Filesystem/GetWatcherEvents", code: 200 }),
         ),
@@ -403,8 +403,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          depth: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          path: S.optional(S.String),
+          depth: S.optional(S.Number),
           username: S.optional(S.String.pipe(T.Header("Authorization"))),
         }).pipe(T.Http({ method: "POST", uri: "/filesystem.Filesystem/ListDir", code: 200 })),
       ).annotate({ identifier: "ListDirRequest" });
@@ -423,7 +423,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String),
           username: S.optional(S.String.pipe(T.Header("Authorization"))),
         }).pipe(T.Http({ method: "POST", uri: "/filesystem.Filesystem/MakeDir", code: 200 })),
       ).annotate({ identifier: "MakeDirRequest" });
@@ -444,8 +444,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          source: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          destination: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          source: S.optional(S.String),
+          destination: S.optional(S.String),
           username: S.optional(S.String.pipe(T.Header("Authorization"))),
         }).pipe(T.Http({ method: "POST", uri: "/filesystem.Filesystem/Move", code: 200 })),
       ).annotate({ identifier: "MoveRequest" });
@@ -456,7 +456,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String),
           username: S.optional(S.String.pipe(T.Header("Authorization"))),
         }).pipe(T.Http({ method: "POST", uri: "/filesystem.Filesystem/Remove", code: 200 })),
       ).annotate({ identifier: "RemoveRequest" });
@@ -473,7 +473,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          watcherId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          watcherId: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/filesystem.Filesystem/RemoveWatcher", code: 200 })),
       ).annotate({ identifier: "RemoveWatcherRequest" });
   }
@@ -483,7 +483,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          path: S.optional(S.String),
           username: S.optional(S.String.pipe(T.Header("Authorization"))),
         }).pipe(T.Http({ method: "POST", uri: "/filesystem.Filesystem/Stat", code: 200 })),
       ).annotate({ identifier: "StatRequest" });
@@ -494,10 +494,10 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          includeEntry: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          allowNetworkMounts: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          path: S.optional(S.String),
+          recursive: S.optional(S.Boolean),
+          includeEntry: S.optional(S.Boolean),
+          allowNetworkMounts: S.optional(S.Boolean),
           username: S.optional(S.String.pipe(T.Header("Authorization"))),
         }).pipe(T.Http({ method: "POST", uri: "/filesystem.Filesystem/WatchDir", code: 200 })),
       ).annotate({ identifier: "WatchDirRequest" });

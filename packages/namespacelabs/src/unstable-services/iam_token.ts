@@ -82,7 +82,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -174,7 +174,7 @@ export class RevokableTokenNotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError, C.withNotFoundError),
+    }).pipe(C.withNotFoundError),
     [
       {
         status: 404,
@@ -660,8 +660,8 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           before: S.optional(S.String),
-          createdByActorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          scope: S.optional(S.String).pipe(S.withDecodingDefaultKey("SCOPE_UNKNOWN")),
+          createdByActorId: S.optional(S.String),
+          scope: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -689,12 +689,12 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
           expiresAt: S.optional(S.String),
-          policies: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
+          policies: S.optional(__S(13, __c3, 1)),
           access: S.optional(__S(16, __c4, 0)),
-          scope: S.optional(S.String).pipe(S.withDecodingDefaultKey("SCOPE_UNKNOWN")),
+          scope: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -717,8 +717,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policyType: S.optional(S.String),
+          value: S.optional(S.String),
         }),
       ).annotate({ identifier: "TenantTokenPolicy" });
     case 1:
@@ -730,7 +730,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          grants: S.optional(__S(21, __c5, 1)).pipe(S.withDecodingDefaultKey([])),
+          grants: S.optional(__S(21, __c5, 1)),
         }),
       ).annotate({ identifier: "AccessPolicy" });
   }
@@ -775,7 +775,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          audience: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          audience: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -797,10 +797,10 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          actorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          durationSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          policies: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
+          tenantId: S.optional(S.String),
+          actorId: S.optional(S.String),
+          durationSecs: S.optional(S.String),
+          policies: S.optional(__S(13, __c3, 1)),
           access: S.optional(__S(16, __c4, 0)),
         }).pipe(
           T.Http({
@@ -827,10 +827,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          oidcToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
+          tenantId: S.optional(S.String),
+          oidcToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
           duration: S.optional(S.String),
           access: S.optional(__S(16, __c4, 0)),
         }).pipe(
@@ -848,9 +846,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          includeRevoked: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
+          maxEntries: S.optional(S.String),
+          includeRevoked: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",
@@ -875,7 +873,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.optional(S.String),
           minimumDuration: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -898,7 +896,7 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

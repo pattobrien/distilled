@@ -84,7 +84,7 @@ export class NotFound
       message: S.String,
       body: /*@__PURE__*/ S.optional(S.Unknown),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -138,6 +138,7 @@ export interface CreateStorageStoresBlobRequest {
   teamId?: string | undefined;
   /** The Team slug to perform the request on behalf of. */
   slug?: string | undefined;
+  /** Name of the Blob store. It must be 5 to 70 characters long and unique within the team, ignoring case. */
   name: string;
   region?: CreateStorageStoresBlobRequestRegion | (string & {}) | undefined;
   access?: CreateStorageStoresBlobRequestAccess | (string & {}) | undefined;
@@ -182,6 +183,7 @@ export type CreateStorageStoresBlobResponseStoreProjectsMetadataItemEnvironmentV
   Array<string>;
 export type CreateStorageStoresBlobResponseStoreProjectsMetadataItemFramework =
   | "actix-web"
+  | "adonisjs"
   | "angular"
   | "ash"
   | "astro"
@@ -303,6 +305,9 @@ export type CreateStorageStoresBlobResponseStoreRegion =
   | "sin1"
   | "syd1"
   | "yul1";
+export type CreateStorageStoresBlobResponseStoreBillingState = "active" | "suspended";
+export type CreateStorageStoresBlobResponseStoreType = "blob";
+/** The newly created Blob store. */
 export interface CreateStorageStoresBlobResponseStore {
   projectFilter?: CreateStorageStoresBlobResponseStoreProjectFilter | undefined;
   projectsMetadata: CreateStorageStoresBlobResponseStoreProjectsMetadataList;
@@ -318,8 +323,20 @@ export interface CreateStorageStoresBlobResponseStore {
   isTokenExpired: boolean;
   region: CreateStorageStoresBlobResponseStoreRegion;
   size: number;
+  billingState: CreateStorageStoresBlobResponseStoreBillingState;
+  createdAt: number;
+  id: string;
+  inactiveDeletesAt?: number | null | undefined;
+  locked?: boolean | undefined;
+  lockedUpdatedAt?: number | undefined;
+  lockedUpdatedBy?: string | undefined;
+  name: string;
+  ownerId: string;
+  type: CreateStorageStoresBlobResponseStoreType;
+  updatedAt: number | null;
 }
 export interface CreateStorageStoresBlobResponse {
+  /** The newly created Blob store. */
   store: CreateStorageStoresBlobResponseStore | null;
 }
 export interface DeleteStorageStoresBlobRequest {
@@ -378,6 +395,7 @@ export type GetStorageStoreResponseStoreProjectsMetadataItemEnvironmentVariables
   Array<string>;
 export type GetStorageStoreResponseStoreProjectsMetadataItemFramework =
   | "actix-web"
+  | "adonisjs"
   | "angular"
   | "ash"
   | "astro"
@@ -475,14 +493,34 @@ export type GetStorageStoreResponseStoreStatus =
   | "onboarding"
   | "suspended"
   | "uninstalled";
+export type GetStorageStoreResponseStoreBillingState = "active" | "suspended";
+export type GetStorageStoreResponseStoreType =
+  | "blob"
+  | "edge-config"
+  | "integration"
+  | "postgres"
+  | "redis";
+/** The requested store. */
 export interface GetStorageStoreResponseStore {
   projectFilter?: GetStorageStoreResponseStoreProjectFilter | undefined;
   projectsMetadata: GetStorageStoreResponseStoreProjectsMetadataList;
   status: GetStorageStoreResponseStoreStatus | null;
   totalConnectedProjects?: number | undefined;
   usageQuotaExceeded: boolean;
+  billingState: GetStorageStoreResponseStoreBillingState;
+  createdAt: number;
+  id: string;
+  inactiveDeletesAt?: number | null | undefined;
+  locked?: boolean | undefined;
+  lockedUpdatedAt?: number | undefined;
+  lockedUpdatedBy?: string | undefined;
+  name: string;
+  ownerId: string;
+  type: GetStorageStoreResponseStoreType;
+  updatedAt: number | null;
 }
 export interface GetStorageStoreResponse {
+  /** The requested store. */
   store: GetStorageStoreResponseStore;
 }
 export type CreateStorageStoresBlobError =
@@ -593,6 +631,17 @@ function __c0(j: number): any {
           isTokenExpired: S.Boolean,
           region: S.String,
           size: S.Number,
+          billingState: S.String,
+          createdAt: S.Number,
+          id: S.String,
+          inactiveDeletesAt: S.optional(S.NullOr(S.Number)),
+          locked: S.optional(S.Boolean),
+          lockedUpdatedAt: S.optional(S.Number),
+          lockedUpdatedBy: S.optional(S.String),
+          name: S.String,
+          ownerId: S.String,
+          type: S.String,
+          updatedAt: S.NullOr(S.Number),
         }),
       ).annotate({ identifier: "CreateStorageStoresBlobResponseStore" });
     case 4:
@@ -700,6 +749,17 @@ function __c3(j: number): any {
           status: S.NullOr(S.String),
           totalConnectedProjects: S.optional(S.Number),
           usageQuotaExceeded: S.Boolean,
+          billingState: S.String,
+          createdAt: S.Number,
+          id: S.String,
+          inactiveDeletesAt: S.optional(S.NullOr(S.Number)),
+          locked: S.optional(S.Boolean),
+          lockedUpdatedAt: S.optional(S.Number),
+          lockedUpdatedBy: S.optional(S.String),
+          name: S.String,
+          ownerId: S.String,
+          type: S.String,
+          updatedAt: S.NullOr(S.Number),
         }),
       ).annotate({ identifier: "GetStorageStoreResponseStore" });
     case 4:

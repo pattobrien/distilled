@@ -382,12 +382,12 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          subjectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          login: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          uid: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          homeDirectory: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          shell: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String),
+          subjectId: S.optional(S.String),
+          login: S.optional(S.String),
+          uid: S.optional(S.String),
+          homeDirectory: S.optional(S.String),
+          shell: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -432,7 +432,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          id: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -449,7 +449,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          osLoginProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          osLoginProfileId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -483,7 +483,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -520,10 +520,10 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -549,7 +549,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          osLoginProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          osLoginProfileId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -566,11 +566,11 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          osLoginProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          login: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          uid: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          homeDirectory: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          shell: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          osLoginProfileId: S.String.pipe(T.Label()),
+          login: S.optional(S.String),
+          uid: S.optional(S.String),
+          homeDirectory: S.optional(S.String),
+          shell: S.optional(S.String),
           updateMask: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -588,20 +588,20 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          allowManageOwnKeys: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          enabled: S.optional(S.Boolean),
+          allowManageOwnKeys: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "UpdateOsLoginSettingsRequestUserSshKeySettings" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          enabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "UpdateOsLoginSettingsRequestSshCertificateSettings" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.String.pipe(T.Label()),
           userSshKeySettings: S.optional(__S(36, __c9, 0)),
           sshCertificateSettings: S.optional(__S(37, __c9, 1)),
           updateMask: S.optional(S.String),

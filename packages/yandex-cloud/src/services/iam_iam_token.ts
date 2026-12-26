@@ -6,6 +6,8 @@ import type * as Redacted from "effect/Redacted";
 import { YandexCloudServiceErrors } from "../errors.ts";
 import {
   YandexCloudProtocol,
+  YandexCloudPublicProtocol,
+  type YandexCloudPublicOpContext,
   type YandexCloudOpError,
   type YandexCloudOpContext,
 } from "../protocol.ts";
@@ -79,13 +81,13 @@ export const createIamToken: API.OperationMethod<
   CreateIamTokenRequest,
   CreateIamTokenResponse,
   CreateIamTokenError,
-  YandexCloudOpContext
+  YandexCloudPublicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4, __c2, 0) as any as S.Schema<CreateIamTokenRequest>,
   output: __S(2, __c1, 0) as any as S.Schema<CreateIamTokenResponse>,
   errors: [],
   serviceErrors: YandexCloudServiceErrors,
-  protocol: YandexCloudProtocol,
+  protocol: YandexCloudPublicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateIamToken",
@@ -115,7 +117,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serviceAccountId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -161,9 +163,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          iamToken: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
+          iamToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }).pipe(
           T.Http({
             method: "POST",

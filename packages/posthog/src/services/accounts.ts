@@ -868,7 +868,7 @@ export interface HogQLQueryModifiers {
   /** Remove provably redundant casts and nullability wrappers (e.g. `toString(String)`, `assumeNotNull(non_nullable)`, dead `ifNull` fallbacks) using inferred expression types */
   typeAwareCastSimplification?: boolean | null | undefined;
   useMaterializedViews?: boolean | null | undefined;
-  /** Read events from the native JSON events table (`true`) or the legacy events table (`false`). When unset, a staff person's tab switch or `ph_new_events_schema` cookie applies, then the project. A project reads the native table once PostHog has moved it there. Before that, it can opt in early by storing `true` here in its project settings. A stored `false` is ignored. */
+  /** Has no effect. Every query reads the events table of its project. The field stays so that requests and saved queries that still send it remain valid. */
   useNewEventsSchema?: boolean | null | undefined;
   usePreaggregatedIntermediateResults?: boolean | null | undefined;
   /** Try to automatically convert HogQL queries to use preaggregated tables at the AST level * */
@@ -1155,6 +1155,8 @@ export interface AccountPersonsActorsQuery {
   filterTestAccounts?: boolean | null | undefined;
   /** Currently only person filters supported. No filters for querying groups. See `filter_conditions()` in actor_strategies.py. */
   fixedProperties?: AccountPersonsActorsQueryFixedPropertiesList | null | undefined;
+  /** Automatically include event distinct IDs for actors from a trends query. Defaults to true. */
+  includeEventDistinctIds?: boolean | null | undefined;
   kind?: string | undefined;
   limit?: number | null | undefined;
   /** Modifiers used when performing the query */
@@ -2946,6 +2948,7 @@ function __c16(j: number): any {
         S.Struct({
           filterTestAccounts: S.optional(S.NullOr(S.Boolean)),
           fixedProperties: S.optional(S.NullOr(__S(491, __c15, 11))),
+          includeEventDistinctIds: S.optional(S.NullOr(S.Boolean)),
           kind: S.optional(S.String),
           limit: S.optional(S.NullOr(S.Number)),
           modifiers: S.optional(S.NullOr(__S(502, __c15, 22))),

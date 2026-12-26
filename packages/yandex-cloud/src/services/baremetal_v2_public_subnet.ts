@@ -395,8 +395,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
           publicSubnet: S.optional(__S(24, __c3, 0).pipe(T.HttpBody())),
         }).pipe(
           T.Http({
@@ -514,9 +514,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          publicSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          publicSubnetId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -533,9 +533,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          publicSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          publicSubnetId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -575,11 +575,11 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          publicSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          publicSubnetId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -605,12 +605,12 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

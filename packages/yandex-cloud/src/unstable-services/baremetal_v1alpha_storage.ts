@@ -150,7 +150,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          configurationIds: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
+          configurationIds: S.optional(__S(0, __c0, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -225,7 +225,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          configurationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          configurationId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",

@@ -669,11 +669,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          resourceType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("RESOURCE_TYPE_UNSPECIFIED"),
-          ),
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          communityId: S.optional(S.String),
+          resourceType: S.optional(S.String),
+          resourceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -718,12 +716,12 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          organizationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          billingAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
-          zoneId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          organizationId: S.optional(S.String),
+          billingAccountId: S.optional(S.String),
+          labels: S.optional(__S(12, __c3, 0)),
+          zoneId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -746,8 +744,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          restrictions: S.optional(__S(47, __c11, 3)).pipe(S.withDecodingDefaultKey([])),
+          communityId: S.String.pipe(T.Label()),
+          restrictions: S.optional(__S(47, __c11, 3)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -764,9 +762,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           accessBinding: S.optional(__S(61, __c15, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -775,8 +771,8 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindingDeltas: S.optional(__S(21, __c5, 1)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindingDeltas: S.optional(__S(21, __c5, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -793,11 +789,11 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          communityId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(12, __c3, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -814,7 +810,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          communityId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -831,7 +827,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          communityId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -865,7 +861,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          communityId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -937,9 +933,9 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -988,14 +984,12 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          nameOrDescriptionPattern: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          ownedById: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          listPublic: S.optional(S.Boolean.pipe(T.Query())).pipe(S.withDecodingDefaultKey(false)),
-          organizationId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          nameOrDescriptionPattern: S.optional(S.String.pipe(T.Query())),
+          ownedById: S.optional(S.String.pipe(T.Query())),
+          listPublic: S.optional(S.Boolean.pipe(T.Query())),
+          organizationId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1021,11 +1015,9 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          resourceType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("RESOURCE_TYPE_UNSPECIFIED"),
-          ),
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          communityId: S.optional(S.String),
+          resourceType: S.optional(S.String),
+          resourceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1042,8 +1034,8 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindings: S.optional(__S(56, __c14, 0)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindings: S.optional(__S(56, __c14, 0)),
         }).pipe(
           T.Http({
             method: "POST",

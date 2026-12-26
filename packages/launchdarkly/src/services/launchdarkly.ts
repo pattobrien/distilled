@@ -115,7 +115,7 @@ export class NotFound
         ]),
       ),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -368,7 +368,7 @@ export interface MetricDenominatorRep {
   unitAggregationField?: string | undefined;
   /** For a numeric denominator, the column holding the numeric value */
   valueColumn?: string | undefined;
-  /** The data source for the denominator events. Uses 'launchdarkly-hosted' for SDK-tracked events. */
+  /** The data source for the denominator events. Omit to use the numerator's data source. For a warehouse numerator, the denominator always uses a warehouse data source; 'launchdarkly-hosted' applies only when the numerator is LD-hosted. */
   dataSource?: MetricDataSourceRefRep | undefined;
   /** Optional filters to narrow which denominator events are included */
   filters?: Filter | undefined;
@@ -3184,9 +3184,13 @@ export interface GetAdaptiveTriggerRequest {
 }
 export type AdaptiveTriggerResourceKind = "flag" | "ai-config";
 export type ObservabilityAlertSourceType = "observabilityAlert";
+/** Optional list of alert group-by values that can fire this trigger. When omitted or empty, all groups fire the trigger. */
+export type ObservabilityAlertSourceGroupByValuesList = Array<string>;
 export interface ObservabilityAlertSource {
   type: ObservabilityAlertSourceType | (string & {});
   alertId: number;
+  /** Optional list of alert group-by values that can fire this trigger. When omitted or empty, all groups fire the trigger. */
+  groupByValues?: ObservabilityAlertSourceGroupByValuesList | undefined;
 }
 export type VariationAdaptiveTriggerInstructionKind =
   | "updateFallthroughVariationOrRollout"
@@ -6277,6 +6281,8 @@ export interface ModelConfig {
   costPerOutputToken?: number | undefined;
   /** Cost per cached input token in USD */
   costPerCachedInputToken?: number | undefined;
+  /** Cost per input token written to the prompt cache in USD */
+  costPerCacheCreationInputToken?: number | undefined;
   /** Whether the model is on the project's restricted list. Config variations cannot select a restricted model. To change this, use the add or remove restricted models endpoints. */
   isRestricted: boolean;
   /** Number of distinct AgentControl configs that reference this model */
@@ -8642,7 +8648,7 @@ export interface DenominatorPost {
   eventName?: string | undefined;
   /** Whether the denominator aggregates a numeric value. Required. */
   isNumeric?: boolean | undefined;
-  /** Warehouse data source for the denominator events. Omit or use 'launchdarkly-hosted' for SDK-tracked events. */
+  /** The data source for the denominator events. Omit to use the numerator's data source. For a warehouse numerator, the denominator always uses a warehouse data source; 'launchdarkly-hosted' applies only when the numerator is LD-hosted. */
   dataSource?: MetricDataSourceRefRep | undefined;
   /** How the denominator's events are aggregated per unit. One of: average, sum, count_distinct. Required. */
   unitAggregationType?: string | undefined;
@@ -15744,6 +15750,7 @@ function __c53(j: number): any {
           costPerInputToken: S.optional(S.Number),
           costPerOutputToken: S.optional(S.Number),
           costPerCachedInputToken: S.optional(S.Number),
+          costPerCacheCreationInputToken: S.optional(S.Number),
           isRestricted: S.Boolean,
           usedInCount: S.optional(S.Number),
         }),
@@ -21516,6 +21523,7 @@ function __c314(j: number): any {
         S.Struct({
           type: S.String,
           alertId: S.Number,
+          groupByValues: S.optional(__S(9280, __c290, 0)),
         }),
       ).annotate({ identifier: "ObservabilityAlertSource" });
     case 1:

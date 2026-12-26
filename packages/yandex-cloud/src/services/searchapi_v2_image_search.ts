@@ -206,15 +206,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          site: S.optional(S.String),
+          folderId: S.optional(S.String),
           url: S.optional(S.String),
           data: S.optional(S.Uint8ArrayFromBase64),
           id: S.optional(S.String),
-          page: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          familyMode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("FAMILY_MODE_UNSPECIFIED"),
-          ),
+          page: S.optional(S.String),
+          familyMode: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -255,28 +253,20 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          searchType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("SEARCH_TYPE_UNSPECIFIED"),
-          ),
-          queryText: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          familyMode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("FAMILY_MODE_UNSPECIFIED"),
-          ),
-          page: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          fixTypoMode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("FIX_TYPO_MODE_UNSPECIFIED"),
-          ),
+          searchType: S.optional(S.String),
+          queryText: S.optional(S.String),
+          familyMode: S.optional(S.String),
+          page: S.optional(S.String),
+          fixTypoMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "SearchQuery" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          format: S.optional(S.String).pipe(S.withDecodingDefaultKey("IMAGE_FORMAT_UNSPECIFIED")),
-          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("IMAGE_SIZE_UNSPECIFIED")),
-          orientation: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("IMAGE_ORIENTATION_UNSPECIFIED"),
-          ),
-          color: S.optional(S.String).pipe(S.withDecodingDefaultKey("IMAGE_COLOR_UNSPECIFIED")),
+          format: S.optional(S.String),
+          size: S.optional(S.String),
+          orientation: S.optional(S.String),
+          color: S.optional(S.String),
         }),
       ).annotate({ identifier: "ImageSpec" });
     case 2:
@@ -284,10 +274,10 @@ function __c1(j: number): any {
         S.Struct({
           query: S.optional(__S(4, __c1, 0)),
           imageSpec: S.optional(__S(5, __c1, 1)),
-          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          docsOnPage: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          userAgent: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          site: S.optional(S.String),
+          docsOnPage: S.optional(S.String),
+          folderId: S.optional(S.String),
+          userAgent: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

@@ -80,7 +80,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -524,9 +524,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          targetPattern: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("TEST_STATUS_UNKNOWN")),
+          runId: S.optional(S.String),
+          targetPattern: S.optional(S.String),
+          status: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -585,9 +585,9 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runIdentifier: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("TEST_RUN_STATUS_UNKNOWN")),
-          maxEntries: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          runIdentifier: S.optional(S.String),
+          status: S.optional(S.String),
+          maxEntries: S.optional(S.Number),
           createdAfter: S.optional(S.String),
           createdBefore: S.optional(S.String),
         }).pipe(
@@ -621,8 +621,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          target: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          runId: S.optional(S.String),
+          target: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -662,8 +662,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("TEST_RUN_STATUS_UNKNOWN")),
+          runId: S.optional(S.String),
+          status: S.optional(S.String),
           summary: S.optional(__S(32, __c4, 0)),
           completedAt: S.optional(S.String),
         }).pipe(
@@ -702,8 +702,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runIdentifier: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(49, __c6, 1)).pipe(S.withDecodingDefaultKey([])),
+          runIdentifier: S.optional(S.String),
+          labels: S.optional(__S(49, __c6, 1)),
           environment: S.optional(__S(64, __c8, 0)),
         }).pipe(
           T.Http({
@@ -757,7 +757,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          runId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          runId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

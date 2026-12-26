@@ -253,10 +253,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          subjectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String),
+          subjectId: S.optional(S.String),
+          name: S.optional(S.String),
+          data: S.optional(S.String),
           expiresAt: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -302,7 +302,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userSshKeyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userSshKeyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -319,7 +319,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userSshKeyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userSshKeyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -353,10 +353,10 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          subjectId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String.pipe(T.Query())),
+          subjectId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -382,8 +382,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userSshKeyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          userSshKeyId: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
           updateMask: S.optional(S.String),
           expiresAt: S.optional(S.String),
         }).pipe(

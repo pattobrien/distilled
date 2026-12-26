@@ -348,11 +348,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
           useNext: S.optional(S.Boolean),
-          origins: S.optional(__S(25, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
-          providerType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          origins: S.optional(__S(25, __c3, 1)),
+          providerType: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -422,9 +422,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          source: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          backup: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          source: S.optional(S.String),
+          enabled: S.optional(S.Boolean),
+          backup: S.optional(S.Boolean),
           meta: S.optional(__S(18, __c2, 2)),
         }),
       ).annotate({ identifier: "OriginParams" });
@@ -437,8 +437,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          originGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          originGroupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -455,8 +455,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          originGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          originGroupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -512,9 +512,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -540,11 +540,11 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          originGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          folderId: S.optional(S.String),
+          originGroupId: S.optional(S.String),
           groupName: S.optional(S.String),
           useNext: S.optional(S.Boolean),
-          origins: S.optional(__S(25, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
+          origins: S.optional(__S(25, __c3, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",

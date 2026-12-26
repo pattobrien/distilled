@@ -234,7 +234,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          model: S.optional(S.String),
         }),
       ).annotate({ identifier: "FeatureClassificationConfig" });
     case 1:
@@ -242,14 +242,14 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          languageCodes: S.optional(__S(1, __c0, 1)).pipe(S.withDecodingDefaultKey([])),
-          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          languageCodes: S.optional(__S(1, __c0, 1)),
+          model: S.optional(S.String),
         }),
       ).annotate({ identifier: "FeatureTextDetectionConfig" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("TYPE_UNSPECIFIED")),
+          type: S.optional(S.String),
           classificationConfig: S.optional(__S(0, __c0, 0)),
           textDetectionConfig: S.optional(__S(2, __c0, 2)),
         }),
@@ -261,8 +261,8 @@ function __c0(j: number): any {
         S.Struct({
           content: S.optional(S.Uint8ArrayFromBase64),
           signature: S.optional(S.String),
-          features: S.optional(__S(4, __c0, 4)).pipe(S.withDecodingDefaultKey([])),
-          mimeType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          features: S.optional(__S(4, __c0, 4)),
+          mimeType: S.optional(S.String),
         }),
       ).annotate({ identifier: "AnalyzeSpec" });
     case 6:
@@ -270,8 +270,8 @@ function __c0(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          analyzeSpecs: S.optional(__S(6, __c0, 6)).pipe(S.withDecodingDefaultKey([])),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          analyzeSpecs: S.optional(__S(6, __c0, 6)),
+          folderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

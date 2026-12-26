@@ -67,7 +67,7 @@ export class NotFound
       message: S.String,
       body: /*@__PURE__*/ S.optional(S.Unknown),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -1046,7 +1046,7 @@ export interface HogQLQueryModifiers {
   /** Remove provably redundant casts and nullability wrappers (e.g. `toString(String)`, `assumeNotNull(non_nullable)`, dead `ifNull` fallbacks) using inferred expression types */
   typeAwareCastSimplification?: boolean | null | undefined;
   useMaterializedViews?: boolean | null | undefined;
-  /** Read events from the native JSON events table (`true`) or the legacy events table (`false`). When unset, a staff person's tab switch or `ph_new_events_schema` cookie applies, then the project. A project reads the native table once PostHog has moved it there. Before that, it can opt in early by storing `true` here in its project settings. A stored `false` is ignored. */
+  /** Has no effect. Every query reads the events table of its project. The field stays so that requests and saved queries that still send it remain valid. */
   useNewEventsSchema?: boolean | null | undefined;
   usePreaggregatedIntermediateResults?: boolean | null | undefined;
   /** Try to automatically convert HogQL queries to use preaggregated tables at the AST level * */
@@ -3640,6 +3640,7 @@ export interface HogQLMetadataResponse {
   table_names?: HogQLMetadataResponseTableNamesList | null | undefined;
   warnings?: HogQLMetadataResponseWarningsList | undefined;
 }
+export type Response3ModelsComputedLiveList = Array<string>;
 export type Response3ResultsList = Array<unknown>;
 export type Response3TimingsList = Array<QueryTiming>;
 export type Response3TypesList = Array<unknown>;
@@ -3668,6 +3669,8 @@ export interface Response3 {
   limit?: number | null | undefined;
   /** Query metadata output */
   metadata?: HogQLMetadataResponse | null | undefined;
+  /** The models this query read from the data modeling branch's SQL, computed live, in `models.` form. */
+  modelsComputedLive?: Response3ModelsComputedLiveList | null | undefined;
   /** Modifiers used when performing the query */
   modifiers?: HogQLQueryModifiers | null | undefined;
   /** Rows skipped before the default row limit applied. */
@@ -5619,6 +5622,7 @@ export type ExperimentVariantResultFrequentistValidationFailuresList = Array<
   ExperimentStatsValidationFailure | (string & {})
 >;
 export interface ExperimentVariantResultFrequentist {
+  /** The two-sided confidence interval of the variant's difference from the baseline at the response's `interval_level`, as [lower, upper]. The difference is relative (0.05 is +5%) unless the experiment sets an absolute difference. With sequential testing, it is the confidence sequence at the current sample. */
   confidence_interval?: ExperimentVariantResultFrequentistConfidenceIntervalList | null | undefined;
   covariate_sum?: number | null | undefined;
   covariate_sum_product?: number | null | undefined;
@@ -5629,9 +5633,11 @@ export interface ExperimentVariantResultFrequentist {
   method?: string | undefined;
   number_of_samples?: number | undefined;
   numerator_denominator_sum_product?: number | null | undefined;
+  /** The two-sided p-value of the variant's difference from the baseline. With sequential testing, it is the always-valid p-value. */
   p_value?: number | null | undefined;
   /** For quantile metrics: the quantile, then the lower and upper bound for each reference sample size. */
   quantile_grid?: ExperimentVariantResultFrequentistQuantileGridList | null | undefined;
+  /** Whether `p_value` is below the experiment's alpha, which is 1 minus the response's `interval_level`. */
   significant?: boolean | null | undefined;
   step_counts?: ExperimentVariantResultFrequentistStepCountsList | null | undefined;
   step_sessions?: ExperimentVariantResultFrequentistStepSessionsList | null | undefined;
@@ -5650,10 +5656,12 @@ export type ExperimentVariantResultBayesianValidationFailuresList = Array<
   ExperimentStatsValidationFailure | (string & {})
 >;
 export interface ExperimentVariantResultBayesian {
+  /** The probability that the variant's true value is above the baseline's, from 0 to 1. It does not use the metric's goal, so for a metric with a decrease goal, a low value favors the variant. */
   chance_to_win?: number | null | undefined;
   covariate_sum?: number | null | undefined;
   covariate_sum_product?: number | null | undefined;
   covariate_sum_squares?: number | null | undefined;
+  /** The equal-tailed credible interval of the variant's difference from the baseline at the response's `interval_level`, as [lower, upper]. The difference is relative (0.05 is +5%) unless the experiment sets an absolute difference. */
   credible_interval?: ExperimentVariantResultBayesianCredibleIntervalList | null | undefined;
   denominator_sum?: number | null | undefined;
   denominator_sum_squares?: number | null | undefined;
@@ -5663,6 +5671,7 @@ export interface ExperimentVariantResultBayesian {
   numerator_denominator_sum_product?: number | null | undefined;
   /** For quantile metrics: the quantile, then the lower and upper bound for each reference sample size. */
   quantile_grid?: ExperimentVariantResultBayesianQuantileGridList | null | undefined;
+  /** Whether `chance_to_win` is above the response's `chance_to_win_threshold` or below one minus it. */
   significant?: boolean | null | undefined;
   step_counts?: ExperimentVariantResultBayesianStepCountsList | null | undefined;
   step_sessions?: ExperimentVariantResultBayesianStepSessionsList | null | undefined;
@@ -5714,8 +5723,12 @@ export interface ExperimentQueryResponse {
   baseline?: ExperimentStatsBaseValidated | null | undefined;
   /** Results grouped by breakdown value. When present, baseline and variant_results contain aggregated data. */
   breakdown_results?: ExperimentQueryResponseBreakdownResultsList | null | undefined;
+  /** The chance-to-win threshold that the Bayesian method decides `significant` against, as a fraction such as 0.95. It can differ from `interval_level`. Left out for the frequentist method, and for results stored before responses carried it. */
+  chance_to_win_threshold?: number | null | undefined;
   clickhouse_sql?: string | null | undefined;
   hogql?: string | null | undefined;
+  /** The central coverage of the intervals that this response returns, as a fraction such as 0.95: of the credible intervals for the Bayesian method, and of the confidence intervals, or the confidence sequences with sequential testing, for the frequentist method. The breakdown results use the same level. Null for a Bayesian result stored before responses carried the level, when that level can't be established. Servers older than this field leave it out. */
+  interval_level?: number | null | undefined;
   /** Whether exposures were served from the precomputation system */
   is_precomputed?: boolean | null | undefined;
   kind?: string | undefined;
@@ -5857,6 +5870,7 @@ export type HogQLQueryResponseColumnDescriptionsList = Array<string | null>;
 export type HogQLQueryResponseColumnFormatsList = Array<string | null>;
 export type HogQLQueryResponseColumnsList = Array<unknown>;
 export type HogQLQueryResponseExplainList = Array<string>;
+export type HogQLQueryResponseModelsComputedLiveList = Array<string>;
 export type HogQLQueryResponseResultsList = Array<unknown>;
 export type HogQLQueryResponseTimingsList = Array<QueryTiming>;
 export type HogQLQueryResponseTypesList = Array<unknown>;
@@ -5885,6 +5899,8 @@ export interface HogQLQueryResponse {
   limit?: number | null | undefined;
   /** Query metadata output */
   metadata?: HogQLMetadataResponse | null | undefined;
+  /** The models this query read from the data modeling branch's SQL, computed live, in `models.` form. */
+  modelsComputedLive?: HogQLQueryResponseModelsComputedLiveList | null | undefined;
   /** Modifiers used when performing the query */
   modifiers?: HogQLQueryModifiers | null | undefined;
   /** Rows skipped before the default row limit applied. */
@@ -5928,6 +5944,8 @@ export interface HogQLQuery {
   kind?: string | undefined;
   /** Rows to return in place of the default row limit, capped at the maximum for the query's context. Ignored when the query sets its own LIMIT, uses UNION, or runs as raw SQL. */
   limit?: number | null | undefined;
+  /** The data modeling branch the query reads. Models the branch changes resolve to the branch's SQL, computed live. Only the SQL editor sets it. Insights, dashboards and endpoints read Production. */
+  modelBranchId?: string | null | undefined;
   /** Modifiers used when performing the query */
   modifiers?: HogQLQueryModifiers | null | undefined;
   /** Client provided name of the query */
@@ -5959,6 +5977,8 @@ export interface ActorsQuery {
   filterTestAccounts?: boolean | null | undefined;
   /** Currently only person filters supported. No filters for querying groups. See `filter_conditions()` in actor_strategies.py. */
   fixedProperties?: ActorsQueryFixedPropertiesList | null | undefined;
+  /** Automatically include event distinct IDs for actors from a trends query. Defaults to true. */
+  includeEventDistinctIds?: boolean | null | undefined;
   kind?: string | undefined;
   limit?: number | null | undefined;
   /** Modifiers used when performing the query */
@@ -7586,6 +7606,8 @@ export interface TraceQuery {
   dateRange?: DateRange | null | undefined;
   /** Return only the earliest events of the trace by timestamp. The latency, token and cost totals still cover every matching event. Leave unset to return every event. */
   eventsLimit?: number | null | undefined;
+  /** Skip this many of the earliest events before `eventsLimit` applies, to read a long trace page by page. With `hasMore` true, the next page starts at `eventsOffset + eventsLimit`. */
+  eventsOffset?: number | null | undefined;
   /** Include stored sentiment evaluation results for the trace and its generations. */
   includeSentiment?: boolean | null | undefined;
   kind?: string | undefined;
@@ -8606,31 +8628,12 @@ export interface BIVisualizationNode {
   /** version of the node, used for schema migrations */
   version?: number | null | undefined;
 }
-export type HogQueryResponseBytecodeList = Array<unknown>;
-export type HogQueryResponseColoredBytecodeList = Array<unknown>;
-export interface HogQueryResponse {
-  bytecode?: HogQueryResponseBytecodeList | null | undefined;
-  coloredBytecode?: HogQueryResponseColoredBytecodeList | null | undefined;
-  results?: unknown | undefined;
-  stdout?: string | null | undefined;
-}
-export interface HogQuery {
-  code?: string | null | undefined;
-  kind?: string | undefined;
-  /** Modifiers used when performing the query */
-  modifiers?: HogQLQueryModifiers | null | undefined;
-  response?: HogQueryResponse | null | undefined;
-  tags?: QueryLogTags | null | undefined;
-  /** version of the node, used for schema migrations */
-  version?: number | null | undefined;
-}
-/** The query definition for this insight. The `kind` field determines the query type: - `InsightVizNode` -- product analytics (trends, funnels, retention, paths, stickiness, lifecycle) - `DataVisualizationNode` -- SQL insights using HogQL - `BIVisualizationNode` -- business intelligence worksheets with a HogQL source - `DataTableNode` -- raw data tables - `HogQuery` -- Hog language queries */
+/** The query definition for this insight. The `kind` field determines the query type: - `InsightVizNode` -- product analytics (trends, funnels, retention, paths, stickiness, lifecycle) - `DataVisualizationNode` -- SQL insights using HogQL - `BIVisualizationNode` -- business intelligence worksheets with a HogQL source - `DataTableNode` -- raw data tables */
 export type InsightQuerySchema =
   | InsightVizNode
   | DataTableNode
   | DataVisualizationNode
-  | BIVisualizationNode
-  | HogQuery;
+  | BIVisualizationNode;
 /** DEPRECATED. Will be removed in a future release. Use dashboard_tiles instead. A dashboard ID for each of the dashboards that this insight is displayed on. This field is omitted from session-authenticated responses unless `include_dashboards=true` is passed. Once opt-in enforcement is enabled, API-token callers (personal API keys, OAuth) must opt in the same way. Do not rely on it being present. */
 export type CreateInsightRequestDashboardsList = Array<number>;
 export type CreateInsightRequestTagsList = Array<unknown>;
@@ -9193,6 +9196,8 @@ export interface CreateInsightsSharingPasswordRequest {
   enabled?: boolean | undefined;
   settings?: unknown | undefined;
   password_required?: boolean | undefined;
+  /** When the public link stops working, as an ISO 8601 datetime in the future. Null means the link never expires. A request that turns sharing on without this field gets a link that expires 30 days later. */
+  link_expires_at?: string | null | undefined;
 }
 export interface SharePassword {
   id?: number | undefined;
@@ -9214,6 +9219,8 @@ export interface SharingConfiguration {
   user_access_level?: string | null | undefined;
   /** Whether the project has configured access controls for shared content or its underlying data. */
   has_relevant_access_controls: boolean;
+  /** When the public link stops working, as an ISO 8601 datetime in the future. Null means the link never expires. A request that turns sharing on without this field gets a link that expires 30 days later. */
+  link_expires_at?: string | null | undefined;
 }
 export type CreateInsightsViewedRequestFormat = "csv" | "json";
 /** Insight IDs that were just viewed by the current user. At most 2500 ids per request. */
@@ -9290,6 +9297,8 @@ export interface Detail {
   name?: string | undefined;
   short_id?: string | undefined;
   type?: string | undefined;
+  /** Scope-specific facts about the change, such as the summary of a feature flag configuration change. Absent when the change has none. */
+  context?: unknown | undefined;
 }
 export interface ActivityLogEntry {
   id?: string | undefined;
@@ -9973,6 +9982,8 @@ export interface InsightsSharingRefreshCreateRequest {
   enabled?: boolean | undefined;
   settings?: unknown | undefined;
   password_required?: boolean | undefined;
+  /** When the public link stops working, as an ISO 8601 datetime in the future. Null means the link never expires. A request that turns sharing on without this field gets a link that expires 30 days later. */
+  link_expires_at?: string | null | undefined;
 }
 export type ListInsightsRequestFormat = "csv" | "json";
 export type ListInsightsRequestInsight =
@@ -11155,6 +11166,7 @@ function __c16(j: number): any {
           enabled: S.optional(S.Boolean),
           settings: S.optional(S.Unknown),
           password_required: S.optional(S.Boolean),
+          link_expires_at: S.optional(S.NullOr(S.String)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -11805,6 +11817,7 @@ function __c36(j: number): any {
           enabled: S.optional(S.Boolean),
           settings: S.optional(S.Unknown),
           password_required: S.optional(S.Boolean),
+          link_expires_at: S.optional(S.NullOr(S.String)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -11840,6 +11853,7 @@ function __c37(j: number): any {
           share_passwords: S.optional(__S(1185, __c37, 1)),
           user_access_level: S.optional(S.NullOr(S.String)),
           has_relevant_access_controls: S.Boolean,
+          link_expires_at: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "SharingConfiguration" });
   }
@@ -11943,6 +11957,7 @@ function __c42(j: number): any {
           name: S.optional(S.String),
           short_id: S.optional(S.String),
           type: S.optional(S.String),
+          context: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "Detail" });
     case 5:

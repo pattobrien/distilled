@@ -621,10 +621,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          state: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("LIFECYCLE_POLICY_STATE_UNSPECIFIED"),
-          ),
+          policyId: S.String.pipe(T.Label()),
+          state: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -643,13 +641,11 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          rules: S.optional(__S(31, __c3, 7)).pipe(S.withDecodingDefaultKey([])),
-          state: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("LIFECYCLE_POLICY_STATE_UNSPECIFIED"),
-          ),
+          registryId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          rules: S.optional(__S(31, __c3, 7)),
+          state: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -757,7 +753,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -774,7 +770,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dryRunId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          dryRunId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -806,7 +802,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -842,12 +838,12 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dryRunId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pathFilter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          versionFilter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          dryRunId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          pathFilter: S.optional(S.String.pipe(T.Query())),
+          versionFilter: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -889,12 +885,12 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
           runAfter: S.optional(S.String.pipe(T.Query())),
           runBefore: S.optional(S.String.pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -920,9 +916,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          registryId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -948,7 +944,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -965,14 +961,12 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          rules: S.optional(__S(31, __c3, 7)).pipe(S.withDecodingDefaultKey([])),
-          state: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("LIFECYCLE_POLICY_STATE_UNSPECIFIED"),
-          ),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          rules: S.optional(__S(31, __c3, 7)),
+          state: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "PATCH",

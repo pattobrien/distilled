@@ -309,14 +309,14 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          filename: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          filename: S.optional(S.String),
         }),
       ).annotate({ identifier: "SubtitleUploadParams" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          language: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          label: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          language: S.optional(S.String),
+          label: S.optional(S.String),
           videoId: S.optional(S.String),
           upload: S.optional(__S(0, __c0, 0)),
         }).pipe(
@@ -363,7 +363,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subtitleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subtitleId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -380,7 +380,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subtitleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subtitleId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -403,7 +403,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subtitleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subtitleId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -426,7 +426,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subtitleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subtitleId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -461,8 +461,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
           videoId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({

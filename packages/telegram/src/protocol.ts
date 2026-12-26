@@ -20,7 +20,8 @@
  * Because the token is in the URL, an `HttpClientError` (a transport failure,
  * or a body read that breaks off) would name it in its message and its
  * request. The protocol replaces the token in that error's request URL with
- * `<token>` before the error leaves the SDK.
+ * `<token>`, and rebuilds the runtime's error under it from its message
+ * alone, before the error leaves the SDK.
  */
 
 import { TooManyRequests } from "@distilled.cloud/core/errors";
@@ -109,11 +110,6 @@ interface ReasonProps {
   readonly description?: string;
 }
 
-/** `/bot<token>` in a request URL. */
-const TOKEN_SEGMENT = /\/bot[^/?#]+/g;
-
-const redactUrl = (url: string) => url.replace(TOKEN_SEGMENT, "/bot<token>");
-
 const detachedResponse = (
   request: HttpClientRequest.HttpClientRequest,
   { status, headers, cookies, remoteAddress }: HttpClientResponse.HttpClientResponse,
@@ -125,28 +121,42 @@ const detachedResponse = (
     remoteAddress: { value: remoteAddress, enumerable: true },
   });
 
-const redactCause = (cause: unknown): unknown =>
-  cause instanceof Error &&
-  "path" in cause &&
-  typeof cause.path === "string" &&
-  redactUrl(cause.path) !== cause.path
-    ? Object.create(Object.getPrototypeOf(cause), {
-        ...Object.getOwnPropertyDescriptors(cause),
-        path: { value: redactUrl(cause.path), enumerable: true },
-      })
-    : cause;
+/** `/bot<token>` in a request URL. */
+const TOKEN_SEGMENT = /\/bot[^/?#]+/;
+const TOKEN_SEGMENTS = /\/bot[^/?#\s"']+/g;
 
-/** `error` with `<token>` in place of the bot token in its request URL. */
+const maskToken = (text: string): string => text.replace(TOKEN_SEGMENTS, "/bot<token>");
+
+/**
+ * The runtime's own error, rebuilt from its name, message, `code` and
+ * cause (Node's `fetch failed` keeps `ECONNREFUSED` one level down). The
+ * original can hold the request URL in fields of its own (Bun's fetch
+ * error has it in `path`), so it does not leave the SDK.
+ */
+const maskedCause = (cause: unknown, depth = 0): Error => {
+  const masked = new Error(
+    maskToken(cause instanceof Error ? cause.message : typeof cause === "string" ? cause : ""),
+  );
+  if (cause instanceof Error) {
+    masked.name = cause.name;
+    if (cause.cause !== undefined && depth < 3) masked.cause = maskedCause(cause.cause, depth + 1);
+  }
+  const code = (cause as { readonly code?: unknown } | null)?.code;
+  if (typeof code === "string") Object.assign(masked, { code });
+  return masked;
+};
+
+/** `error` with `<token>` in place of the bot token in its request URL and cause. */
 const withoutToken = (error: HttpClientError.HttpClientError): HttpClientError.HttpClientError => {
   const reason = error.reason;
-  const url = redactUrl(reason.request.url);
-  if (url === reason.request.url) return error;
-  const request = HttpClientRequest.setUrl(reason.request, url);
+  const url = reason.request.url;
+  if (!TOKEN_SEGMENT.test(url)) return error;
+  const request = HttpClientRequest.setUrl(reason.request, maskToken(url));
   const props: ReasonProps = {
     request,
     ...("response" in reason ? { response: detachedResponse(request, reason.response) } : {}),
-    ...(reason.cause !== undefined ? { cause: redactCause(reason.cause) } : {}),
-    ...(reason.description !== undefined ? { description: reason.description } : {}),
+    ...(reason.cause !== undefined ? { cause: maskedCause(reason.cause) } : {}),
+    ...(reason.description !== undefined ? { description: maskToken(reason.description) } : {}),
   };
   // Every reason class takes these props; the response errors also need
   // `response`, which `props` carries for them.

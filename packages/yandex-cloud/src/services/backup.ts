@@ -482,8 +482,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          computeInstanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          backupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          computeInstanceId: S.String.pipe(T.Label()),
+          backupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -528,8 +528,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          backupId: S.String.pipe(T.Label()),
+          folderId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -671,22 +671,22 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          archiveId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          archiveId: S.optional(S.String),
+          folderId: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListBackupsRequestArchiveParameters" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          computeInstanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          policyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          computeInstanceId: S.optional(S.String),
+          policyId: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListBackupsRequestInstancePolicy" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          backupId: S.optional(S.String),
+          folderId: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListBackupsRequestBackupParameters" });
     case 3:
@@ -699,13 +699,11 @@ function __c5(j: number): any {
           resourceId: S.optional(S.String.pipe(T.Query())),
           policyId: S.optional(S.String.pipe(T.Query())),
           backup: S.optional(__S(42, __c5, 2).pipe(T.Query())),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          type: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey("RESOURCE_TYPE_UNSPECIFIED"),
-          ),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
+          type: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -731,9 +729,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          backupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          sourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          backupId: S.String.pipe(T.Label()),
+          sourceId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -778,8 +776,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          computeInstanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          backupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          computeInstanceId: S.optional(S.String),
+          backupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",

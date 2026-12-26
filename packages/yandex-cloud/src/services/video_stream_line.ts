@@ -667,11 +667,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          inputSource: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("LINE_INPUT_SOURCE_UNSPECIFIED"),
-          ),
+          channelId: S.optional(S.String),
+          title: S.optional(S.String),
+          inputSource: S.optional(S.String),
           rtmpPush: S.optional(__S(32, __c2, 0)),
           rtmpPull: S.optional(__S(64, __c4, 0)),
           srtPull: S.optional(__S(64, __c4, 0)),
@@ -679,7 +677,7 @@ function __c0(j: number): any {
           autoLine: S.optional(__S(32, __c2, 0)),
           audioSettings: S.optional(__S(50, __c3, 2)),
           processingSettings: S.optional(__S(59, __c3, 11)),
-          labels: S.optional(__S(60, __c3, 12)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(60, __c3, 12)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -800,8 +798,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          url: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          backupUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          url: S.optional(S.String),
+          backupUrl: S.optional(S.String),
         }),
       ).annotate({ identifier: "RTMPPullParams" });
   }
@@ -811,8 +809,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          streamLineIds: S.optional(__S(96, __c6, 0)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          streamLineIds: S.optional(__S(96, __c6, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -835,7 +833,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamLineId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamLineId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -852,8 +850,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          streamLineIds: S.optional(__S(96, __c6, 0)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          streamLineIds: S.optional(__S(96, __c6, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -919,7 +917,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamLineId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamLineId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -943,7 +941,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamLineId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamLineId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -960,11 +958,11 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -988,7 +986,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamLineId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamLineId: S.String.pipe(T.Label()),
           activate: S.optional(__S(32, __c2, 0)),
           deactivate: S.optional(__S(32, __c2, 0)),
         }).pipe(
@@ -1007,7 +1005,7 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamLineId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamLineId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -1024,18 +1022,16 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamLineId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamLineId: S.String.pipe(T.Label()),
           fieldMask: S.optional(S.String),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          inputSource: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("LINE_INPUT_SOURCE_UNSPECIFIED"),
-          ),
+          title: S.optional(S.String),
+          inputSource: S.optional(S.String),
           rtmpPush: S.optional(__S(32, __c2, 0)),
           rtmpPull: S.optional(__S(64, __c4, 0)),
           srtPull: S.optional(__S(64, __c4, 0)),
           audioSettings: S.optional(__S(50, __c3, 2)),
           processingSettings: S.optional(__S(59, __c3, 11)),
-          labels: S.optional(__S(60, __c3, 12)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(60, __c3, 12)),
         }).pipe(
           T.Http({
             method: "PATCH",

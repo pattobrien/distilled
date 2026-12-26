@@ -24,6 +24,7 @@ const TELEMETRY = {
   propagate: "w3c",
 } as const;
 
+export type StringList = Array<string>;
 export interface CreateBlobRequest {
   /** Blobs have no owning object; a bucket lifecycle rule expires them. */
   contentMd5?: string | undefined;
@@ -31,8 +32,9 @@ export interface CreateBlobRequest {
   contentLength?: string | undefined;
   /** Only for FunctionBlobCreate, which stores the blob under the caller's workspace and this function. */
   functionId?: string | undefined;
+  partSha256sBase64?: StringList | undefined;
+  partLength?: string | undefined;
 }
-export type StringList = Array<string>;
 export interface MultiPartUpload {
   /** split upload based on this part length - all except the last part must have this length */
   partLength: string;
@@ -69,7 +71,7 @@ export const createBlob: API.OperationMethod<
   CreateBlobError,
   ModalOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(0, __c0, 0) as any as S.Schema<CreateBlobRequest>,
+  input: __S(1, __c0, 1) as any as S.Schema<CreateBlobRequest>,
   output: __S(6, __c0, 6) as any as S.Schema<CreateBlobResponse>,
   errors: [],
   serviceErrors: ModalServiceErrors,
@@ -100,28 +102,30 @@ export const getBlob: API.OperationMethod<
 function __c0(j: number): any {
   switch (j) {
     case 0:
+      return S.Array(S.String);
+    case 1:
       return S.suspend(() =>
         S.Struct({
-          contentMd5: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          contentSha256Base64: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          contentLength: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          contentMd5: S.optional(S.String),
+          contentSha256Base64: S.optional(S.String),
+          contentLength: S.optional(S.String),
+          functionId: S.optional(S.String),
+          partSha256sBase64: S.optional(__S(0, __c0, 0)),
+          partLength: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/BlobCreate", code: 200 })),
       ).annotate({ identifier: "CreateBlobRequest" });
-    case 1:
-      return S.Array(S.String);
     case 2:
       return S.suspend(() =>
         S.Struct({
-          partLength: S.String.pipe(S.withDecodingDefaultKey("0")),
-          uploadUrls: __S(1, __c0, 1).pipe(S.withDecodingDefaultKey([])),
-          completionUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          partLength: S.String,
+          uploadUrls: __S(0, __c0, 0),
+          completionUrl: S.String,
         }),
       ).annotate({ identifier: "MultiPartUpload" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          items: __S(1, __c0, 1).pipe(S.withDecodingDefaultKey([])),
+          items: __S(0, __c0, 0),
         }),
       ).annotate({ identifier: "UploadUrlList" });
     case 4:
@@ -129,16 +133,16 @@ function __c0(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          items: __S(4, __c0, 4).pipe(S.withDecodingDefaultKey([])),
+          items: __S(4, __c0, 4),
         }),
       ).annotate({ identifier: "MultiPartUploadList" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          blobId: S.String.pipe(S.withDecodingDefaultKey("")),
+          blobId: S.String,
           uploadUrl: S.optional(S.String),
           multipart: S.optional(__S(2, __c0, 2)),
-          blobIds: __S(1, __c0, 1).pipe(S.withDecodingDefaultKey([])),
+          blobIds: __S(0, __c0, 0),
           uploadUrls: S.optional(__S(3, __c0, 3)),
           multiparts: S.optional(__S(5, __c0, 5)),
         }),
@@ -150,14 +154,14 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          blobId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          blobId: S.optional(S.String),
+          functionId: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/BlobGet", code: 200 })),
       ).annotate({ identifier: "GetBlobRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          downloadUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          downloadUrl: S.String,
         }),
       ).annotate({ identifier: "GetBlobResponse" });
   }

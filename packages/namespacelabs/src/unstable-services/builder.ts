@@ -81,7 +81,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -489,7 +489,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          buildRef: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          buildRef: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -527,7 +527,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          maxEntries: S.optional(S.String),
           olderThan: S.optional(S.String),
           notOlderThan: S.optional(S.String),
         }).pipe(
@@ -562,17 +562,17 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           shape: S.optional(__S(34, __c4, 2)),
-          cacheSizeMb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          builderName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sku: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          cacheIdentity: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cacheSizeMb: S.optional(S.String),
+          builderName: S.optional(S.String),
+          sku: S.optional(S.String),
+          cacheIdentity: S.optional(S.String),
         }),
       ).annotate({ identifier: "EnsureBuildInstanceRequestExperimentalFeatures" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          platform: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          experimentalConsistencyKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          platform: S.optional(S.String),
+          experimentalConsistencyKey: S.optional(S.String),
           experimental: S.optional(__S(24, __c3, 0)),
         }).pipe(
           T.Http({
@@ -622,13 +622,13 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          platform: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          skipBuilderPreSpawn: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          returnNewCredentials: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          builderName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          platform: S.optional(S.String),
+          skipBuilderPreSpawn: S.optional(S.Boolean),
+          returnNewCredentials: S.optional(S.Boolean),
+          builderName: S.optional(S.String),
           builderShape: S.optional(__S(34, __c4, 2)),
-          cacheSizeMb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          experimental: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cacheSizeMb: S.optional(S.String),
+          experimental: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

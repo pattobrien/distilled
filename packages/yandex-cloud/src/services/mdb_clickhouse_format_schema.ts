@@ -277,12 +277,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          formatSchemaName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          type: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("FORMAT_SCHEMA_TYPE_UNSPECIFIED"),
-          ),
-          uri: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          formatSchemaName: S.optional(S.String),
+          type: S.optional(S.String),
+          uri: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -327,8 +325,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          formatSchemaName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          formatSchemaName: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -345,8 +343,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          formatSchemaName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          formatSchemaName: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -376,9 +374,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -404,10 +402,10 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          formatSchemaName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          formatSchemaName: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          uri: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          uri: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "PATCH",

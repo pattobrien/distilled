@@ -292,7 +292,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          customerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          customerId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -337,8 +337,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resellerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resellerId: S.optional(S.String),
+          name: S.optional(S.String),
           person: S.optional(__S(12, __c3, 0)),
         }).pipe(
           T.Http({
@@ -356,14 +356,14 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          longname: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          phone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          email: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          postCode: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          postAddress: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          legalAddress: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tin: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          longname: S.optional(S.String),
+          phone: S.optional(S.String),
+          email: S.optional(S.String),
+          postCode: S.optional(S.String),
+          postAddress: S.optional(S.String),
+          legalAddress: S.optional(S.String),
+          tin: S.optional(S.String),
         }),
       ).annotate({ identifier: "CustomerPerson" });
   }
@@ -373,9 +373,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resellerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          invitationEmail: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resellerId: S.optional(S.String),
+          name: S.optional(S.String),
+          invitationEmail: S.optional(S.String),
           person: S.optional(__S(12, __c3, 0)),
         }).pipe(
           T.Http({
@@ -393,9 +393,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resellerId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resellerId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -428,7 +428,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          customerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          customerId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",

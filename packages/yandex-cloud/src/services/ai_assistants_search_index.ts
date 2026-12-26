@@ -414,12 +414,12 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          fileIds: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          fileIds: S.optional(__S(0, __c0, 0)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
           expirationConfig: S.optional(__S(32, __c2, 0)),
-          labels: S.optional(__S(33, __c2, 1)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(33, __c2, 1)),
           textSearchIndex: S.optional(__S(37, __c2, 5)),
           vectorSearchIndex: S.optional(__S(38, __c2, 6)),
           hybridSearchIndex: S.optional(__S(43, __c2, 11)),
@@ -558,7 +558,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          searchIndexId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          searchIndexId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -575,7 +575,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          searchIndexId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          searchIndexId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -615,9 +615,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -643,12 +643,12 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          searchIndexId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          searchIndexId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
           expirationConfig: S.optional(__S(32, __c2, 0)),
-          labels: S.optional(__S(33, __c2, 1)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(33, __c2, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",

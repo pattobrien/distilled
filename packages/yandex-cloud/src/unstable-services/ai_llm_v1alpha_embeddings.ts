@@ -72,11 +72,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          embeddingType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("EMBEDDING_TYPE_UNSPECIFIED"),
-          ),
-          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          text: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          embeddingType: S.optional(S.String),
+          model: S.optional(S.String),
+          text: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

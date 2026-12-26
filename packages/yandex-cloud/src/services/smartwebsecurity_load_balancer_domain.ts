@@ -387,11 +387,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          serverName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          securityProfileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          loadBalancerId: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
+          serverName: S.optional(S.String),
+          description: S.optional(S.String),
+          securityProfileId: S.optional(S.String),
           httpBackend: S.optional(__S(38, __c2, 6)),
           tlsListener: S.optional(__S(39, __c2, 7)),
           httpListener: S.optional(__S(40, __c2, 8)),
@@ -529,8 +529,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          loadBalancerId: S.String.pipe(T.Label()),
+          name: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -547,8 +547,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          domainName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          loadBalancerId: S.String.pipe(T.Label()),
+          domainName: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -583,7 +583,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          loadBalancerId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -608,12 +608,12 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          loadBalancerId: S.String.pipe(T.Label()),
+          name: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          serverName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          securityProfileId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serverName: S.optional(S.String),
+          description: S.optional(S.String),
+          securityProfileId: S.optional(S.String),
           httpBackend: S.optional(__S(38, __c2, 6)),
           tlsListener: S.optional(__S(39, __c2, 7)),
           httpListener: S.optional(__S(40, __c2, 8)),

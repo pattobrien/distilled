@@ -128,7 +128,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          operationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          operationId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -173,7 +173,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          operationId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          operationId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",

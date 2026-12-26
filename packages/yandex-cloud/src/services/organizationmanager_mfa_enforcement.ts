@@ -613,7 +613,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mfaEnforcementId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          mfaEnforcementId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -658,15 +658,15 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          acrId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String),
+          acrId: S.optional(S.String),
           ttl: S.optional(S.String),
-          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          status: S.optional(S.String),
           applyAt: S.optional(S.String),
           enrollWindow: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          ssprPolicies: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          ssprPolicies: S.optional(__S(12, __c3, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -689,16 +689,16 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mfaEnforcementId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          acrId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mfaEnforcementId: S.String.pipe(T.Label()),
+          acrId: S.optional(S.String),
           ttl: S.optional(S.String),
-          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          status: S.optional(S.String),
           applyAt: S.optional(S.String),
           enrollWindow: S.optional(S.String),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          ssprPolicies: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          ssprPolicies: S.optional(__S(12, __c3, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -715,7 +715,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mfaEnforcementId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          mfaEnforcementId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -732,7 +732,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mfaEnforcementId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          mfaEnforcementId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -749,7 +749,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mfaEnforcementId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          mfaEnforcementId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -786,9 +786,9 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mfaEnforcementId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          mfaEnforcementId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -825,9 +825,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mfaEnforcementId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          mfaEnforcementId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -844,9 +844,9 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -872,8 +872,8 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mfaEnforcementId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          audienceDeltas: S.optional(__S(57, __c14, 1)).pipe(S.withDecodingDefaultKey([])),
+          mfaEnforcementId: S.String.pipe(T.Label()),
+          audienceDeltas: S.optional(__S(57, __c14, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -890,8 +890,8 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(S.withDecodingDefaultKey("ACTION_UNSPECIFIED")),
-          subjectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          action: S.optional(S.String),
+          subjectId: S.optional(S.String),
         }),
       ).annotate({ identifier: "AudienceDelta" });
     case 1:
@@ -903,8 +903,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mfaEnforcementId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          audienceDeltas: S.optional(__S(57, __c14, 1)).pipe(S.withDecodingDefaultKey([])),
+          mfaEnforcementId: S.String.pipe(T.Label()),
+          audienceDeltas: S.optional(__S(57, __c14, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",

@@ -80,7 +80,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -674,7 +674,7 @@ function __c1(j: number): any {
           startTime: S.optional(S.String),
           endTime: S.optional(S.String),
           filter: S.optional(__S(80, __c5, 0)),
-          breakdownBy: S.optional(__S(96, __c6, 0)).pipe(S.withDecodingDefaultKey([])),
+          breakdownBy: S.optional(__S(96, __c6, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -853,8 +853,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(96, __c6, 0)).pipe(S.withDecodingDefaultKey([])),
-          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
+          values: S.optional(__S(96, __c6, 0)),
+          op: S.optional(S.String),
         }),
       ).annotate({ identifier: "StringMatcher" });
   }
@@ -899,7 +899,7 @@ function __c7(j: number): any {
         S.Struct({
           periodStart: S.optional(__S(128, __c8, 0)),
           periodEnd: S.optional(__S(128, __c8, 0)),
-          products: S.optional(__S(112, __c7, 0)).pipe(S.withDecodingDefaultKey([])),
+          products: S.optional(__S(112, __c7, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -931,9 +931,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          year: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          month: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          day: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          year: S.optional(S.Number),
+          month: S.optional(S.Number),
+          day: S.optional(S.Number),
         }),
       ).annotate({ identifier: "GetUsageRequestDate" });
   }

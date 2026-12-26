@@ -43,7 +43,7 @@ import type * as AST from "effect/SchemaAST";
 import type * as Stream from "effect/Stream";
 import { rawResponseRootSymbol, resolveNode } from "./annotations.ts";
 import * as API from "./api.ts";
-import { HTTP_STATUS_MAP, InternalServerError } from "./errors.ts";
+import { HTTP_STATUS_MAP, InternalServerError, isRetryableServerStatus } from "./errors.ts";
 import * as MaxMessageBytes from "./max-message-bytes.ts";
 import { recordPageHeaders } from "./pagination.ts";
 import { isEffectStream, unwrapRedactedDeep } from "./plain-values.ts";
@@ -70,6 +70,7 @@ import type {
   DeclaredErrorClass,
   Protocol,
 } from "./protocol.ts";
+import { withResponseStatus } from "./response-status.ts";
 import { checkResponse, withholdActual } from "./response-validation.ts";
 import { parseRetryAfterForStatus } from "./retry-after.ts";
 import * as Lite from "./schema-lite-impl.ts";
@@ -356,12 +357,6 @@ export interface FramedBody<Failure> {
   readonly limit: number;
 }
 
-/** A plain call's framed body, read whole: the output JSON, or not JSON. */
-export interface CollectedBody {
-  readonly json: unknown;
-  readonly nonJson: boolean;
-}
-
 /**
  * How a server-streaming operation's body is framed (`API.makeStreaming`,
  * output `{ items }`): its `framing` config, e.g. `ndjson` from
@@ -372,14 +367,8 @@ export interface StreamFraming {
   readonly request?: (
     request: HttpClientRequest.HttpClientRequest,
   ) => Effect.Effect<HttpClientRequest.HttpClientRequest, SdkError>;
-  /**
-   * A plain call's whole body as `{ items }`, or `undefined` when the
-   * response's `Content-Type` is not this framing (decoded as usual).
-   */
-  readonly collect?: (text: string, contentType: string | undefined) => CollectedBody | undefined;
-  readonly call?: <Failure, Requirements>(
-    open: Effect.Effect<FramedBody<Failure>, Failure, Requirements>,
-  ) => Effect.Effect<unknown, Failure, Requirements>;
+  /** The framed body's media type, sent as `Accept` (`text/event-stream`). */
+  readonly mediaType?: string;
   /**
    * Each frame as it arrives, through `item`. `open` sends the request and
    * fails with the operation's typed error on a failed status.
@@ -401,6 +390,21 @@ const defaultErrorEnvelope = (body: unknown): RestErrorEnvelope | undefined => {
 // =============================================================================
 // 2xx bodies
 // =============================================================================
+
+/**
+ * Whether an output has no members at all: the spec declares no response
+ * body (OpenAPI `200` with no `content` becomes `smithy.api#Unit`, which the
+ * generator emits as an empty struct). Providers still send one, such as
+ * Tailscale's `null` from a Go handler.
+ */
+export const isBodyless = (outputAst: AST.AST): boolean => {
+  const node = resolveNode(outputAst);
+  return (
+    node._tag === "Objects" &&
+    node.propertySignatures.length === 0 &&
+    node.indexSignatures.length === 0
+  );
+};
 
 /** A 2xx body a protocol read, for {@link checkSuccess}. */
 export interface SuccessBody {
@@ -430,6 +434,10 @@ export type SuccessCheck =
  *   mismatch reports `body: "[REDACTED]"` and the schema error without the
  *   value it found (`withholdActual`).
  *
+ * - An output with no members ({@link isBodyless}) declares no body, so
+ *   nothing checks what arrives: every mode returns it as it is (`{}` for
+ *   an empty body, `null` for a JSON `null`).
+ *
  * Synchronous, for protocols that already hold the calling fiber's context;
  * {@link validateSuccess} is the `Effect` form.
  */
@@ -438,6 +446,7 @@ export const checkSuccess = (
   outputAst: AST.AST,
   read: SuccessBody,
 ): SuccessCheck => {
+  if (isBodyless(outputAst)) return { ok: true, value: read.value };
   const sensitive = hasSensitiveMember(outputAst);
   if (read.nonJson && sensitive) {
     return { ok: false, error: { body: "[REDACTED]", cause: "Invalid JSON response" } };
@@ -508,6 +517,12 @@ const decodePlanFor = (outputAst: AST.AST): DecodePlan => {
   return plan;
 };
 
+const acceptFor = (outputAst: AST.AST, framing?: StreamFraming): string => {
+  if (framing !== undefined) return framing.mediaType ?? "*/*";
+  const plan = decodePlanFor(outputAst);
+  return plan.binary || plan.binaryMember !== undefined || plan.text ? "*/*" : "application/json";
+};
+
 /**
  * Read a 2xx response of a binary output ({@link BinaryResponse}) as a
  * {@link BinaryStream}: the stream itself for a binary whole output, or the
@@ -559,7 +574,9 @@ export const declaredStatusClass = (
 
 /**
  * The methods of {@link restProtocol}, for either form of `credentials`.
- * For the protocols core builds on them (core/protocol-grpc).
+ * For the protocols core builds on them (core/protocol-grpc). With
+ * `defaultAccept: false`, a request carries only the `Accept` that the
+ * operation or `headers` set (gRPC frames are not JSON).
  */
 export const restProtocolMethods = <
   Credentials,
@@ -579,6 +596,7 @@ export const restProtocolMethods = <
     UnknownError,
     ParseError
   >,
+  { defaultAccept = true }: { readonly defaultAccept?: boolean } = {},
 ): Protocol<
   CredentialsError | RouteError | ClassifiedError | UnknownError | ParseError | RestProtocolError,
   CredentialsRequirements
@@ -617,6 +635,7 @@ export const restProtocolMethods = <
     creds: Credentials,
     input: unknown,
     inputAst: AST.AST,
+    accept: string,
   ): Effect.Effect<HttpClientRequest.HttpClientRequest, RequestError> => {
     const http = getAnn(inputAst, httpSymbol) as HttpTrait | undefined;
     const baseUrl = options.baseUrl(creds, {
@@ -637,6 +656,7 @@ export const restProtocolMethods = <
       mapMemberHeader: options.mapMemberHeader,
       unknownKeyToWire: options.unknownKeyToWire,
       emptyJsonBody: options.emptyJsonBody,
+      accept: defaultAccept ? accept : undefined,
     });
   };
 
@@ -648,7 +668,6 @@ export const restProtocolMethods = <
     text: string,
     outputAst: AST.AST,
     errorClasses: ReadonlyArray<DeclaredErrorClass>,
-    framing: StreamFraming | undefined,
   ): Decoded<Failure> => {
     // Read as text and parse tolerantly -- error pages are often non-JSON.
     let json: unknown;
@@ -710,9 +729,10 @@ export const restProtocolMethods = <
         };
       }
 
-      // 3. Any other 5xx (e.g. proxy-specific statuses) -> retryable server
-      //    error rather than the unknown fallback.
-      if (status >= 500) {
+      // 3. Any other retryable 5xx (e.g. proxy-specific statuses) -> retryable
+      //    server error rather than the unknown fallback. 501 and 505 are
+      //    permanent and fall through.
+      if (isRetryableServerStatus(status)) {
         return {
           ok: false,
           error: new InternalServerError({
@@ -736,13 +756,7 @@ export const restProtocolMethods = <
       };
     }
 
-    // A framed (streamed) body that a plain call collects (an operation
-    // that streams when its input asks, called with that input): its
-    // frames are the output's `items`.
-    const collected = framing?.collect?.(text, headers["content-type"]);
-    return collected === undefined
-      ? decodeSuccess(context, headers, text, json, nonJson, outputAst)
-      : decodeSuccess(context, headers, text, collected.json, collected.nonJson, outputAst);
+    return decodeSuccess(context, headers, text, json, nonJson, outputAst);
   };
 
   /**
@@ -785,7 +799,6 @@ export const restProtocolMethods = <
     response: HttpClientResponse.HttpClientResponse,
     outputAst: AST.AST,
     errorClasses: ReadonlyArray<DeclaredErrorClass>,
-    framing: StreamFraming | undefined,
   ): Effect.Effect<unknown, Failure> =>
     // A body read that fails (reset or abort mid-body) fails the call with
     // its `HttpClientError`, a protocol error.
@@ -801,9 +814,10 @@ export const restProtocolMethods = <
         text ?? "",
         outputAst,
         errorClasses,
-        framing,
       );
-      return decoded.ok ? Effect.succeed(decoded.value) : Effect.fail(decoded.error);
+      return decoded.ok
+        ? Effect.succeed(decoded.value)
+        : Effect.fail(withResponseStatus(decoded.error, response.status));
     });
 
   /**
@@ -814,6 +828,7 @@ export const restProtocolMethods = <
   const send = <A>(
     op: Operation,
     input: unknown,
+    accept: string,
     receive: (
       context: Context.Context<any>,
       response: HttpClientResponse.HttpClientResponse,
@@ -824,7 +839,7 @@ export const restProtocolMethods = <
       return withCredentials(context, (creds) => {
         const client = Context.get(context, HttpClient.HttpClient);
         const framed = (op.config.framing as StreamFraming | undefined)?.request;
-        const request = requestFor(creds, input, op.inputAst);
+        const request = requestFor(creds, input, op.inputAst, accept);
         return Effect.flatMap(
           framed === undefined ? request : Effect.flatMap(request, framed),
           (request) =>
@@ -839,13 +854,7 @@ export const restProtocolMethods = <
   const decodeCall =
     (op: Operation) =>
     (context: Context.Context<any>, response: HttpClientResponse.HttpClientResponse) =>
-      decodeResponse(
-        context,
-        response,
-        op.outputAst,
-        op.errors,
-        op.config.framing as StreamFraming | undefined,
-      );
+      decodeResponse(context, response, op.outputAst, op.errors);
 
   /**
    * A streaming call's response: its body and a frame decoder. A failed
@@ -859,7 +868,7 @@ export const restProtocolMethods = <
     ): Effect.Effect<FramedBody<Failure>, Failure> =>
       response.status >= 400
         ? Effect.flatMap(
-            decodeResponse(context, response, op.outputAst, op.errors, undefined),
+            decodeResponse(context, response, op.outputAst, op.errors),
             // A failed status always decodes to a failure.
             () =>
               Effect.fail(
@@ -916,7 +925,6 @@ export const restProtocolMethods = <
                 JSON.stringify(body) ?? "",
                 op.outputAst,
                 op.errors,
-                undefined,
               );
               return decoded.ok
                 ? new SdkError({ message: `HTTP ${status} decoded as a success` })
@@ -927,8 +935,9 @@ export const restProtocolMethods = <
 
   const modelsMaxMessageBytes = new WeakMap<AST.AST, boolean>();
 
-  const sendFramed = (op: Operation, input: unknown) =>
+  const sendFramed = (op: Operation, input: unknown, framing: StreamFraming) =>
     Effect.withFiber((fiber) => {
+      const accept = acceptFor(op.outputAst, framing);
       let modeled = modelsMaxMessageBytes.get(op.inputAst);
       if (modeled === undefined) {
         modeled = getProps(op.inputAst).some((prop) => prop.name === "maxMessageBytes");
@@ -939,40 +948,36 @@ export const restProtocolMethods = <
         return Effect.fail(new InvalidInput({ member: "maxMessageBytes", message: limit.invalid }));
       }
       if (modeled || !Predicate.hasProperty(input, "maxMessageBytes")) {
-        return send(op, input, openFramed(op, limit));
+        return send(op, input, accept, openFramed(op, limit));
       }
       const { maxMessageBytes: _, ...sent } = input;
-      return send(op, sent, openFramed(op, limit));
+      return send(op, sent, accept, openFramed(op, limit));
     });
 
   return {
     // The credentials are resolved on the calling fiber (see
     // RestProtocolOptions.credentials).
-    encode: ({ input, inputAst }: EncodeArgs) =>
+    encode: ({ input, inputAst, config }: EncodeArgs) =>
       Effect.withFiber((fiber) =>
         withCredentials(fiber.context as Context.Context<any>, (creds) =>
-          requestFor(creds, input, inputAst),
+          requestFor(
+            creds,
+            input,
+            inputAst,
+            config.output === undefined ? "application/json" : acceptFor(config.output.ast),
+          ),
         ),
       ),
-    decode: ({ response, outputAst, errors, config }: DecodeArgs) =>
+    decode: ({ response, outputAst, errors }: DecodeArgs) =>
       Effect.withFiber((fiber) =>
-        decodeResponse(
-          fiber.context as Context.Context<any>,
-          response,
-          outputAst,
-          errors,
-          config.framing as StreamFraming | undefined,
-        ),
+        decodeResponse(fiber.context as Context.Context<any>, response, outputAst, errors),
       ),
-    call: (op, input) => {
-      const framing = op.config.framing as StreamFraming | undefined;
-      return framing?.call === undefined
-        ? send(op, input, decodeCall(op))
-        : framing.call(sendFramed(op, input));
-    },
+    call: (op, input) => send(op, input, acceptFor(op.outputAst), decodeCall(op)),
     stream: (op, input) => {
       const framing = op.config.framing as StreamFraming | undefined;
-      return framing === undefined ? API.cannotStream(op) : framing.stream(sendFramed(op, input));
+      return framing === undefined
+        ? API.cannotStream(op)
+        : framing.stream(sendFramed(op, input, framing));
     },
   };
 };

@@ -530,15 +530,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          rulePattern: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String),
+          name: S.optional(S.String),
+          rulePattern: S.optional(S.String),
           options: S.optional(__S(86, __c2, 22)),
-          weight: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          originsGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          originProtocol: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ORIGIN_PROTOCOL_UNSPECIFIED"),
-          ),
+          weight: S.optional(S.String),
+          originsGroupId: S.optional(S.String),
+          originProtocol: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -776,8 +774,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          ruleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
+          resourceId: S.optional(S.String.pipe(T.Query())),
+          ruleId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -794,8 +792,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          ruleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
+          resourceId: S.optional(S.String.pipe(T.Query())),
+          ruleId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -828,7 +826,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -853,16 +851,14 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          ruleId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          rulePattern: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String),
+          ruleId: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
+          rulePattern: S.optional(S.String),
           options: S.optional(__S(86, __c2, 22)),
           weight: S.optional(S.String),
           originsGroupId: S.optional(S.String),
-          originProtocol: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ORIGIN_PROTOCOL_UNSPECIFIED"),
-          ),
+          originProtocol: S.optional(S.String),
           updateMask: S.optional(S.String),
         }).pipe(
           T.Http({

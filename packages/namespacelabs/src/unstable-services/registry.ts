@@ -81,7 +81,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -885,14 +885,12 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
+          maxEntries: S.optional(S.String),
           matchRepository: S.optional(__S(8, __c1, 0)),
           createdAt: S.optional(__S(0, __c0, 0)),
           expiresAt: S.optional(__S(0, __c0, 0)),
-          deletionFilter: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("DELETION_FILTER_UNSPECIFIED"),
-          ),
+          deletionFilter: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -917,8 +915,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(128, __c16, 0)).pipe(S.withDecodingDefaultKey([])),
-          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
+          values: S.optional(__S(128, __c16, 0)),
+          op: S.optional(S.String),
         }),
       ).annotate({ identifier: "StringMatcher" });
   }
@@ -928,8 +926,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
+          maxEntries: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -962,9 +960,7 @@ function __c3(j: number): any {
       return S.suspend(() =>
         S.Struct({
           matchRepositories: S.optional(__S(8, __c1, 0)),
-          matchVisibility: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("UNKNOWN_VISIBILITY"),
-          ),
+          matchVisibility: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1004,9 +1000,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
+          maxEntries: S.optional(S.String),
+          repository: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1043,10 +1039,10 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
+          maxEntries: S.optional(S.String),
+          repository: S.optional(S.String),
+          tag: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1069,11 +1065,11 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          digest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          repository: S.optional(S.String),
+          digest: S.optional(S.String),
           expiresAt: S.optional(S.String),
-          visibility: S.optional(S.String).pipe(S.withDecodingDefaultKey("UNKNOWN_VISIBILITY")),
-          suffix: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          visibility: S.optional(S.String),
+          suffix: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1089,7 +1085,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1111,11 +1107,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          revision: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          revision: S.optional(S.String),
           defaultExpiration: S.optional(S.String),
-          expirationEnforcement: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("EXPIRATION_ENFORCEMENT_UNKNOWN"),
-          ),
+          expirationEnforcement: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1131,8 +1125,8 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          digest: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          repository: S.optional(S.String),
+          digest: S.optional(S.String),
           extendBy: S.optional(S.String),
           ensureMinimumRemaining: S.optional(S.String),
           newExpiry: S.optional(S.String),
@@ -1157,12 +1151,10 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          revision: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          repository: S.optional(S.String),
+          revision: S.optional(S.String),
           expiration: S.optional(S.String),
-          expirationEnforcement: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("EXPIRATION_ENFORCEMENT_UNKNOWN"),
-          ),
+          expirationEnforcement: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1202,8 +1194,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          reference: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          repository: S.optional(S.String),
+          reference: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1266,7 +1258,7 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          repository: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          repository: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

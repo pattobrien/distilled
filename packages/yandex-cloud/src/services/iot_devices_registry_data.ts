@@ -61,9 +61,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          topic: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          registryId: S.String.pipe(T.Label()),
+          topic: S.optional(S.String),
+          data: S.optional(S.Uint8ArrayFromBase64),
         }).pipe(
           T.Http({
             method: "POST",

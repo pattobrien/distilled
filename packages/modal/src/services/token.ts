@@ -5,7 +5,13 @@ import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
 import { ModalServiceErrors } from "../errors.ts";
-import { ModalProtocol, type ModalOpError, type ModalOpContext } from "../protocol.ts";
+import {
+  ModalProtocol,
+  ModalPublicProtocol,
+  type ModalPublicOpContext,
+  type ModalOpError,
+  type ModalOpContext,
+} from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -109,13 +115,13 @@ export const createTokenFlow: API.OperationMethod<
   CreateTokenFlowRequest & MaxMessageBytesInput,
   CreateTokenFlowResponse,
   CreateTokenFlowError,
-  ModalOpContext
+  ModalPublicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(0, __c0, 0) as any as S.Schema<CreateTokenFlowRequest>,
   output: __S(1, __c0, 1) as any as S.Schema<CreateTokenFlowResponse>,
   errors: [],
   serviceErrors: ModalServiceErrors,
-  protocol: ModalProtocol,
+  protocol: ModalPublicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateTokenFlow",
@@ -195,13 +201,13 @@ export const waitTokenFlow: API.OperationMethod<
   WaitTokenFlowRequest & MaxMessageBytesInput,
   WaitTokenFlowResponse,
   WaitTokenFlowError,
-  ModalOpContext
+  ModalPublicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(28, __c7, 0) as any as S.Schema<WaitTokenFlowRequest>,
   output: __S(29, __c7, 1) as any as S.Schema<WaitTokenFlowResponse>,
   errors: [],
   serviceErrors: ModalServiceErrors,
-  protocol: ModalProtocol,
+  protocol: ModalPublicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "WaitTokenFlow",
@@ -213,10 +219,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          utmSource: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          localhostPort: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          nextUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          expiresInSeconds: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          utmSource: S.optional(S.String),
+          localhostPort: S.optional(S.Number),
+          nextUrl: S.optional(S.String),
+          expiresInSeconds: S.optional(S.Number),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/TokenFlowCreate", code: 200 }),
         ),
@@ -224,10 +230,10 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tokenFlowId: S.String.pipe(S.withDecodingDefaultKey("")),
-          webUrl: S.String.pipe(S.withDecodingDefaultKey("")),
-          code: S.String.pipe(S.withDecodingDefaultKey("")),
-          waitSecret: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          tokenFlowId: S.String,
+          webUrl: S.String,
+          code: S.String,
+          waitSecret: S.String.pipe(T.SensitiveValue({})),
         }),
       ).annotate({ identifier: "CreateTokenFlowResponse" });
   }
@@ -237,9 +243,9 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          tokenIds: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          allowMissing: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          tokenId: S.optional(S.String),
+          tokenIds: S.optional(__S(8, __c2, 0)),
+          allowMissing: S.optional(S.Boolean),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/TokenDelete", code: 200 }),
         ),
@@ -247,7 +253,7 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          deletedTokenIds: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
+          deletedTokenIds: __S(8, __c2, 0),
         }),
       ).annotate({ identifier: "DeleteTokenResponse" });
   }
@@ -263,7 +269,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenIds: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          tokenIds: S.optional(__S(8, __c2, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/TokenDisable", code: 200 }),
         ),
@@ -281,7 +287,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tokenIds: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          tokenIds: S.optional(__S(8, __c2, 0)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/TokenEnable", code: 200 }),
         ),
@@ -299,29 +305,29 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          userId: S.String.pipe(S.withDecodingDefaultKey("")),
-          username: S.String.pipe(S.withDecodingDefaultKey("")),
+          userId: S.String,
+          username: S.String,
         }),
       ).annotate({ identifier: "UserIdentity" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          serviceUserId: S.String.pipe(S.withDecodingDefaultKey("")),
-          serviceUserName: S.String.pipe(S.withDecodingDefaultKey("")),
+          serviceUserId: S.String,
+          serviceUserName: S.String,
           createdBy: S.optional(__S(25, __c6, 1)),
         }),
       ).annotate({ identifier: "ServiceUserIdentity" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
-          workspaceId: S.String.pipe(S.withDecodingDefaultKey("")),
-          workspaceName: S.String.pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.String,
+          workspaceId: S.String,
+          workspaceName: S.String,
           userIdentity: S.optional(__S(25, __c6, 1)),
           serviceUserIdentity: S.optional(__S(26, __c6, 2)),
           createdAt: S.optional(S.String),
           expiresAt: S.optional(S.String),
-          tokenName: S.String.pipe(S.withDecodingDefaultKey("")),
+          tokenName: S.String,
         }),
       ).annotate({ identifier: "GetTokenInfoResponse" });
   }
@@ -331,11 +337,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          timeout: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          tokenFlowId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          waitSecret: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
+          timeout: S.optional(S.Number),
+          tokenFlowId: S.optional(S.String),
+          waitSecret: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/TokenFlowWait", code: 200 }),
         ),
@@ -343,10 +347,10 @@ function __c7(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tokenId: S.String.pipe(S.withDecodingDefaultKey("")),
-          tokenSecret: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
-          timeout: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
-          workspaceUsername: S.String.pipe(S.withDecodingDefaultKey("")),
+          tokenId: S.String,
+          tokenSecret: S.String.pipe(T.SensitiveValue({})),
+          timeout: S.Boolean,
+          workspaceUsername: S.String,
         }),
       ).annotate({ identifier: "WaitTokenFlowResponse" });
   }

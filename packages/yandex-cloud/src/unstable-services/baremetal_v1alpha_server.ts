@@ -996,16 +996,16 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          hardwarePoolId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          configurationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          rentalPeriodId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          networkInterfaces: S.optional(__S(17, __c1, 1)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          hardwarePoolId: S.optional(S.String),
+          configurationId: S.optional(S.String),
+          rentalPeriodId: S.optional(S.String),
+          networkInterfaces: S.optional(__S(17, __c1, 1)),
           osSettingsSpec: S.optional(__S(81, __c5, 1)),
-          labels: S.optional(__S(40, __c2, 8)).pipe(S.withDecodingDefaultKey({})),
-          count: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          labels: S.optional(__S(40, __c2, 8)),
+          count: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1026,7 +1026,7 @@ function __c1(j: number): any {
           publicSubnet: S.optional(__S(33, __c2, 1)),
           privateInterface: S.optional(__S(36, __c2, 4)),
           publicInterface: S.optional(__S(39, __c2, 7)),
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String),
           configurationNetworkInterfaceId: S.optional(S.String),
         }),
       ).annotate({ identifier: "NetworkInterfaceSpec" });
@@ -1173,9 +1173,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          secretId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          versionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secretId: S.optional(S.String),
+          versionId: S.optional(S.String),
+          key: S.optional(S.String),
         }),
       ).annotate({ identifier: "LockboxSecret" });
     case 1:
@@ -1185,8 +1185,8 @@ function __c5(j: number): any {
           userSshId: S.optional(S.String),
           passwordPlainText: S.optional(S.String.pipe(T.SensitiveValue({}))),
           passwordLockboxSecret: S.optional(__S(80, __c5, 0).pipe(T.SensitiveValue({}))),
-          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          storages: S.optional(__S(54, __c3, 6)).pipe(S.withDecodingDefaultKey([])),
+          imageId: S.optional(S.String),
+          storages: S.optional(__S(54, __c3, 6)),
         }),
       ).annotate({ identifier: "OsSettingsSpec" });
   }
@@ -1196,15 +1196,15 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          hardwarePoolId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          configurationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          rentalPeriodId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          networkInterfaces: S.optional(__S(17, __c1, 1)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          hardwarePoolId: S.optional(S.String),
+          configurationId: S.optional(S.String),
+          rentalPeriodId: S.optional(S.String),
+          networkInterfaces: S.optional(__S(17, __c1, 1)),
           osSettingsSpec: S.optional(__S(81, __c5, 1)),
-          labels: S.optional(__S(40, __c2, 8)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(40, __c2, 8)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1221,7 +1221,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1238,7 +1238,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1255,12 +1255,12 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          networkInterfaces: S.optional(__S(17, __c1, 1)).pipe(S.withDecodingDefaultKey([])),
-          labels: S.optional(__S(40, __c2, 8)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          networkInterfaces: S.optional(__S(17, __c1, 1)),
+          labels: S.optional(__S(40, __c2, 8)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -1277,7 +1277,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1402,9 +1402,9 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1430,11 +1430,11 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1460,7 +1460,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1477,7 +1477,7 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1494,8 +1494,8 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          nextRentalPeriodId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
+          nextRentalPeriodId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1512,10 +1512,8 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          rebootMode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("REBOOT_MODE_UNSPECIFIED"),
-          ),
+          serverId: S.String.pipe(T.Label()),
+          rebootMode: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1532,7 +1530,7 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
           osSettingsSpec: S.optional(__S(81, __c5, 1)),
         }).pipe(
           T.Http({

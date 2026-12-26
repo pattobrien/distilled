@@ -51,6 +51,7 @@ import {
   COMMA_DELIMITED_TRAIT,
   DEEP_OBJECT_TRAIT,
   ERROR_BODIES_TRAIT,
+  JSON_HEADER_TRAIT,
   QUERY_PARAMS_TRAIT,
   RAW_RESPONSE_TRAIT,
 } from "./generator.ts";
@@ -107,6 +108,22 @@ export const ERROR_MATCHERS_TRAIT = "com.distilled.openapi#errorMatchers";
  * form-urlencoded is left to provider SdkSpecs/protocols.
  */
 export const CONTENT_TYPE_TRAIT = "com.distilled.openapi#contentType";
+/**
+ * Smithy's auth trait. Convert writes it empty (`[]`, the operation takes no
+ * credentials) when every security requirement in effect for the operation
+ * is empty: `security: []` or `security: [{}]`. An optional scheme
+ * (`[{}, { bearer: [] }]`) keeps the credentials.
+ */
+export const AUTH_TRAIT = "smithy.api#auth";
+
+const needsNoAuth = (security: unknown): boolean =>
+  Array.isArray(security) &&
+  security.every(
+    (requirement) =>
+      requirement !== null &&
+      typeof requirement === "object" &&
+      Object.keys(requirement).length === 0,
+  );
 /**
  * The `apiVersion` recorded on every operation when
  * {@link OpenApiConvertOptions.apiVersion} is set (Azure ARM style). The
@@ -1678,7 +1695,17 @@ interface Param {
   /** Swagger 2.0 `collectionFormat`, as written. */
   collectionFormat?: string;
   schema: any;
+  /** The schema came from `content: { "application/json" }`: the value travels as JSON text. */
+  json?: boolean;
 }
+
+/**
+ * The schema of an OpenAPI 3 header (a header parameter or a response
+ * header) that declares `content: { "application/json": { schema } }`
+ * instead of `schema`.
+ */
+const jsonContentSchema = (def: any): any =>
+  def.schema === undefined ? def.content?.["application/json"]?.schema : undefined;
 
 /** Normalize a (possibly `$ref`'d) parameter; Swagger 2.0 carries the schema inline. */
 const normalizeParam = (ctx: Ctx, raw: any): Param | undefined => {
@@ -1689,6 +1716,7 @@ const normalizeParam = (ctx: Ctx, raw: any): Param | undefined => {
   // Swagger 2.0: `in: body` parameters carry their (usually `$ref`'d)
   // schema under `schema`; all other locations describe the type inline on
   // the parameter itself.
+  const json = ctx.version !== "2.0" && p.in === "header" ? jsonContentSchema(p) : undefined;
   const schema =
     ctx.version === "2.0"
       ? p.in === "body"
@@ -1700,7 +1728,7 @@ const normalizeParam = (ctx: Ctx, raw: any): Param | undefined => {
             format: p.format,
             "x-nullable": p["x-nullable"],
           }
-      : (p.schema ?? { type: "string" });
+      : (p.schema ?? json ?? { type: "string" });
   return {
     in: p.in,
     name: p.name,
@@ -1709,6 +1737,7 @@ const normalizeParam = (ctx: Ctx, raw: any): Param | undefined => {
     ...(typeof p.style === "string" ? { style: p.style } : {}),
     ...(typeof p.explode === "boolean" ? { explode: p.explode } : {}),
     ...(typeof p.collectionFormat === "string" ? { collectionFormat: p.collectionFormat } : {}),
+    ...(json !== undefined ? { json: true } : {}),
     schema,
   };
 };
@@ -1828,8 +1857,8 @@ const successHeaders = (
   ctx: Ctx,
   responses: any,
   allowed: ReadonlySet<string>,
-): Array<{ name: string; schema: any; description?: string }> => {
-  const out: Array<{ name: string; schema: any; description?: string }> = [];
+): Array<{ name: string; schema: any; json: boolean; description?: string }> => {
+  const out: Array<{ name: string; schema: any; json: boolean; description?: string }> = [];
   const seen = new Set<string>();
   for (const code of Object.keys(responses ?? {}).sort()) {
     if (!/^2\d\d$/.test(code)) continue;
@@ -1841,9 +1870,11 @@ const successHeaders = (
       seen.add(lower);
       const header = rawHeader?.$ref ? resolvePointer(ctx.spec, rawHeader.$ref) : rawHeader;
       if (!header || typeof header !== "object") continue;
+      const json = ctx.version === "2.0" ? undefined : jsonContentSchema(header);
       out.push({
         name,
-        schema: ctx.version === "2.0" ? header : (header.schema ?? {}),
+        schema: ctx.version === "2.0" ? header : (header.schema ?? json ?? {}),
+        json: json !== undefined,
         ...(typeof header.description === "string" ? { description: header.description } : {}),
       });
     }
@@ -2142,6 +2173,7 @@ const DEFAULT_SUCCESS_STATUSES = ["200", "201", "204"];
 interface TaggedError {
   readonly tag: string;
   readonly description: string | undefined;
+  readonly retryable: boolean;
 }
 
 /**
@@ -2174,7 +2206,12 @@ const taggedErrorsOf = (
           ? property.enum[0]
           : undefined;
     if (tag === undefined) untyped = true;
-    else tags.push({ tag, description: trimDescription(object?.description) });
+    else
+      tags.push({
+        tag,
+        description: trimDescription(object?.description),
+        retryable: object?.["x-retryable"] === true,
+      });
   }
   return { tags, untyped };
 };
@@ -2296,7 +2333,10 @@ const convertOnce = (spec: unknown, options: OpenApiConvertOptions): SmithyModel
   const serviceName = uniqueName(ctx, options.serviceName);
 
   const usedErrors = new Map<string, number>(); // class name → first status
-  const usedTags = new Map<string, { statuses: number[]; description: string | undefined }>();
+  const usedTags = new Map<
+    string,
+    { statuses: number[]; description: string | undefined; retryable: boolean }
+  >();
   // A documented error-body schema → its shape (undefined: untyped), so a
   // schema repeated inline across operations becomes one shape.
   const errorBodyShapes = new Map<string, string | undefined>();
@@ -2459,6 +2499,7 @@ const convertOnce = (spec: unknown, options: OpenApiConvertOptions): SmithyModel
             // The wire name rides on the trait, so the member is free to be
             // a normal identifier.
             "smithy.api#httpHeader": p.name,
+            ...(p.json ? { [JSON_HEADER_TRAIT]: {} } : {}),
             ...(p.required ? { "smithy.api#required": {} } : {}),
             ...(p.description ? { "smithy.api#documentation": p.description } : {}),
           };
@@ -2655,9 +2696,10 @@ const convertOnce = (spec: unknown, options: OpenApiConvertOptions): SmithyModel
         const headers = successHeaders(ctx, op.responses, allowedResponseHeaders);
         const current = outputTarget === PRELUDE.Unit ? undefined : ctx.shapes[outputTarget];
         // A raw-root wrapper collapses to its payload, so it has nowhere to
-        // carry headers.
+        // carry headers. A binary body does not: core streams it into its
+        // member and fills the headers around it.
         const rawRoot = Object.values<any>(current?.members ?? {}).some(
-          (m) => m?.traits?.[RAW_RESPONSE_TRAIT] !== undefined,
+          (m) => m?.traits?.[RAW_RESPONSE_TRAIT] !== undefined && m.target !== "smithy.api#Blob",
         );
         if (
           headers.length > 0 &&
@@ -2681,6 +2723,7 @@ const convertOnce = (spec: unknown, options: OpenApiConvertOptions): SmithyModel
               ).target,
               traits: {
                 "smithy.api#httpHeader": header.name,
+                ...(header.json ? { [JSON_HEADER_TRAIT]: {} } : {}),
                 ...(header.description ? { "smithy.api#documentation": header.description } : {}),
               },
             };
@@ -2712,9 +2755,9 @@ const convertOnce = (spec: unknown, options: OpenApiConvertOptions): SmithyModel
         if (defaultErrorStatuses.has(status)) continue;
         if (discriminator !== undefined) {
           const tagged = taggedOf(op.responses[status]);
-          for (const { tag, description } of tagged.tags) {
+          for (const { tag, description, retryable } of tagged.tags) {
             const id = tagIds.get(tag)!;
-            const used = usedTags.get(tag) ?? { statuses: [], description };
+            const used = usedTags.get(tag) ?? { statuses: [], description, retryable };
             if (!used.statuses.includes(Number(status))) used.statuses.push(Number(status));
             used.description ??= description;
             usedTags.set(tag, used);
@@ -2743,6 +2786,7 @@ const convertOnce = (spec: unknown, options: OpenApiConvertOptions): SmithyModel
       const server = serverName(op.servers ?? (pathItem as any).servers);
       if (server !== undefined) httpTrait.server = server;
       const traits: Record<string, any> = { "smithy.api#http": httpTrait };
+      if (needsNoAuth(op.security ?? doc.security)) traits[AUTH_TRAIT] = [];
       const documentation = opDoc(op);
       if (documentation) traits["smithy.api#documentation"] = documentation;
       if (pagination) traits["smithy.api#paginated"] = pagination;
@@ -2839,7 +2883,7 @@ const convertOnce = (spec: unknown, options: OpenApiConvertOptions): SmithyModel
 
   // ---- Discriminated error shapes (one per used value) ----
   const tagPointer = discriminator === undefined ? "" : `/${jsonPointerToken(discriminator)}`;
-  for (const [tag, { statuses, description }] of usedTags) {
+  for (const [tag, { statuses, description, retryable }] of usedTags) {
     const status = statuses[0]!;
     ctx.shapes[tagIds.get(tag)!] = {
       type: "structure",
@@ -2847,6 +2891,7 @@ const convertOnce = (spec: unknown, options: OpenApiConvertOptions): SmithyModel
       traits: {
         "smithy.api#error": status < 500 ? "client" : "server",
         "smithy.api#httpError": status,
+        ...(retryable ? { "smithy.api#retryable": {} } : {}),
         ...(description ? { "smithy.api#documentation": description } : {}),
         [ERROR_MATCHERS_TRAIT]: statuses.map((s) => ({
           status: s,

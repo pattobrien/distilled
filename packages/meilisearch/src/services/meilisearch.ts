@@ -7,6 +7,8 @@ import type * as Redacted from "effect/Redacted";
 import { MeilisearchServiceErrors } from "../errors.ts";
 import {
   MeilisearchProtocol,
+  MeilisearchPublicProtocol,
+  type MeilisearchPublicOpContext,
   type MeilisearchOpError,
   type MeilisearchOpContext,
 } from "../protocol.ts";
@@ -58,7 +60,7 @@ export class NotFound
         /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(0, __c0, 0)), S.String]),
       ),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -5312,13 +5314,13 @@ export const getHealth: API.OperationMethod<
   GetHealthRequest,
   HealthResponse,
   GetHealthError,
-  MeilisearchOpContext
+  MeilisearchPublicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(4640, __c145, 0) as any as S.Schema<GetHealthRequest>,
   output: __S(4641, __c145, 1) as any as S.Schema<HealthResponse>,
   errors: [],
   serviceErrors: MeilisearchServiceErrors,
-  protocol: MeilisearchProtocol,
+  protocol: MeilisearchPublicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetHealth",

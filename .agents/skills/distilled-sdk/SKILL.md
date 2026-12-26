@@ -130,7 +130,7 @@ OpenAPI package gets it for free — just declare the mirror path.
 
 Then register the package: `pnpm-workspace.yaml` needs nothing (it globs
 `packages/*`), but add both tsconfig references to the root `tsconfig.json`.
-The generator is the unpublished `@distilled.cloud/dev` package: the new
+The generator is the `@distilled.cloud/dev` package: the new
 package lists it in `devDependencies` (`"workspace:*"`) and its
 `tsconfig.scripts.json` references `../dev`. Copying an existing package
 carries both.
@@ -274,7 +274,7 @@ The protocol wires the parse error:
   `@distilled.cloud/core/response-validation` on every 2xx path that returns
   the operation output — after wire→TS key mapping, before `wrapSensitive`.
   `packages/core/src/protocol-rest.ts` is the reference. Its type is read
-  from its methods (copy `packages/gcp/src/protocol.ts`):
+  from its methods (copy `packages/google/src/protocol.ts`):
   `const methods = { encode, decode } satisfies Protocol<unknown, unknown>;
   export const <Pkg>Protocol: ProtocolOf<typeof methods> = methods;`
 

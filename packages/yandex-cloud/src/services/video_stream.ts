@@ -522,13 +522,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          lineId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          thumbnailId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.optional(S.String),
+          lineId: S.optional(S.String),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          thumbnailId: S.optional(S.String),
           autoPublish: S.optional(S.Boolean),
-          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(12, __c3, 0)),
           onDemand: S.optional(__S(8, __c2, 0)),
           schedule: S.optional(__S(13, __c3, 1)),
         }).pipe(
@@ -594,8 +594,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          streamIds: S.optional(__S(20, __c5, 0)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          streamIds: S.optional(__S(20, __c5, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -618,7 +618,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -635,8 +635,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          streamIds: S.optional(__S(20, __c5, 0)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          streamIds: S.optional(__S(20, __c5, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -690,7 +690,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -707,11 +707,11 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -735,7 +735,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamId: S.String.pipe(T.Label()),
           publish: S.optional(__S(8, __c2, 0)),
           stop: S.optional(__S(8, __c2, 0)),
         }).pipe(
@@ -754,13 +754,13 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamId: S.String.pipe(T.Label()),
           fieldMask: S.optional(S.String),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          thumbnailId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          thumbnailId: S.optional(S.String),
           autoPublish: S.optional(S.Boolean),
-          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(12, __c3, 0)),
           onDemand: S.optional(__S(8, __c2, 0)),
           schedule: S.optional(__S(13, __c3, 1)),
         }).pipe(
@@ -779,7 +779,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          streamId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          streamId: S.String.pipe(T.Label()),
           enableTranslation: S.optional(__S(8, __c2, 0)),
           disableTranslation: S.optional(__S(8, __c2, 0)),
         }).pipe(

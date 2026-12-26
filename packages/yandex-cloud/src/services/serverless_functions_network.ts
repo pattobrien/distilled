@@ -228,7 +228,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          networkId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -260,8 +260,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
           networkId: S.optional(S.String.pipe(T.Query())),
           cloudId: S.optional(S.String.pipe(T.Query())),
           folderId: S.optional(S.String.pipe(T.Query())),
@@ -302,8 +302,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
           cloudId: S.optional(S.String.pipe(T.Query())),
           folderId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
@@ -331,7 +331,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          networkId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          networkId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",

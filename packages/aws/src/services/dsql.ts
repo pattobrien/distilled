@@ -116,7 +116,7 @@ export class ResourceNotFoundException
       resourceType: S.String,
     },
     /*@__PURE__*/ T.HttpError(404),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withNotFoundError) {}
 export class ServiceQuotaExceededException
   extends /*@__PURE__*/ S.TaggedError<ServiceQuotaExceededException>()(
     "ServiceQuotaExceededException",
@@ -173,6 +173,7 @@ export type ClusterArnList = string[];
 export interface MultiRegionProperties {
   witnessRegion?: string | undefined;
   clusters?: string[] | undefined;
+  multiRegionEnabled?: boolean | undefined;
 }
 export type PolicyDocument = string;
 export type RecoveryPeriodInDays = number;
@@ -195,6 +196,14 @@ export interface MetricGroupRequest {
 }
 export type MetricGroupRequestList = MetricGroupRequest[];
 export type BypassPolicyLockoutSafetyCheck = boolean;
+export type EphemeralDuration = string;
+export type EarlyAccessFeature = string;
+export type EarlyAccessFeatureList = string[];
+export type MvrVersion = string;
+export interface CreateClusterVersionEntry {
+  version: string;
+}
+export type VersionList = CreateClusterVersionEntry[];
 export interface CreateClusterInput {
   deletionProtectionEnabled?: boolean | undefined;
   kmsEncryptionKey?: string | undefined;
@@ -206,6 +215,9 @@ export interface CreateClusterInput {
   source?: ClusterSource | undefined;
   metricGroups?: MetricGroupRequest[] | undefined;
   bypassPolicyLockoutSafetyCheck?: boolean | undefined;
+  ephemeral?: string | undefined;
+  earlyAccess?: string[] | undefined;
+  versions?: CreateClusterVersionEntry[] | undefined;
 }
 export type ClusterId = string;
 export type ClusterStatus =
@@ -248,6 +260,29 @@ export interface MetricGroupResponse {
   metricGroup: MetricGroup;
 }
 export type MetricGroupResponseList = MetricGroupResponse[];
+export type VersionAction =
+  | "DEFAULT"
+  | "ALLOW"
+  | "DRAIN"
+  | "CANCEL"
+  | "DECOMMISSION"
+  | (string & {});
+export type VersionStatus =
+  | "IN_PROGRESS"
+  | "PENDING_MULTI_REGION_SYNC"
+  | "COMPLETE"
+  | "FAILED"
+  | (string & {});
+export interface VersionEntryResponse {
+  version: string;
+  action: VersionAction;
+  status: VersionStatus;
+  statusReason?: string | undefined;
+}
+export type VersionEntryResponseList = VersionEntryResponse[];
+export interface EphemeralDetails {
+  clusterWillBeDeletedAt: Date;
+}
 export interface CreateClusterOutput {
   identifier: string;
   arn: string;
@@ -260,6 +295,9 @@ export interface CreateClusterOutput {
   recoveryDetails?: RecoveryDetails | undefined;
   source?: ClusterSourceDetails | undefined;
   metricGroups?: MetricGroupResponse[] | undefined;
+  versions?: VersionEntryResponse[] | undefined;
+  ephemeral?: EphemeralDetails | undefined;
+  earlyAccess?: string[] | undefined;
 }
 export type KinesisStreamArn = string;
 export type RoleArn = string;
@@ -367,6 +405,9 @@ export interface GetClusterOutput {
   creationProgressPercent?: number | undefined;
   statusReason?: ClusterStatusReason | undefined;
   metricGroups?: MetricGroupResponse[] | undefined;
+  versions?: VersionEntryResponse[] | undefined;
+  ephemeral?: EphemeralDetails | undefined;
+  earlyAccess?: string[] | undefined;
 }
 export interface GetClusterPolicyInput {
   identifier: string;
@@ -512,7 +553,7 @@ export type CreateClusterError =
   | ThrottlingException
   | CommonErrors;
 /**
- * The CreateCluster API allows you to create both single-Region clusters and multi-Region clusters. With the addition of the *multiRegionProperties* parameter, you can create a cluster with witness Region support and establish peer relationships with clusters in other Regions during creation.
+ * The CreateCluster API allows you to create both single-Region clusters and multi-Region clusters. Use the *multiRegionProperties* parameter to create a multi-Region cluster. A multi-Region cluster has either two peer Regions and a witness Region, or three peer Regions and no witness Region.
  *
  * Creating multi-Region clusters requires additional IAM permissions beyond those needed for single-Region clusters, as detailed in the **Required permissions** section below.
  *
@@ -574,8 +615,8 @@ export const createCluster: API.OperationMethod<
   CreateClusterError,
   Credentials | HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(132, __c16, 4) as any as S.Schema<CreateClusterInput>,
-  output: __S(133, __c16, 5) as any as S.Schema<CreateClusterOutput>,
+  input: __S(134, __c16, 6) as any as S.Schema<CreateClusterInput>,
+  output: __S(135, __c16, 7) as any as S.Schema<CreateClusterOutput>,
   errors: [ConflictException, ResourceNotFoundException, ServiceQuotaExceededException],
   serviceErrors: awsServiceErrorsWith(
     AccessDeniedException,
@@ -1088,7 +1129,7 @@ export type UpdateClusterError =
   | ThrottlingException
   | CommonErrors;
 /**
- * The *UpdateCluster* API allows you to modify both single-Region and multi-Region cluster configurations. With the *multiRegionProperties* parameter, you can set the witness Region and peer clusters of a multi-Region cluster.
+ * The *UpdateCluster* API allows you to modify both single-Region and multi-Region cluster configurations. Use the *multiRegionProperties* parameter to set the peer clusters of a multi-Region cluster. For a cluster that has a witness Region, you can also set the witness Region.
  *
  * *UpdateCluster* accepts *multiRegionProperties* when a multi-Region cluster is in the `PENDING_SETUP` state. After peering completes, *UpdateCluster* rejects any request that includes *multiRegionProperties*. To use a different witness Region or peer clusters, create a new multi-Region cluster.
  *
@@ -1275,6 +1316,9 @@ function __c3(j: number): any {
           creationProgressPercent: S.optional(S.Number),
           statusReason: S.optional(__S(25, __c3, 1)),
           metricGroups: S.optional(__S(154, __c19, 2)),
+          versions: S.optional(__S(141, __c17, 5)),
+          ephemeral: S.optional(__S(142, __c17, 6)),
+          earlyAccess: S.optional(__S(144, __c18, 0)),
         }),
       ).annotate({ identifier: "GetClusterOutput" });
   }
@@ -1564,6 +1608,12 @@ function __c16(j: number): any {
     case 3:
       return S.Union([/*@__PURE__*/ S.Struct({ pointInTime: __S(130, __c16, 2) })]);
     case 4:
+      return S.suspend(() => S.Struct({ version: S.String })).annotate({
+        identifier: "CreateClusterVersionEntry",
+      });
+    case 5:
+      return S.Array(__S(132, __c16, 4));
+    case 6:
       return S.suspend(() =>
         S.Struct({
           deletionProtectionEnabled: S.optional(S.Boolean),
@@ -1576,9 +1626,12 @@ function __c16(j: number): any {
           source: S.optional(__S(131, __c16, 3)),
           metricGroups: S.optional(__S(154, __c19, 2)),
           bypassPolicyLockoutSafetyCheck: S.optional(S.Boolean),
+          ephemeral: S.optional(S.String),
+          earlyAccess: S.optional(__S(144, __c18, 0)),
+          versions: S.optional(__S(133, __c16, 5)),
         }).pipe(T.all(T.Http({ method: "POST", uri: "/cluster" }), svc, auth, proto, ver, rules)),
       ).annotate({ identifier: "CreateClusterInput" });
-    case 5:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           identifier: S.String,
@@ -1592,6 +1645,9 @@ function __c16(j: number): any {
           recoveryDetails: S.optional(__S(137, __c17, 1)),
           source: S.optional(__S(139, __c17, 3)),
           metricGroups: S.optional(__S(154, __c19, 2)),
+          versions: S.optional(__S(141, __c17, 5)),
+          ephemeral: S.optional(__S(142, __c17, 6)),
+          earlyAccess: S.optional(__S(144, __c18, 0)),
         }),
       ).annotate({ identifier: "CreateClusterOutput" });
   }
@@ -1620,6 +1676,21 @@ function __c17(j: number): any {
       });
     case 3:
       return S.Union([/*@__PURE__*/ S.Struct({ pointInTime: __S(138, __c17, 2) })]);
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          version: S.String,
+          action: S.String,
+          status: S.String,
+          statusReason: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "VersionEntryResponse" });
+    case 5:
+      return S.Array(__S(140, __c17, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({ clusterWillBeDeletedAt: S.Date.pipe(T.TimestampFormat("epoch-seconds")) }),
+      ).annotate({ identifier: "EphemeralDetails" });
   }
 }
 function __c18(j: number): any {
@@ -1632,7 +1703,11 @@ function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
-        S.Struct({ witnessRegion: S.optional(S.String), clusters: S.optional(__S(144, __c18, 0)) }),
+        S.Struct({
+          witnessRegion: S.optional(S.String),
+          clusters: S.optional(__S(144, __c18, 0)),
+          multiRegionEnabled: S.optional(S.Boolean),
+        }),
       ).annotate({ identifier: "MultiRegionProperties" });
     case 1:
       return S.suspend(() => S.Struct({ metricGroup: S.String })).annotate({

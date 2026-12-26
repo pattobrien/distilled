@@ -702,15 +702,15 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           coreRuleSet: S.optional(__S(65, __c2, 1)),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(66, __c2, 2)).pipe(S.withDecodingDefaultKey({})),
-          rules: S.optional(__S(68, __c2, 4)).pipe(S.withDecodingDefaultKey([])),
-          exclusionRules: S.optional(__S(105, __c3, 9)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(66, __c2, 2)),
+          rules: S.optional(__S(68, __c2, 4)),
+          exclusionRules: S.optional(__S(105, __c3, 9)),
           analyzeRequestBody: S.optional(__S(106, __c3, 10)),
-          ruleSets: S.optional(__S(112, __c3, 16)).pipe(S.withDecodingDefaultKey([])),
-          matchAllRuleSets: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          ruleSets: S.optional(__S(112, __c3, 16)),
+          matchAllRuleSets: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1091,7 +1091,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          wafProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          wafProfileId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1108,7 +1108,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          wafProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          wafProfileId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1148,7 +1148,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1174,16 +1174,16 @@ function __c8(j: number): any {
       return S.suspend(() =>
         S.Struct({
           coreRuleSet: S.optional(__S(65, __c2, 1)),
-          wafProfileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          wafProfileId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(66, __c2, 2)).pipe(S.withDecodingDefaultKey({})),
-          rules: S.optional(__S(68, __c2, 4)).pipe(S.withDecodingDefaultKey([])),
-          exclusionRules: S.optional(__S(105, __c3, 9)).pipe(S.withDecodingDefaultKey([])),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(66, __c2, 2)),
+          rules: S.optional(__S(68, __c2, 4)),
+          exclusionRules: S.optional(__S(105, __c3, 9)),
           analyzeRequestBody: S.optional(__S(106, __c3, 10)),
-          ruleSets: S.optional(__S(112, __c3, 16)).pipe(S.withDecodingDefaultKey([])),
-          matchAllRuleSets: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          ruleSets: S.optional(__S(112, __c3, 16)),
+          matchAllRuleSets: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "PATCH",

@@ -71,7 +71,7 @@ export class NotFound
         /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(2, __c0, 2)), S.String]),
       ),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -97,6 +97,7 @@ export type ExportAuditLogRequestResourceType =
   | "environment"
   | "deployment"
   | "user"
+  | "invitation"
   | "customRole"
   | "domain"
   | "certificate"
@@ -133,6 +134,7 @@ export type ListAuditLogsRequestResourceType =
   | "environment"
   | "deployment"
   | "user"
+  | "invitation"
   | "customRole"
   | "domain"
   | "certificate"

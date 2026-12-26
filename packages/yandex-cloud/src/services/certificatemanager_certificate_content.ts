@@ -104,11 +104,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          certificateId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          versionId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          privateKeyFormat: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey("PRIVATE_KEY_FORMAT_UNSPECIFIED"),
-          ),
+          certificateId: S.String.pipe(T.Label()),
+          versionId: S.optional(S.String.pipe(T.Query())),
+          privateKeyFormat: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -139,8 +137,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          certificateName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          certificateName: S.optional(S.String),
         }),
       ).annotate({ identifier: "FolderAndName" });
     case 1:
@@ -148,10 +146,8 @@ function __c2(j: number): any {
         S.Struct({
           certificateId: S.optional(S.String.pipe(T.Query())),
           folderAndName: S.optional(__S(8, __c2, 0).pipe(T.Query())),
-          versionId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          privateKeyFormat: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey("PRIVATE_KEY_FORMAT_UNSPECIFIED"),
-          ),
+          versionId: S.optional(S.String.pipe(T.Query())),
+          privateKeyFormat: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

@@ -162,9 +162,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          text: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          languageCodeHints: S.optional(__S(8, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          text: S.optional(S.String),
+          languageCodeHints: S.optional(__S(8, __c1, 0)),
+          folderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -193,7 +193,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -225,9 +225,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sourceText: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          translatedText: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          exact: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          sourceText: S.optional(S.String),
+          translatedText: S.optional(S.String),
+          exact: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "GlossaryPair" });
     case 1:
@@ -235,7 +235,7 @@ function __c3(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          glossaryPairs: S.optional(__S(25, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
+          glossaryPairs: S.optional(__S(25, __c3, 1)),
         }),
       ).annotate({ identifier: "GlossaryData" });
     case 3:
@@ -247,14 +247,14 @@ function __c3(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          sourceLanguageCode: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          targetLanguageCode: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          format: S.optional(S.String).pipe(S.withDecodingDefaultKey("FORMAT_UNSPECIFIED")),
-          texts: S.optional(__S(8, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sourceLanguageCode: S.optional(S.String),
+          targetLanguageCode: S.optional(S.String),
+          format: S.optional(S.String),
+          texts: S.optional(__S(8, __c1, 0)),
+          folderId: S.optional(S.String),
+          model: S.optional(S.String),
           glossaryConfig: S.optional(__S(27, __c3, 3)),
-          speller: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          speller: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",

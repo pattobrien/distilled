@@ -70,6 +70,10 @@ export interface BillingActivationResponse {
   products?: BillingActivationResponseProductsList | undefined;
   /** Reason activation failed. */
   error?: string | null | undefined;
+  /** `pending` when billing accepted the change but hasn't applied it yet. The response is then a 202. */
+  status?: string | undefined;
+  /** Identifier to poll via `GET /api/billing/plan_changes/<id>/` while `status` is `pending`. */
+  plan_change_id?: number | undefined;
 }
 export interface BillingDeactivateCreateRequest {
   /** Comma-separated product types to unsubscribe from. */
@@ -305,13 +309,57 @@ export interface BillingCouponClaimResponse {
   /** When the claimed coupon credit expires, if it does. */
   expires_at?: string | null | undefined;
 }
+/** * `charge_automatically` - Card * `send_invoice` - Invoice */
+export type CreditPurchaseCollectionMethodEnum = "charge_automatically" | "send_invoice";
 export interface CreateBillingCreditsPurchaseRequest {
-  /** Amount of credits in USD to buy for one year. */
+  /** Annual credits in USD before the purchase discount. */
   annual_credit_amount_usd: number;
-  /** How to pay: `charge_automatically` charges the card on file, `send_invoice` emails an invoice. */
-  collection_method: string;
+  /** Charge the card on file or send an invoice for payment. * `charge_automatically` - Card * `send_invoice` - Invoice */
+  collection_method: CreditPurchaseCollectionMethodEnum | (string & {});
+  /** Refusal being retried. Billing adds it to the selection of a blocked purchase. Send that selection back unchanged, without a `request_id`, to retry. */
+  retry_of?: number | undefined;
+  /** Identity of this purchase request. Send the same value to resubmit it after a lost reply. */
+  request_id?: string | undefined;
 }
-export interface CreateBillingCreditsPurchaseResponse {}
+/** * `creating` - Creating * `processing` - Processing * `balance_blocked` - Balance Blocked * `amount_blocked` - Amount Blocked * `ready` - Ready * `closed` - Closed * `attention_required` - Attention Required */
+export type CreditPurchaseStatusEnum =
+  | "creating"
+  | "processing"
+  | "balance_blocked"
+  | "amount_blocked"
+  | "ready"
+  | "closed"
+  | "attention_required";
+export interface CreditPurchaseSelection {
+  /** Annual credits in USD before the purchase discount. */
+  annual_credit_amount_usd: number;
+  /** Charge the card on file or send an invoice for payment. * `charge_automatically` - Card * `send_invoice` - Invoice */
+  collection_method: CreditPurchaseCollectionMethodEnum;
+  /** Refusal being retried. Billing adds it to the selection of a blocked purchase. Send that selection back unchanged, without a `request_id`, to retry. */
+  retry_of?: number | undefined;
+}
+export interface CreditPurchaseProgress {
+  /** The saved purchase in billing. */
+  purchase_id: number;
+  /** Current invoice preparation state. * `creating` - Creating * `processing` - Processing * `balance_blocked` - Balance Blocked * `amount_blocked` - Amount Blocked * `ready` - Ready * `closed` - Closed * `attention_required` - Attention Required */
+  status: CreditPurchaseStatusEnum;
+  /** Original selection to reuse for an explicit retry. */
+  selection: CreditPurchaseSelection;
+  /** Invoice identity, once creation has completed. */
+  stripe_invoice_id: string | null;
+  /** Hosted invoice, once ready for payment. */
+  invoice_url: string | null;
+  /** Whether payment has been confirmed for this purchase. */
+  paid: boolean;
+  /** Explanation of a refusal or a purchase needing support. */
+  message: string | null;
+}
+export interface CreditPurchaseResponse {
+  /** Whether the purchase request was accepted. */
+  success: boolean;
+  /** Saved purchase progress when available. */
+  purchase?: CreditPurchaseProgress | undefined;
+}
 export interface CreateBillingOrganizationCouponsClaimRequest {
   /** ID of the organization you're trying to access. To find the ID of the organization, make a call to /api/organizations/. */
   organization_id: string;
@@ -323,12 +371,15 @@ export interface CreateBillingOrganizationCouponsClaimRequest {
 export interface CreateBillingOrganizationCreditsPurchaseRequest {
   /** ID of the organization you're trying to access. To find the ID of the organization, make a call to /api/organizations/. */
   organization_id: string;
-  /** Amount of credits in USD to buy for one year. */
+  /** Annual credits in USD before the purchase discount. */
   annual_credit_amount_usd: number;
-  /** How to pay: `charge_automatically` charges the card on file, `send_invoice` emails an invoice. */
-  collection_method: string;
+  /** Charge the card on file or send an invoice for payment. * `charge_automatically` - Card * `send_invoice` - Invoice */
+  collection_method: CreditPurchaseCollectionMethodEnum | (string & {});
+  /** Refusal being retried. Billing adds it to the selection of a blocked purchase. Send that selection back unchanged, without a `request_id`, to retry. */
+  retry_of?: number | undefined;
+  /** Identity of this purchase request. Send the same value to resubmit it after a lost reply. */
+  request_id?: string | undefined;
 }
-export interface CreateBillingOrganizationCreditsPurchaseResponse {}
 export interface CreateBillingOrganizationSubscriptionSwitchPlanRequest {
   /** ID of the organization you're trying to access. To find the ID of the organization, make a call to /api/organizations/. */
   organization_id: string;
@@ -341,7 +392,12 @@ export interface CreateBillingOrganizationSubscriptionSwitchPlanRequest {
   /** Plan to switch to. */
   to_plan_key: string;
 }
-export interface CreateBillingOrganizationSubscriptionSwitchPlanResponse {}
+export interface BillingSwitchPlanResponse {
+  /** `pending` when billing accepted the change but hasn't applied it yet. The response is then a 202. */
+  status?: string | undefined;
+  /** Identifier to poll via `GET /api/billing/plan_changes/<id>/` while `status` is `pending`. */
+  plan_change_id?: number | undefined;
+}
 export interface CreateBillingSubscriptionSwitchPlanRequest {
   /** Product the organization is subscribed to now. */
   from_product_key: string;
@@ -352,7 +408,6 @@ export interface CreateBillingSubscriptionSwitchPlanRequest {
   /** Plan to switch to. */
   to_plan_key: string;
 }
-export interface CreateBillingSubscriptionSwitchPlanResponse {}
 export interface GetBillingCouponsOverviewRequest {}
 export interface BillingClaimedCoupon {
   /** Coupon code that was claimed. */
@@ -402,6 +457,8 @@ export interface BillingCreditsOverviewResponse {
   email?: string | null | undefined;
   /** Discount for each range of annual credit amounts. */
   credit_brackets?: BillingCreditsOverviewResponseCreditBracketsList | undefined;
+  /** Progress of an accepted purchase, including preparation before an invoice exists. */
+  purchase?: CreditPurchaseProgress | undefined;
 }
 export interface GetBillingOrganizationCouponsOverviewRequest {
   /** ID of the organization you're trying to access. To find the ID of the organization, make a call to /api/organizations/. */
@@ -421,12 +478,26 @@ export interface BillingPeriodResponse {
   /** End of the organization's current billing period, or null when billing has not synced a period. */
   current_period_end: string | null;
 }
+export interface GetBillingOrganizationPlanChangeRequest {
+  /** ID of the organization you're trying to access. To find the ID of the organization, make a call to /api/organizations/. */
+  organization_id: string;
+  plan_change_id: string;
+}
+/** * `pending` - Pending * `applied` - Applied * `retired` - Retired */
+export type BillingPlanChangeStatusEnum = "pending" | "applied" | "retired";
+export interface BillingPlanChangeStatusResponse {
+  plan_change_id: number;
+  status: BillingPlanChangeStatusEnum;
+}
 export interface GetBillingOrganizationPortalRequest {
   /** ID of the organization you're trying to access. To find the ID of the organization, make a call to /api/organizations/. */
   organization_id: string;
 }
 export interface GetBillingOrganizationPortalResponse {}
 export interface GetBillingPeriodRequest {}
+export interface GetBillingPlanChangeRequest {
+  plan_change_id: string;
+}
 export interface GetBillingPortalRequest {}
 export interface GetBillingPortalResponse {}
 export interface GetBillingProjectFeatureRequest {
@@ -447,6 +518,73 @@ export interface ProductFeature {
 export type BillingFeaturesAvailableProductFeaturesList = Array<ProductFeature>;
 export interface BillingFeatures {
   available_product_features: BillingFeaturesAvailableProductFeaturesList;
+}
+export interface GetBillingProjectForecastRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+}
+/** * `month` - month * `year` - year */
+export type BillingPeriodIntervalEnum = "month" | "year";
+export interface BillingPeriod {
+  current_period_start: string;
+  current_period_end: string;
+  interval: BillingPeriodIntervalEnum;
+}
+/** * `product` - Product * `addon` - Addon */
+export type CatalogKindEnum = "product" | "addon";
+export interface TierForecast {
+  up_to: number | null;
+  projected_usage: number | null;
+  projected_amount_usd: string | null;
+}
+/** The organization's forecast per price tier, times the project's share. Tiers price the organization's total usage, so the tier bounds are the organization's. */
+export type ProjectProductForecastTierForecastList = Array<TierForecast>;
+/** The organization's forecast per price tier, times the project's share. Tiers price the organization's total usage, so the tier bounds are the organization's. */
+export type ProjectForecastItemTierForecastList = Array<TierForecast>;
+/** A forecast item in the organization forecast's format. Each figure is the organization's figure for the item times the project's share of the organization's usage trend for it. */
+export interface ProjectForecastItem {
+  kind: CatalogKindEnum;
+  key: string;
+  usage_key: string | null;
+  /** The organization's projected usage of the item for the whole billing period, times the project's share of the organization's usage trend. Null for an item with no usage price or an add-on the organization does not hold. Also null when the organization forecasts usage that its usage trend does not show. Null for an item with a price until billing has an upcoming invoice for the period. */
+  projected_usage: number | null;
+  /** The organization's projected amount for the item, times the project's share. On a product it includes its add-ons' amounts. Null when `projected_usage` is. */
+  projected_amount_usd: string | null;
+  /** The project's share of the product's projected amount with the organization's spend limit applied. */
+  projected_amount_usd_with_limit?: string | null | undefined;
+  /** The organization's forecast per price tier, times the project's share. Tiers price the organization's total usage, so the tier bounds are the organization's. */
+  tier_forecast: ProjectForecastItemTierForecastList | null;
+  /** True when the organization's usage trend or its projected usage for the item passes its limit before the period ends. The limit of an add-on on its free plan is the free allocation. An item with a null forecast still has the flag. The limit belongs to the organization, so the value is the same for every project in it. */
+  projected_to_exceed_limit: boolean;
+}
+export type ProjectProductForecastAddonsList = Array<ProjectForecastItem>;
+/** A forecast item in the organization forecast's format. Each figure is the organization's figure for the item times the project's share of the organization's usage trend for it. */
+export interface ProjectProductForecast {
+  kind: CatalogKindEnum;
+  key: string;
+  usage_key: string | null;
+  /** The organization's projected usage of the item for the whole billing period, times the project's share of the organization's usage trend. Null for an item with no usage price or an add-on the organization does not hold. Also null when the organization forecasts usage that its usage trend does not show. Null for an item with a price until billing has an upcoming invoice for the period. */
+  projected_usage: number | null;
+  /** The organization's projected amount for the item, times the project's share. On a product it includes its add-ons' amounts. Null when `projected_usage` is. */
+  projected_amount_usd: string | null;
+  /** The project's share of the product's projected amount with the organization's spend limit applied. */
+  projected_amount_usd_with_limit?: string | null | undefined;
+  /** The organization's forecast per price tier, times the project's share. Tiers price the organization's total usage, so the tier bounds are the organization's. */
+  tier_forecast: ProjectProductForecastTierForecastList | null;
+  /** True when the organization's usage trend or its projected usage for the item passes its limit before the period ends. The limit of an add-on on its free plan is the free allocation. An item with a null forecast still has the flag. The limit belongs to the organization, so the value is the same for every project in it. */
+  projected_to_exceed_limit: boolean;
+  addons: ProjectProductForecastAddonsList;
+}
+export type ProjectForecastProductsList = Array<ProjectProductForecast>;
+/** The organization forecast's format. The totals add up the project's amounts. They are null when the organization has no subscription, or when billing has no upcoming invoice for the period yet. */
+export interface ProjectForecast {
+  billing_period: BillingPeriod | null;
+  projected_total_amount_usd: string | null;
+  projected_total_amount_usd_with_limit: string | null;
+  projected_total_amount_usd_after_discount: string | null;
+  projected_total_amount_usd_with_limit_after_discount: string | null;
+  products: ProjectForecastProductsList;
+  computed_at: string;
 }
 export interface GetBillingProjectPeriodRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
@@ -502,6 +640,28 @@ export interface BillingProductsSummary {
   /** Every product, add-ons included. */
   results: BillingProductsSummaryResultsList;
 }
+export interface GetBillingProjectSpendRequest {
+  /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
+  project_id: string;
+}
+export interface ProjectSpendItem {
+  /** The usage counter, as the spend series names it. */
+  usage_key: string;
+  /** The counter's display name. */
+  name: string;
+  /** The project's share of the organization's spend on the counter so far this billing period. */
+  current_amount_usd: string;
+}
+/** One entry per usage counter the project has spend on. */
+export type ProjectSpendSummaryResultsList = Array<ProjectSpendItem>;
+export interface ProjectSpendSummary {
+  /** The billing period the spend covers. An organization without a subscription has a rolling 30-day period. Null when billing returns no period, and the spend then covers the current calendar month in UTC. */
+  billing_period: BillingPeriod | null;
+  /** The sum of the amounts in `results`. */
+  current_total_amount_usd: string;
+  /** One entry per usage counter the project has spend on. */
+  results: ProjectSpendSummaryResultsList;
+}
 export interface GetBillingProjectSpendTimeseriesRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
@@ -542,13 +702,6 @@ export interface GetBillingProjectUsageRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
 }
-/** * `month` - month * `year` - year */
-export type BillingPeriodIntervalEnum = "month" | "year";
-export interface BillingPeriod {
-  current_period_start: string;
-  current_period_end: string;
-  interval: BillingPeriodIntervalEnum;
-}
 export interface ProjectUsageItem {
   /** The usage counter, as the usage series names it. */
   usage_key: string;
@@ -569,8 +722,6 @@ export interface GetBillingProjectUsageStatusRequest {
   /** Project ID of the project you're trying to access. To find the ID of the project, make a call to /api/projects/. */
   project_id: string;
 }
-/** * `product` - Product * `addon` - Addon */
-export type CatalogKindEnum = "product" | "addon";
 /** A usage status item as the project routes serve it, without the limit. */
 export interface ProjectUsageStatusItem {
   kind: CatalogKindEnum;
@@ -760,8 +911,8 @@ export const billingDeactivateCreate: API.OperationMethod<
   BillingDeactivateCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(248, __c31, 0) as any as S.Schema<BillingDeactivateCreateRequest>,
-  output: __S(259, __c32, 3) as any as S.Schema<BillingOverviewResponse>,
+  input: __S(272, __c34, 0) as any as S.Schema<BillingDeactivateCreateRequest>,
+  output: __S(283, __c35, 3) as any as S.Schema<BillingOverviewResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -777,8 +928,8 @@ export const billingGetInvoicesRetrieve: API.OperationMethod<
   BillingGetInvoicesRetrieveError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(376, __c47, 0) as any as S.Schema<BillingGetInvoicesRetrieveRequest>,
-  output: __S(384, __c48, 0) as any as S.Schema<BillingInvoiceSummaryResponse>,
+  input: __S(392, __c49, 0) as any as S.Schema<BillingGetInvoicesRetrieveRequest>,
+  output: __S(400, __c50, 0) as any as S.Schema<BillingInvoiceSummaryResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -795,7 +946,7 @@ export const billingOrganizationActivateAuthorizeCreate: API.OperationMethod<
   BillingOrganizationActivateAuthorizeCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(440, __c55, 0) as any as S.Schema<BillingOrganizationActivateAuthorizeCreateRequest>,
+  input: __S(504, __c63, 0) as any as S.Schema<BillingOrganizationActivateAuthorizeCreateRequest>,
   output: __S(8, __c1, 0) as any as S.Schema<BillingAuthorizationResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
@@ -814,8 +965,8 @@ export const billingOrganizationActivateAuthorizeStatusCreate: API.OperationMeth
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    448,
-    __c56,
+    512,
+    __c64,
     0,
   ) as any as S.Schema<BillingOrganizationActivateAuthorizeStatusCreateRequest>,
   output: __S(24, __c3, 0) as any as S.Schema<BillingAuthorizationStatusResponse>,
@@ -835,7 +986,7 @@ export const billingOrganizationActivateCreate: API.OperationMethod<
   BillingOrganizationActivateCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(456, __c57, 0) as any as S.Schema<BillingOrganizationActivateCreateRequest>,
+  input: __S(520, __c65, 0) as any as S.Schema<BillingOrganizationActivateCreateRequest>,
   output: __S(136, __c17, 0) as any as S.Schema<BillingActivationResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
@@ -853,8 +1004,8 @@ export const billingOrganizationDeactivateCreate: API.OperationMethod<
   BillingOrganizationDeactivateCreateError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(464, __c58, 0) as any as S.Schema<BillingOrganizationDeactivateCreateRequest>,
-  output: __S(259, __c32, 3) as any as S.Schema<BillingOverviewResponse>,
+  input: __S(528, __c66, 0) as any as S.Schema<BillingOrganizationDeactivateCreateRequest>,
+  output: __S(283, __c35, 3) as any as S.Schema<BillingOverviewResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -871,8 +1022,8 @@ export const billingOrganizationGetInvoicesRetrieve: API.OperationMethod<
   BillingOrganizationGetInvoicesRetrieveError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(472, __c59, 0) as any as S.Schema<BillingOrganizationGetInvoicesRetrieveRequest>,
-  output: __S(384, __c48, 0) as any as S.Schema<BillingInvoiceSummaryResponse>,
+  input: __S(536, __c67, 0) as any as S.Schema<BillingOrganizationGetInvoicesRetrieveRequest>,
+  output: __S(400, __c50, 0) as any as S.Schema<BillingInvoiceSummaryResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1078,12 +1229,12 @@ export const createBillingCouponsClaim: API.OperationMethod<
 export type CreateBillingCreditsPurchaseError = PosthogOpError;
 export const createBillingCreditsPurchase: API.OperationMethod<
   CreateBillingCreditsPurchaseRequest,
-  CreateBillingCreditsPurchaseResponse,
+  CreditPurchaseResponse,
   CreateBillingCreditsPurchaseError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(160, __c20, 0) as any as S.Schema<CreateBillingCreditsPurchaseRequest>,
-  output: __S(40, __c5, 0) as any as S.Schema<CreateBillingCreditsPurchaseResponse>,
+  output: __S(168, __c21, 0) as any as S.Schema<CreditPurchaseResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1100,7 +1251,7 @@ export const createBillingOrganizationCouponsClaim: API.OperationMethod<
   CreateBillingOrganizationCouponsClaimError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(168, __c21, 0) as any as S.Schema<CreateBillingOrganizationCouponsClaimRequest>,
+  input: __S(184, __c23, 0) as any as S.Schema<CreateBillingOrganizationCouponsClaimRequest>,
   output: __S(152, __c19, 0) as any as S.Schema<BillingCouponClaimResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
@@ -1114,12 +1265,12 @@ export type CreateBillingOrganizationCreditsPurchaseError = PosthogOpError;
 /** The billing API at /api/organizations/:organization_id/billing/, which names the organization instead of following the user's current project. It shares that prefix with OrganizationBillingViewSet, which serves usage, spend and their exports at the same paths in its own shapes, so this viewset leaves those reads to it. */
 export const createBillingOrganizationCreditsPurchase: API.OperationMethod<
   CreateBillingOrganizationCreditsPurchaseRequest,
-  CreateBillingOrganizationCreditsPurchaseResponse,
+  CreditPurchaseResponse,
   CreateBillingOrganizationCreditsPurchaseError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(176, __c22, 0) as any as S.Schema<CreateBillingOrganizationCreditsPurchaseRequest>,
-  output: __S(40, __c5, 0) as any as S.Schema<CreateBillingOrganizationCreditsPurchaseResponse>,
+  input: __S(192, __c24, 0) as any as S.Schema<CreateBillingOrganizationCreditsPurchaseRequest>,
+  output: __S(168, __c21, 0) as any as S.Schema<CreditPurchaseResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1132,20 +1283,16 @@ export type CreateBillingOrganizationSubscriptionSwitchPlanError = PosthogOpErro
 /** The billing API at /api/organizations/:organization_id/billing/, which names the organization instead of following the user's current project. It shares that prefix with OrganizationBillingViewSet, which serves usage, spend and their exports at the same paths in its own shapes, so this viewset leaves those reads to it. */
 export const createBillingOrganizationSubscriptionSwitchPlan: API.OperationMethod<
   CreateBillingOrganizationSubscriptionSwitchPlanRequest,
-  CreateBillingOrganizationSubscriptionSwitchPlanResponse,
+  BillingSwitchPlanResponse,
   CreateBillingOrganizationSubscriptionSwitchPlanError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    184,
-    __c23,
+    200,
+    __c25,
     0,
   ) as any as S.Schema<CreateBillingOrganizationSubscriptionSwitchPlanRequest>,
-  output: __S(
-    40,
-    __c5,
-    0,
-  ) as any as S.Schema<CreateBillingOrganizationSubscriptionSwitchPlanResponse>,
+  output: __S(208, __c26, 0) as any as S.Schema<BillingSwitchPlanResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1157,12 +1304,12 @@ export const createBillingOrganizationSubscriptionSwitchPlan: API.OperationMetho
 export type CreateBillingSubscriptionSwitchPlanError = PosthogOpError;
 export const createBillingSubscriptionSwitchPlan: API.OperationMethod<
   CreateBillingSubscriptionSwitchPlanRequest,
-  CreateBillingSubscriptionSwitchPlanResponse,
+  BillingSwitchPlanResponse,
   CreateBillingSubscriptionSwitchPlanError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(192, __c24, 0) as any as S.Schema<CreateBillingSubscriptionSwitchPlanRequest>,
-  output: __S(40, __c5, 0) as any as S.Schema<CreateBillingSubscriptionSwitchPlanResponse>,
+  input: __S(216, __c27, 0) as any as S.Schema<CreateBillingSubscriptionSwitchPlanRequest>,
+  output: __S(208, __c26, 0) as any as S.Schema<BillingSwitchPlanResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1178,8 +1325,8 @@ export const getBillingCouponsOverview: API.OperationMethod<
   GetBillingCouponsOverviewError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(200, __c25, 0) as any as S.Schema<GetBillingCouponsOverviewRequest>,
-  output: __S(210, __c26, 2) as any as S.Schema<BillingCouponsOverviewResponse>,
+  input: __S(224, __c28, 0) as any as S.Schema<GetBillingCouponsOverviewRequest>,
+  output: __S(234, __c29, 2) as any as S.Schema<BillingCouponsOverviewResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1195,8 +1342,8 @@ export const getBillingCreditsOverview: API.OperationMethod<
   GetBillingCreditsOverviewError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(216, __c27, 0) as any as S.Schema<GetBillingCreditsOverviewRequest>,
-  output: __S(226, __c28, 2) as any as S.Schema<BillingCreditsOverviewResponse>,
+  input: __S(240, __c30, 0) as any as S.Schema<GetBillingCreditsOverviewRequest>,
+  output: __S(250, __c31, 2) as any as S.Schema<BillingCreditsOverviewResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1213,8 +1360,8 @@ export const getBillingOrganizationCouponsOverview: API.OperationMethod<
   GetBillingOrganizationCouponsOverviewError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(232, __c29, 0) as any as S.Schema<GetBillingOrganizationCouponsOverviewRequest>,
-  output: __S(210, __c26, 2) as any as S.Schema<BillingCouponsOverviewResponse>,
+  input: __S(256, __c32, 0) as any as S.Schema<GetBillingOrganizationCouponsOverviewRequest>,
+  output: __S(234, __c29, 2) as any as S.Schema<BillingCouponsOverviewResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1231,8 +1378,8 @@ export const getBillingOrganizationCreditsOverview: API.OperationMethod<
   GetBillingOrganizationCreditsOverviewError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(240, __c30, 0) as any as S.Schema<GetBillingOrganizationCreditsOverviewRequest>,
-  output: __S(226, __c28, 2) as any as S.Schema<BillingCreditsOverviewResponse>,
+  input: __S(264, __c33, 0) as any as S.Schema<GetBillingOrganizationCreditsOverviewRequest>,
+  output: __S(250, __c31, 2) as any as S.Schema<BillingCreditsOverviewResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1249,14 +1396,32 @@ export const getBillingOrganizationPeriod: API.OperationMethod<
   GetBillingOrganizationPeriodError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(264, __c33, 0) as any as S.Schema<GetBillingOrganizationPeriodRequest>,
-  output: __S(272, __c34, 0) as any as S.Schema<BillingPeriodResponse>,
+  input: __S(288, __c36, 0) as any as S.Schema<GetBillingOrganizationPeriodRequest>,
+  output: __S(296, __c37, 0) as any as S.Schema<BillingPeriodResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetBillingOrganizationPeriod",
+}));
+
+export type GetBillingOrganizationPlanChangeError = PosthogOpError;
+/** The billing API at /api/organizations/:organization_id/billing/, which names the organization instead of following the user's current project. It shares that prefix with OrganizationBillingViewSet, which serves usage, spend and their exports at the same paths in its own shapes, so this viewset leaves those reads to it. */
+export const getBillingOrganizationPlanChange: API.OperationMethod<
+  GetBillingOrganizationPlanChangeRequest,
+  BillingPlanChangeStatusResponse,
+  GetBillingOrganizationPlanChangeError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(304, __c38, 0) as any as S.Schema<GetBillingOrganizationPlanChangeRequest>,
+  output: __S(312, __c39, 0) as any as S.Schema<BillingPlanChangeStatusResponse>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetBillingOrganizationPlanChange",
 }));
 
 export type GetBillingOrganizationPortalError = PosthogOpError;
@@ -1267,7 +1432,7 @@ export const getBillingOrganizationPortal: API.OperationMethod<
   GetBillingOrganizationPortalError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(280, __c35, 0) as any as S.Schema<GetBillingOrganizationPortalRequest>,
+  input: __S(320, __c40, 0) as any as S.Schema<GetBillingOrganizationPortalRequest>,
   output: __S(40, __c5, 0) as any as S.Schema<GetBillingOrganizationPortalResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
@@ -1285,14 +1450,31 @@ export const getBillingPeriod: API.OperationMethod<
   GetBillingPeriodError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c36, 0) as any as S.Schema<GetBillingPeriodRequest>,
-  output: __S(272, __c34, 0) as any as S.Schema<BillingPeriodResponse>,
+  input: __S(328, __c41, 0) as any as S.Schema<GetBillingPeriodRequest>,
+  output: __S(296, __c37, 0) as any as S.Schema<BillingPeriodResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetBillingPeriod",
+}));
+
+export type GetBillingPlanChangeError = PosthogOpError;
+export const getBillingPlanChange: API.OperationMethod<
+  GetBillingPlanChangeRequest,
+  BillingPlanChangeStatusResponse,
+  GetBillingPlanChangeError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(336, __c42, 0) as any as S.Schema<GetBillingPlanChangeRequest>,
+  output: __S(312, __c39, 0) as any as S.Schema<BillingPlanChangeStatusResponse>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetBillingPlanChange",
 }));
 
 export type GetBillingPortalError = PosthogOpError;
@@ -1302,7 +1484,7 @@ export const getBillingPortal: API.OperationMethod<
   GetBillingPortalError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(296, __c37, 0) as any as S.Schema<GetBillingPortalRequest>,
+  input: __S(344, __c43, 0) as any as S.Schema<GetBillingPortalRequest>,
   output: __S(40, __c5, 0) as any as S.Schema<GetBillingPortalResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
@@ -1320,14 +1502,32 @@ export const getBillingProjectFeature: API.OperationMethod<
   GetBillingProjectFeatureError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c38, 0) as any as S.Schema<GetBillingProjectFeatureRequest>,
-  output: __S(307, __c38, 3) as any as S.Schema<BillingFeatures>,
+  input: __S(352, __c44, 0) as any as S.Schema<GetBillingProjectFeatureRequest>,
+  output: __S(355, __c44, 3) as any as S.Schema<BillingFeatures>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetBillingProjectFeature",
+}));
+
+export type GetBillingProjectForecastError = PosthogOpError;
+/** Get a project's forecast for the rest of the billing period Read one project's usage and its share of the organization's spend, and its organization's features, products and usage status. A credential reaches a project when it covers the project. An organization-wide session, personal key or OAuth token covers every project. A project-scoped key covers its projects, and a project secret key with `billing:read` covers its own project. */
+export const getBillingProjectForecast: API.OperationMethod<
+  GetBillingProjectForecastRequest,
+  ProjectForecast,
+  GetBillingProjectForecastError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(360, __c45, 0) as any as S.Schema<GetBillingProjectForecastRequest>,
+  output: __S(367, __c45, 7) as any as S.Schema<ProjectForecast>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetBillingProjectForecast",
 }));
 
 export type GetBillingProjectPeriodError = PosthogOpError;
@@ -1338,8 +1538,8 @@ export const getBillingProjectPeriod: API.OperationMethod<
   GetBillingProjectPeriodError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(312, __c39, 0) as any as S.Schema<GetBillingProjectPeriodRequest>,
-  output: __S(272, __c34, 0) as any as S.Schema<BillingPeriodResponse>,
+  input: __S(376, __c47, 0) as any as S.Schema<GetBillingProjectPeriodRequest>,
+  output: __S(296, __c37, 0) as any as S.Schema<BillingPeriodResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1356,14 +1556,32 @@ export const getBillingProjectProductsSummary: API.OperationMethod<
   GetBillingProjectProductsSummaryError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c40, 0) as any as S.Schema<GetBillingProjectProductsSummaryRequest>,
-  output: __S(327, __c40, 7) as any as S.Schema<BillingProductsSummary>,
+  input: __S(384, __c48, 0) as any as S.Schema<GetBillingProjectProductsSummaryRequest>,
+  output: __S(391, __c48, 7) as any as S.Schema<BillingProductsSummary>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "GetBillingProjectProductsSummary",
+}));
+
+export type GetBillingProjectSpendError = PosthogOpError;
+/** Get a project's share of spend so far this billing period Read one project's usage and its share of the organization's spend, and its organization's features, products and usage status. A credential reaches a project when it covers the project. An organization-wide session, personal key or OAuth token covers every project. A project-scoped key covers its projects, and a project secret key with `billing:read` covers its own project. */
+export const getBillingProjectSpend: API.OperationMethod<
+  GetBillingProjectSpendRequest,
+  ProjectSpendSummary,
+  GetBillingProjectSpendError,
+  PosthogOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(408, __c51, 0) as any as S.Schema<GetBillingProjectSpendRequest>,
+  output: __S(411, __c51, 3) as any as S.Schema<ProjectSpendSummary>,
+  errors: [],
+  serviceErrors: PosthogServiceErrors,
+  protocol: PosthogProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetBillingProjectSpend",
 }));
 
 export type GetBillingProjectSpendTimeseriesError = PosthogOpError;
@@ -1374,8 +1592,8 @@ export const getBillingProjectSpendTimeseries: API.OperationMethod<
   GetBillingProjectSpendTimeseriesError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(328, __c41, 0) as any as S.Schema<GetBillingProjectSpendTimeseriesRequest>,
-  output: __S(329, __c41, 1) as any as S.Schema<PaginatedBillingSpendTimeSeriesList>,
+  input: __S(416, __c52, 0) as any as S.Schema<GetBillingProjectSpendTimeseriesRequest>,
+  output: __S(417, __c52, 1) as any as S.Schema<PaginatedBillingSpendTimeSeriesList>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1392,8 +1610,8 @@ export const getBillingProjectUsage: API.OperationMethod<
   GetBillingProjectUsageError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c44, 0) as any as S.Schema<GetBillingProjectUsageRequest>,
-  output: __S(355, __c44, 3) as any as S.Schema<ProjectUsageSummary>,
+  input: __S(440, __c55, 0) as any as S.Schema<GetBillingProjectUsageRequest>,
+  output: __S(443, __c55, 3) as any as S.Schema<ProjectUsageSummary>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1410,8 +1628,8 @@ export const getBillingProjectUsageStatus: API.OperationMethod<
   GetBillingProjectUsageStatusError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(368, __c46, 0) as any as S.Schema<GetBillingProjectUsageStatusRequest>,
-  output: __S(373, __c46, 5) as any as S.Schema<ProjectBillingUsageStatus>,
+  input: __S(448, __c56, 0) as any as S.Schema<GetBillingProjectUsageStatusRequest>,
+  output: __S(453, __c56, 5) as any as S.Schema<ProjectBillingUsageStatus>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1428,8 +1646,8 @@ export const getBillingProjectUsageTimeseries: API.OperationMethod<
   GetBillingProjectUsageTimeseriesError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(392, __c49, 0) as any as S.Schema<GetBillingProjectUsageTimeseriesRequest>,
-  output: __S(393, __c49, 1) as any as S.Schema<PaginatedBillingTimeSeriesPointList>,
+  input: __S(456, __c57, 0) as any as S.Schema<GetBillingProjectUsageTimeseriesRequest>,
+  output: __S(457, __c57, 1) as any as S.Schema<PaginatedBillingTimeSeriesPointList>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1446,8 +1664,8 @@ export const getBillingSpend: API.OperationMethod<
   GetBillingSpendError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(400, __c50, 0) as any as S.Schema<GetBillingSpendRequest>,
-  output: __S(401, __c50, 1) as any as S.Schema<BillingSpendTimeSeriesResponse>,
+  input: __S(464, __c58, 0) as any as S.Schema<GetBillingSpendRequest>,
+  output: __S(465, __c58, 1) as any as S.Schema<BillingSpendTimeSeriesResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1463,8 +1681,8 @@ export const getBillingUsage: API.OperationMethod<
   GetBillingUsageError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(408, __c51, 0) as any as S.Schema<GetBillingUsageRequest>,
-  output: __S(409, __c51, 1) as any as S.Schema<BillingTimeSeriesResponse>,
+  input: __S(472, __c59, 0) as any as S.Schema<GetBillingUsageRequest>,
+  output: __S(473, __c59, 1) as any as S.Schema<BillingTimeSeriesResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1481,8 +1699,8 @@ export const getBillingUsageTeamOption: API.OperationMethod<
   GetBillingUsageTeamOptionError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(416, __c52, 0) as any as S.Schema<GetBillingUsageTeamOptionRequest>,
-  output: __S(417, __c52, 1) as any as S.Schema<BillingTeamOptionsResponse>,
+  input: __S(480, __c60, 0) as any as S.Schema<GetBillingUsageTeamOptionRequest>,
+  output: __S(481, __c60, 1) as any as S.Schema<BillingTeamOptionsResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1498,8 +1716,8 @@ export const listBilling: API.OperationMethod<
   ListBillingError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(424, __c53, 0) as any as S.Schema<ListBillingRequest>,
-  output: __S(259, __c32, 3) as any as S.Schema<BillingOverviewResponse>,
+  input: __S(488, __c61, 0) as any as S.Schema<ListBillingRequest>,
+  output: __S(283, __c35, 3) as any as S.Schema<BillingOverviewResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1516,8 +1734,8 @@ export const listBillingOrganization: API.OperationMethod<
   ListBillingOrganizationError,
   PosthogOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(432, __c54, 0) as any as S.Schema<ListBillingOrganizationRequest>,
-  output: __S(259, __c32, 3) as any as S.Schema<BillingOverviewResponse>,
+  input: __S(496, __c62, 0) as any as S.Schema<ListBillingOrganizationRequest>,
+  output: __S(283, __c35, 3) as any as S.Schema<BillingOverviewResponse>,
   errors: [],
   serviceErrors: PosthogServiceErrors,
   protocol: PosthogProtocol,
@@ -1784,6 +2002,8 @@ function __c17(j: number): any {
           must_setup_payment: S.optional(S.Boolean),
           products: S.optional(__S(128, __c16, 0)),
           error: S.optional(S.NullOr(S.String)),
+          status: S.optional(S.String),
+          plan_change_id: S.optional(S.Number),
         }),
       ).annotate({ identifier: "BillingActivationResponse" });
   }
@@ -1817,11 +2037,48 @@ function __c20(j: number): any {
         S.Struct({
           annual_credit_amount_usd: S.Number,
           collection_method: S.String,
+          retry_of: S.optional(S.Number),
+          request_id: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/api/billing/credits/purchase/", code: 200 })),
       ).annotate({ identifier: "CreateBillingCreditsPurchaseRequest" });
   }
 }
 function __c21(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          success: S.Boolean,
+          purchase: S.optional(__S(177, __c22, 1)),
+        }),
+      ).annotate({ identifier: "CreditPurchaseResponse" });
+  }
+}
+function __c22(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          annual_credit_amount_usd: S.Number,
+          collection_method: S.String,
+          retry_of: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "CreditPurchaseSelection" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          purchase_id: S.Number,
+          status: S.String,
+          selection: __S(176, __c22, 0),
+          stripe_invoice_id: S.NullOr(S.String),
+          invoice_url: S.NullOr(S.String),
+          paid: S.Boolean,
+          message: S.NullOr(S.String),
+        }),
+      ).annotate({ identifier: "CreditPurchaseProgress" });
+  }
+}
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1839,7 +2096,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "CreateBillingOrganizationCouponsClaimRequest" });
   }
 }
-function __c22(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1847,6 +2104,8 @@ function __c22(j: number): any {
           organization_id: S.String.pipe(T.Label()),
           annual_credit_amount_usd: S.Number,
           collection_method: S.String,
+          retry_of: S.optional(S.Number),
+          request_id: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1857,7 +2116,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "CreateBillingOrganizationCreditsPurchaseRequest" });
   }
 }
-function __c23(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1877,7 +2136,18 @@ function __c23(j: number): any {
       ).annotate({ identifier: "CreateBillingOrganizationSubscriptionSwitchPlanRequest" });
   }
 }
-function __c24(j: number): any {
+function __c26(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          status: S.optional(S.String),
+          plan_change_id: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "BillingSwitchPlanResponse" });
+  }
+}
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1892,7 +2162,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "CreateBillingSubscriptionSwitchPlanRequest" });
   }
 }
-function __c25(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1902,7 +2172,7 @@ function __c25(j: number): any {
       ).annotate({ identifier: "GetBillingCouponsOverviewRequest" });
   }
 }
-function __c26(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1916,16 +2186,16 @@ function __c26(j: number): any {
         }),
       ).annotate({ identifier: "BillingClaimedCoupon" });
     case 1:
-      return S.Array(__S(208, __c26, 0));
+      return S.Array(__S(232, __c29, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          claimed_coupons: __S(209, __c26, 1),
+          claimed_coupons: __S(233, __c29, 1),
         }),
       ).annotate({ identifier: "BillingCouponsOverviewResponse" });
   }
 }
-function __c27(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1935,7 +2205,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "GetBillingCreditsOverviewRequest" });
   }
 }
-function __c28(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1946,7 +2216,7 @@ function __c28(j: number): any {
         }),
       ).annotate({ identifier: "BillingCreditBracket" });
     case 1:
-      return S.Array(__S(224, __c28, 0));
+      return S.Array(__S(248, __c31, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -1957,12 +2227,13 @@ function __c28(j: number): any {
           collection_method: S.optional(S.NullOr(S.String)),
           cc_last_four: S.optional(S.NullOr(S.String)),
           email: S.optional(S.NullOr(S.String)),
-          credit_brackets: S.optional(__S(225, __c28, 1)),
+          credit_brackets: S.optional(__S(249, __c31, 1)),
+          purchase: S.optional(__S(177, __c22, 1)),
         }),
       ).annotate({ identifier: "BillingCreditsOverviewResponse" });
   }
 }
-function __c29(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1978,7 +2249,7 @@ function __c29(j: number): any {
       ).annotate({ identifier: "GetBillingOrganizationCouponsOverviewRequest" });
   }
 }
-function __c30(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -1994,7 +2265,7 @@ function __c30(j: number): any {
       ).annotate({ identifier: "GetBillingOrganizationCreditsOverviewRequest" });
   }
 }
-function __c31(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2004,12 +2275,12 @@ function __c31(j: number): any {
       ).annotate({ identifier: "BillingDeactivateCreateRequest" });
   }
 }
-function __c32(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.Record(S.String, S.Unknown);
     case 1:
-      return S.Array(__S(256, __c32, 0));
+      return S.Array(__S(280, __c35, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -2038,7 +2309,7 @@ function __c32(j: number): any {
           startup_program_label_previous: S.optional(S.NullOr(S.String)),
           stripe_portal_url: S.optional(S.String),
           external_billing_provider_invoices_url: S.optional(S.String),
-          products: S.optional(__S(257, __c32, 1)),
+          products: S.optional(__S(281, __c35, 1)),
           available_product_features: S.optional(__S(128, __c16, 0)),
           usage_summary: S.optional(S.Unknown),
           billing_period: S.optional(S.Unknown),
@@ -2049,12 +2320,12 @@ function __c32(j: number): any {
           account_owner: S.optional(S.Unknown),
           customer_trust_scores: S.optional(S.Unknown),
           never_drop_data: S.optional(S.Boolean),
-          billing_managed_by_partner: S.NullOr(__S(258, __c32, 2)),
+          billing_managed_by_partner: S.NullOr(__S(282, __c35, 2)),
         }),
       ).annotate({ identifier: "BillingOverviewResponse" });
   }
 }
-function __c33(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2070,7 +2341,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "GetBillingOrganizationPeriodRequest" });
   }
 }
-function __c34(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2081,7 +2352,35 @@ function __c34(j: number): any {
       ).annotate({ identifier: "BillingPeriodResponse" });
   }
 }
-function __c35(j: number): any {
+function __c38(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          organization_id: S.String.pipe(T.Label()),
+          plan_change_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({
+            method: "GET",
+            uri: "/api/organizations/{organization_id}/billing/plan_changes/{plan_change_id}/",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetBillingOrganizationPlanChangeRequest" });
+  }
+}
+function __c39(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          plan_change_id: S.Number,
+          status: S.String,
+        }),
+      ).annotate({ identifier: "BillingPlanChangeStatusResponse" });
+  }
+}
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2097,7 +2396,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "GetBillingOrganizationPortalRequest" });
   }
 }
-function __c36(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2105,7 +2404,19 @@ function __c36(j: number): any {
       ).annotate({ identifier: "GetBillingPeriodRequest" });
   }
 }
-function __c37(j: number): any {
+function __c42(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          plan_change_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({ method: "GET", uri: "/api/billing/plan_changes/{plan_change_id}/", code: 200 }),
+        ),
+      ).annotate({ identifier: "GetBillingPlanChangeRequest" });
+  }
+}
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2113,7 +2424,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "GetBillingPortalRequest" });
   }
 }
-function __c38(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2138,16 +2449,93 @@ function __c38(j: number): any {
         }),
       ).annotate({ identifier: "ProductFeature" });
     case 2:
-      return S.Array(__S(305, __c38, 1));
+      return S.Array(__S(353, __c44, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          available_product_features: __S(306, __c38, 2),
+          available_product_features: __S(354, __c44, 2),
         }),
       ).annotate({ identifier: "BillingFeatures" });
   }
 }
-function __c39(j: number): any {
+function __c45(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({ method: "GET", uri: "/api/projects/{project_id}/billing/forecast/", code: 200 }),
+        ),
+      ).annotate({ identifier: "GetBillingProjectForecastRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          up_to: S.NullOr(S.Number),
+          projected_usage: S.NullOr(S.Number),
+          projected_amount_usd: S.NullOr(S.String),
+        }),
+      ).annotate({ identifier: "TierForecast" });
+    case 2:
+      return S.Array(__S(361, __c45, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          key: S.String,
+          usage_key: S.NullOr(S.String),
+          projected_usage: S.NullOr(S.Number),
+          projected_amount_usd: S.NullOr(S.String),
+          projected_amount_usd_with_limit: S.optional(S.NullOr(S.String)),
+          tier_forecast: S.NullOr(__S(362, __c45, 2)),
+          projected_to_exceed_limit: S.Boolean,
+        }),
+      ).annotate({ identifier: "ProjectForecastItem" });
+    case 4:
+      return S.Array(__S(363, __c45, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          key: S.String,
+          usage_key: S.NullOr(S.String),
+          projected_usage: S.NullOr(S.Number),
+          projected_amount_usd: S.NullOr(S.String),
+          projected_amount_usd_with_limit: S.optional(S.NullOr(S.String)),
+          tier_forecast: S.NullOr(__S(362, __c45, 2)),
+          projected_to_exceed_limit: S.Boolean,
+          addons: __S(364, __c45, 4),
+        }),
+      ).annotate({ identifier: "ProjectProductForecast" });
+    case 6:
+      return S.Array(__S(365, __c45, 5));
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          billing_period: S.NullOr(__S(368, __c46, 0)),
+          projected_total_amount_usd: S.NullOr(S.String),
+          projected_total_amount_usd_with_limit: S.NullOr(S.String),
+          projected_total_amount_usd_after_discount: S.NullOr(S.String),
+          projected_total_amount_usd_with_limit_after_discount: S.NullOr(S.String),
+          products: __S(366, __c45, 6),
+          computed_at: S.String,
+        }),
+      ).annotate({ identifier: "ProjectForecast" });
+  }
+}
+function __c46(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          current_period_start: S.String,
+          current_period_end: S.String,
+          interval: S.String,
+        }),
+      ).annotate({ identifier: "BillingPeriod" });
+  }
+}
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2159,7 +2547,7 @@ function __c39(j: number): any {
       ).annotate({ identifier: "GetBillingProjectPeriodRequest" });
   }
 }
-function __c40(j: number): any {
+function __c48(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2183,7 +2571,7 @@ function __c40(j: number): any {
         }),
       ).annotate({ identifier: "BillingProductsSummaryAddon" });
     case 2:
-      return S.Array(__S(321, __c40, 1));
+      return S.Array(__S(385, __c48, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -2194,7 +2582,7 @@ function __c40(j: number): any {
         }),
       ).annotate({ identifier: "BillingProductsSummaryFeature" });
     case 4:
-      return S.Array(__S(323, __c40, 3));
+      return S.Array(__S(387, __c48, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -2202,21 +2590,72 @@ function __c40(j: number): any {
           name: S.String,
           description: S.String,
           subscribed: S.NullOr(S.Boolean),
-          addons: __S(322, __c40, 2),
-          features: __S(324, __c40, 4),
+          addons: __S(386, __c48, 2),
+          features: __S(388, __c48, 4),
         }),
       ).annotate({ identifier: "BillingProductsSummaryProduct" });
     case 6:
-      return S.Array(__S(325, __c40, 5));
+      return S.Array(__S(389, __c48, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          results: __S(326, __c40, 6),
+          results: __S(390, __c48, 6),
         }),
       ).annotate({ identifier: "BillingProductsSummary" });
   }
 }
-function __c41(j: number): any {
+function __c49(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          status: S.optional(S.String.pipe(T.Query())),
+        }).pipe(T.Http({ method: "GET", uri: "/api/billing/get_invoices/", code: 200 })),
+      ).annotate({ identifier: "BillingGetInvoicesRetrieveRequest" });
+  }
+}
+function __c50(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          link: S.optional(S.NullOr(S.String)),
+          count: S.optional(S.NullOr(S.Number)),
+        }),
+      ).annotate({ identifier: "BillingInvoiceSummaryResponse" });
+  }
+}
+function __c51(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          project_id: S.String.pipe(T.Label()),
+        }).pipe(
+          T.Http({ method: "GET", uri: "/api/projects/{project_id}/billing/spend/", code: 200 }),
+        ),
+      ).annotate({ identifier: "GetBillingProjectSpendRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          usage_key: S.String,
+          name: S.String,
+          current_amount_usd: S.String,
+        }),
+      ).annotate({ identifier: "ProjectSpendItem" });
+    case 2:
+      return S.Array(__S(409, __c51, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          billing_period: S.NullOr(__S(368, __c46, 0)),
+          current_total_amount_usd: S.String,
+          results: __S(410, __c51, 2),
+        }),
+      ).annotate({ identifier: "ProjectSpendSummary" });
+  }
+}
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2241,36 +2680,36 @@ function __c41(j: number): any {
           count: S.Number,
           next: S.NullOr(S.String),
           previous: S.NullOr(S.String),
-          results: __S(337, __c42, 1),
+          results: __S(425, __c53, 1),
           pricing_reset_dates: S.optional(__S(128, __c16, 0)),
         }),
       ).annotate({ identifier: "PaginatedBillingSpendTimeSeriesList" });
   }
 }
-function __c42(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.Number),
           label: S.optional(S.String),
-          data: S.optional(__S(344, __c43, 0)),
+          data: S.optional(__S(432, __c54, 0)),
           dates: S.optional(__S(128, __c16, 0)),
           breakdown_type: S.optional(S.NullOr(S.String)),
           breakdown_value: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "BillingTimeSeriesPoint" });
     case 1:
-      return S.Array(__S(336, __c42, 0));
+      return S.Array(__S(424, __c53, 0));
   }
 }
-function __c43(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Number);
   }
 }
-function __c44(j: number): any {
+function __c55(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2289,29 +2728,17 @@ function __c44(j: number): any {
         }),
       ).annotate({ identifier: "ProjectUsageItem" });
     case 2:
-      return S.Array(__S(353, __c44, 1));
+      return S.Array(__S(441, __c55, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          billing_period: S.NullOr(__S(360, __c45, 0)),
-          results: __S(354, __c44, 2),
+          billing_period: S.NullOr(__S(368, __c46, 0)),
+          results: __S(442, __c55, 2),
         }),
       ).annotate({ identifier: "ProjectUsageSummary" });
   }
 }
-function __c45(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          current_period_start: S.String,
-          current_period_end: S.String,
-          interval: S.String,
-        }),
-      ).annotate({ identifier: "BillingPeriod" });
-  }
-}
-function __c46(j: number): any {
+function __c56(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2338,7 +2765,7 @@ function __c46(j: number): any {
         }),
       ).annotate({ identifier: "ProjectUsageStatusItem" });
     case 2:
-      return S.Array(__S(369, __c46, 1));
+      return S.Array(__S(449, __c56, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -2349,43 +2776,22 @@ function __c46(j: number): any {
           approaching_limit: S.Boolean,
           quota_limited_until: S.NullOr(S.String),
           quota_limiting_suspended_until: S.NullOr(S.String),
-          addons: __S(370, __c46, 2),
+          addons: __S(450, __c56, 2),
         }),
       ).annotate({ identifier: "ProjectProductUsageStatus" });
     case 4:
-      return S.Array(__S(371, __c46, 3));
+      return S.Array(__S(451, __c56, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          billing_period: S.NullOr(__S(360, __c45, 0)),
+          billing_period: S.NullOr(__S(368, __c46, 0)),
           usage_reported_through: S.NullOr(S.String),
-          products: __S(372, __c46, 4),
+          products: __S(452, __c56, 4),
         }),
       ).annotate({ identifier: "ProjectBillingUsageStatus" });
   }
 }
-function __c47(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          status: S.optional(S.String.pipe(T.Query())),
-        }).pipe(T.Http({ method: "GET", uri: "/api/billing/get_invoices/", code: 200 })),
-      ).annotate({ identifier: "BillingGetInvoicesRetrieveRequest" });
-  }
-}
-function __c48(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          link: S.optional(S.NullOr(S.String)),
-          count: S.optional(S.NullOr(S.Number)),
-        }),
-      ).annotate({ identifier: "BillingInvoiceSummaryResponse" });
-  }
-}
-function __c49(j: number): any {
+function __c57(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2410,12 +2816,12 @@ function __c49(j: number): any {
           count: S.Number,
           next: S.NullOr(S.String),
           previous: S.NullOr(S.String),
-          results: __S(337, __c42, 1),
+          results: __S(425, __c53, 1),
         }),
       ).annotate({ identifier: "PaginatedBillingTimeSeriesPointList" });
   }
 }
-function __c50(j: number): any {
+function __c58(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2437,8 +2843,8 @@ function __c50(j: number): any {
           status: S.optional(S.String),
           type: S.optional(S.String),
           customer_id: S.optional(S.Number),
-          results: __S(337, __c42, 1),
-          team_id_options: S.optional(__S(344, __c43, 0)),
+          results: __S(425, __c53, 1),
+          team_id_options: S.optional(__S(432, __c54, 0)),
           next: S.optional(S.String),
           total_count: S.optional(S.Number),
           pricing_reset_dates: S.optional(__S(128, __c16, 0)),
@@ -2446,7 +2852,7 @@ function __c50(j: number): any {
       ).annotate({ identifier: "BillingSpendTimeSeriesResponse" });
   }
 }
-function __c51(j: number): any {
+function __c59(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2468,15 +2874,15 @@ function __c51(j: number): any {
           status: S.optional(S.String),
           type: S.optional(S.String),
           customer_id: S.optional(S.Number),
-          results: __S(337, __c42, 1),
-          team_id_options: S.optional(__S(344, __c43, 0)),
+          results: __S(425, __c53, 1),
+          team_id_options: S.optional(__S(432, __c54, 0)),
           next: S.optional(S.String),
           total_count: S.optional(S.Number),
         }),
       ).annotate({ identifier: "BillingTimeSeriesResponse" });
   }
 }
-function __c52(j: number): any {
+function __c60(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2487,12 +2893,12 @@ function __c52(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          team_id_options: __S(344, __c43, 0),
+          team_id_options: __S(432, __c54, 0),
         }),
       ).annotate({ identifier: "BillingTeamOptionsResponse" });
   }
 }
-function __c53(j: number): any {
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2503,7 +2909,7 @@ function __c53(j: number): any {
       ).annotate({ identifier: "ListBillingRequest" });
   }
 }
-function __c54(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2520,7 +2926,7 @@ function __c54(j: number): any {
       ).annotate({ identifier: "ListBillingOrganizationRequest" });
   }
 }
-function __c55(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2536,7 +2942,7 @@ function __c55(j: number): any {
       ).annotate({ identifier: "BillingOrganizationActivateAuthorizeCreateRequest" });
   }
 }
-function __c56(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2553,7 +2959,7 @@ function __c56(j: number): any {
       ).annotate({ identifier: "BillingOrganizationActivateAuthorizeStatusCreateRequest" });
   }
 }
-function __c57(j: number): any {
+function __c65(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2572,7 +2978,7 @@ function __c57(j: number): any {
       ).annotate({ identifier: "BillingOrganizationActivateCreateRequest" });
   }
 }
-function __c58(j: number): any {
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -2589,7 +2995,7 @@ function __c58(j: number): any {
       ).annotate({ identifier: "BillingOrganizationDeactivateCreateRequest" });
   }
 }
-function __c59(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

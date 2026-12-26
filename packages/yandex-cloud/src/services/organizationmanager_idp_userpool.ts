@@ -939,8 +939,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          domain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(T.Label()),
+          domain: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -985,11 +985,11 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(48, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
-          defaultSubdomain: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(48, __c3, 0)),
+          defaultSubdomain: S.optional(S.String),
           userSettings: S.optional(__S(49, __c3, 1)),
           passwordQualityPolicy: S.optional(__S(54, __c3, 6).pipe(T.SensitiveValue({}))),
           passwordLifetimePolicy: S.optional(__S(55, __c3, 7).pipe(T.SensitiveValue({}))),
@@ -1098,8 +1098,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindings: S.optional(__S(240, __c15, 0)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindings: S.optional(__S(240, __c15, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1116,9 +1116,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           accessBinding: S.optional(__S(257, __c16, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -1127,8 +1125,8 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindingDeltas: S.optional(__S(81, __c5, 1)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindingDeltas: S.optional(__S(81, __c5, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -1145,11 +1143,11 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(48, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(48, __c3, 0)),
           userSettings: S.optional(__S(49, __c3, 1)),
           passwordQualityPolicy: S.optional(__S(54, __c3, 6).pipe(T.SensitiveValue({}))),
           passwordLifetimePolicy: S.optional(__S(55, __c3, 7).pipe(T.SensitiveValue({}))),
@@ -1171,8 +1169,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          domain: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(T.Label()),
+          domain: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1189,8 +1187,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          domain: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(T.Label()),
+          domain: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1207,7 +1205,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1224,8 +1222,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          domain: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(T.Label()),
+          domain: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1278,7 +1276,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1320,9 +1318,9 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1371,10 +1369,10 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1400,9 +1398,9 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          userpoolId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          userpoolId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1428,10 +1426,10 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

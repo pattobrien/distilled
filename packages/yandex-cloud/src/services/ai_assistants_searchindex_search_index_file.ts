@@ -178,8 +178,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          fileIds: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
-          searchIndexId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          fileIds: S.optional(__S(0, __c0, 0)),
+          searchIndexId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -220,8 +220,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          fileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          searchIndexId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          fileId: S.String.pipe(T.Label()),
+          searchIndexId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -251,9 +251,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          searchIndexId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          searchIndexId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
