@@ -28,19 +28,19 @@ export const CLOSED_ENUM_TRAIT = "com.distilled.codegen#closedEnum";
 export const DEFAULT_TRAIT = "smithy.api#default";
 
 /**
- * Model metadata the proto converter sets: fields follow proto3 presence, so
- * a message that leaves out a member with `@default` holds that default. The
- * generator then emits the default on the member's schema, and the JSON
- * decode fills it in.
- */
-export const PROTO3_PRESENCE_METADATA = "com.distilled.proto#proto3Presence";
-
-/**
  * Model metadata the proto converter sets: `smithy.api#Blob` is proto
  * `bytes`, a `Uint8Array` that proto3 JSON writes as base64. The generator
  * emits it as `S.Uint8ArrayFromBase64`.
  */
 export const PROTO3_BYTES_METADATA = "com.distilled.proto#proto3Bytes";
+
+/**
+ * Model metadata the proto converter sets for an SDK that reads proto3 JSON:
+ * a message leaves out a member with `@default` when it holds that default.
+ * The generator then emits the default on the member's schema, and the JSON
+ * decode fills it in.
+ */
+export const PROTO3_JSON_METADATA = "com.distilled.proto#proto3Json";
 
 /**
  * A server-streaming operation (gRPC server streaming, or a REST body
@@ -75,8 +75,9 @@ export const streamMediaTypeOf = (
  * An operation that streams only when its input asks, e.g. a REST route
  * that answers NDJSON for `stream: true` and JSON otherwise:
  * `{ "input": { "<member>": <value>, … }, "items": "<frame shape id>" }`.
- * The plain call keeps the operation's output; `.stream()` sets `input`
- * over the caller's and emits each frame as `items`. Generated as
+ * The plain call keeps the operation's output and its input type leaves out
+ * the `input` members; `.stream()` sets them over the caller's and emits
+ * each frame as `items`. Generated as
  * `API.makeStreamable` with `streamInput` and `items` in its config.
  */
 export const STREAM_WHEN_TRAIT = "com.distilled.openapi#streamWhen";

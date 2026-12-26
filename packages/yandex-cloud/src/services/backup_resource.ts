@@ -326,8 +326,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          computeInstanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          computeInstanceId: S.String.pipe(T.Label()),
+          resourceId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -368,10 +368,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          computeInstanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          includeTenantInfo: S.optional(S.Boolean.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey(false),
-          ),
+          computeInstanceId: S.String.pipe(T.Label()),
+          includeTenantInfo: S.optional(S.Boolean.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -436,12 +434,10 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          type: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey("RESOURCE_TYPE_UNSPECIFIED"),
-          ),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          type: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -467,9 +463,9 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          computeInstanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          computeInstanceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

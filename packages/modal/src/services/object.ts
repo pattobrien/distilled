@@ -75,12 +75,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          kind: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("OBJECT_SUGGEST_KIND_UNSPECIFIED"),
-          ),
-          query: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          environmentName: S.optional(S.String),
+          kind: S.optional(S.String),
+          query: S.optional(S.String),
+          limit: S.optional(S.Number),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ObjectSuggest", code: 200 }),
         ),
@@ -88,8 +86,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          appName: S.String.pipe(S.withDecodingDefaultKey("")),
-          objectName: S.String.pipe(S.withDecodingDefaultKey("")),
+          appName: S.String,
+          objectName: S.String,
         }),
       ).annotate({ identifier: "ObjectSuggestion" });
     case 2:
@@ -97,7 +95,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          suggestions: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
+          suggestions: __S(2, __c0, 2),
         }),
       ).annotate({ identifier: "ObjectSuggestResponse" });
   }

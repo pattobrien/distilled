@@ -85,7 +85,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          login: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          login: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

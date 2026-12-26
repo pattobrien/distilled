@@ -540,10 +540,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          organizationId: S.optional(S.String),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(24, __c3, 0)),
           settings: S.optional(__S(29, __c3, 5)),
         }).pipe(
           T.Http({
@@ -638,8 +638,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          channelIds: S.optional(__S(16, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          organizationId: S.optional(S.String),
+          channelIds: S.optional(__S(16, __c2, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -656,7 +656,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -673,7 +673,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -708,9 +708,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -759,11 +759,11 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          organizationId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          organizationId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -789,8 +789,8 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindings: S.optional(__S(72, __c9, 0)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindings: S.optional(__S(72, __c9, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -807,9 +807,7 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           accessBinding: S.optional(__S(81, __c10, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -818,8 +816,8 @@ function __c13(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindingDeltas: S.optional(__S(105, __c13, 1)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindingDeltas: S.optional(__S(105, __c13, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -836,12 +834,12 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.String.pipe(T.Label()),
           fieldMask: S.optional(S.String),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          defaultStylePresetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          defaultStylePresetId: S.optional(S.String),
+          labels: S.optional(__S(24, __c3, 0)),
           settings: S.optional(__S(29, __c3, 5)),
         }).pipe(
           T.Http({

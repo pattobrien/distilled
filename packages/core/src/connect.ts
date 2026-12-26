@@ -175,6 +175,4 @@ const stream = <Failure, Requirements>(
 export const connect: StreamFraming = {
   request,
   stream,
-  call: (open) =>
-    Effect.map(Stream.runCollect(stream(open)), (items) => ({ items: Array.from(items) })),
 };

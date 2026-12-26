@@ -69,7 +69,7 @@ function __c0(j: number): any {
           organizationId: S.optional(S.String),
           subjectId: S.optional(S.String),
           osLogin: S.optional(S.String),
-          publicKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          publicKey: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

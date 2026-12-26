@@ -824,14 +824,14 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
-          zone: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(12, __c3, 0)),
+          zone: S.optional(S.String),
           privateVisibility: S.optional(__S(13, __c3, 1)),
           publicVisibility: S.optional(__S(14, __c3, 2)),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          deletionProtection: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",
@@ -896,7 +896,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dnsZoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          dnsZoneId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -913,9 +913,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           accessBinding: S.optional(__S(61, __c15, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -924,8 +922,8 @@ function __c5(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindingDeltas: S.optional(__S(21, __c5, 1)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindingDeltas: S.optional(__S(21, __c5, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -942,14 +940,14 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dnsZoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          dnsZoneId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(12, __c3, 0)),
           privateVisibility: S.optional(__S(13, __c3, 1)),
           publicVisibility: S.optional(__S(14, __c3, 2)),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          deletionProtection: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -966,9 +964,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dnsZoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          privateNetworkIdAdditions: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          privateNetworkIdDeletions: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          dnsZoneId: S.String.pipe(T.Label()),
+          privateNetworkIdAdditions: S.optional(__S(8, __c2, 0)),
+          privateNetworkIdDeletions: S.optional(__S(8, __c2, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -985,9 +983,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dnsZoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          deletions: S.optional(__S(77, __c19, 1)).pipe(S.withDecodingDefaultKey([])),
-          additions: S.optional(__S(77, __c19, 1)).pipe(S.withDecodingDefaultKey([])),
+          dnsZoneId: S.String.pipe(T.Label()),
+          deletions: S.optional(__S(77, __c19, 1)),
+          additions: S.optional(__S(77, __c19, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1004,10 +1002,10 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dnsZoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          deletions: S.optional(__S(77, __c19, 1)).pipe(S.withDecodingDefaultKey([])),
-          replacements: S.optional(__S(77, __c19, 1)).pipe(S.withDecodingDefaultKey([])),
-          merges: S.optional(__S(77, __c19, 1)).pipe(S.withDecodingDefaultKey([])),
+          dnsZoneId: S.String.pipe(T.Label()),
+          deletions: S.optional(__S(77, __c19, 1)),
+          replacements: S.optional(__S(77, __c19, 1)),
+          merges: S.optional(__S(77, __c19, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1024,7 +1022,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dnsZoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          dnsZoneId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1060,9 +1058,9 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dnsZoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          type: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          dnsZoneId: S.String.pipe(T.Label()),
+          name: S.optional(S.String.pipe(T.Query())),
+          type: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1089,9 +1087,9 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1140,10 +1138,10 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1169,10 +1167,10 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dnsZoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          dnsZoneId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1198,10 +1196,10 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dnsZoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          dnsZoneId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1241,8 +1239,8 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dnsZoneId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          destinationFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dnsZoneId: S.String.pipe(T.Label()),
+          destinationFolderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1259,8 +1257,8 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindings: S.optional(__S(56, __c14, 0)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindings: S.optional(__S(56, __c14, 0)),
         }).pipe(
           T.Http({
             method: "POST",

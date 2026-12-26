@@ -365,7 +365,7 @@ export class RegionalSignerUnavailableException
       }),
       /*@__PURE__*/ T.HttpError(404),
     ),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withNotFoundError) {}
 export class RegionDisabledException
   extends /*@__PURE__*/ S.TaggedError<RegionDisabledException>()(
     "RegionDisabledException",
@@ -387,7 +387,7 @@ export class ResourceNotFoundException
       /*@__PURE__*/ T.AwsQueryError({ code: "ResourceNotFoundException", httpResponseCode: 404 }),
       /*@__PURE__*/ T.HttpError(404),
     ),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withNotFoundError) {}
 export class SessionDurationEscalationException
   extends /*@__PURE__*/ S.TaggedError<SessionDurationEscalationException>()(
     "SessionDurationEscalationException",
@@ -411,7 +411,7 @@ export class SignerNotConfiguredException
       }),
       /*@__PURE__*/ T.HttpError(404),
     ),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withNotFoundError) {}
 export type ArnType = string;
 export type RoleSessionNameType = string;
 export interface PolicyDescriptorType {
@@ -1019,7 +1019,7 @@ export const assumeRoleWithSAML: API.OperationMethod<
   AssumeRoleWithSAMLRequest & RegionInput,
   AssumeRoleWithSAMLResponse,
   AssumeRoleWithSAMLError,
-  Creds | HttpClient.HttpClient
+  HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(28, __c7, 0) as any as S.Schema<AssumeRoleWithSAMLRequest>,
   output: __S(29, __c7, 1) as any as S.Schema<AssumeRoleWithSAMLResponse>,
@@ -1166,7 +1166,7 @@ export const assumeRoleWithWebIdentity: API.OperationMethod<
   AssumeRoleWithWebIdentityRequest & RegionInput,
   AssumeRoleWithWebIdentityResponse,
   AssumeRoleWithWebIdentityError,
-  Creds | HttpClient.HttpClient
+  HttpClient.HttpClient
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(36, __c9, 0) as any as S.Schema<AssumeRoleWithWebIdentityRequest>,
   output: __S(37, __c9, 1) as any as S.Schema<AssumeRoleWithWebIdentityResponse>,

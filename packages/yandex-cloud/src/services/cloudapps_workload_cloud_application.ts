@@ -167,10 +167,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          workloadType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("WORKLOAD_TYPE_UNSPECIFIED"),
-          ),
-          workloadId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          workloadType: S.optional(S.String),
+          workloadId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

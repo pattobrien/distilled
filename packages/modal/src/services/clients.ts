@@ -72,8 +72,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          type: S.String.pipe(S.withDecodingDefaultKey("WARNING_TYPE_UNSPECIFIED")),
-          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          type: S.String,
+          message: S.String,
         }),
       ).annotate({ identifier: "Warning" });
     case 2:
@@ -81,9 +81,9 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          warning: S.String.pipe(S.withDecodingDefaultKey("")),
-          imageBuilderVersion: S.String.pipe(S.withDecodingDefaultKey("")),
-          serverWarnings: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
+          warning: S.String,
+          imageBuilderVersion: S.String,
+          serverWarnings: __S(2, __c0, 2),
         }),
       ).annotate({ identifier: "ClientHelloResponse" });
   }

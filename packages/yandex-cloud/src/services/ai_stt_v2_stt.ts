@@ -116,25 +116,23 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          audioEncoding: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("AUDIO_ENCODING_UNSPECIFIED"),
-          ),
-          sampleRateHertz: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          languageCode: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          profanityFilter: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          model: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          partialResults: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          singleUtterance: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          audioChannelCount: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          rawResults: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          literatureText: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          audioEncoding: S.optional(S.String),
+          sampleRateHertz: S.optional(S.String),
+          languageCode: S.optional(S.String),
+          profanityFilter: S.optional(S.Boolean),
+          model: S.optional(S.String),
+          partialResults: S.optional(S.Boolean),
+          singleUtterance: S.optional(S.Boolean),
+          audioChannelCount: S.optional(S.String),
+          rawResults: S.optional(S.Boolean),
+          literatureText: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "RecognitionSpec" });
     case 1:
       return S.suspend(() =>
         S.Struct({
           specification: S.optional(__S(0, __c0, 0)),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
         }),
       ).annotate({ identifier: "RecognitionConfig" });
     case 2:

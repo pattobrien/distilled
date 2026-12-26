@@ -5,7 +5,13 @@ import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import { WhopServiceErrors } from "../errors.ts";
 import { paginateRelay } from "../pagination.ts";
-import { WhopProtocol, type WhopOpError, type WhopOpContext } from "../protocol.ts";
+import {
+  WhopProtocol,
+  WhopPublicProtocol,
+  type WhopPublicOpContext,
+  type WhopOpError,
+  type WhopOpContext,
+} from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -92,7 +98,7 @@ export class NotFound
         /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(1, __c0, 1)), S.String]),
       ),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -551,13 +557,13 @@ export const lookupShipment: API.OperationMethod<
   LookupShipmentRequest,
   ShipmentLookup,
   LookupShipmentError,
-  WhopOpContext
+  WhopPublicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(160, __c10, 0) as any as S.Schema<LookupShipmentRequest>,
   output: __S(161, __c10, 1) as any as S.Schema<ShipmentLookup>,
   errors: [BadRequest, NotFound, Conflict],
   serviceErrors: WhopServiceErrors,
-  protocol: WhopProtocol,
+  protocol: WhopPublicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "LookupShipment",

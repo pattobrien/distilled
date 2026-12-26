@@ -246,7 +246,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          maintenanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          maintenanceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -306,10 +306,10 @@ function __c2(j: number): any {
           cloudId: S.optional(S.String.pipe(T.Query())),
           folderId: S.optional(S.String.pipe(T.Query())),
           resourceId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -335,8 +335,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          maintenanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          rescheduleType: S.optional(S.String).pipe(S.withDecodingDefaultKey("TYPE_UNSPECIFIED")),
+          maintenanceId: S.String.pipe(T.Label()),
+          rescheduleType: S.optional(S.String),
           scheduledAt: S.optional(S.String),
         }).pipe(
           T.Http({

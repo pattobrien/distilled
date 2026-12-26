@@ -153,8 +153,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          token: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(S.withDecodingDefaultKey("")),
-          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          token: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          resourceId: S.optional(S.String),
           resourceInfo: S.optional(__S(5, __c1, 1)),
         }).pipe(
           T.Http({
@@ -209,7 +209,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          productInstanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          productInstanceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",

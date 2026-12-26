@@ -69,7 +69,7 @@ export class NotFound
       message: S.String,
       body: /*@__PURE__*/ S.optional(S.Unknown),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -231,6 +231,7 @@ export interface BulkUpdateFunctionBodyItem {
   entrypoint_path?: string | undefined;
   import_map_path?: string | undefined;
   ezbr_sha256?: string | undefined;
+  source_sha256?: string | undefined;
 }
 export type BulkUpdateFunctionBody = Array<BulkUpdateFunctionBodyItem>;
 export interface V1BulkUpdateFunctionsRequest {
@@ -354,6 +355,8 @@ export interface BranchResponseOutput {
   name: string;
   project_ref: string;
   parent_project_ref: string;
+  /** Region of the branch database. */
+  region: string;
   is_default: boolean;
   git_branch?: string | undefined;
   pr_number?: number | undefined;
@@ -990,6 +993,8 @@ export type BranchDetailResponseOutputStatus =
   | "RIGHTSIZING";
 export interface BranchDetailResponseOutput {
   ref: string;
+  /** Region of the branch database. */
+  region: string;
   postgres_version: string;
   postgres_engine: string;
   release_channel: string;
@@ -1113,6 +1118,7 @@ export type OrganizationProjectsResponseOutputProjectsItemStatus =
   | "PROMOTING"
   | "RIGHTSIZING";
 export type OrganizationProjectsResponseOutputProjectsItemDatabasesItemInfraComputeSize =
+  | "spark"
   | "pico"
   | "nano"
   | "micro"
@@ -6697,6 +6703,7 @@ function __c24(j: number): any {
           name: S.String,
           project_ref: S.String,
           parent_project_ref: S.String,
+          region: S.String,
           is_default: S.Boolean,
           git_branch: S.optional(S.String),
           pr_number: S.optional(S.Number),
@@ -8084,6 +8091,7 @@ function __c77(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ref: S.String,
+          region: S.String,
           postgres_version: S.String,
           postgres_engine: S.String,
           release_channel: S.String,
@@ -9881,6 +9889,7 @@ function __c147(j: number): any {
           entrypoint_path: S.optional(S.String),
           import_map_path: S.optional(S.String),
           ezbr_sha256: S.optional(S.String),
+          source_sha256: S.optional(S.String),
         }),
       ).annotate({ identifier: "BulkUpdateFunctionBodyItem" });
     case 1:

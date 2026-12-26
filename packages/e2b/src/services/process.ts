@@ -420,7 +420,7 @@ function __c8(j: number): any {
       return S.suspend(() =>
         S.Struct({
           process: S.optional(__S(16, __c2, 0)),
-          signal: S.optional(S.String).pipe(S.withDecodingDefaultKey("SIGNAL_UNSPECIFIED")),
+          signal: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/process.Process/SendSignal", code: 200 })),
       ).annotate({ identifier: "SendSignalRequest" });
   }
@@ -444,8 +444,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cols: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          rows: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          cols: S.optional(S.Number),
+          rows: S.optional(S.Number),
         }),
       ).annotate({ identifier: "PTYSize" });
     case 1:

@@ -933,8 +933,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          videoIds: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          videoIds: S.optional(__S(16, __c1, 0)),
           params: S.optional(__S(32, __c2, 0)),
           signedUrlExpirationDuration: S.optional(S.String),
         }).pipe(
@@ -965,9 +965,9 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mute: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          autoplay: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          hidden: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          mute: S.optional(S.Boolean),
+          autoplay: S.optional(S.Boolean),
+          hidden: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "VideoPlayerParams" });
   }
@@ -977,8 +977,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          videoIds: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          videoIds: S.optional(__S(16, __c1, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1010,7 +1010,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          videoId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          videoId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1027,11 +1027,11 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1055,7 +1055,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          videoId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          videoId: S.String.pipe(T.Label()),
           publish: S.optional(__S(208, __c13, 0)),
           unpublish: S.optional(__S(208, __c13, 0)),
         }).pipe(
@@ -1074,11 +1074,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          videoId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          videoId: S.String.pipe(T.Label()),
           tusd: S.optional(__S(176, __c11, 0)),
-          autoTranscode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("AUTO_TRANSCODE_UNSPECIFIED"),
-          ),
+          autoTranscode: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1095,15 +1093,15 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          trackIndex: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          srcLang: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          trackIndex: S.optional(S.String),
+          srcLang: S.optional(S.String),
         }),
       ).annotate({ identifier: "VideoTranslationSettingsInputTrack" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          dstLang: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          label: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dstLang: S.optional(S.String),
+          label: S.optional(S.String),
         }),
       ).annotate({ identifier: "VideoTranslationSettingsSubtitleTrack" });
     case 2:
@@ -1112,8 +1110,8 @@ function __c8(j: number): any {
       return S.suspend(() =>
         S.Struct({
           inputTrack: S.optional(__S(128, __c8, 0)),
-          subtitles: S.optional(__S(130, __c8, 2)).pipe(S.withDecodingDefaultKey([])),
-          audio: S.optional(__S(130, __c8, 2)).pipe(S.withDecodingDefaultKey([])),
+          subtitles: S.optional(__S(130, __c8, 2)),
+          audio: S.optional(__S(130, __c8, 2)),
         }),
       ).annotate({ identifier: "VideoTranslationSettingsTranslationTrack" });
     case 4:
@@ -1121,7 +1119,7 @@ function __c8(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          tracks: S.optional(__S(132, __c8, 4)).pipe(S.withDecodingDefaultKey([])),
+          tracks: S.optional(__S(132, __c8, 4)),
         }),
       ).annotate({ identifier: "VideoTranslationSettings" });
     case 6:
@@ -1135,16 +1133,16 @@ function __c8(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          tracks: S.optional(__S(135, __c8, 7)).pipe(S.withDecodingDefaultKey([])),
-          processAllTracks: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          tracks: S.optional(__S(135, __c8, 7)),
+          processAllTracks: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "VideoSummarizationSettings" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          videoId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          videoId: S.String.pipe(T.Label()),
           fieldMask: S.optional(S.String),
-          subtitleIds: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          subtitleIds: S.optional(__S(16, __c1, 0)),
           translationSettings: S.optional(__S(133, __c8, 5)),
           summarizationSettings: S.optional(__S(136, __c8, 8)),
           speechToTextSettings: S.optional(__S(136, __c8, 8)),
@@ -1164,17 +1162,15 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          videoId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          videoId: S.String.pipe(T.Label()),
           fieldMask: S.optional(S.String),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          thumbnailId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          autoTranscode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("AUTO_TRANSCODE_UNSPECIFIED"),
-          ),
-          stylePresetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          thumbnailId: S.optional(S.String),
+          autoTranscode: S.optional(S.String),
+          stylePresetId: S.optional(S.String),
           enableAd: S.optional(S.Boolean),
-          labels: S.optional(__S(224, __c14, 0)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(224, __c14, 0)),
           publicAccess: S.optional(__S(208, __c13, 0)),
           signUrlAccess: S.optional(__S(208, __c13, 0)),
         }).pipe(
@@ -1193,17 +1189,15 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          thumbnailId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          autoTranscode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("AUTO_TRANSCODE_UNSPECIFIED"),
-          ),
-          stylePresetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.optional(S.String),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          thumbnailId: S.optional(S.String),
+          autoTranscode: S.optional(S.String),
+          stylePresetId: S.optional(S.String),
           autoPublish: S.optional(S.Boolean),
           enableAd: S.optional(S.Boolean),
-          labels: S.optional(__S(224, __c14, 0)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(224, __c14, 0)),
           tusd: S.optional(__S(176, __c11, 0)),
           publicAccess: S.optional(__S(208, __c13, 0)),
           signUrlAccess: S.optional(__S(208, __c13, 0)),
@@ -1223,9 +1217,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          fileSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          fileName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          isDeferred: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          fileSize: S.optional(S.String),
+          fileName: S.optional(S.String),
+          isDeferred: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "VideoTUSDParams" });
   }
@@ -1275,8 +1269,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          videoIds: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          videoIds: S.optional(__S(16, __c1, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1293,7 +1287,7 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          videoId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          videoId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1310,7 +1304,7 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          videoId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          videoId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1333,8 +1327,8 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          videoIds: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          videoIds: S.optional(__S(16, __c1, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1425,7 +1419,7 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          videoId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          videoId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1457,7 +1451,7 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          videoId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          videoId: S.String.pipe(T.Label()),
           params: S.optional(__S(32, __c2, 0).pipe(T.Query())),
           signedUrlExpirationDuration: S.optional(S.String.pipe(T.Query())),
         }).pipe(
@@ -1483,7 +1477,7 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          videoId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          videoId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",

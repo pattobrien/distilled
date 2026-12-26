@@ -667,16 +667,16 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          authority: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          routes: S.optional(__S(97, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
-          modifyRequestHeaders: S.optional(__S(82, __c2, 18)).pipe(S.withDecodingDefaultKey([])),
-          modifyResponseHeaders: S.optional(__S(82, __c2, 18)).pipe(S.withDecodingDefaultKey([])),
+          httpRouterId: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
+          authority: S.optional(__S(64, __c2, 0)),
+          routes: S.optional(__S(97, __c3, 1)),
+          modifyRequestHeaders: S.optional(__S(82, __c2, 18)),
+          modifyResponseHeaders: S.optional(__S(82, __c2, 18)),
           routeOptions: S.optional(__S(88, __c2, 24)),
           rateLimit: S.optional(__S(70, __c2, 6)),
-          labels: S.optional(__S(98, __c3, 2)).pipe(S.withDecodingDefaultKey({})),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(98, __c3, 2)),
+          description: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -926,8 +926,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          virtualHostName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          httpRouterId: S.String.pipe(T.Label()),
+          virtualHostName: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -944,8 +944,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          virtualHostName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          httpRouterId: S.String.pipe(T.Label()),
+          virtualHostName: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -980,9 +980,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          httpRouterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1008,9 +1008,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          virtualHostName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          routeName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          httpRouterId: S.String.pipe(T.Label()),
+          virtualHostName: S.String.pipe(T.Label()),
+          routeName: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1027,14 +1027,14 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          virtualHostName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          routeName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          httpRouterId: S.String.pipe(T.Label()),
+          virtualHostName: S.String.pipe(T.Label()),
+          routeName: S.optional(S.String),
           updateMask: S.optional(S.String),
           http: S.optional(__S(76, __c2, 12)),
           grpc: S.optional(__S(80, __c2, 16)),
           routeOptions: S.optional(__S(88, __c2, 24)),
-          disableSecurityProfile: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          disableSecurityProfile: S.optional(S.Boolean),
           clientCertificateForward: S.optional(__S(89, __c2, 25)),
         }).pipe(
           T.Http({
@@ -1052,17 +1052,17 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          httpRouterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          virtualHostName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          httpRouterId: S.String.pipe(T.Label()),
+          virtualHostName: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          authority: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          routes: S.optional(__S(97, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
-          modifyRequestHeaders: S.optional(__S(82, __c2, 18)).pipe(S.withDecodingDefaultKey([])),
-          modifyResponseHeaders: S.optional(__S(82, __c2, 18)).pipe(S.withDecodingDefaultKey([])),
+          authority: S.optional(__S(64, __c2, 0)),
+          routes: S.optional(__S(97, __c3, 1)),
+          modifyRequestHeaders: S.optional(__S(82, __c2, 18)),
+          modifyResponseHeaders: S.optional(__S(82, __c2, 18)),
           routeOptions: S.optional(__S(88, __c2, 24)),
           rateLimit: S.optional(__S(70, __c2, 6)),
-          labels: S.optional(__S(98, __c3, 2)).pipe(S.withDecodingDefaultKey({})),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          labels: S.optional(__S(98, __c3, 2)),
+          description: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "PATCH",

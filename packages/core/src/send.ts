@@ -192,7 +192,8 @@ const detachedResponse = (
     remoteAddress: { value: remoteAddress, enumerable: true },
   });
 
-export const redactError = ({
+/** The error with no request body and every header outside {@link CROSS_ORIGIN_HEADERS} redacted. */
+export const withoutCredentials = ({
   reason,
 }: HttpClientError.HttpClientError): HttpClientError.HttpClientError => {
   const { description } = reason;
@@ -221,18 +222,47 @@ const redactBodyErrors = (
   response: HttpClientResponse.HttpClientResponse,
 ): HttpClientResponse.HttpClientResponse =>
   Object.create(response, {
-    stream: { get: () => Stream.mapError(response.stream, redactError) },
-    arrayBuffer: { get: () => Effect.mapError(response.arrayBuffer, redactError) },
-    text: { get: () => Effect.mapError(response.text, redactError) },
-    json: { get: () => Effect.mapError(response.json, redactError) },
-    formData: { get: () => Effect.mapError(response.formData, redactError) },
-    urlParamsBody: { get: () => Effect.mapError(response.urlParamsBody, redactError) },
+    stream: { get: () => Stream.mapError(response.stream, withoutCredentials) },
+    arrayBuffer: { get: () => Effect.mapError(response.arrayBuffer, withoutCredentials) },
+    text: { get: () => Effect.mapError(response.text, withoutCredentials) },
+    json: { get: () => Effect.mapError(response.json, withoutCredentials) },
+    formData: { get: () => Effect.mapError(response.formData, withoutCredentials) },
+    urlParamsBody: { get: () => Effect.mapError(response.urlParamsBody, withoutCredentials) },
   });
 
 const unsendableHeader = (headers: Headers.Headers): string | undefined =>
   Object.keys(headers).find((name) =>
     /[\0\r\n]/.test(headers[name]!.replace(/^[\t\n\r ]+|[\t\n\r ]+$/g, "")),
   );
+
+const unsendable = (
+  request: HttpClientRequest.HttpClientRequest,
+): HttpClientError.HttpClientError | undefined => {
+  const name = unsendableHeader(request.headers);
+  return name === undefined
+    ? undefined
+    : new HttpClientError.HttpClientError({
+        reason: new HttpClientError.EncodeError({
+          request,
+          description: `the ${name} header has a line break or a null character`,
+        }),
+      });
+};
+
+/** `client.execute(request)` whose errors, and its body's, hold no credentials. */
+export const execute = (
+  client: HttpClient.HttpClient,
+  request: HttpClientRequest.HttpClientRequest,
+): Effect.Effect<HttpClientResponse.HttpClientResponse, HttpClientError.HttpClientError> =>
+  Effect.suspend(() => {
+    const refused = unsendable(request);
+    return refused !== undefined
+      ? Effect.fail(withoutCredentials(refused))
+      : Effect.mapBoth(client.execute(request), {
+          onFailure: withoutCredentials,
+          onSuccess: redactBodyErrors,
+        });
+  });
 
 export const send = (
   context: Context.Context<any>,
@@ -249,17 +279,8 @@ export const send = (
     // attempt, and each attempt must record its own request.
     Effect.suspend(() => {
       RetryState.recordRequest(request.url, once);
-      const unsendable = unsendableHeader(request.headers);
-      if (unsendable !== undefined) {
-        return Effect.fail(
-          new HttpClientError.HttpClientError({
-            reason: new HttpClientError.EncodeError({
-              request,
-              description: `the ${unsendable} header has a line break or a null character`,
-            }),
-          }),
-        );
-      }
+      const refused = unsendable(request);
+      if (refused !== undefined) return Effect.fail(refused);
       return Effect.flatMap(Telemetry.execute(context, client, request), (response) => {
         const next = redirects < MAX_REDIRECTS ? nextHop(request, response, !once) : undefined;
         if (next !== undefined) return hop(next, redirects + 1);
@@ -272,7 +293,7 @@ export const send = (
     });
   const init = manualRedirects(context);
   const sent = Effect.mapBoth(hop(request, 0), {
-    onFailure: redactError,
+    onFailure: withoutCredentials,
     onSuccess: redactBodyErrors,
   });
   return init === undefined ? sent : Effect.provideService(sent, FetchHttpClient.RequestInit, init);

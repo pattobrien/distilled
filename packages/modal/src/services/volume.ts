@@ -683,7 +683,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeGetById", code: 200 }),
         ),
@@ -691,7 +691,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.String.pipe(S.withDecodingDefaultKey("")),
+          volumeId: S.String,
           metadata: S.optional(__S(137, __c17, 1)),
         }),
       ).annotate({ identifier: "VolumeGetByIdResponse" });
@@ -702,10 +702,10 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          start: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          len: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          volumeId: S.optional(S.String),
+          path: S.optional(S.String),
+          start: S.optional(S.String),
+          len: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeGetFile", code: 200 }),
         ),
@@ -715,9 +715,9 @@ function __c1(j: number): any {
         S.Struct({
           data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
-          size: S.String.pipe(S.withDecodingDefaultKey("0")),
-          start: S.String.pipe(S.withDecodingDefaultKey("0")),
-          len: S.String.pipe(S.withDecodingDefaultKey("0")),
+          size: S.String,
+          start: S.String,
+          len: S.String,
         }),
       ).annotate({ identifier: "VolumeGetFileResponse" });
   }
@@ -727,11 +727,11 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          start: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          len: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          clientPadsBlocks: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          volumeId: S.optional(S.String),
+          path: S.optional(S.String),
+          start: S.optional(S.String),
+          len: S.optional(S.String),
+          clientPadsBlocks: S.optional(S.Boolean),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeGetFile2", code: 200 }),
         ),
@@ -739,10 +739,10 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          getUrls: __S(160, __c20, 0).pipe(S.withDecodingDefaultKey([])),
-          size: S.String.pipe(S.withDecodingDefaultKey("0")),
-          start: S.String.pipe(S.withDecodingDefaultKey("0")),
-          len: S.String.pipe(S.withDecodingDefaultKey("0")),
+          getUrls: __S(160, __c20, 0),
+          size: S.String,
+          start: S.String,
+          len: S.String,
         }),
       ).annotate({ identifier: "VolumeGetFile2Response" });
   }
@@ -754,21 +754,17 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          experimentalOptions: S.optional(__S(24, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          experimentalOptions: S.optional(__S(24, __c3, 0)),
         }),
       ).annotate({ identifier: "VolumeCreateOptions" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          deploymentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          objectCreationType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("OBJECT_CREATION_TYPE_UNSPECIFIED"),
-          ),
-          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          version: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("VOLUME_FS_VERSION_UNSPECIFIED"),
-          ),
+          deploymentName: S.optional(S.String),
+          environmentName: S.optional(S.String),
+          objectCreationType: S.optional(S.String),
+          appId: S.optional(S.String),
+          version: S.optional(S.String),
           createOptions: S.optional(__S(25, __c3, 1)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeGetOrCreate", code: 200 }),
@@ -777,8 +773,8 @@ function __c3(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.String.pipe(S.withDecodingDefaultKey("")),
-          version: S.String.pipe(S.withDecodingDefaultKey("VOLUME_FS_VERSION_UNSPECIFIED")),
+          volumeId: S.String,
+          version: S.String,
           metadata: S.optional(__S(137, __c17, 1)),
         }),
       ).annotate({ identifier: "VolumeGetOrCreateResponse" });
@@ -789,7 +785,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeHeartbeat", code: 200 }),
         ),
@@ -801,9 +797,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          volumeId: S.optional(S.String),
+          path: S.optional(S.String),
+          recursive: S.optional(S.Boolean),
           maxEntries: S.optional(S.Number),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeListFiles", code: 200 }),
@@ -816,10 +812,10 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          path: S.String.pipe(S.withDecodingDefaultKey("")),
-          type: S.String.pipe(S.withDecodingDefaultKey("UNSPECIFIED")),
-          mtime: S.String.pipe(S.withDecodingDefaultKey("0")),
-          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          path: S.String,
+          type: S.String,
+          mtime: S.String,
+          size: S.String,
         }),
       ).annotate({ identifier: "FileEntry" });
     case 1:
@@ -827,7 +823,7 @@ function __c6(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          entries: __S(49, __c6, 1).pipe(S.withDecodingDefaultKey([])),
+          entries: __S(49, __c6, 1),
         }),
       ).annotate({ identifier: "VolumeListFilesResponse" });
     case 3:
@@ -845,9 +841,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          volumeId: S.optional(S.String),
+          path: S.optional(S.String),
+          recursive: S.optional(S.Boolean),
           maxEntries: S.optional(S.Number),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeListFiles2", code: 200 }),
@@ -860,8 +856,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          filename: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sha256Hex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          filename: S.optional(S.String),
+          sha256Hex: S.optional(S.String),
           size: S.optional(S.String),
           mode: S.optional(S.Number),
         }),
@@ -871,11 +867,9 @@ function __c8(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          files: S.optional(__S(65, __c8, 1)).pipe(S.withDecodingDefaultKey([])),
-          disallowOverwriteExistingFiles: S.optional(S.Boolean).pipe(
-            S.withDecodingDefaultKey(false),
-          ),
+          volumeId: S.optional(S.String),
+          files: S.optional(__S(65, __c8, 1)),
+          disallowOverwriteExistingFiles: S.optional(S.Boolean),
           earliestCheckedAt: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumePutFiles", code: 200 }),
@@ -888,7 +882,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          contentsSha256: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          contentsSha256: S.optional(S.Uint8ArrayFromBase64),
           putResponse: S.optional(S.Uint8ArrayFromBase64),
         }),
       ).annotate({ identifier: "VolumePutFiles2RequestBlock" });
@@ -897,9 +891,9 @@ function __c9(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          blocks: S.optional(__S(73, __c9, 1)).pipe(S.withDecodingDefaultKey([])),
+          path: S.optional(S.String),
+          size: S.optional(S.String),
+          blocks: S.optional(__S(73, __c9, 1)),
           mode: S.optional(S.Number),
         }),
       ).annotate({ identifier: "VolumePutFiles2RequestFile" });
@@ -908,11 +902,9 @@ function __c9(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          files: S.optional(__S(75, __c9, 3)).pipe(S.withDecodingDefaultKey([])),
-          disallowOverwriteExistingFiles: S.optional(S.Boolean).pipe(
-            S.withDecodingDefaultKey(false),
-          ),
+          volumeId: S.optional(S.String),
+          files: S.optional(__S(75, __c9, 3)),
+          disallowOverwriteExistingFiles: S.optional(S.Boolean),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumePutFiles2", code: 200 }),
         ),
@@ -920,9 +912,9 @@ function __c9(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          fileIndex: S.String.pipe(S.withDecodingDefaultKey("0")),
-          blockIndex: S.String.pipe(S.withDecodingDefaultKey("0")),
-          putUrl: S.String.pipe(S.withDecodingDefaultKey("")),
+          fileIndex: S.String,
+          blockIndex: S.String,
+          putUrl: S.String,
         }),
       ).annotate({ identifier: "VolumePutFiles2ResponseMissingBlock" });
     case 6:
@@ -930,7 +922,7 @@ function __c9(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          missingBlocks: __S(78, __c9, 6).pipe(S.withDecodingDefaultKey([])),
+          missingBlocks: __S(78, __c9, 6),
         }),
       ).annotate({ identifier: "VolumePutFiles2Response" });
   }
@@ -940,7 +932,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeReload", code: 200 }),
         ),
@@ -952,9 +944,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          volumeId: S.optional(S.String),
+          path: S.optional(S.String),
+          recursive: S.optional(S.Boolean),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeRemoveFile", code: 200 }),
         ),
@@ -966,9 +958,9 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          volumeId: S.optional(S.String),
+          path: S.optional(S.String),
+          recursive: S.optional(S.Boolean),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeRemoveFile2", code: 200 }),
         ),
@@ -980,7 +972,7 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeId: S.optional(S.String),
           containerId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeCommit", code: 200 }),
@@ -989,7 +981,7 @@ function __c13(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          skipReload: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          skipReload: S.Boolean,
         }),
       ).annotate({ identifier: "CommitVolumeResponse" });
   }
@@ -999,8 +991,8 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeId: S.optional(S.String),
+          environmentName: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeDelete", code: 200 }),
         ),
@@ -1018,23 +1010,23 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          maxObjects: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          createdBefore: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          maxObjects: S.optional(S.Number),
+          createdBefore: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ListPagination" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String),
           pagination: S.optional(__S(128, __c16, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeList", code: 200 })),
       ).annotate({ identifier: "ListVolumeRequest" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          label: S.String.pipe(S.withDecodingDefaultKey("")),
-          volumeId: S.String.pipe(S.withDecodingDefaultKey("")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          label: S.String,
+          volumeId: S.String,
+          createdAt: S.Number,
           metadata: S.optional(__S(137, __c17, 1)),
         }),
       ).annotate({ identifier: "VolumeListItem" });
@@ -1043,8 +1035,8 @@ function __c16(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          items: __S(131, __c16, 3).pipe(S.withDecodingDefaultKey([])),
-          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          items: __S(131, __c16, 3),
+          environmentName: S.String,
         }),
       ).annotate({ identifier: "ListVolumeResponse" });
   }
@@ -1054,15 +1046,15 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.Number,
+          createdBy: S.String,
         }),
       ).annotate({ identifier: "CreationInfo" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          version: S.String.pipe(S.withDecodingDefaultKey("VOLUME_FS_VERSION_UNSPECIFIED")),
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          version: S.String,
+          name: S.String,
           creationInfo: S.optional(__S(136, __c17, 0)),
         }),
       ).annotate({ identifier: "VolumeMetadata" });
@@ -1073,8 +1065,8 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeId: S.optional(S.String),
+          name: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeRename", code: 200 }),
         ),
@@ -1086,10 +1078,10 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          srcPaths: S.optional(__S(160, __c20, 0)).pipe(S.withDecodingDefaultKey([])),
-          dstPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          volumeId: S.optional(S.String),
+          srcPaths: S.optional(__S(160, __c20, 0)),
+          dstPath: S.optional(S.String),
+          recursive: S.optional(S.Boolean),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeCopyFiles", code: 200 }),
         ),
@@ -1107,10 +1099,10 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          srcPaths: S.optional(__S(160, __c20, 0)).pipe(S.withDecodingDefaultKey([])),
-          dstPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          volumeId: S.optional(S.String),
+          srcPaths: S.optional(__S(160, __c20, 0)),
+          dstPath: S.optional(S.String),
+          recursive: S.optional(S.Boolean),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/VolumeCopyFiles2", code: 200 }),
         ),

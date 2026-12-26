@@ -55,7 +55,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          url: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          url: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/CurlGetAuthToken", code: 200 }),
         ),
@@ -63,7 +63,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          token: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
+          token: S.String.pipe(T.SensitiveValue({})),
         }),
       ).annotate({ identifier: "CurlGetAuthTokenResponse" });
   }

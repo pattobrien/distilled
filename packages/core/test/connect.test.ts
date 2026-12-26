@@ -102,7 +102,7 @@ const env = (respond: () => Response) => layers(respond);
 
 const collect = (respond: () => Response, extra: Layer.Layer<never> = Layer.empty) =>
   Effect.runPromise(
-    Stream.runCollect(runCommand.stream({ instanceId: "i-1" })).pipe(
+    Stream.runCollect(runCommand({ instanceId: "i-1" })).pipe(
       Effect.provide(Layer.merge(env(respond), extra)),
     ),
   );
@@ -113,7 +113,7 @@ const failure = (
   extra: Layer.Layer<never> = Layer.empty,
 ) => Effect.runPromise(Effect.flip(effect).pipe(Effect.provide(Layer.merge(env(respond), extra))));
 
-const streamed = Stream.runCollect(runCommand.stream({ instanceId: "i-1" }));
+const streamed = Stream.runCollect(runCommand({ instanceId: "i-1" }));
 
 const ok = () => body(frame(0, { data: "1" }), frame(0, { data: "2", exit_code: 0 }), frame(2, {}));
 
@@ -132,15 +132,8 @@ describe("connect framing", () => {
     });
   });
 
-  test(".stream emits each message, decoded, across chunk boundaries", async () => {
+  test("the call emits each message, decoded, across chunk boundaries", async () => {
     expect(Array.from(await collect(ok))).toEqual([{ data: "1" }, { data: "2", exitCode: 0 }]);
-  });
-
-  test("calling the operation returns its stream", async () => {
-    const result = await Effect.runPromise(
-      Stream.runCollect(runCommand({ instanceId: "i-1" })).pipe(Effect.provide(env(ok))),
-    );
-    expect(Array.from(result)).toEqual([{ data: "1" }, { data: "2", exitCode: 0 }]);
   });
 
   test("an end-of-stream error fails with the operation's typed error", async () => {
@@ -175,9 +168,7 @@ describe("connect framing", () => {
     const sent: HttpClientRequest.HttpClientRequest[] = [];
     const input = { instanceId: "i-1", maxMessageBytes: 4 };
     const error = await Effect.runPromise(
-      Effect.flip(Stream.runCollect(runCommand.stream(input))).pipe(
-        Effect.provide(layers(ok, sent)),
-      ),
+      Effect.flip(Stream.runCollect(runCommand(input))).pipe(Effect.provide(layers(ok, sent))),
     );
     expect(error).toBeInstanceOf(TestParseError);
     const sentBody = sent[0]!.body;

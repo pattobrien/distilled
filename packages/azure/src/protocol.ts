@@ -30,8 +30,10 @@
  *               1. ARM envelope `{ error: { code, message, target } }` (flat
  *                  `{ code, message }` fallback) -> `AZURE_ERROR_CODE_MAP`
  *                  dispatch on `error.code`
- *               2. core's class for the status (Retry-After honored via
- *                  `parseRetryAfterForStatus`)
+ *               2. core's class for the status
+ *             Every step sets the server's wait (`azureRetryAfter`:
+ *             `retry-after-ms`, `x-ms-retry-after-ms`, `Retry-After`) on the
+ *             classes that declare `retryAfter`.
  *               3. any other 5xx -> retryable `InternalServerError`
  *               4. `UnknownAzureError` catch-all
  *             The classes of steps 1 and 2 are the service's errors
@@ -89,6 +91,9 @@ export type AzureOpError =
 
 /** Context (requirements) shared by every generated Azure operation. */
 export type AzureOpContext = Credentials | HttpClient.HttpClient;
+
+/** Context of an operation that takes no credentials (`AzurePublicDataPlaneProtocol`). */
+export type AzurePublicOpContext = HttpClient.HttpClient;
 
 /** `url` with `pair` appended to its query. */
 const withQuery = (url: string, pair: string): string =>

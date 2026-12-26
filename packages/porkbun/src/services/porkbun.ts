@@ -92,7 +92,7 @@ export class NotFound
         /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(1, __c0, 1)), S.String]),
       ),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -533,6 +533,8 @@ export interface ApikeySharesResponseSharesItem {
   claimedVia?: string | null | undefined;
   /** The link to send the other person: https://porkbun.com/share/<token>. Opening it never claims anything. */
   shareUrl?: string | undefined;
+  /** On an `ACTIVE` share, when this credential may not hand out the link, code and prompt: says why. The account holder can see them on porkbun.com. */
+  shareUrlNote?: string | undefined;
   /** An SVG QR code of shareUrl. */
   qrCodeUrl?: string | undefined;
   /** Short code (e.g. `ABCD-2345`) for connecting the Claude app or ChatGPT: they add the Porkbun connector, choose Connect, then "I have a share code". */
@@ -939,6 +941,8 @@ export interface CreateHostingRequest {
   agreeToTerms: CreateHostingRequestAgreeToTerms | (string & {});
   /** Required (true) when the domain is not already on Porkbun nameservers -- provisioning will switch them. */
   agreeToNameserverChange?: boolean | undefined;
+  /** On a subdomain: set true, after the user agreed, to let setup replace the A/AAAA/CNAME/ALIAS records listed in a `DNS_CHANGE_CONFIRMATION_REQUIRED` answer (or a dry run's `dnsChanges.recordsReplaced`). */
+  confirmDnsChanges?: boolean | undefined;
   /** Optional. `"usdc"` pays for this purchase directly in USDC on Base over x402 instead of from account credit. The first call answers HTTP 402 (`PAYMENT_REQUIRED`) with Coinbase's terms in the `PAYMENT-REQUIRED` header and charges nothing; an x402 client pays and repeats the same request with a `PAYMENT-SIGNATURE` header, and the purchase completes in that call. If it then fails, the payment stays on the account as account credit; it is not sent back to the wallet. If your wallet pays URLs itself instead, pay the 402's `x402Url` (or have a person pay `payUrl`) and repeat the request with `usdcCheckoutId`. See the guide: https://porkbun.com/llms/guides/pay-with-usdc-x402. `"card"` pays by card through a Stripe Link agent wallet over MPP instead, with a real hold: the 402 carries a single-use `payUrl` and a `cardPaymentId`; pay the link (it authorizes, not charges), then repeat with `cardPaymentId`; the hold is captured if the purchase succeeds and released if it fails. Guide: https://porkbun.com/llms/guides/pay-with-card-mpp */
   payWith?: CreateHostingRequestPayWith | (string & {}) | undefined;
   /** With `payWith: "usdc"`: the `checkoutId` from an earlier `PAYMENT_REQUIRED`, once its `x402Url` or `payUrl` has been paid. Send it with otherwise the same request; the purchase completes if the checkout is paid and was opened for this purchase. */
@@ -2160,6 +2164,8 @@ export interface GetApikeyShareResponseSharesItem {
   claimedVia?: string | null | undefined;
   /** The link to send the other person: https://porkbun.com/share/<token>. Opening it never claims anything. */
   shareUrl?: string | undefined;
+  /** On an `ACTIVE` share, when this credential may not hand out the link, code and prompt: says why. The account holder can see them on porkbun.com. */
+  shareUrlNote?: string | undefined;
   /** An SVG QR code of shareUrl. */
   qrCodeUrl?: string | undefined;
   /** Short code (e.g. `ABCD-2345`) for connecting the Claude app or ChatGPT: they add the Porkbun connector, choose Connect, then "I have a share code". */
@@ -4879,7 +4885,7 @@ export const apikeyRevokeShare: API.OperationMethod<
 }));
 
 export type ApikeySharesError = BadRequest | PorkbunOpError;
-/** List site shares This account's site shares (`/apikey/share`), newest first: `status` is `PENDING` (waiting for the account holder's approval), `ACTIVE` (approved, link not used), `CLAIMED` (the other person connected), `REVOKED` or `EXPIRED`. For an `ACTIVE` share, keys with full access or the `account` permission also get `shareUrl`, `qrCodeUrl`, `shareCode` and `handoffPrompt` to pass on; other keys see the share without them. A domain-limited key sees only its domains' shares. Also available via GET. */
+/** List site shares This account's site shares (`/apikey/share`), newest first: `status` is `PENDING` (waiting for the account holder's approval), `ACTIVE` (approved, link not used), `CLAIMED` (the other person connected), `REVOKED` or `EXPIRED`. For an `ACTIVE` share, the account holder's own keys with full access or the `account` permission, and full-access connected apps, also get `shareUrl`, `qrCodeUrl`, `shareCode` and `handoffPrompt` to pass on; other credentials (including a connected app with limited access, which could otherwise claim the share for itself) see the share without them and get `shareUrlNote` instead. A domain-limited key sees only its domains' shares. Also available via GET. */
 export const apikeyShares: API.OperationMethod<
   ApikeySharesRequest,
   ApikeySharesResponse,
@@ -5257,7 +5263,7 @@ export const createDomain: API.OperationMethod<
 }));
 
 export type CreateHostingError = BadRequest | PorkbunOpError;
-/** Buy a hosting plan (static, WordPress or paid Link in Bio) **Applies to:** Secure Static Hosting, Cloud for WordPress and paid Link in Bio. The `sku` decides which; list them with `/hosting/plans`. Buys a hosting plan for a domain in the account. Send the plan's `sku`, and its `price` from `/hosting/plans` as `acknowledgedCost`, which confirms the person was told the price. **Price and trial:** the first time a domain gets a product, it starts with a **15-day free trial** ($0 now) and then **auto-renews** at the plan price. One trial per domain per product: buying the same product again after cancelling is charged immediately, to account credit, in USDC with `"payWith": "usdc"` (HTTP 402, then repeat with `PAYMENT-SIGNATURE`; kept as account credit if provisioning fails), or by card with `"payWith": "card"` (a hold, captured only if provisioning succeeds). Charges count toward the monthly API spend limit. **Nameservers:** the domain is switched to Porkbun nameservers if it isn't on them already; send `agreeToNameserverChange: true` to allow that. **By product:** - **Secure Static Hosting** (`PIXIESECURESTATIC...`): setup can take a moment; if `status` is `PENDING`, poll `/hosting/get` until `ACTIVE`, then upload with `/hosting/deploy`. - **Cloud for WordPress** (`CLOUDWORDPRESS...`): a managed WordPress site. Edit its content with `/hosting/wpRequest` and `/hosting/wpUploadMedia` (no WordPress password needed), or mint REST API credentials with `/hosting/createWpCredentials` for your own code; the file endpoints don't apply. - **Link in Bio** (`PIXIELINKSM1` monthly, `PIXIELINKSY1` yearly): a paid page of links (1000 links and every feature). Over a free Link in Bio page (most .com domains registered at Porkbun have one) it upgrades the page and keeps its title, links and settings. For a free page, use `/linkinbio/create` instead. Edit the page with the `/linkinbio` endpoints. The free Link in Bio page and the free WordPress preview that come with a domain never block a purchase: the product you buy replaces them. The call can take 30 seconds or more while the site is set up; wait for it rather than retrying (an `Idempotency-Key` makes a retry safe). Supports `dryRun`. **Rate limit:** 10 purchases per account per hour (`dryRun` calls are free). */
+/** Buy a hosting plan (static, WordPress or paid Link in Bio) **Applies to:** Secure Static Hosting, Cloud for WordPress and paid Link in Bio. The `sku` decides which; list them with `/hosting/plans`. Buys a hosting plan for a domain in the account. Send the plan's `sku`, and its `price` from `/hosting/plans` as `acknowledgedCost`, which confirms the person was told the price. **Price and trial:** the first time a domain gets a product, it starts with a **15-day free trial** ($0 now) and then **auto-renews** at the plan price. One trial per domain per product: buying the same product again after cancelling is charged immediately, to account credit, in USDC with `"payWith": "usdc"` (HTTP 402, then repeat with `PAYMENT-SIGNATURE`; kept as account credit if provisioning fails), or by card with `"payWith": "card"` (a hold, captured only if provisioning succeeds). Charges count toward the monthly API spend limit. **Nameservers:** the domain is switched to Porkbun nameservers if it isn't on them already; send `agreeToNameserverChange: true` to allow that. A subdomain's parent is never switched. **On a subdomain** (`/hosting/create/blog.example.com`, a subdomain of a domain in the account): it gets its own plan, paid plans only. `www.` is refused. Before anything is ordered: - Static hosting and Link in Bio need the parent on Porkbun nameservers, or the call answers `PARENT_NAMESERVERS_REQUIRED` (with `parentDomain`). Cloud for WordPress works on any nameservers. - Setup replaces any A/AAAA/CNAME/ALIAS records already at that name. If there are any, the call answers `DNS_CHANGE_CONFIRMATION_REQUIRED` listing them in `dnsChanges.recordsReplaced` and creates and charges nothing; tell the user, and resend with `confirmDnsChanges: true` once they agree. A dry run reports `dnsChanges` and `confirmationRequired` instead of refusing. - If the account's login or backup email is delivered at that very name, only a full-access credential may do it (`LOGIN_EMAIL_PROTECTED`). Cancelling the plan later removes its records from the parent's zone. **By product:** - **Secure Static Hosting** (`PIXIESECURESTATIC...`): setup can take a moment; if `status` is `PENDING`, poll `/hosting/get` until `ACTIVE`, then upload with `/hosting/deploy`. - **Cloud for WordPress** (`CLOUDWORDPRESS...`): a managed WordPress site. Edit its content with `/hosting/wpRequest` and `/hosting/wpUploadMedia` (no WordPress password needed), or mint REST API credentials with `/hosting/createWpCredentials` for your own code; the file endpoints don't apply. - **Link in Bio** (`PIXIELINKSM1` monthly, `PIXIELINKSY1` yearly): a paid page of links (1000 links and every feature). Over a free Link in Bio page (most .com domains registered at Porkbun have one) it upgrades the page and keeps its title, links and settings. For a free page, use `/linkinbio/create` instead. Edit the page with the `/linkinbio` endpoints. The free Link in Bio page and the free WordPress preview that come with a domain never block a purchase: the product you buy replaces them. The call can take 30 seconds or more while the site is set up; wait for it rather than retrying (an `Idempotency-Key` makes a retry safe). Supports `dryRun`. **Rate limit:** 10 purchases per account per hour (`dryRun` calls are free). */
 export const createHosting: API.OperationMethod<
   CreateHostingRequest,
   CreateHostingResponse,
@@ -5347,7 +5353,7 @@ export const deleteHosting: API.OperationMethod<
 }));
 
 export type DeleteWebhookError = NotFound | PorkbunOpError;
-/** Delete a webhook endpoint Delete a webhook endpoint by id. Deliveries stop immediately. */
+/** Delete a webhook endpoint Delete a webhook endpoint by id. Deliveries stop immediately. A limited connected app can delete only webhooks it created (INSUFFICIENT_SCOPE otherwise). */
 export const deleteWebhook: API.OperationMethod<
   DeleteWebhookRequest,
   DeleteWebhookResponse,
@@ -6049,7 +6055,7 @@ export const emailRenewMailbox: API.OperationMethod<
 }));
 
 export type EmailSetPasswordError = BadRequest | PorkbunOpError;
-/** Set email hosting password Set the password for an email hosting account associated with a domain managed by your API key. */
+/** Set email hosting password Set the password for an email hosting account associated with a domain managed by your API key. A limited connected app can set passwords only on mailboxes it set up (INSUFFICIENT_SCOPE otherwise). */
 export const emailSetPassword: API.OperationMethod<
   EmailSetPasswordRequest,
   BasicResponse,
@@ -6157,7 +6163,7 @@ export const getApikey: API.OperationMethod<
 }));
 
 export type GetApikeyShareError = BadRequest | PorkbunOpError;
-/** List site shares This account's site shares (`/apikey/share`), newest first: `status` is `PENDING` (waiting for the account holder's approval), `ACTIVE` (approved, link not used), `CLAIMED` (the other person connected), `REVOKED` or `EXPIRED`. For an `ACTIVE` share, keys with full access or the `account` permission also get `shareUrl`, `qrCodeUrl`, `shareCode` and `handoffPrompt` to pass on; other keys see the share without them. A domain-limited key sees only its domains' shares. Also available via GET. **`approveUrl` is null on a PENDING share, on purpose.** The approval link grants access to the domain, so it is returned once -- when the share is created -- and never again; re-serving it here would let any key that can read shares harvest pending links. `approveUrlNote` says so in the response. A lost link is replaced by revoking the share and creating another. */
+/** List site shares This account's site shares (`/apikey/share`), newest first: `status` is `PENDING` (waiting for the account holder's approval), `ACTIVE` (approved, link not used), `CLAIMED` (the other person connected), `REVOKED` or `EXPIRED`. For an `ACTIVE` share, the account holder's own keys with full access or the `account` permission, and full-access connected apps, also get `shareUrl`, `qrCodeUrl`, `shareCode` and `handoffPrompt` to pass on; other credentials (including a connected app with limited access, which could otherwise claim the share for itself) see the share without them and get `shareUrlNote` instead. A domain-limited key sees only its domains' shares. Also available via GET. **`approveUrl` is null on a PENDING share, on purpose.** The approval link grants access to the domain, so it is returned once -- when the share is created -- and never again; re-serving it here would let any key that can read shares harvest pending links. `approveUrlNote` says so in the response. A lost link is replaced by revoking the share and creating another. */
 export const getApikeyShare: API.OperationMethod<
   GetApikeyShareRequest,
   GetApikeyShareResponse,
@@ -6639,7 +6645,7 @@ export const getPricingGet: API.OperationMethod<
 }));
 
 export type GetSslError = BadRequest | PorkbunOpError;
-/** Retrieve SSL bundle Retrieve the Let's Encrypt SSL certificate bundle for a domain. The certificate must already be issued (status HAVECERT). Token-based access is not supported for this endpoint. Supports both GET (with header auth) and POST (with body or header auth). */
+/** Retrieve SSL bundle Retrieve the Let's Encrypt SSL certificate bundle for a domain. The certificate must already be issued (status HAVECERT). Token-based access is not supported for this endpoint. A connected app with limited access gets `INSUFFICIENT_SCOPE` (the private key would outlive its connection); your own keys and full-access apps are not affected. Supports both GET (with header auth) and POST (with body or header auth). */
 export const getSsl: API.OperationMethod<
   GetSslRequest,
   GetSslResponse,
@@ -6657,7 +6663,7 @@ export const getSsl: API.OperationMethod<
 }));
 
 export type GetSslRetrieveError = BadRequest | PorkbunOpError;
-/** Retrieve SSL bundle Retrieve the Let's Encrypt SSL certificate bundle for a domain. The certificate must already be issued (status HAVECERT). Token-based access is not supported for this endpoint. Supports both GET (with header auth) and POST (with body or header auth). */
+/** Retrieve SSL bundle Retrieve the Let's Encrypt SSL certificate bundle for a domain. The certificate must already be issued (status HAVECERT). Token-based access is not supported for this endpoint. A connected app with limited access gets `INSUFFICIENT_SCOPE` (the private key would outlive its connection); your own keys and full-access apps are not affected. Supports both GET (with header auth) and POST (with body or header auth). */
 export const getSslRetrieve: API.OperationMethod<
   GetSslRetrieveRequest,
   GetSslRetrieveResponse,
@@ -6693,7 +6699,7 @@ export const getTransferGet: API.OperationMethod<
 }));
 
 export type GetWebhookError = NotFound | PorkbunOpError;
-/** Get a webhook endpoint Fetch a single webhook endpoint by id, with delivery health. The signing secret is included for keys with full access or the account scope; read-only keys get it omitted. Read-only; supports GET (header auth) or POST (body or header auth). */
+/** Get a webhook endpoint Fetch a single webhook endpoint by id, with delivery health. The signing secret is included for keys with full access or the account scope; read-only keys get it omitted, and a limited connected app gets it only for webhooks it created. Read-only; supports GET (header auth) or POST (body or header auth). */
 export const getWebhook: API.OperationMethod<
   GetWebhookRequest,
   WebhookEndpointResponse,
@@ -7521,7 +7527,7 @@ export const listTransfersGet: API.OperationMethod<
 }));
 
 export type ListWebhookError = BadRequest | PorkbunOpError;
-/** List webhook endpoints List all webhook endpoints registered on the authenticated account, with delivery health. Each endpoint's signing secret is included for keys with full access or the account scope; read-only keys get it omitted. Read-only; supports GET (header auth) or POST (body or header auth). */
+/** List webhook endpoints List all webhook endpoints registered on the authenticated account, with delivery health. Each endpoint's signing secret is included for keys with full access or the account scope; read-only keys get it omitted, and a limited connected app gets it only for webhooks it created. Read-only; supports GET (header auth) or POST (body or header auth). */
 export const listWebhook: API.OperationMethod<
   ListWebhookRequest,
   WebhookListResponse,
@@ -7657,7 +7663,7 @@ export const renewDomain: API.OperationMethod<
 }));
 
 export type ResendWebhookError = BadRequest | NotFound | PorkbunOpError;
-/** Resend a delivery Re-queue a past delivery to its endpoint. Clones it into a fresh attempt reusing the ORIGINAL event id (so consumers that dedupe on X-Porkbun-Webhook-Id treat it as the same event). The endpoint must still exist and be ACTIVE. The original delivery row is left intact as history. */
+/** Resend a delivery Re-queue a past delivery to its endpoint. Clones it into a fresh attempt reusing the ORIGINAL event id (so consumers that dedupe on X-Porkbun-Webhook-Id treat it as the same event). The endpoint must still exist and be ACTIVE. The original delivery row is left intact as history. At most 10 tests and resends per endpoint per 10 minutes (`RATE_LIMIT_EXCEEDED`); a connected app with limited access can resend only to webhooks it created (`INSUFFICIENT_SCOPE`). */
 export const resendWebhook: API.OperationMethod<
   ResendWebhookRequest,
   WebhookResendResponse,
@@ -7891,7 +7897,7 @@ export const shareApikey: API.OperationMethod<
 }));
 
 export type TestWebhookError = BadRequest | NotFound | PorkbunOpError;
-/** Send a test event Enqueue a `webhook.test` event to the endpoint so you can confirm reachability and that your signature verification works. The endpoint must be ACTIVE. Delivery is asynchronous (usually within a minute). */
+/** Send a test event Enqueue a `webhook.test` event to the endpoint so you can confirm reachability and that your signature verification works. The endpoint must be ACTIVE. Delivery is asynchronous (usually within a minute). At most 10 tests and resends per endpoint per 10 minutes (`RATE_LIMIT_EXCEEDED`); a connected app with limited access can test only webhooks it created (`INSUFFICIENT_SCOPE`). */
 export const testWebhook: API.OperationMethod<
   TestWebhookRequest,
   WebhookTestResponse,
@@ -7981,7 +7987,7 @@ export const topupMpp: API.OperationMethod<
 }));
 
 export type TransferDomainError = PorkbunOpError;
-/** Initiate a domain transfer Initiates an inbound domain transfer to Porkbun, paid from account credit, directly in USDC, or by card. The transfer is processed asynchronously and typically takes 5-7 days to complete. **Requirements:** - Account email and phone must be verified. - Sufficient account credit to cover the transfer cost, or `"payWith": "usdc"` / `"card"` to pay directly. - Domain must not already be in your account. - No other active transfer for the same domain. - `.uk` and manage-only TLDs are not supported via API. - Premium domain transfers are not supported via API. - Some registries refuse registrant contacts on temporary or encrypted email providers and suspend domains that use one. `.in` and its second levels are the first; a transfer whose registrant contact uses one is refused with `REGISTRANT_EMAIL_NOT_ACCEPTED` before any charge. This is about the contact recorded on the domain, not about who hosts mail for it. ## Dry run Add `dryRun: true` to validate everything and preview the cost WITHOUT initiating the transfer or charging -- nothing is created. Example response: ```json { "status": "SUCCESS", "dryRun": true, "wouldSucceed": true, "operation": "transfer", "domain": "example.com", "tld": "com", "available": "unavailable", "premium": false, "duration": 1, "cost": 999, "costDisplay": "$9.99", "balance": 5000, "sufficientFunds": true, "message": "Dry run: this transfer would succeed and cost $9.99. No order was created and no charge was made.", "requestId": "019e04fa-5f22-7c93-8a41-2e9d0b3f6c77" } ``` **Paying for it.** Two ways. **From prepaid account credit** (the default): no card on file is charged at purchase time, so the balance has to be there first. Read it with `GET /account/balance`; add to it with `POST /account/topup` (a saved card, with the account holder's OK), `POST /account/topupMpp` (the user's card from a Stripe Link agent wallet), `POST /account/topupCrypto` (USDC) or at https://porkbun.com/account/credit, and auto top-up at https://porkbun.com/account/api keeps it filled. Too little credit returns `INSUFFICIENT_FUNDS` with `cost`, `balance`, `shortfall` and `usdcAmountToCover` in cents. **Or directly in USDC:** add `"payWith": "usdc"` and an x402 client pays the HTTP 402 this returns (`PAYMENT_REQUIRED`, terms in the `PAYMENT-REQUIRED` header) and repeats the request with `PAYMENT-SIGNATURE`; no credit is needed, and if the purchase fails the payment stays on the account as credit (https://porkbun.com/llms/guides/pay-with-usdc-x402). **Or by card with a hold:** `"payWith": "card"` returns a single-use `payUrl` to pay from a Stripe Link agent wallet (it only authorizes); repeat with `cardPaymentId`, and the hold is captured if the purchase succeeds or released if it fails (https://porkbun.com/llms/guides/pay-with-card-mpp). Either way the account's monthly API spend limit applies ($100 a month until the account holder sets their own; `MONTHLY_SPEND_LIMIT_EXCEEDED`). `dryRun: true` reports cost and balance without charging, and `dryRun` with `cost: 0` returns a quote. */
+/** Initiate a domain transfer Initiates an inbound domain transfer to Porkbun, paid from account credit, directly in USDC, or by card. The transfer is processed asynchronously and typically takes 5-7 days to complete. **Requirements:** - Account email and phone must be verified. - Sufficient account credit to cover the transfer cost, or `"payWith": "usdc"` / `"card"` to pay directly. - Domain must not already be registered at Porkbun, in your account or another (`DOMAIN_ALREADY_AT_PORKBUN` for another account; nothing is charged, dry runs included). - No other active transfer for the same domain, in your account or another (`TRANSFER_IN_PROGRESS`; nothing is charged). Long-failed attempts by other accounts do not block it. - `.uk` and manage-only TLDs are not supported via API. - Premium domain transfers are not supported via API. - Some registries refuse registrant contacts on temporary or encrypted email providers and suspend domains that use one. `.in` and its second levels are the first; a transfer whose registrant contact uses one is refused with `REGISTRANT_EMAIL_NOT_ACCEPTED` before any charge. This is about the contact recorded on the domain, not about who hosts mail for it. ## Dry run Add `dryRun: true` to validate everything and preview the cost WITHOUT initiating the transfer or charging -- nothing is created. Example response: ```json { "status": "SUCCESS", "dryRun": true, "wouldSucceed": true, "operation": "transfer", "domain": "example.com", "tld": "com", "available": "unavailable", "premium": false, "duration": 1, "cost": 999, "costDisplay": "$9.99", "balance": 5000, "sufficientFunds": true, "message": "Dry run: this transfer would succeed and cost $9.99. No order was created and no charge was made.", "requestId": "019e04fa-5f22-7c93-8a41-2e9d0b3f6c77" } ``` **Paying for it.** Two ways. **From prepaid account credit** (the default): no card on file is charged at purchase time, so the balance has to be there first. Read it with `GET /account/balance`; add to it with `POST /account/topup` (a saved card, with the account holder's OK), `POST /account/topupMpp` (the user's card from a Stripe Link agent wallet), `POST /account/topupCrypto` (USDC) or at https://porkbun.com/account/credit, and auto top-up at https://porkbun.com/account/api keeps it filled. Too little credit returns `INSUFFICIENT_FUNDS` with `cost`, `balance`, `shortfall` and `usdcAmountToCover` in cents. **Or directly in USDC:** add `"payWith": "usdc"` and an x402 client pays the HTTP 402 this returns (`PAYMENT_REQUIRED`, terms in the `PAYMENT-REQUIRED` header) and repeats the request with `PAYMENT-SIGNATURE`; no credit is needed, and if the purchase fails the payment stays on the account as credit (https://porkbun.com/llms/guides/pay-with-usdc-x402). **Or by card with a hold:** `"payWith": "card"` returns a single-use `payUrl` to pay from a Stripe Link agent wallet (it only authorizes); repeat with `cardPaymentId`, and the hold is captured if the purchase succeeds or released if it fails (https://porkbun.com/llms/guides/pay-with-card-mpp). Either way the account's monthly API spend limit applies ($100 a month until the account holder sets their own; `MONTHLY_SPEND_LIMIT_EXCEEDED`). `dryRun: true` reports cost and balance without charging, and `dryRun` with `cost: 0` returns a quote. */
 export const transferDomain: API.OperationMethod<
   TransferDomainRequest,
   TransferDomainResponse2,
@@ -8035,7 +8041,7 @@ export const updateWebhook: API.OperationMethod<
 }));
 
 export type WebhookDeliveriesError = BadRequest | NotFound | PorkbunOpError;
-/** List webhook deliveries List recent delivery attempts across the account (newest first), optionally filtered by endpoint or status. The bulky payload is omitted -- use GET /webhook/delivery/{id} for it. History is retained about 30 days. Read-only; supports GET (header auth) or POST (body or header auth). */
+/** List webhook deliveries List recent delivery attempts across the account (newest first), optionally filtered by endpoint or status. The bulky payload is omitted -- use GET /webhook/delivery/{id} for it. History is retained about 30 days. A connected app with limited access sees only the webhooks it created (`INSUFFICIENT_SCOPE` for another one's). Read-only; supports GET (header auth) or POST (body or header auth). */
 export const webhookDeliveries: API.OperationMethod<
   WebhookDeliveriesRequest,
   WebhookDeliveryListResponse,
@@ -8053,7 +8059,7 @@ export const webhookDeliveries: API.OperationMethod<
 }));
 
 export type WebhookDelivery2Error = NotFound | PorkbunOpError;
-/** Get a webhook delivery Fetch a single delivery including the full event payload that was (or will be) sent and its delivery status. Read-only; supports GET (header auth) or POST (body or header auth). */
+/** Get a webhook delivery Fetch a single delivery including the full event payload that was (or will be) sent and its delivery status. A connected app with limited access sees only the webhooks it created (`INSUFFICIENT_SCOPE` for another one's). Read-only; supports GET (header auth) or POST (body or header auth). */
 export const webhookDelivery2: API.OperationMethod<
   WebhookDeliveryRequest,
   WebhookDeliveryResponse,
@@ -10920,6 +10926,7 @@ function __c131(j: number): any {
           claimed: S.optional(S.NullOr(S.String)),
           claimedVia: S.optional(S.NullOr(S.String)),
           shareUrl: S.optional(S.String),
+          shareUrlNote: S.optional(S.String),
           qrCodeUrl: S.optional(S.String),
           shareCode: S.optional(S.String),
           handoffPrompt: S.optional(S.String),
@@ -11317,6 +11324,7 @@ function __c157(j: number): any {
           acknowledgedCost: S.Number,
           agreeToTerms: S.String,
           agreeToNameserverChange: S.optional(S.Boolean),
+          confirmDnsChanges: S.optional(S.Boolean),
           payWith: S.optional(S.String),
           usdcCheckoutId: S.optional(S.String),
           cardPaymentId: S.optional(S.String),

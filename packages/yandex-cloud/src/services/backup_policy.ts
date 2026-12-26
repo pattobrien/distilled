@@ -678,8 +678,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          computeInstanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
+          computeInstanceId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -724,8 +724,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
           settings: S.optional(__S(117, __c3, 21)),
         }).pipe(
           T.Http({
@@ -913,7 +913,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -930,8 +930,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          computeInstanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
+          computeInstanceId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -948,7 +948,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -984,9 +984,7 @@ function __c8(j: number): any {
           folderId: S.optional(S.String.pipe(T.Query())),
           policyId: S.String.pipe(T.Label()),
           computeInstanceId: S.optional(S.String.pipe(T.Query())),
-          showProcessing: S.optional(S.Boolean.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey(false),
-          ),
+          showProcessing: S.optional(S.Boolean.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1022,10 +1020,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          computeInstanceId: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          computeInstanceId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1050,8 +1046,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          computeInstanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
+          computeInstanceId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1068,7 +1064,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          policyId: S.String.pipe(T.Label()),
           settings: S.optional(__S(117, __c3, 21)),
         }).pipe(
           T.Http({

@@ -307,10 +307,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String),
           startAt: S.optional(S.String),
           endAt: S.optional(S.String),
-          reason: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          reason: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -355,7 +355,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          changeFreezeId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          changeFreezeId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -401,7 +401,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -436,10 +436,10 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourcePath: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
-          pageSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourcePath: S.optional(__S(13, __c3, 1)),
+          pageSize: S.optional(S.String),
+          pageToken: S.optional(S.String),
+          filter: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -465,7 +465,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          changeFreezeId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          changeFreezeId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",

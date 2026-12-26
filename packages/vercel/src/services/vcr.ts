@@ -84,7 +84,7 @@ export class NotFound
       message: S.String,
       body: /*@__PURE__*/ S.optional(S.Unknown),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -655,6 +655,7 @@ export interface ListRepositoryTagsRequest {
   /** Project ID or name (slug) within the authenticated team. IDs take precedence over names. Missing or empty values return HTTP 400. */
   projectId: string;
   limit?: number | undefined;
+  /** Opaque pagination cursor returned by a previous list response. */
   cursor?: string | undefined;
   /** Field to sort the non-pinned tags by. */
   sortBy?: ListRepositoryTagsRequestSortBy | (string & {}) | undefined;

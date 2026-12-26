@@ -1,4 +1,4 @@
-import { redactError } from "@distilled.cloud/core/send";
+import { withoutCredentials } from "@distilled.cloud/core/send";
 import * as Effect from "effect/Effect";
 import * as Headers from "effect/http/Headers";
 import * as HttpClientError from "effect/http/HttpClientError";
@@ -27,7 +27,7 @@ const redactRequest = (
 
 function redactFailure<E>(error: E): E;
 function redactFailure(error: unknown): unknown {
-  return HttpClientError.isHttpClientError(error) ? redactError(error) : error;
+  return HttpClientError.isHttpClientError(error) ? withoutCredentials(error) : error;
 }
 
 const redactResponse = (
@@ -35,13 +35,13 @@ const redactResponse = (
 ): HttpClientResponse.HttpClientResponse =>
   Object.create(response, {
     request: { value: redactRequest(response.request), enumerable: true },
-    stream: { get: () => Stream.mapError(response.stream, redactError) },
-    arrayBuffer: { get: () => Effect.mapError(response.arrayBuffer, redactError) },
-    text: { get: () => Effect.mapError(response.text, redactError) },
-    json: { get: () => Effect.mapError(response.json, redactError) },
-    formData: { get: () => Effect.mapError(response.formData, redactError) },
-    urlParamsBody: { get: () => Effect.mapError(response.urlParamsBody, redactError) },
-    upgrade: { get: () => Effect.mapError(response.upgrade, redactError) },
+    stream: { get: () => Stream.mapError(response.stream, withoutCredentials) },
+    arrayBuffer: { get: () => Effect.mapError(response.arrayBuffer, withoutCredentials) },
+    text: { get: () => Effect.mapError(response.text, withoutCredentials) },
+    json: { get: () => Effect.mapError(response.json, withoutCredentials) },
+    formData: { get: () => Effect.mapError(response.formData, withoutCredentials) },
+    urlParamsBody: { get: () => Effect.mapError(response.urlParamsBody, withoutCredentials) },
+    upgrade: { get: () => Effect.mapError(response.upgrade, withoutCredentials) },
   });
 
 export const redactSigned = <E, R>(

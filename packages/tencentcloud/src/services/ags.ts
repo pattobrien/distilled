@@ -247,9 +247,19 @@ export interface CreatePreCacheImageCleanupPolicyResponse {
   CleanupPolicy?: PreCacheImageCleanupPolicy | undefined;
   RequestId?: string | undefined;
 }
+export interface ImageRegistryNetworkConfig {
+  VpcId?: string | undefined;
+  SubnetId?: string | undefined;
+  SecurityGroupId?: string | undefined;
+}
+export interface ImageRegistryConfig {
+  CredentialId?: string | undefined;
+  NetworkConfig?: ImageRegistryNetworkConfig | undefined;
+}
 export interface CreatePreCacheImageTaskRequest {
   Image: string;
   ImageRegistryType: string;
+  ImageRegistryConfig?: ImageRegistryConfig | undefined;
   PreCacheType?: string | undefined;
   IdleTTL?: string | undefined;
   /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
@@ -694,6 +704,7 @@ export interface DeletePreCacheImageRequest {
   ImageDigest?: string | undefined;
   ImageRegistryType?: string | undefined;
   PreCacheImageId?: string | undefined;
+  PreCacheType?: string | undefined;
   /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
   region?: string | undefined;
 }
@@ -988,6 +999,7 @@ export interface DescribePreCacheImageListRequest {
   NeedTotalCount?: boolean | undefined;
   Limit?: number | undefined;
   Offset?: number | undefined;
+  PreCacheType?: string | undefined;
   /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
   region?: string | undefined;
 }
@@ -1817,8 +1829,8 @@ export const createPreCacheImageTask: API.OperationMethod<
   CreatePreCacheImageTaskError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1712, __c107, 0) as any as S.Schema<CreatePreCacheImageTaskRequest>,
-  output: __S(1713, __c107, 1) as any as S.Schema<CreatePreCacheImageTaskResponse>,
+  input: __S(1714, __c107, 2) as any as S.Schema<CreatePreCacheImageTaskRequest>,
+  output: __S(1715, __c107, 3) as any as S.Schema<CreatePreCacheImageTaskResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3791,6 +3803,7 @@ function __c29(j: number): any {
           ImageDigest: S.optional(S.String),
           ImageRegistryType: S.optional(S.String),
           PreCacheImageId: S.optional(S.String),
+          PreCacheType: S.optional(S.String),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(T.Action({ service: "ags", version: "2025-09-20", action: "DeletePreCacheImage" })),
       ).annotate({ identifier: "DeletePreCacheImageRequest" });
@@ -4359,6 +4372,7 @@ function __c53(j: number): any {
           NeedTotalCount: S.optional(S.Boolean),
           Limit: S.optional(S.Number),
           Offset: S.optional(S.Number),
+          PreCacheType: S.optional(S.String),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({ service: "ags", version: "2025-09-20", action: "DescribePreCacheImageList" }),
@@ -5619,8 +5633,24 @@ function __c107(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          VpcId: S.optional(S.String),
+          SubnetId: S.optional(S.String),
+          SecurityGroupId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ImageRegistryNetworkConfig" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          CredentialId: S.optional(S.String),
+          NetworkConfig: S.optional(__S(1712, __c107, 0)),
+        }),
+      ).annotate({ identifier: "ImageRegistryConfig" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
           Image: S.String,
           ImageRegistryType: S.String,
+          ImageRegistryConfig: S.optional(__S(1713, __c107, 1)),
           PreCacheType: S.optional(S.String),
           IdleTTL: S.optional(S.String),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
@@ -5628,7 +5658,7 @@ function __c107(j: number): any {
           T.Action({ service: "ags", version: "2025-09-20", action: "CreatePreCacheImageTask" }),
         ),
       ).annotate({ identifier: "CreatePreCacheImageTaskRequest" });
-    case 1:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           Image: S.optional(S.String),

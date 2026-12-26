@@ -302,7 +302,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
           hbaRule: S.optional(__S(8, __c2, 0)),
         }).pipe(
           T.Http({
@@ -367,8 +367,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          priority: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
+          clusterId: S.String.pipe(T.Label()),
+          priority: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -385,8 +385,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          revision: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          clusterId: S.String.pipe(T.Label()),
+          revision: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -419,7 +419,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -436,8 +436,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          hbaRules: S.optional(__S(24, __c6, 0)).pipe(S.withDecodingDefaultKey([])),
+          clusterId: S.String.pipe(T.Label()),
+          hbaRules: S.optional(__S(24, __c6, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -454,7 +454,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
           hbaRule: S.optional(__S(8, __c2, 0)),
         }).pipe(
           T.Http({

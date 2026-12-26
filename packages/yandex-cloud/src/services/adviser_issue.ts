@@ -260,12 +260,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          reason: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("DISMISS_ISSUE_REASON_UNSPECIFIED"),
-          ),
+          id: S.String.pipe(T.Label()),
+          reason: S.optional(S.String),
           duration: S.optional(S.String),
-          comment: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          comment: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -284,7 +282,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dismissalId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
+          dismissalId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -320,24 +318,16 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          cloudId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          stateFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey([]),
-          ),
-          severityFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey([]),
-          ),
-          categoryFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey([]),
-          ),
-          lang: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          visibilityFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey([]),
-          ),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          resourceId: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          cloudId: S.optional(S.String.pipe(T.Query())),
+          stateFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())),
+          severityFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())),
+          categoryFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())),
+          lang: S.optional(S.String.pipe(T.Query())),
+          visibilityFilter: S.optional(__S(16, __c2, 0).pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

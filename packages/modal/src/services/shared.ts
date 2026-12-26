@@ -293,7 +293,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sharedVolumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sharedVolumeId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -315,7 +315,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/SharedVolumeList", code: 200 }),
         ),
@@ -323,10 +323,10 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          label: S.String.pipe(S.withDecodingDefaultKey("")),
-          sharedVolumeId: S.String.pipe(S.withDecodingDefaultKey("")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          cloudProvider: S.String.pipe(S.withDecodingDefaultKey("CLOUD_PROVIDER_UNSPECIFIED")),
+          label: S.String,
+          sharedVolumeId: S.String,
+          createdAt: S.Number,
+          cloudProvider: S.String,
         }),
       ).annotate({ identifier: "SharedVolumeListItem" });
     case 2:
@@ -334,8 +334,8 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          items: __S(10, __c2, 2).pipe(S.withDecodingDefaultKey([])),
-          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          items: __S(10, __c2, 2),
+          environmentName: S.String,
         }),
       ).annotate({ identifier: "ListSharedVolumeResponse" });
   }
@@ -345,8 +345,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sharedVolumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sharedVolumeId: S.optional(S.String),
+          path: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -369,12 +369,10 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deploymentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          objectCreationType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("OBJECT_CREATION_TYPE_UNSPECIFIED"),
-          ),
-          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          deploymentName: S.optional(S.String),
+          environmentName: S.optional(S.String),
+          objectCreationType: S.optional(S.String),
+          appId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -386,7 +384,7 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          sharedVolumeId: S.String.pipe(S.withDecodingDefaultKey("")),
+          sharedVolumeId: S.String,
         }),
       ).annotate({ identifier: "SharedVolumeGetOrCreateResponse" });
   }
@@ -396,7 +394,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sharedVolumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sharedVolumeId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -412,8 +410,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sharedVolumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sharedVolumeId: S.optional(S.String),
+          path: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -429,10 +427,10 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          path: S.String.pipe(S.withDecodingDefaultKey("")),
-          type: S.String.pipe(S.withDecodingDefaultKey("UNSPECIFIED")),
-          mtime: S.String.pipe(S.withDecodingDefaultKey("0")),
-          size: S.String.pipe(S.withDecodingDefaultKey("0")),
+          path: S.String,
+          type: S.String,
+          mtime: S.String,
+          size: S.String,
         }),
       ).annotate({ identifier: "FileEntry" });
     case 1:
@@ -440,7 +438,7 @@ function __c7(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          entries: __S(29, __c7, 1).pipe(S.withDecodingDefaultKey([])),
+          entries: __S(29, __c7, 1),
         }),
       ).annotate({ identifier: "SharedVolumeListFilesResponse" });
   }
@@ -450,8 +448,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sharedVolumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sharedVolumeId: S.optional(S.String),
+          path: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -475,12 +473,12 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sharedVolumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sha256Hex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sharedVolumeId: S.optional(S.String),
+          path: S.optional(S.String),
+          sha256Hex: S.optional(S.String),
           data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
-          resumable: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          resumable: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",
@@ -492,7 +490,7 @@ function __c9(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          exists: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          exists: S.Boolean,
         }),
       ).annotate({ identifier: "SharedVolumePutFileResponse" });
   }
@@ -502,9 +500,9 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sharedVolumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          recursive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          sharedVolumeId: S.optional(S.String),
+          path: S.optional(S.String),
+          recursive: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",

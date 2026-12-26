@@ -421,13 +421,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dictId: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictLen", code: 200 })),
       ).annotate({ identifier: "DictLenRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          len: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          len: S.Number,
         }),
       ).annotate({ identifier: "DictLenResponse" });
   }
@@ -437,8 +437,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          key: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          dictId: S.optional(S.String),
+          key: S.optional(S.Uint8ArrayFromBase64),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictPop", code: 200 })),
       ).annotate({ identifier: "DictPopRequest" });
   }
@@ -448,7 +448,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          found: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          found: S.Boolean,
           value: S.optional(S.Uint8ArrayFromBase64),
         }),
       ).annotate({ identifier: "DictPopResponse" });
@@ -459,8 +459,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          key: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          dictId: S.optional(S.String),
+          key: S.optional(S.Uint8ArrayFromBase64),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictGet", code: 200 })),
       ).annotate({ identifier: "GetDictRequest" });
   }
@@ -470,23 +470,23 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          maxObjects: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          createdBefore: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          maxObjects: S.optional(S.Number),
+          createdBefore: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ListPagination" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String),
           pagination: S.optional(__S(32, __c4, 0)),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictList", code: 200 })),
       ).annotate({ identifier: "ListDictRequest" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          dictId: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String,
+          createdAt: S.Number,
+          dictId: S.String,
           metadata: S.optional(__S(113, __c14, 1)),
         }),
       ).annotate({ identifier: "ListDictResponseDictInfo" });
@@ -495,8 +495,8 @@ function __c4(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          dicts: __S(35, __c4, 3).pipe(S.withDecodingDefaultKey([])),
-          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          dicts: __S(35, __c4, 3),
+          environmentName: S.String,
         }),
       ).annotate({ identifier: "ListDictResponse" });
   }
@@ -506,15 +506,15 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          updates: S.optional(__S(89, __c11, 1)).pipe(S.withDecodingDefaultKey([])),
-          ifNotExists: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          dictId: S.optional(S.String),
+          updates: S.optional(__S(89, __c11, 1)),
+          ifNotExists: S.optional(S.Boolean),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictUpdate", code: 200 })),
       ).annotate({ identifier: "UpdateDictRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          created: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          created: S.Boolean,
         }),
       ).annotate({ identifier: "UpdateDictResponse" });
   }
@@ -524,7 +524,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dictId: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictClear", code: 200 })),
       ).annotate({ identifier: "ClearDictRequest" });
   }
@@ -540,7 +540,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dictId: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictDelete", code: 200 })),
       ).annotate({ identifier: "DeleteDictRequest" });
   }
@@ -550,8 +550,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          key: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          dictId: S.optional(S.String),
+          key: S.optional(S.Uint8ArrayFromBase64),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictContains", code: 200 }),
         ),
@@ -559,7 +559,7 @@ function __c9(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          found: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          found: S.Boolean,
         }),
       ).annotate({ identifier: "DictContainsResponse" });
   }
@@ -569,9 +569,9 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          keys: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          values: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          dictId: S.optional(S.String),
+          keys: S.optional(S.Boolean),
+          values: S.optional(S.Boolean),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictContents", code: 200 }),
         ),
@@ -589,8 +589,8 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          key: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          value: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          key: S.optional(S.Uint8ArrayFromBase64),
+          value: S.optional(S.Uint8ArrayFromBase64),
         }),
       ).annotate({ identifier: "DictEntry" });
     case 1:
@@ -602,7 +602,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dictId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictGetById", code: 200 }),
         ),
@@ -614,7 +614,7 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.String.pipe(S.withDecodingDefaultKey("")),
+          dictId: S.String,
           metadata: S.optional(__S(113, __c14, 1)),
         }),
       ).annotate({ identifier: "DictGetByIdResponse" });
@@ -625,14 +625,14 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.Number,
+          createdBy: S.String,
         }),
       ).annotate({ identifier: "CreationInfo" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String,
           creationInfo: S.optional(__S(112, __c14, 0)),
         }),
       ).annotate({ identifier: "DictMetadata" });
@@ -643,12 +643,10 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          deploymentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          objectCreationType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("OBJECT_CREATION_TYPE_UNSPECIFIED"),
-          ),
-          data: S.optional(__S(89, __c11, 1)).pipe(S.withDecodingDefaultKey([])),
+          deploymentName: S.optional(S.String),
+          environmentName: S.optional(S.String),
+          objectCreationType: S.optional(S.String),
+          data: S.optional(__S(89, __c11, 1)),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictGetOrCreate", code: 200 }),
         ),
@@ -660,7 +658,7 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          dictId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          dictId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/DictHeartbeat", code: 200 }),
         ),

@@ -316,7 +316,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          id: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -352,9 +352,9 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          productVersionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          userValues: S.optional(__S(18, __c4, 2)).pipe(S.withDecodingDefaultKey([])),
+          clusterId: S.optional(S.String),
+          productVersionId: S.optional(S.String),
+          userValues: S.optional(__S(18, __c4, 2)),
           federationId: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -406,7 +406,7 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          key: S.optional(S.String),
           value: S.optional(__S(16, __c4, 0)),
         }),
       ).annotate({ identifier: "ValueWithKey" });
@@ -419,9 +419,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -447,7 +447,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          id: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -464,9 +464,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          productVersionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          userValues: S.optional(__S(18, __c4, 2)).pipe(S.withDecodingDefaultKey([])),
+          id: S.String.pipe(T.Label()),
+          productVersionId: S.optional(S.String),
+          userValues: S.optional(__S(18, __c4, 2)),
           federationId: S.optional(S.String),
         }).pipe(
           T.Http({

@@ -80,7 +80,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -254,15 +254,13 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          repositoryUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          ref: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          kind: S.optional(S.String).pipe(S.withDecodingDefaultKey("SNAPSHOT_KIND_UNSPECIFIED")),
-          additionalRefs: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
-          refResolution: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("REF_RESOLUTION_UNSPECIFIED"),
-          ),
-          supportedKinds: S.optional(__S(1, __c0, 1)).pipe(S.withDecodingDefaultKey([])),
-          depth: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          repositoryUrl: S.optional(S.String),
+          ref: S.optional(S.String),
+          kind: S.optional(S.String),
+          additionalRefs: S.optional(__S(0, __c0, 0)),
+          refResolution: S.optional(S.String),
+          supportedKinds: S.optional(__S(1, __c0, 1)),
+          depth: S.optional(S.Number),
         }).pipe(
           T.Http({
             method: "POST",

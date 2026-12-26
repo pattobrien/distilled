@@ -92,7 +92,7 @@ export class NotFound
         /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(1, __c0, 1)), S.String]),
       ),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -846,7 +846,24 @@ export type AccountFeeRegion =
   | "ec"
   | "py"
   | "bo"
-  | "za";
+  | "za"
+  | "in"
+  | "id"
+  | "pk"
+  | "ae"
+  | "hk"
+  | "np"
+  | "tr"
+  | "bd"
+  | "vn"
+  | "gh"
+  | "ug"
+  | "rw"
+  | "th"
+  | "jp"
+  | "sg"
+  | "il"
+  | "lk";
 /** Where the regional rate in effect comes from: `default` is the platform rate, `custom` a rate negotiated for this account, and `inherited` a rate negotiated by the platform this account is connected to. */
 export type AccountFeeRegionalRateSource = "default" | "custom" | "inherited";
 export interface AccountFeeRegionalRate {

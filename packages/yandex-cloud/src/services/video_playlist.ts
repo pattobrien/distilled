@@ -388,11 +388,11 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          items: S.optional(__S(9, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
-          stylePresetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.optional(S.String),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          items: S.optional(__S(9, __c2, 1)),
+          stylePresetId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -453,8 +453,8 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          playlistIds: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          playlistIds: S.optional(__S(12, __c3, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -471,7 +471,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          playlistId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          playlistId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -488,15 +488,15 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mute: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          autoplay: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          hidden: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          mute: S.optional(S.Boolean),
+          autoplay: S.optional(S.Boolean),
+          hidden: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "PlaylistPlayerParams" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          playlistId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          playlistId: S.String.pipe(T.Label()),
           params: S.optional(__S(20, __c5, 0).pipe(T.Query())),
         }).pipe(
           T.Http({
@@ -521,7 +521,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          playlistId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          playlistId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -555,11 +555,11 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -585,12 +585,12 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          playlistId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          playlistId: S.String.pipe(T.Label()),
           fieldMask: S.optional(S.String),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          items: S.optional(__S(9, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
-          stylePresetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          title: S.optional(S.String),
+          description: S.optional(S.String),
+          items: S.optional(__S(9, __c2, 1)),
+          stylePresetId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "PATCH",

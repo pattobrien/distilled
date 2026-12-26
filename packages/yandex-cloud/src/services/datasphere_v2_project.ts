@@ -871,11 +871,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          resourceType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("RESOURCE_TYPE_UNSPECIFIED"),
-          ),
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.optional(S.String),
+          resourceType: S.optional(S.String),
+          resourceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -920,10 +918,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(16, __c4, 0)).pipe(S.withDecodingDefaultKey({})),
+          communityId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(16, __c4, 0)),
           settings: S.optional(__S(17, __c4, 1)),
           limits: S.optional(__S(18, __c4, 2)),
         }).pipe(
@@ -978,7 +976,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -995,11 +993,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          resourceType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("RESOURCE_TYPE_UNSPECIFIED"),
-          ),
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.optional(S.String),
+          resourceType: S.optional(S.String),
+          resourceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1016,8 +1012,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindings: S.optional(__S(84, __c21, 0)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindings: S.optional(__S(84, __c21, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1034,8 +1030,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          restrictions: S.optional(__S(70, __c17, 2)).pipe(S.withDecodingDefaultKey([])),
+          projectId: S.String.pipe(T.Label()),
+          restrictions: S.optional(__S(70, __c17, 2)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1052,7 +1048,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.String.pipe(T.Label()),
           unitBalance: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -1070,9 +1066,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           accessBinding: S.optional(__S(89, __c22, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -1081,8 +1075,8 @@ function __c10(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindingDeltas: S.optional(__S(41, __c10, 1)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindingDeltas: S.optional(__S(41, __c10, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -1099,11 +1093,11 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(16, __c4, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(16, __c4, 0)),
           settings: S.optional(__S(17, __c4, 1)),
           limits: S.optional(__S(18, __c4, 2)),
         }).pipe(
@@ -1122,7 +1116,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1141,11 +1135,11 @@ function __c13(j: number): any {
         S.Struct({
           notebookId: S.optional(S.String),
           cellId: S.optional(S.String),
-          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.String.pipe(T.Label()),
           inputVariables: S.optional(S.Unknown),
-          outputVariableNames: S.optional(__S(12, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
-          spec: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sparkConnectorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          outputVariableNames: S.optional(__S(12, __c3, 0)),
+          spec: S.optional(S.String),
+          sparkConnectorId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1162,7 +1156,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1197,7 +1191,7 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1267,7 +1261,7 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1290,9 +1284,9 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1341,13 +1335,11 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          communityId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          projectNamePattern: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          ownedById: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          communityId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          projectNamePattern: S.optional(S.String.pipe(T.Query())),
+          ownedById: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

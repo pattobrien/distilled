@@ -578,10 +578,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          secure: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          labels: S.optional(__S(8, __c2, 0)),
+          secure: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",
@@ -632,7 +632,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          registryId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -649,10 +649,10 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          registryId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          labels: S.optional(__S(8, __c2, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -669,7 +669,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          registryId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -701,9 +701,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -752,7 +752,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          registryId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -792,10 +792,10 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -821,8 +821,8 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindings: S.optional(__S(32, __c8, 0)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindings: S.optional(__S(32, __c8, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -839,8 +839,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          ipPermission: S.optional(__S(44, __c11, 0)).pipe(S.withDecodingDefaultKey([])),
+          registryId: S.String.pipe(T.Label()),
+          ipPermission: S.optional(__S(44, __c11, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -857,9 +857,7 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           accessBinding: S.optional(__S(37, __c9, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -868,8 +866,8 @@ function __c16(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindingDeltas: S.optional(__S(65, __c16, 1)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindingDeltas: S.optional(__S(65, __c16, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -886,9 +884,7 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("IP_PERMISSION_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           ipPermission: S.optional(__S(48, __c12, 0)),
         }),
       ).annotate({ identifier: "IpPermissionDelta" });
@@ -897,8 +893,8 @@ function __c17(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          ipPermissionDeltas: S.optional(__S(69, __c17, 1)).pipe(S.withDecodingDefaultKey([])),
+          registryId: S.String.pipe(T.Label()),
+          ipPermissionDeltas: S.optional(__S(69, __c17, 1)),
         }).pipe(
           T.Http({
             method: "POST",

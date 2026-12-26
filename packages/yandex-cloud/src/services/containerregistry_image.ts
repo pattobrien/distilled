@@ -210,7 +210,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          imageId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -251,7 +251,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          imageId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          imageId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -298,13 +298,13 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          repositoryName: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          registryId: S.optional(S.String.pipe(T.Query())),
+          repositoryName: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

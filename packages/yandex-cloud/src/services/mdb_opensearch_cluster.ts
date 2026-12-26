@@ -2155,7 +2155,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
           nodeGroupSpec: S.optional(__S(160, __c5, 0)),
         }).pipe(
           T.Http({
@@ -2231,12 +2231,12 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
           resources: S.optional(__S(96, __c3, 0)),
-          hostsCount: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          zoneIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          subnetIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          assignPublicIp: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          hostsCount: S.optional(S.String),
+          zoneIds: S.optional(__S(64, __c2, 0)),
+          subnetIds: S.optional(__S(64, __c2, 0)),
+          assignPublicIp: S.optional(S.Boolean),
           diskSizeAutoscaling: S.optional(__S(128, __c4, 0)),
         }),
       ).annotate({ identifier: "DashboardsCreateSpecNodeGroup" });
@@ -2247,7 +2247,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
           nodeGroupSpec: S.optional(__S(256, __c8, 0)),
         }).pipe(
           T.Http({
@@ -2271,13 +2271,13 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
           resources: S.optional(__S(96, __c3, 0)),
-          hostsCount: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          zoneIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          subnetIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          assignPublicIp: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          roles: S.optional(__S(224, __c7, 0)).pipe(S.withDecodingDefaultKey([])),
+          hostsCount: S.optional(S.String),
+          zoneIds: S.optional(__S(64, __c2, 0)),
+          subnetIds: S.optional(__S(64, __c2, 0)),
+          assignPublicIp: S.optional(S.Boolean),
+          roles: S.optional(__S(224, __c7, 0)),
           diskSizeAutoscaling: S.optional(__S(128, __c4, 0)),
         }),
       ).annotate({ identifier: "OpenSearchCreateSpecNodeGroup" });
@@ -2288,7 +2288,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2328,7 +2328,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2460,9 +2460,9 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2511,9 +2511,9 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2556,10 +2556,10 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2585,9 +2585,9 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2652,22 +2652,16 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          columnFilter: S.optional(__S(64, __c2, 0).pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey([]),
-          ),
+          clusterId: S.String.pipe(T.Label()),
+          columnFilter: S.optional(__S(64, __c2, 0).pipe(T.Query())),
           fromTime: S.optional(S.String.pipe(T.Query())),
           toTime: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          alwaysNextPageToken: S.optional(S.Boolean.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey(false),
-          ),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          serviceType: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey("SERVICE_TYPE_UNSPECIFIED"),
-          ),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          alwaysNextPageToken: S.optional(S.Boolean.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
+          serviceType: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2700,9 +2694,9 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2728,8 +2722,8 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          destinationFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          destinationFolderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2746,10 +2740,8 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          rescheduleType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("RESCHEDULE_TYPE_UNSPECIFIED"),
-          ),
+          clusterId: S.String.pipe(T.Label()),
+          rescheduleType: S.optional(S.String),
           delayedUntil: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -2767,7 +2759,7 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2784,8 +2776,8 @@ function __c24(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          host: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          host: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2802,19 +2794,17 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(1120, __c35, 0)).pipe(S.withDecodingDefaultKey({})),
-          environment: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ENVIRONMENT_UNSPECIFIED"),
-          ),
+          backupId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(1120, __c35, 0)),
+          environment: S.optional(S.String),
           configSpec: S.optional(__S(1188, __c37, 4)),
-          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          securityGroupIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          networkId: S.optional(S.String),
+          securityGroupIds: S.optional(__S(64, __c2, 0)),
+          serviceAccountId: S.optional(S.String),
+          deletionProtection: S.optional(S.Boolean),
+          folderId: S.optional(S.String),
           maintenanceWindow: S.optional(__S(1163, __c36, 11)),
           diskEncryptionKeyId: S.optional(S.String),
           maintenanceWindows: S.optional(__S(1168, __c36, 16)),
@@ -2834,8 +2824,8 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindings: S.optional(__S(448, __c14, 0)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindings: S.optional(__S(448, __c14, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2852,7 +2842,7 @@ function __c27(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2869,7 +2859,7 @@ function __c28(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2886,8 +2876,8 @@ function __c29(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          fromHosts: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          clusterId: S.String.pipe(T.Label()),
+          fromHosts: S.optional(__S(64, __c2, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2904,9 +2894,7 @@ function __c30(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           accessBinding: S.optional(__S(481, __c15, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -2915,8 +2903,8 @@ function __c30(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindingDeltas: S.optional(__S(961, __c30, 1)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindingDeltas: S.optional(__S(961, __c30, 1)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -2933,7 +2921,7 @@ function __c31(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
           settings: S.optional(__S(321, __c10, 1)),
         }).pipe(
           T.Http({
@@ -2951,19 +2939,17 @@ function __c32(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          plugins: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          plugins: S.optional(__S(64, __c2, 0)),
           opensearchConfig2: S.optional(__S(1152, __c36, 0).pipe(T.Body("opensearchConfig_2"))),
-          setKeystoreSettings: S.optional(__S(1217, __c38, 1)).pipe(S.withDecodingDefaultKey([])),
-          removeKeystoreSettings: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          setKeystoreSettings: S.optional(__S(1217, __c38, 1)),
+          removeKeystoreSettings: S.optional(__S(64, __c2, 0)),
         }),
       ).annotate({ identifier: "OpenSearchClusterUpdateSpec" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          adminPassword: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
+          version: S.optional(S.String),
+          adminPassword: S.optional(S.String.pipe(T.SensitiveValue({}))),
           opensearchSpec: S.optional(__S(1024, __c32, 0)),
           dashboardsSpec: S.optional(__S(1161, __c36, 9)),
           access: S.optional(__S(1153, __c36, 1)),
@@ -2975,17 +2961,17 @@ function __c32(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(1120, __c35, 0)).pipe(S.withDecodingDefaultKey({})),
+          description: S.optional(S.String),
+          labels: S.optional(__S(1120, __c35, 0)),
           configSpec: S.optional(__S(1025, __c32, 1)),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          securityGroupIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          name: S.optional(S.String),
+          securityGroupIds: S.optional(__S(64, __c2, 0)),
+          serviceAccountId: S.optional(S.String),
+          deletionProtection: S.optional(S.Boolean),
           maintenanceWindow: S.optional(__S(1163, __c36, 11)),
-          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          networkId: S.optional(S.String),
           maintenanceWindows: S.optional(__S(1168, __c36, 16)),
         }).pipe(
           T.Http({
@@ -3004,18 +2990,18 @@ function __c33(j: number): any {
       return S.suspend(() =>
         S.Struct({
           resources: S.optional(__S(96, __c3, 0)),
-          hostsCount: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          zoneIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          subnetIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          assignPublicIp: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          hostsCount: S.optional(S.String),
+          zoneIds: S.optional(__S(64, __c2, 0)),
+          subnetIds: S.optional(__S(64, __c2, 0)),
+          assignPublicIp: S.optional(S.Boolean),
           diskSizeAutoscaling: S.optional(__S(128, __c4, 0)),
         }),
       ).annotate({ identifier: "DashboardsNodeGroupUpdateSpec" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          name: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
           nodeGroupSpec: S.optional(__S(1056, __c33, 0)),
         }).pipe(
@@ -3034,18 +3020,16 @@ function __c34(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(1120, __c35, 0)).pipe(S.withDecodingDefaultKey({})),
-          environment: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ENVIRONMENT_UNSPECIFIED"),
-          ),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(1120, __c35, 0)),
+          environment: S.optional(S.String),
           configSpec: S.optional(__S(1188, __c37, 4)),
-          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          securityGroupIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          networkId: S.optional(S.String),
+          securityGroupIds: S.optional(__S(64, __c2, 0)),
+          serviceAccountId: S.optional(S.String),
+          deletionProtection: S.optional(S.Boolean),
           maintenanceWindow: S.optional(__S(1163, __c36, 11)),
           diskEncryptionKeyId: S.optional(S.String),
           maintenanceWindows: S.optional(__S(1168, __c36, 16)),
@@ -3201,10 +3185,10 @@ function __c37(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          plugins: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          nodeGroups: S.optional(__S(1184, __c37, 0)).pipe(S.withDecodingDefaultKey([])),
+          plugins: S.optional(__S(64, __c2, 0)),
+          nodeGroups: S.optional(__S(1184, __c37, 0)),
           opensearchConfig2: S.optional(__S(1152, __c36, 0).pipe(T.Body("opensearchConfig_2"))),
-          keystoreSettings: S.optional(__S(1217, __c38, 1)).pipe(S.withDecodingDefaultKey([])),
+          keystoreSettings: S.optional(__S(1217, __c38, 1)),
         }),
       ).annotate({ identifier: "OpenSearchCreateSpec" });
     case 2:
@@ -3212,16 +3196,14 @@ function __c37(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          nodeGroups: S.optional(__S(1186, __c37, 2)).pipe(S.withDecodingDefaultKey([])),
+          nodeGroups: S.optional(__S(1186, __c37, 2)),
         }),
       ).annotate({ identifier: "DashboardsCreateSpec" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          adminPassword: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
+          version: S.optional(S.String),
+          adminPassword: S.optional(S.String.pipe(T.SensitiveValue({}))),
           opensearchSpec: S.optional(__S(1185, __c37, 1)),
           dashboardsSpec: S.optional(__S(1187, __c37, 3)),
           access: S.optional(__S(1153, __c36, 1)),
@@ -3237,8 +3219,8 @@ function __c38(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          value: S.optional(S.String),
         }),
       ).annotate({ identifier: "KeystoreSetting" });
     case 1:
@@ -3251,19 +3233,19 @@ function __c39(j: number): any {
       return S.suspend(() =>
         S.Struct({
           resources: S.optional(__S(96, __c3, 0)),
-          hostsCount: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          roles: S.optional(__S(224, __c7, 0)).pipe(S.withDecodingDefaultKey([])),
-          zoneIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          subnetIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          assignPublicIp: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          hostsCount: S.optional(S.String),
+          roles: S.optional(__S(224, __c7, 0)),
+          zoneIds: S.optional(__S(64, __c2, 0)),
+          subnetIds: S.optional(__S(64, __c2, 0)),
+          assignPublicIp: S.optional(S.Boolean),
           diskSizeAutoscaling: S.optional(__S(128, __c4, 0)),
         }),
       ).annotate({ identifier: "OpenSearchNodeGroupUpdateSpec" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          name: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
           nodeGroupSpec: S.optional(__S(1248, __c39, 0)),
         }).pipe(
@@ -3282,8 +3264,8 @@ function __c40(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          backupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          backupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -3300,7 +3282,7 @@ function __c41(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -3317,8 +3299,8 @@ function __c42(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          name: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -3335,8 +3317,8 @@ function __c43(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          name: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -3353,7 +3335,7 @@ function __c44(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3370,7 +3352,7 @@ function __c45(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",

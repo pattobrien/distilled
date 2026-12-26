@@ -281,14 +281,6 @@ describe("protobuf binary", () => {
     );
     expect(Array.from(items, (item) => item.data)).toEqual([bytes(1), bytes(2)]);
   });
-
-  test("each item of .stream() decodes its bytes", async () => {
-    const items = await run(
-      Stream.runCollect(grpcWatch.stream({})),
-      serve(() => grpcWeb({ data: "AQ==" }, { data: "Ag==" })),
-    );
-    expect(Array.from(items, (item) => item.data)).toEqual([bytes(1), bytes(2)]);
-  });
 });
 
 describe("bytes cursors", () => {

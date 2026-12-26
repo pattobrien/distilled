@@ -74,26 +74,18 @@ export type AnthropicBeta =
   | "message-threads-2026-08-12"
   | "analytics-usage-cost-2026-08-24"
   | "experimental-claude-tag-2026-10-21"
-  | "message-batches-2024-09-24"
-  | "prompt-caching-2024-07-31"
-  | "pdfs-2024-09-25"
-  | "token-counting-2024-11-01"
-  | "token-efficient-tools-2025-02-19"
-  | "files-api-2025-04-14"
-  | "extended-cache-ttl-2025-04-11"
-  | "skills-2025-10-02"
-  | "cache-diagnosis-2026-04-07"
-  | "ce-user-management-2026-07-13"
   | "admin-ip-allowlist-2026-10-22"
   | "ce-claude-code-managed-settings-2026-10-06"
   | "ce-connectors-2026-09-16"
   | "ce-project-tags-2026-10-09"
   | "efs-2026-10-01"
   | "google-managed-data-controls-2026-09-01"
+  | "mcp-client-2026-11-21"
   | "platform-efs-attestation-2026-11-05"
+  | "resumption-2026-10-08"
+  | "thinking-display-titles-2026-12-01"
   | "user-profiles-billing-2026-10-01"
   | (string & {});
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type AddSessionResourceRequestAnthropicBetaList = Array<AnthropicBeta>;
 /** Mount a file uploaded via the Files API into the session. */
 export interface BetaManagedAgentsFileResourceParams {
@@ -122,7 +114,6 @@ export interface BetaManagedAgentsFileResource {
   updated_at: string;
 }
 export type AddSessionResourceResponse = BetaManagedAgentsFileResource;
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type ArchiveSessionRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ArchiveSessionRequest {
   session_id: string;
@@ -137,6 +128,8 @@ export type BetaManagedAgentsSessionStatus = "rescheduling" | "running" | "idle"
 export type BetaManagedAgentsSessionMetadataMap = { [key: string]: string | undefined };
 /** The model that will power your agent. See [models](https://docs.anthropic.com/en/docs/models-overview) for additional details and options. */
 export type BetaManagedAgentsModel =
+  | "claude-opus-5-6"
+  | "claude-sonnet-5-6"
   | "claude-fable-5-2"
   | "claude-haiku-5-5"
   | "claude-sonnet-5-5"
@@ -669,7 +662,6 @@ export interface BetaManagedAgentsSession {
   /** Whether the agent can keep working and respond to messages while its tool calls run. */
   async_tools: BetaManagedAgentsSessionAsyncTools;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type ArchiveSessionThreadRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ArchiveSessionThreadRequest {
   session_id: string;
@@ -761,7 +753,6 @@ export interface BetaManagedAgentsSessionThread {
   /** Timing statistics for this thread. Null until the thread's first status transition. */
   stats: BetaManagedAgentsSessionThreadStats | null;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type CreateSessionRequestAnthropicBetaList = Array<AnthropicBeta>;
 /** Specification for an Agent. Provide a specific `version` or use the short-form `agent="agent_id"` for the most recent version */
 export interface BetaManagedAgentsAgentParams {
@@ -1237,7 +1228,6 @@ export interface CreateSessionRequest {
   /** Whether the agent can keep working and respond to messages while its tool calls run. Defaults to disabled. Supported on select models; with `enabled`, session creation fails with an error if the model does not support async tools. */
   async_tools?: BetaManagedAgentsSessionAsyncToolsParams | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type DeleteSessionRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface DeleteSessionRequest {
   session_id: string;
@@ -1253,7 +1243,6 @@ export interface BetaManagedAgentsDeletedSession {
   type: string;
   id: string;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type DeleteSessionResourceRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface DeleteSessionResourceRequest {
   session_id: string;
@@ -1268,9 +1257,10 @@ export interface DeleteSessionResourceRequest {
 /** Confirmation of resource deletion. */
 export interface BetaManagedAgentsDeleteSessionResource {
   type: string;
+  /** ID of the deleted session resource. */
+  session_resource_id: string;
   id: string;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type GetSessionRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface GetSessionRequest {
   session_id: string;
@@ -1281,7 +1271,6 @@ export interface GetSessionRequest {
   /** Optional header to select the Workspace for this request. The value is a Workspace ID (for example, `wrkspc_011CZkZaBF1tNoB5wlCeusgy`). Only needed for credentials that can act on more than one Workspace. A credential that belongs to a specific Workspace may omit it; if sent, it must match that Workspace. */
   anthropicWorkspaceId?: string | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type GetSessionResourceRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface GetSessionResourceRequest {
   session_id: string;
@@ -1299,7 +1288,6 @@ export type BetaManagedAgentsGetSessionResource =
   | BetaManagedAgentsFileResource
   | BetaManagedAgentsMemoryStoreResource;
 export type GetSessionResourceResponse = BetaManagedAgentsGetSessionResource;
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type GetSessionThreadRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface GetSessionThreadRequest {
   session_id: string;
@@ -1358,7 +1346,6 @@ export type BetaManagedAgentsSessionEventType =
 export type ListSessionEventsRequestTypesList = Array<
   BetaManagedAgentsSessionEventType | (string & {})
 >;
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type ListSessionEventsRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ListSessionEventsRequest {
   session_id: string;
@@ -2304,7 +2291,6 @@ export interface BetaManagedAgentsListSessionEvents {
   /** Opaque cursor for the next page. Null when no more results. */
   next_page?: string | null | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type ListSessionResourcesRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ListSessionResourcesRequest {
   session_id: string;
@@ -2329,7 +2315,6 @@ export interface BetaManagedAgentsListSessionResources {
   next_page?: string | null | undefined;
 }
 export type ListSessionsRequestStatusesList = Array<BetaManagedAgentsSessionStatus | (string & {})>;
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type ListSessionsRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ListSessionsRequest {
   /** Maximum number of results to return. */
@@ -2376,7 +2361,6 @@ export interface BetaManagedAgentsListSessions {
   /** Opaque cursor for the previous page. Null when on the first page. Pass as the `page` parameter to navigate backward. */
   prev_page?: string | null | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type ListSessionThreadEventsRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ListSessionThreadEventsRequest {
   session_id: string;
@@ -2402,7 +2386,6 @@ export interface BetaManagedAgentsListSessionThreadEvents {
 export type ListSessionThreadsRequestStatusesList = Array<
   BetaManagedAgentsSessionThreadStatus | (string & {})
 >;
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type ListSessionThreadsRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ListSessionThreadsRequest {
   session_id: string;
@@ -2428,7 +2411,6 @@ export interface BetaManagedAgentsListSessionThreads {
   /** Opaque cursor for the next page. Null when no more results. */
   next_page?: string | null | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type SendSessionEventsRequestAnthropicBetaList = Array<AnthropicBeta>;
 /** Parameters for sending an interrupt to pause the agent. */
 export interface BetaManagedAgentsUserInterruptEventParams {
@@ -2519,7 +2501,6 @@ export interface BetaManagedAgentsSendSessionEvents {
   /** Sent events */
   data?: BetaManagedAgentsSendSessionEventsDataList | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type UpdateSessionRequestAnthropicBetaList = Array<AnthropicBeta>;
 export type UpdateSessionRequestMetadataMap = { [key: string]: string | null | undefined };
 /** Vault IDs (`vlt_*`) to attach to the session. Not yet supported; requests setting this field are rejected. Reserved for future use. */
@@ -2555,7 +2536,6 @@ export interface UpdateSessionRequest {
   /** Enforced spend ceiling for the session. Set an object to replace the budget of a session that was created with one, or `null` to remove it; omit to preserve. A budget cannot be added to a session created without one (rejected with reason `budget_create_only`), and a removed budget cannot be re-added. Allowed in any non-terminated status. Lowering `max_list_cost` to at or below the session's consumed list cost is rejected with reason `budget_not_raised`, and every model the session can run must have a public list price or the request is rejected with reason `model_not_budgetable`. */
   budget?: BetaManagedAgentsBudgetLimit | null | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type UpdateSessionResourceRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface UpdateSessionResourceRequest {
   session_id: string;
@@ -2656,7 +2636,7 @@ export const deleteSession: API.OperationMethod<
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(256, __c16, 0) as any as S.Schema<DeleteSessionRequest>,
-  output: __S(272, __c17, 0) as any as S.Schema<BetaManagedAgentsDeletedSession>,
+  output: __S(257, __c16, 1) as any as S.Schema<BetaManagedAgentsDeletedSession>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2673,8 +2653,8 @@ export const deleteSessionResource: API.OperationMethod<
   DeleteSessionResourceError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(288, __c18, 0) as any as S.Schema<DeleteSessionResourceRequest>,
-  output: __S(272, __c17, 0) as any as S.Schema<BetaManagedAgentsDeleteSessionResource>,
+  input: __S(272, __c17, 0) as any as S.Schema<DeleteSessionResourceRequest>,
+  output: __S(273, __c17, 1) as any as S.Schema<BetaManagedAgentsDeleteSessionResource>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2691,7 +2671,7 @@ export const getSession: API.OperationMethod<
   GetSessionError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(304, __c19, 0) as any as S.Schema<GetSessionRequest>,
+  input: __S(288, __c18, 0) as any as S.Schema<GetSessionRequest>,
   output: __S(93, __c5, 13) as any as S.Schema<BetaManagedAgentsSession>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
@@ -2709,8 +2689,8 @@ export const getSessionResource: API.OperationMethod<
   GetSessionResourceError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(320, __c20, 0) as any as S.Schema<GetSessionResourceRequest>,
-  output: __S(321, __c20, 1) as any as S.Schema<GetSessionResourceResponse>,
+  input: __S(304, __c19, 0) as any as S.Schema<GetSessionResourceRequest>,
+  output: __S(305, __c19, 1) as any as S.Schema<GetSessionResourceResponse>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
   protocol: AnthropicProtocol,
@@ -2727,7 +2707,7 @@ export const getSessionThread: API.OperationMethod<
   GetSessionThreadError,
   AnthropicOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(336, __c21, 0) as any as S.Schema<GetSessionThreadRequest>,
+  input: __S(320, __c20, 0) as any as S.Schema<GetSessionThreadRequest>,
   output: __S(226, __c14, 2) as any as S.Schema<BetaManagedAgentsSessionThread>,
   errors: [],
   serviceErrors: AnthropicServiceErrors,
@@ -2747,8 +2727,8 @@ export const listSessionEvents: API.PaginatedOperationMethod<
   BetaManagedAgentsSessionEvent
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(352, __c22, 0) as any as S.Schema<ListSessionEventsRequest>,
-    output: __S(369, __c23, 1) as any as S.Schema<BetaManagedAgentsListSessionEvents>,
+    input: __S(336, __c21, 0) as any as S.Schema<ListSessionEventsRequest>,
+    output: __S(353, __c22, 1) as any as S.Schema<BetaManagedAgentsListSessionEvents>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -2835,7 +2815,7 @@ export const listSessionThreadEvents: API.PaginatedOperationMethod<
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
     input: __S(128, __c8, 0) as any as S.Schema<ListSessionThreadEventsRequest>,
-    output: __S(369, __c23, 1) as any as S.Schema<BetaManagedAgentsListSessionThreadEvents>,
+    output: __S(353, __c22, 1) as any as S.Schema<BetaManagedAgentsListSessionThreadEvents>,
     errors: [],
     serviceErrors: AnthropicServiceErrors,
     protocol: AnthropicProtocol,
@@ -3414,11 +3394,7 @@ function __c16(j: number): any {
           anthropicWorkspaceId: S.optional(S.String.pipe(T.Header("anthropic-workspace-id"))),
         }).pipe(T.Http({ method: "DELETE", uri: "/v1/sessions/{session_id}", code: 200 })),
       ).annotate({ identifier: "DeleteSessionRequest" });
-  }
-}
-function __c17(j: number): any {
-  switch (j) {
-    case 0:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           type: S.String,
@@ -3427,7 +3403,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "BetaManagedAgentsDeletedSession" });
   }
 }
-function __c18(j: number): any {
+function __c17(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3445,9 +3421,17 @@ function __c18(j: number): any {
           }),
         ),
       ).annotate({ identifier: "DeleteSessionResourceRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          type: S.String,
+          session_resource_id: S.String,
+          id: S.String,
+        }),
+      ).annotate({ identifier: "BetaManagedAgentsDeleteSessionResource" });
   }
 }
-function __c19(j: number): any {
+function __c18(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3460,7 +3444,7 @@ function __c19(j: number): any {
       ).annotate({ identifier: "GetSessionRequest" });
   }
 }
-function __c20(j: number): any {
+function __c19(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3484,7 +3468,7 @@ function __c20(j: number): any {
       });
   }
 }
-function __c21(j: number): any {
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3504,7 +3488,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "GetSessionThreadRequest" });
   }
 }
-function __c22(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3525,14 +3509,14 @@ function __c22(j: number): any {
       ).annotate({ identifier: "ListSessionEventsRequest" });
   }
 }
-function __c23(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.Array(S.Unknown);
     case 1:
       return S.suspend(() =>
         S.Struct({
-          data: __S(368, __c23, 0),
+          data: __S(352, __c22, 0),
           next_page: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "BetaManagedAgentsListSessionEvents" });

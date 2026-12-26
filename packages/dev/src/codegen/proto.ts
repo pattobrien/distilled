@@ -26,7 +26,7 @@ import {
   DEFAULT_TRAIT,
   OPEN_ENUM_TRAIT,
   PROTO3_BYTES_METADATA,
-  PROTO3_PRESENCE_METADATA,
+  PROTO3_JSON_METADATA,
   SERVER_STREAMING_TRAIT,
 } from "./members.ts";
 import {
@@ -205,6 +205,12 @@ export interface ProtoConvertOptions {
    */
   readonly httpRules?: boolean;
   readonly skipDeprecated?: boolean;
+  /**
+   * The SDK sends binary protobuf ({@link protoDescriptors}). Its codec fills
+   * a missing field's default from the descriptors, so the generated schemas
+   * leave the defaults out.
+   */
+  readonly binary?: boolean;
   /**
    * Error shapes declared on every operation, matched by HTTP status and,
    * when `code` is given, by the `code` member of the error body.
@@ -1349,7 +1355,7 @@ export const convertProtoToSmithy = (options: ProtoConvertOptions): ProtoConvert
     model: {
       smithy: "2.0",
       metadata: {
-        [PROTO3_PRESENCE_METADATA]: true,
+        ...(options.binary ? {} : { [PROTO3_JSON_METADATA]: true }),
         [PROTO3_BYTES_METADATA]: true,
         suppressions: [
           { id: "HttpUriConflict", namespace: "*" },

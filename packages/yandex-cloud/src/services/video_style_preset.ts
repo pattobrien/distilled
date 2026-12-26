@@ -401,26 +401,22 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          backgroundColor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          widgetTextColorPrimary: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          widgetTextColorSecondary: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          widgetAccentColor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          widgetBlockGap: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          widgetBlockSeparatorColor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          playerBorderRadius: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          playerColor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          playlistSelectedItemBackgroundColor: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          playlistItemBorderRadius: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          playlistItemGap: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          playlistLocation: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("WIDGET_LOCATION_UNSPECIFIED"),
-          ),
-          rightWidgets: S.optional(__S(10, __c2, 2)).pipe(S.withDecodingDefaultKey([])),
-          bottomWidgets: S.optional(__S(10, __c2, 2)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          title: S.optional(S.String),
+          backgroundColor: S.optional(S.String),
+          widgetTextColorPrimary: S.optional(S.String),
+          widgetTextColorSecondary: S.optional(S.String),
+          widgetAccentColor: S.optional(S.String),
+          widgetBlockGap: S.optional(S.String),
+          widgetBlockSeparatorColor: S.optional(S.String),
+          playerBorderRadius: S.optional(S.String),
+          playerColor: S.optional(S.String),
+          playlistSelectedItemBackgroundColor: S.optional(S.String),
+          playlistItemBorderRadius: S.optional(S.String),
+          playlistItemGap: S.optional(S.String),
+          playlistLocation: S.optional(S.String),
+          rightWidgets: S.optional(__S(10, __c2, 2)),
+          bottomWidgets: S.optional(__S(10, __c2, 2)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -480,7 +476,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          stylePresetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          stylePresetId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -497,7 +493,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          stylePresetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          stylePresetId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -542,11 +538,11 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -572,27 +568,23 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          stylePresetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          stylePresetId: S.String.pipe(T.Label()),
           fieldMask: S.optional(S.String),
-          title: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          backgroundColor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          widgetTextColorPrimary: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          widgetTextColorSecondary: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          widgetAccentColor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          widgetBlockGap: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          widgetBlockSeparatorColor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          playerBorderRadius: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          playerColor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          playlistSelectedItemBackgroundColor: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          playlistItemBorderRadius: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          playlistItemGap: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          playlistLocation: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("WIDGET_LOCATION_UNSPECIFIED"),
-          ),
-          rightWidgets: S.optional(__S(10, __c2, 2)).pipe(S.withDecodingDefaultKey([])),
-          bottomWidgets: S.optional(__S(10, __c2, 2)).pipe(S.withDecodingDefaultKey([])),
+          title: S.optional(S.String),
+          backgroundColor: S.optional(S.String),
+          widgetTextColorPrimary: S.optional(S.String),
+          widgetTextColorSecondary: S.optional(S.String),
+          widgetAccentColor: S.optional(S.String),
+          widgetBlockGap: S.optional(S.String),
+          widgetBlockSeparatorColor: S.optional(S.String),
+          playerBorderRadius: S.optional(S.String),
+          playerColor: S.optional(S.String),
+          playlistSelectedItemBackgroundColor: S.optional(S.String),
+          playlistItemBorderRadius: S.optional(S.String),
+          playlistItemGap: S.optional(S.String),
+          playlistLocation: S.optional(S.String),
+          rightWidgets: S.optional(__S(10, __c2, 2)),
+          bottomWidgets: S.optional(__S(10, __c2, 2)),
         }).pipe(
           T.Http({
             method: "PATCH",

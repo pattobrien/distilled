@@ -81,7 +81,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -399,8 +399,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          follow: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          instanceId: S.optional(S.String),
+          follow: S.optional(S.Boolean),
           matchContainerNames: S.optional(__S(48, __c6, 0)),
         }).pipe(
           T.Http({
@@ -442,7 +442,7 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -473,10 +473,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.optional(S.String),
           timestampRange: S.optional(__S(24, __c3, 0)),
-          limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          limit: S.optional(S.Number),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
         }).pipe(
           T.Http({
             method: "POST",
@@ -528,12 +528,12 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          linesPerPage: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
+          linesPerPage: S.optional(S.Number),
           matchInstanceIds: S.optional(__S(48, __c6, 0)),
           timestampRange: S.optional(__S(24, __c3, 0)),
           matchContainerNames: S.optional(__S(48, __c6, 0)),
-          direction: S.optional(S.String).pipe(S.withDecodingDefaultKey("DIRECTION_UNSPECIFIED")),
+          direction: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -569,8 +569,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(32, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
-          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
+          values: S.optional(__S(32, __c4, 0)),
+          op: S.optional(S.String),
         }),
       ).annotate({ identifier: "StringMatcher" });
     case 1:

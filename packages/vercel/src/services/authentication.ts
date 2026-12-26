@@ -5,7 +5,13 @@ import * as S from "@distilled.cloud/core/schema-lite";
 import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
 import { VercelServiceErrors } from "../errors.ts";
-import { VercelProtocol, type VercelOpError, type VercelOpContext } from "../protocol.ts";
+import {
+  VercelProtocol,
+  VercelPublicProtocol,
+  type VercelPublicOpContext,
+  type VercelOpError,
+  type VercelOpContext,
+} from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -87,7 +93,7 @@ export class NotFound
       message: S.String,
       body: /*@__PURE__*/ S.optional(S.Unknown),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -119,7 +125,7 @@ export interface CreateApiKeysRequestAiGatewayQuota {
   /** Spend percentages (a subset of [50, 75, 100]) at which to send a spend alert. */
   alertThresholds?: CreateApiKeysRequestAiGatewayQuotaAlertThresholdsList | undefined;
 }
-/** Optional generic metadata for the API key. The accepted shape depends on the key's `purpose` and is validated on creation; for `ai-gateway` keys this accepts `environment`. */
+/** Optional generic metadata for the API key. The accepted shape depends on the key's `purpose` and is validated on creation; for `ai-gateway` keys this accepts `environment` and `budgetGroupId`. `budgetGroupId` is the ID of a budget group in the key's team (`grp_` followed by a 26-character ULID). Once group budgets are on for the team, the key's spend counts toward that group's budget, in addition to the key's other budgets. A change to a key's group can take a few minutes to apply. Setting it requires permission to manage AI Gateway budgets, the group must exist and not be archived, and it can't be set when `exchange` is true. */
 export type CreateApiKeysRequestMetadataMap = { [key: string]: unknown | undefined };
 export interface CreateApiKeysRequest {
   /** The API key's purpose, which restricts how it can be used. */
@@ -132,7 +138,7 @@ export interface CreateApiKeysRequest {
   expiresAt?: number | undefined;
   /** Optional AI Gateway quota configuration for the API key. */
   aiGatewayQuota?: CreateApiKeysRequestAiGatewayQuota | undefined;
-  /** Optional generic metadata for the API key. The accepted shape depends on the key's `purpose` and is validated on creation; for `ai-gateway` keys this accepts `environment`. */
+  /** Optional generic metadata for the API key. The accepted shape depends on the key's `purpose` and is validated on creation; for `ai-gateway` keys this accepts `environment` and `budgetGroupId`. `budgetGroupId` is the ID of a budget group in the key's team (`grp_` followed by a 26-character ULID). Once group budgets are on for the team, the key's spend counts toward that group's budget, in addition to the key's other budgets. A change to a key's group can take a few minutes to apply. Setting it requires permission to manage AI Gateway budgets, the group must exist and not be archived, and it can't be set when `exchange` is true. */
   metadata?: CreateApiKeysRequestMetadataMap | undefined;
 }
 /** Spend percentages (a subset of [50, 75, 100]) at which to send a spend alert. Empty or undefined disables alerts. */
@@ -191,7 +197,7 @@ export interface APIKey {
   /** The ID of the app that created the API key, if any */
   createdByAppId: string | null;
   quota?: APIKeyQuota | undefined;
-  /** Generic metadata attached to the API key. The accepted shape depends on the key's `purpose` and is validated when the key is created. For `ai-gateway` keys this carries `environment` and `spendAttribution`. */
+  /** Generic metadata attached to the API key. The accepted shape depends on the key's `purpose` and is validated when the key is created. For `ai-gateway` keys this carries `environment` and `spendAttribution`, plus `budgetGroupId` when the key is bound to a budget group: the ID of a budget group in the key's team. Once group budgets are on for the team, the key's spend counts toward that group's budget, in addition to its other budgets. */
   metadata?: unknown | undefined;
 }
 export interface CreateApiKeysResponse {
@@ -309,6 +315,8 @@ export interface AuthToken {
   leakedUrl?: string | undefined;
   /** The human-readable name of the token. */
   name: string;
+  /** The identifier of the Organization that the token belongs to. Only present on Organization tokens. */
+  organizationId?: string | undefined;
   /** The origin of how the token was created. */
   origin?: string | undefined;
   /** The token's prefix, for identification purposes. */
@@ -506,13 +514,13 @@ export const exchangeSsoToken: API.OperationMethod<
   ExchangeSsoTokenRequest,
   ExchangeSsoTokenResponse,
   ExchangeSsoTokenError,
-  VercelOpContext
+  VercelPublicOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(40, __c5, 0) as any as S.Schema<ExchangeSsoTokenRequest>,
   output: __S(41, __c5, 1) as any as S.Schema<ExchangeSsoTokenResponse>,
   errors: [BadRequest, Forbidden],
   serviceErrors: VercelServiceErrors,
-  protocol: VercelProtocol,
+  protocol: VercelPublicProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ExchangeSsoToken",
@@ -596,7 +604,7 @@ function __c1(j: number): any {
           expiresAt: S.optional(S.Number),
           aiGatewayQuota: S.optional(__S(9, __c1, 1)),
           metadata: S.optional(__S(10, __c1, 2)),
-        }).pipe(T.Http({ method: "POST", uri: "/api-keys", code: 200 })),
+        }).pipe(T.Http({ method: "POST", uri: "/v1/api-keys", code: 200 })),
       ).annotate({ identifier: "CreateApiKeysRequest" });
     case 4:
       return S.Array(S.Number);
@@ -681,6 +689,7 @@ function __c3(j: number): any {
           leakedAt: S.optional(S.Number),
           leakedUrl: S.optional(S.String),
           name: S.String,
+          organizationId: S.optional(S.String),
           origin: S.optional(S.String),
           prefix: S.optional(S.String),
           revokedAt: S.optional(S.Number),

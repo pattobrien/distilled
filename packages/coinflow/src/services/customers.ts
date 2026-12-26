@@ -74,16 +74,6 @@ export class VerificationRequired
 }
 
 export type BankAccountType = "checking" | "savings";
-export type Blockchain =
-  | "solana"
-  | "eth"
-  | "polygon"
-  | "base"
-  | "user"
-  | "arbitrum"
-  | "stellar"
-  | "monad"
-  | "tempo";
 export interface AddBankAccountRequest {
   country?: string | undefined;
   email: string;
@@ -104,10 +94,8 @@ export interface AddBankAccountRequest {
   plaidItemId?: string | undefined;
   plaidAccountType?: string | undefined;
   plaidAccountSubtype?: string | undefined;
-  /** The web3 wallet of the end user - see https://docs.coinflow.cash/api-reference/api-reference/authentication/get-session-key */
-  authWallet: string;
-  /** The blockchain associated with the end user - see https://docs.coinflow.cash/api-reference/api-reference/authentication/get-session-key */
-  authBlockchain: Blockchain | (string & {});
+  /** The external identifier of the end user - see https://docs.coinflow.cash/api-reference/api-reference/authentication/get-session-key */
+  authUserId: string;
 }
 export interface AddBankAccountResponse {}
 export interface IbanData {
@@ -215,6 +203,16 @@ export interface CustomerPayPalAccount {
   /** Derived, not persisted: true when the account holds a PayPal vault token and the merchant has vaulting enabled -- the frontend's signal to use the one-click vaulted checkout. */
   vaulted?: boolean | undefined;
 }
+export type Blockchain =
+  | "solana"
+  | "eth"
+  | "polygon"
+  | "base"
+  | "user"
+  | "arbitrum"
+  | "stellar"
+  | "monad"
+  | "tempo";
 export type VerificationStatus =
   | "pending"
   | "partial-approval"
@@ -830,6 +828,7 @@ export type PaymentProcessor =
   | "nmi_direct"
   | "mvb"
   | "fifththird"
+  | "worldpaycanada"
   | "natwest"
   | "crb"
   | "highnote"
@@ -880,7 +879,6 @@ export interface NatWestNamedMid {
   entityId: string;
   mcc?: string | null | undefined;
   name: string;
-  label?: string | undefined;
   enabled: boolean;
   currencies?: NatWestNamedMidCurrenciesList | undefined;
 }
@@ -896,6 +894,8 @@ export interface CrbMerchantSettings {
   environment?: CrbEnvironment | undefined;
   mcc?: string | undefined;
   businessType?: CrbBusinessType | undefined;
+  p2cVisaEnabled?: boolean | undefined;
+  p2cMastercardEnabled?: boolean | undefined;
 }
 export interface HighnoteMerchantSettings {
   businessId: string;
@@ -2425,7 +2425,6 @@ export interface IMerchantString {
   onboardingStepStates?: PartialRecordOnboardingStepKeyOnboardingStepState | undefined;
   creditSeed: string;
   withdrawSettlementLocation: SettlementLocations;
-  enforceJwt: boolean;
   enforceCheckoutJwt?: boolean | undefined;
   externalVerificationLinks?: boolean | undefined;
   whitelistedAncestorUrls?: IMerchantStringWhitelistedAncestorUrlsList | undefined;
@@ -2606,6 +2605,7 @@ export interface PickICustomerWithAccountsExcludeKeyofICustomerWithAccountsFraud
   _id: string;
   blockchain?: Blockchain | undefined;
   merchant: PickICustomerWithAccountsExcludeKeyofICustomerWithAccountsFraudControlFieldsMerchant;
+  updatedAt?: string | undefined;
   customerId: string;
   cards: PickICustomerWithAccountsExcludeKeyofICustomerWithAccountsFraudControlFieldsCardsList;
   bankAccounts: PickICustomerWithAccountsExcludeKeyofICustomerWithAccountsFraudControlFieldsBankAccountsList;
@@ -3328,8 +3328,7 @@ function __c8(j: number): any {
           plaidItemId: S.optional(S.String),
           plaidAccountType: S.optional(S.String),
           plaidAccountSubtype: S.optional(S.String),
-          authWallet: S.String.pipe(T.Header("x-coinflow-auth-wallet")),
-          authBlockchain: S.String.pipe(T.Header("x-coinflow-auth-blockchain")),
+          authUserId: S.String.pipe(T.Header("x-coinflow-auth-user-id")),
         }).pipe(T.Http({ method: "POST", uri: "/customer/v2/bankAccount", code: 200 })),
       ).annotate({ identifier: "AddBankAccountRequest" });
   }
@@ -3567,6 +3566,7 @@ function __c13(j: number): any {
           _id: S.String,
           blockchain: S.optional(S.String),
           merchant: S.Unknown,
+          updatedAt: S.optional(S.String),
           customerId: S.String,
           cards: __S(211, __c13, 3),
           bankAccounts: __S(213, __c13, 5),

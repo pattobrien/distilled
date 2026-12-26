@@ -227,10 +227,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          existingClassId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          methods: S.optional(__S(27, __c1, 11)).pipe(S.withDecodingDefaultKey([])),
-          onlyClassFunction: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          appId: S.optional(S.String),
+          existingClassId: S.optional(S.String),
+          methods: S.optional(__S(27, __c1, 11)),
+          onlyClassFunction: S.optional(S.Boolean),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/ClassCreate", code: 200 }),
         ),
@@ -238,7 +238,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          classId: S.String.pipe(S.withDecodingDefaultKey("")),
+          classId: S.String,
           handleMetadata: S.optional(__S(28, __c1, 12)),
         }),
       ).annotate({ identifier: "CreateClassResponse" });
@@ -251,16 +251,16 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          baseType: S.optional(S.String).pipe(S.withDecodingDefaultKey("PARAM_TYPE_UNSPECIFIED")),
-          subTypes: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
+          baseType: S.optional(S.String),
+          subTypes: S.optional(__S(16, __c1, 0)),
         }),
       ).annotate({ identifier: "GenericPayloadType" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("PARAM_TYPE_UNSPECIFIED")),
-          hasDefault: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          name: S.optional(S.String),
+          type: S.optional(S.String),
+          hasDefault: S.optional(S.Boolean),
           stringDefault: S.optional(S.String),
           intDefault: S.optional(S.String),
           pickleDefault: S.optional(S.Uint8ArrayFromBase64),
@@ -274,10 +274,8 @@ function __c1(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          format: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("PARAM_SERIALIZATION_FORMAT_UNSPECIFIED"),
-          ),
-          schema: S.optional(__S(19, __c1, 3)).pipe(S.withDecodingDefaultKey([])),
+          format: S.optional(S.String),
+          schema: S.optional(__S(19, __c1, 3)),
         }),
       ).annotate({ identifier: "ClassParameterInfo" });
     case 5:
@@ -288,10 +286,8 @@ function __c1(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          schemaType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("FUNCTION_SCHEMA_UNSPECIFIED"),
-          ),
-          arguments: S.optional(__S(19, __c1, 3)).pipe(S.withDecodingDefaultKey([])),
+          schemaType: S.optional(S.String),
+          arguments: S.optional(__S(19, __c1, 3)),
           returnType: S.optional(__S(17, __c1, 1)),
         }),
       ).annotate({ identifier: "FunctionSchema" });
@@ -302,34 +298,32 @@ function __c1(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          functionName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          functionType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("FUNCTION_TYPE_UNSPECIFIED"),
-          ),
-          webUrl: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          isMethod: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          useMethodName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          definitionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionName: S.optional(S.String),
+          functionType: S.optional(S.String),
+          webUrl: S.optional(S.String),
+          isMethod: S.optional(S.Boolean),
+          useMethodName: S.optional(S.String),
+          definitionId: S.optional(S.String),
           classParameterInfo: S.optional(__S(20, __c1, 4)),
-          methodHandleMetadata: S.optional(__S(21, __c1, 5)).pipe(S.withDecodingDefaultKey({})),
+          methodHandleMetadata: S.optional(__S(21, __c1, 5)),
           functionSchema: S.optional(__S(22, __c1, 6)),
           inputPlaneUrl: S.optional(S.String),
           inputPlaneRegion: S.optional(S.String),
           maxObjectSizeBytes: S.optional(S.String),
           maxAsyncObjectSizeBytes: S.optional(S.String),
-          ExperimentalFlashUrls: S.optional(__S(23, __c1, 7)).pipe(S.withDecodingDefaultKey([])),
-          supportedInputFormats: S.optional(__S(24, __c1, 8)).pipe(S.withDecodingDefaultKey([])),
-          supportedOutputFormats: S.optional(__S(24, __c1, 8)).pipe(S.withDecodingDefaultKey([])),
-          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          baseFunctionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          regionalBlobsEnabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          ExperimentalFlashUrls: S.optional(__S(23, __c1, 7)),
+          supportedInputFormats: S.optional(__S(24, __c1, 8)),
+          supportedOutputFormats: S.optional(__S(24, __c1, 8)),
+          appId: S.optional(S.String),
+          baseFunctionId: S.optional(S.String),
+          regionalBlobsEnabled: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "FunctionHandleMetadata" });
     case 10:
       return S.suspend(() =>
         S.Struct({
-          functionName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          functionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          functionName: S.optional(S.String),
+          functionId: S.optional(S.String),
           functionHandleMetadata: S.optional(__S(25, __c1, 9)),
         }),
       ).annotate({ identifier: "ClassMethod" });
@@ -338,8 +332,8 @@ function __c1(j: number): any {
     case 12:
       return S.suspend(() =>
         S.Struct({
-          methods: __S(27, __c1, 11).pipe(S.withDecodingDefaultKey([])),
-          classFunctionId: S.String.pipe(S.withDecodingDefaultKey("")),
+          methods: __S(27, __c1, 11),
+          classFunctionId: S.String,
           classFunctionMetadata: S.optional(__S(25, __c1, 9)),
         }),
       ).annotate({ identifier: "ClassHandleMetadata" });
@@ -350,18 +344,18 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          appName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          objectTag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          onlyClassFunction: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          appVersion: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          appName: S.optional(S.String),
+          objectTag: S.optional(S.String),
+          environmentName: S.optional(S.String),
+          onlyClassFunction: S.optional(S.Boolean),
+          appVersion: S.optional(S.Number),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/ClassGet", code: 200 })),
       ).annotate({ identifier: "GetClassRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          type: S.String.pipe(S.withDecodingDefaultKey("WARNING_TYPE_UNSPECIFIED")),
-          message: S.String.pipe(S.withDecodingDefaultKey("")),
+          type: S.String,
+          message: S.String,
         }),
       ).annotate({ identifier: "Warning" });
     case 2:
@@ -369,9 +363,9 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          classId: S.String.pipe(S.withDecodingDefaultKey("")),
+          classId: S.String,
           handleMetadata: S.optional(__S(28, __c1, 12)),
-          serverWarnings: __S(34, __c2, 2).pipe(S.withDecodingDefaultKey([])),
+          serverWarnings: __S(34, __c2, 2),
         }),
       ).annotate({ identifier: "GetClassResponse" });
   }

@@ -764,7 +764,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          databaseId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          databaseId: S.optional(S.String),
           backupSettings: S.optional(__S(104, __c3, 8)),
         }).pipe(
           T.Http({
@@ -883,25 +883,25 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          resourcePresetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          resourcePresetId: S.optional(S.String),
           storageConfig: S.optional(__S(162, __c5, 2)),
           scalePolicy: S.optional(__S(166, __c5, 6)),
-          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          subnetIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          securityGroupIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          networkId: S.optional(S.String),
+          subnetIds: S.optional(__S(64, __c2, 0)),
+          securityGroupIds: S.optional(__S(64, __c2, 0)),
           zonalDatabase: S.optional(__S(167, __c5, 7)),
           regionalDatabase: S.optional(__S(168, __c5, 8)),
           dedicatedDatabase: S.optional(__S(169, __c5, 9)),
           serverlessDatabase: S.optional(__S(170, __c5, 10)),
-          assignPublicIps: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          locationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(171, __c5, 11)).pipe(S.withDecodingDefaultKey({})),
+          assignPublicIps: S.optional(S.Boolean),
+          locationId: S.optional(S.String),
+          labels: S.optional(__S(171, __c5, 11)),
           backupConfig: S.optional(__S(173, __c5, 13)),
           monitoringConfig: S.optional(__S(184, __c5, 24)),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          deletionProtection: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1079,7 +1079,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          databaseId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          databaseId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1096,7 +1096,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          databaseId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          databaseId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1148,9 +1148,9 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1176,8 +1176,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          databaseId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          destinationFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          databaseId: S.String.pipe(T.Label()),
+          destinationFolderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1194,10 +1194,10 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          backupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          databaseId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          pathsToRestore: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          targetPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          backupId: S.optional(S.String),
+          databaseId: S.optional(S.String),
+          pathsToRestore: S.optional(__S(64, __c2, 0)),
+          targetPath: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1214,7 +1214,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          databaseId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          databaseId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1231,7 +1231,7 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          databaseId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          databaseId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1248,27 +1248,27 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
           updateMask: S.optional(S.String),
-          databaseId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          resourcePresetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          databaseId: S.String.pipe(T.Label()),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          resourcePresetId: S.optional(S.String),
           storageConfig: S.optional(__S(162, __c5, 2)),
           scalePolicy: S.optional(__S(166, __c5, 6)),
-          networkId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          subnetIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          securityGroupIds: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
+          networkId: S.optional(S.String),
+          subnetIds: S.optional(__S(64, __c2, 0)),
+          securityGroupIds: S.optional(__S(64, __c2, 0)),
           zonalDatabase: S.optional(__S(167, __c5, 7)),
           regionalDatabase: S.optional(__S(168, __c5, 8)),
           dedicatedDatabase: S.optional(__S(169, __c5, 9)),
           serverlessDatabase: S.optional(__S(170, __c5, 10)),
-          assignPublicIps: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          locationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(171, __c5, 11)).pipe(S.withDecodingDefaultKey({})),
+          assignPublicIps: S.optional(S.Boolean),
+          locationId: S.optional(S.String),
+          labels: S.optional(__S(171, __c5, 11)),
           backupConfig: S.optional(__S(173, __c5, 13)),
           monitoringConfig: S.optional(__S(184, __c5, 24)),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          deletionProtection: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "PATCH",

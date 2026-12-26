@@ -269,13 +269,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey({})),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          listType: S.optional(S.String).pipe(S.withDecodingDefaultKey("LIST_TYPE_UNSPECIFIED")),
-          itemType: S.optional(S.String).pipe(S.withDecodingDefaultKey("ITEM_TYPE_UNSPECIFIED")),
-          items: S.optional(__S(6, __c1, 2)).pipe(S.withDecodingDefaultKey([])),
+          folderId: S.optional(S.String),
+          labels: S.optional(__S(4, __c1, 0)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          listType: S.optional(S.String),
+          itemType: S.optional(S.String),
+          items: S.optional(__S(6, __c1, 2)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -335,7 +335,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          listId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          listId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -372,7 +372,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -397,12 +397,12 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          listId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          listId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          labels: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey({})),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          items: S.optional(__S(6, __c1, 2)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(4, __c1, 0)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          items: S.optional(__S(6, __c1, 2)),
         }).pipe(
           T.Http({
             method: "PATCH",

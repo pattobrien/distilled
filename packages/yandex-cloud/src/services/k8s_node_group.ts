@@ -830,21 +830,21 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          clusterId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(96, __c3, 0)),
           nodeTemplate: S.optional(__S(109, __c3, 13)),
           scalePolicy: S.optional(__S(112, __c3, 16)),
           allocationPolicy: S.optional(__S(115, __c3, 19)),
           deployPolicy: S.optional(__S(116, __c3, 20)),
-          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          version: S.optional(S.String),
           maintenancePolicy: S.optional(__S(125, __c3, 29)),
-          allowedUnsafeSysctls: S.optional(__S(102, __c3, 6)).pipe(S.withDecodingDefaultKey([])),
-          nodeTaints: S.optional(__S(67, __c2, 3)).pipe(S.withDecodingDefaultKey([])),
-          nodeLabels: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          allowedUnsafeSysctls: S.optional(__S(102, __c3, 6)),
+          nodeTaints: S.optional(__S(67, __c2, 3)),
+          nodeLabels: S.optional(__S(96, __c3, 0)),
           workloadIdentityFederation: S.optional(__S(126, __c3, 30)),
-          variables: S.optional(__S(128, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
+          variables: S.optional(__S(128, __c4, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1129,7 +1129,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          nodeGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          nodeGroupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1146,7 +1146,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          nodeGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          nodeGroupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1201,10 +1201,10 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1230,9 +1230,9 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          nodeGroupId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          nodeGroupId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1312,10 +1312,10 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          nodeGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          nodeGroupId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1348,22 +1348,22 @@ function __c11(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          nodeGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          nodeGroupId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(96, __c3, 0)),
           nodeTemplate: S.optional(__S(109, __c3, 13)),
           scalePolicy: S.optional(__S(112, __c3, 16)),
           allocationPolicy: S.optional(__S(115, __c3, 19)),
           deployPolicy: S.optional(__S(116, __c3, 20)),
           version: S.optional(__S(352, __c11, 0)),
           maintenancePolicy: S.optional(__S(125, __c3, 29)),
-          allowedUnsafeSysctls: S.optional(__S(102, __c3, 6)).pipe(S.withDecodingDefaultKey([])),
-          nodeTaints: S.optional(__S(67, __c2, 3)).pipe(S.withDecodingDefaultKey([])),
-          nodeLabels: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          allowedUnsafeSysctls: S.optional(__S(102, __c3, 6)),
+          nodeTaints: S.optional(__S(67, __c2, 3)),
+          nodeLabels: S.optional(__S(96, __c3, 0)),
           workloadIdentityFederation: S.optional(__S(126, __c3, 30)),
-          variables: S.optional(__S(128, __c4, 0)).pipe(S.withDecodingDefaultKey([])),
+          variables: S.optional(__S(128, __c4, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",

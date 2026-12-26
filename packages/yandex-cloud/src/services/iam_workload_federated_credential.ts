@@ -223,9 +223,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          federationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          externalSubjectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serviceAccountId: S.optional(S.String),
+          federationId: S.optional(S.String),
+          externalSubjectId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -270,7 +270,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federatedCredentialId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          federatedCredentialId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -287,7 +287,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          federatedCredentialId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          federatedCredentialId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -318,9 +318,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceAccountId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          serviceAccountId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

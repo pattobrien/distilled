@@ -81,7 +81,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -315,7 +315,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          jobId: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          jobId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -386,21 +386,21 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          values: S.optional(__S(17, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
-          op: S.optional(S.String).pipe(S.withDecodingDefaultKey("OPERATOR_UNKNOWN")),
+          values: S.optional(__S(17, __c2, 1)),
+          op: S.optional(S.String),
         }),
       ).annotate({ identifier: "StringMatcher" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
+          maxEntries: S.optional(S.String),
           timeRange: S.optional(__S(16, __c2, 0)),
           conclusion: S.optional(__S(18, __c2, 2)),
           repository: S.optional(__S(18, __c2, 2)),
           senderLogin: S.optional(__S(18, __c2, 2)),
-          hasNotStarted: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          hasNotFinished: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          hasNotStarted: S.optional(S.Boolean),
+          hasNotFinished: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",

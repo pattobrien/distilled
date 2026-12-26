@@ -1115,8 +1115,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.optional(S.String),
+          folderId: S.optional(S.String),
           server: S.optional(__S(128, __c4, 0)),
         }),
       ).annotate({ identifier: "CreateServerRequest2" });
@@ -1125,9 +1125,9 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          requests: S.optional(__S(1, __c0, 1)).pipe(S.withDecodingDefaultKey([])),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          requests: S.optional(__S(1, __c0, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1401,8 +1401,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
           server: S.optional(__S(128, __c4, 0).pipe(T.HttpBody())),
         }).pipe(
           T.Http({
@@ -1420,9 +1420,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          serverId: S.String.pipe(T.Label()),
           osSettings: S.optional(__S(104, __c3, 8)),
         }).pipe(
           T.Http({
@@ -1440,10 +1440,10 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          nextRentalPeriodId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          serverId: S.String.pipe(T.Label()),
+          nextRentalPeriodId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1460,8 +1460,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindings: S.optional(__S(448, __c14, 0)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindings: S.optional(__S(448, __c14, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1478,7 +1478,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1495,9 +1495,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           accessBinding: S.optional(__S(481, __c15, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -1506,8 +1504,8 @@ function __c10(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindingDeltas: S.optional(__S(321, __c10, 1)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindingDeltas: S.optional(__S(321, __c10, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1524,9 +1522,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1543,9 +1541,9 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1589,9 +1587,9 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1640,11 +1638,11 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          serverId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1670,12 +1668,12 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1701,9 +1699,9 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1720,9 +1718,9 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1739,12 +1737,10 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          cloudId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          rebootMode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("REBOOT_MODE_UNSPECIFIED"),
-          ),
+          cloudId: S.String.pipe(T.Label()),
+          folderId: S.String.pipe(T.Label()),
+          serverId: S.String.pipe(T.Label()),
+          rebootMode: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

@@ -16,7 +16,8 @@ import type { ScaffoldFiles } from "./Scaffold.ts";
  * with the subset, so cloning this monorepo stops being a multi-gigabyte
  * operation.
  *
- * The per-repository fetch script lives in `spec-repos/<package>/`. Each one is
+ * The per-repository fetch script lives in `spec-repos/<package>/` (or the
+ * entry's `source`). Each one is
  * written against ITS upstream — a raw file download, a sparse partial clone, a
  * REST endpoint, a GraphQL introspection — because the upstreams have nothing
  * in common. The shared scaffolding (workflow, tsconfig, gitignore) is in
@@ -25,8 +26,16 @@ import type { ScaffoldFiles } from "./Scaffold.ts";
 export interface SpecRepo {
   /** Directory under `packages/` this mirror feeds. */
   readonly package: string;
-  /** Stable mirror identity when the package directory is renamed. Defaults to package. */
+  /**
+   * Stable mirror identity when the package directory is renamed, or when the
+   * package reads several mirrors. Defaults to package.
+   */
   readonly mirror?: string;
+  /**
+   * Directory under `spec-repos/` that holds the fetch script, for a package
+   * that reads several mirrors. Defaults to package.
+   */
+  readonly source?: string;
   /**
    * Why this mirror has no fetch machinery yet. A blocked mirror still gets
    * its repository — so its settings and state stay converged — but no
@@ -37,6 +46,9 @@ export interface SpecRepo {
 
 /** Stable identity for repository and scaffold logical IDs. */
 export const mirrorId = (specRepo: SpecRepo) => specRepo.mirror ?? specRepo.package;
+
+/** Directory under `spec-repos/` that holds a mirror's fetch script. */
+export const sourceDir = (specRepo: SpecRepo) => specRepo.source ?? specRepo.package;
 
 /** Repository name for a mirror. */
 export const repositoryName = (specRepo: SpecRepo) => `spec-mirror-${mirrorId(specRepo)}`;
@@ -64,6 +76,7 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "boxd" },
   { package: "braintrust" },
   { package: "browserbase" },
+  { package: "bunny" },
   // celld publishes no API description: its models are hand-written in
   // spec-repos/celld/models/ and shipped by the mirror.
   { package: "celld" },
@@ -88,6 +101,7 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "docker" },
   { package: "dokploy" },
   { package: "doppler" },
+  { package: "dropbox" },
   { package: "e2b" },
   { package: "elasticsearch" },
   { package: "entire" },
@@ -96,10 +110,10 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "expo", mirror: "expo-eas" },
   { package: "fly-io" },
   { package: "forgejo" },
-  { package: "gcp" },
   { package: "github" },
   // GitLab's OpenAPI 3 description, from the gitlab-org/gitlab repository.
   { package: "gitlab" },
+  { package: "google", mirror: "gcp" },
   { package: "grafana" },
   { package: "grafana-cloud" },
   { package: "growthbook" },
@@ -129,11 +143,13 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "mcp-registry" },
   { package: "meilisearch" },
   { package: "mercury" },
-  { package: "meta-business" },
+  // Meta publishes each product's description on its own, so meta reads three.
+  { package: "meta", mirror: "meta-business", source: "meta-business" },
   // Markdown twins of the developers.facebook.com/documentation/threads pages.
-  { package: "meta-threads" },
+  { package: "meta", mirror: "meta-threads", source: "meta-threads" },
+  { package: "meta", mirror: "whatsapp", source: "whatsapp" },
   { package: "metabase" },
-  { package: "microsoft-graph" },
+  { package: "microsoft", mirror: "microsoft-graph" },
   { package: "mongodb-atlas" },
   { package: "modal" },
   { package: "modrinth" },
@@ -178,6 +194,9 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "resend" },
   { package: "revenuecat" },
   { package: "rivet" },
+  // RunReveal serves its OpenAPI document only to signed-in callers; the
+  // mirror saves what its official CLI's `runreveal openapi` writes.
+  { package: "runreveal" },
   { package: "s2" },
   { package: "scaleway" },
   { package: "sentry" },
@@ -197,6 +216,7 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "stripe" },
   { package: "supabase" },
   { package: "surrealdb" },
+  { package: "surrealdb-cloud" },
   { package: "tailscale" },
   { package: "technitium" },
   // Telegram publishes no machine-readable description; the mirror saves the
@@ -204,6 +224,11 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "telegram" },
   { package: "temporal" },
   { package: "tencentcloud" },
+  // One OpenAPI document per component, listed by the Swagger UI page
+  // ticketco.events/docs/api/index.html.
+  { package: "ticketco" },
+  // Structured HTML pages from developers.tiktok.com for TikTok Open API v2.
+  { package: "tiktok" },
   { package: "tiktok-business" },
   { package: "tinybird" },
   { package: "trigger-dev" },
@@ -216,6 +241,8 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   { package: "vanta" },
   { package: "vercel" },
   { package: "verified" },
+  // Markdown twins of the docs.verified.inc/reference/api pages (Verified Inc).
+  { package: "verified-inc" },
   // Viber publishes no API description: the mirror transcribes the REST Bot
   // API and Channels Post API reference pages.
   { package: "viber" },
@@ -223,9 +250,9 @@ export const SPEC_REPOS: readonly SpecRepo[] = [
   // Markdown twins of the Official Account API reference pages, in Chinese
   // and in English.
   { package: "wechat", mirror: "wechat-official-account" },
-  { package: "whatsapp" },
   { package: "whop" },
   { package: "workos" },
+  // X API v2 OpenAPI plus Markdown twins of the docs.x.com/x-ads-api pages.
   { package: "x" },
   { package: "xata" },
   { package: "yandex-cloud" },
@@ -292,14 +319,14 @@ export const loadScaffolds = Effect.gen(function* () {
     if (specRepo.blocked !== undefined) continue;
     const files: Record<string, string> = { ...shared };
     for (const [source, target] of PER_REPO) {
-      files[target] = yield* read("spec-repos", specRepo.package, source);
+      files[target] = yield* read("spec-repos", sourceDir(specRepo), source);
     }
-    const models = path.join(import.meta.dirname, "spec-repos", specRepo.package, MODELS[0]);
+    const models = path.join(import.meta.dirname, "spec-repos", sourceDir(specRepo), MODELS[0]);
     if (yield* fs.exists(models)) {
       for (const name of (yield* fs.readDirectory(models)).sort()) {
         files[`${MODELS[1]}/${name}`] = yield* read(
           "spec-repos",
-          specRepo.package,
+          sourceDir(specRepo),
           MODELS[0],
           name,
         );

@@ -219,7 +219,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String),
           settings: S.optional(__S(8, __c2, 0)),
         }).pipe(
           T.Http({
@@ -277,7 +277,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -294,7 +294,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -318,7 +318,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
           settings: S.optional(__S(8, __c2, 0)),
         }).pipe(
           T.Http({

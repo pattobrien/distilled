@@ -123,10 +123,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          skipDefaultPolicy: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          instanceRegistrationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          name: S.String.pipe(T.Label()),
+          skipDefaultPolicy: S.optional(S.Boolean),
+          instanceRegistrationId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -167,10 +167,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          instanceRegistrationId: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          instanceRegistrationId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

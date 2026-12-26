@@ -1797,9 +1797,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          networkInterfaceIndex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          internalAddress: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
+          networkInterfaceIndex: S.optional(S.String),
+          internalAddress: S.optional(S.String),
           oneToOneNatSpec: S.optional(__S(66, __c2, 2)),
         }).pipe(
           T.Http({
@@ -1845,10 +1845,10 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          fqdn: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          dnsZoneId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          ttl: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          ptr: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          fqdn: S.optional(S.String),
+          dnsZoneId: S.optional(S.String),
+          ttl: S.optional(S.String),
+          ptr: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DnsRecordSpec" });
     case 1:
@@ -1856,9 +1856,9 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          ipVersion: S.optional(S.String).pipe(S.withDecodingDefaultKey("IP_VERSION_UNSPECIFIED")),
-          address: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          dnsRecordSpecs: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          ipVersion: S.optional(S.String),
+          address: S.optional(S.String),
+          dnsRecordSpecs: S.optional(__S(65, __c2, 1)),
         }),
       ).annotate({ identifier: "OneToOneNatSpec" });
   }
@@ -1868,7 +1868,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
           attachedDiskSpec: S.optional(__S(129, __c4, 1)),
         }).pipe(
           T.Http({
@@ -1886,23 +1886,23 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          typeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          blockSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          typeId: S.optional(S.String),
+          size: S.optional(S.String),
+          blockSize: S.optional(S.String),
           diskPlacementPolicy: S.optional(__S(160, __c5, 0)),
           imageId: S.optional(S.String),
           snapshotId: S.optional(S.String),
-          kmsKeyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          kmsKeyId: S.optional(S.String),
         }),
       ).annotate({ identifier: "AttachedDiskSpecDiskSpec" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          mode: S.optional(S.String).pipe(S.withDecodingDefaultKey("MODE_UNSPECIFIED")),
-          deviceName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          autoDelete: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          mode: S.optional(S.String),
+          deviceName: S.optional(S.String),
+          autoDelete: S.optional(S.Boolean),
           diskSpec: S.optional(__S(128, __c4, 0)),
           diskId: S.optional(S.String),
         }),
@@ -1914,8 +1914,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          placementGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          placementGroupPartition: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          placementGroupId: S.optional(S.String),
+          placementGroupPartition: S.optional(S.String),
         }),
       ).annotate({ identifier: "DiskPlacementPolicy" });
   }
@@ -1925,8 +1925,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          port: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          instanceId: S.String.pipe(T.Label()),
+          port: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1949,9 +1949,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2000,11 +2000,11 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2030,9 +2030,9 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2058,8 +2058,8 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          destinationFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
+          destinationFolderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2076,7 +2076,7 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          diskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          diskId: S.optional(S.String),
           diskPlacementPolicy: S.optional(__S(160, __c5, 0)),
         }),
       ).annotate({ identifier: "DiskPlacementPolicyChange" });
@@ -2085,13 +2085,11 @@ function __c13(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          destinationZoneId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          networkInterfaceSpecs: S.optional(__S(961, __c30, 1)).pipe(S.withDecodingDefaultKey([])),
+          instanceId: S.String.pipe(T.Label()),
+          destinationZoneId: S.optional(S.String),
+          networkInterfaceSpecs: S.optional(__S(961, __c30, 1)),
           bootDiskPlacement: S.optional(__S(160, __c5, 0)),
-          secondaryDiskPlacements: S.optional(__S(417, __c13, 1)).pipe(
-            S.withDecodingDefaultKey([]),
-          ),
+          secondaryDiskPlacements: S.optional(__S(417, __c13, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2108,9 +2106,9 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          networkInterfaceIndex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          internalAddress: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
+          networkInterfaceIndex: S.optional(S.String),
+          internalAddress: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2127,7 +2125,7 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2144,8 +2142,8 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindings: S.optional(__S(256, __c8, 0)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindings: S.optional(__S(256, __c8, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2162,7 +2160,7 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2179,7 +2177,7 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
           attachedFilesystemSpec: S.optional(__S(608, __c19, 0)),
         }).pipe(
           T.Http({
@@ -2197,9 +2195,9 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          mode: S.optional(S.String).pipe(S.withDecodingDefaultKey("MODE_UNSPECIFIED")),
-          deviceName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          filesystemId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          mode: S.optional(S.String),
+          deviceName: S.optional(S.String),
+          filesystemId: S.optional(S.String),
         }),
       ).annotate({ identifier: "AttachedFilesystemSpec" });
   }
@@ -2209,7 +2207,7 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2226,7 +2224,7 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2243,9 +2241,7 @@ function __c22(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           accessBinding: S.optional(__S(289, __c9, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -2254,8 +2250,8 @@ function __c22(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindingDeltas: S.optional(__S(705, __c22, 1)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindingDeltas: S.optional(__S(705, __c22, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2272,26 +2268,24 @@ function __c23(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(1088, __c34, 0)).pipe(S.withDecodingDefaultKey({})),
-          platformId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(1088, __c34, 0)),
+          platformId: S.optional(S.String),
           resourcesSpec: S.optional(__S(992, __c31, 0)),
-          metadata: S.optional(__S(1088, __c34, 0)).pipe(S.withDecodingDefaultKey({})),
+          metadata: S.optional(__S(1088, __c34, 0)),
           schedulingPolicy: S.optional(__S(1056, __c33, 0)),
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serviceAccountId: S.optional(S.String),
           networkSettings: S.optional(__S(1057, __c33, 1)),
           placementPolicy: S.optional(__S(1060, __c33, 4)),
-          maintenancePolicy: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("MAINTENANCE_POLICY_UNSPECIFIED"),
-          ),
+          maintenancePolicy: S.optional(S.String),
           maintenanceGracePeriod: S.optional(S.String),
           metadataOptions: S.optional(__S(1061, __c33, 5)),
           serialPortSettings: S.optional(__S(1062, __c33, 6)),
           application: S.optional(__S(1067, __c33, 11)),
-          reservedInstancePoolId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          reservedInstancePoolId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -2308,9 +2302,9 @@ function __c24(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          delete: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey([])),
-          upsert: S.optional(__S(1088, __c34, 0)).pipe(S.withDecodingDefaultKey({})),
+          instanceId: S.String.pipe(T.Label()),
+          delete: S.optional(__S(896, __c28, 0)),
+          upsert: S.optional(__S(1088, __c34, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2327,13 +2321,13 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          networkInterfaceIndex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
+          networkInterfaceIndex: S.optional(S.String),
           updateMask: S.optional(S.String),
-          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subnetId: S.optional(S.String),
           primaryV4AddressSpec: S.optional(__S(864, __c27, 0)),
           primaryV6AddressSpec: S.optional(__S(864, __c27, 0)),
-          securityGroupIds: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey([])),
+          securityGroupIds: S.optional(__S(896, __c28, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -2350,11 +2344,11 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          networkInterfaceIndex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
+          networkInterfaceIndex: S.optional(S.String),
+          subnetId: S.optional(S.String),
           primaryV4AddressSpec: S.optional(__S(864, __c27, 0)),
-          securityGroupIds: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey([])),
+          securityGroupIds: S.optional(__S(896, __c28, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2371,9 +2365,9 @@ function __c27(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          address: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          address: S.optional(S.String),
           oneToOneNatSpec: S.optional(__S(66, __c2, 2)),
-          dnsRecordSpecs: S.optional(__S(65, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          dnsRecordSpecs: S.optional(__S(65, __c2, 1)),
         }),
       ).annotate({ identifier: "PrimaryAddressSpec" });
   }
@@ -2393,13 +2387,13 @@ function __c29(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          kmsKeyId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          kmsKeyId: S.optional(S.String),
         }),
       ).annotate({ identifier: "PhysicalLocalDiskSpec" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          size: S.optional(S.String),
           physicalLocalDisk: S.optional(__S(930, __c29, 2)),
         }),
       ).annotate({ identifier: "AttachedLocalDiskSpec" });
@@ -2408,33 +2402,31 @@ function __c29(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(1088, __c34, 0)).pipe(S.withDecodingDefaultKey({})),
-          zoneId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          platformId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(1088, __c34, 0)),
+          zoneId: S.optional(S.String),
+          platformId: S.optional(S.String),
           resourcesSpec: S.optional(__S(992, __c31, 0)),
-          metadata: S.optional(__S(1088, __c34, 0)).pipe(S.withDecodingDefaultKey({})),
+          metadata: S.optional(__S(1088, __c34, 0)),
           bootDiskSpec: S.optional(__S(129, __c4, 1)),
-          secondaryDiskSpecs: S.optional(__S(928, __c29, 0)).pipe(S.withDecodingDefaultKey([])),
-          filesystemSpecs: S.optional(__S(929, __c29, 1)).pipe(S.withDecodingDefaultKey([])),
-          localDiskSpecs: S.optional(__S(932, __c29, 4)).pipe(S.withDecodingDefaultKey([])),
-          networkInterfaceSpecs: S.optional(__S(961, __c30, 1)).pipe(S.withDecodingDefaultKey([])),
-          hostname: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          secondaryDiskSpecs: S.optional(__S(928, __c29, 0)),
+          filesystemSpecs: S.optional(__S(929, __c29, 1)),
+          localDiskSpecs: S.optional(__S(932, __c29, 4)),
+          networkInterfaceSpecs: S.optional(__S(961, __c30, 1)),
+          hostname: S.optional(S.String),
           schedulingPolicy: S.optional(__S(1056, __c33, 0)),
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serviceAccountId: S.optional(S.String),
           networkSettings: S.optional(__S(1057, __c33, 1)),
           placementPolicy: S.optional(__S(1060, __c33, 4)),
           gpuSettings: S.optional(__S(1024, __c32, 0)),
-          maintenancePolicy: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("MAINTENANCE_POLICY_UNSPECIFIED"),
-          ),
+          maintenancePolicy: S.optional(S.String),
           maintenanceGracePeriod: S.optional(S.String),
           metadataOptions: S.optional(__S(1061, __c33, 5)),
           serialPortSettings: S.optional(__S(1062, __c33, 6)),
           application: S.optional(__S(1067, __c33, 11)),
-          reservedInstancePoolId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          reservedInstancePoolId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2451,11 +2443,11 @@ function __c30(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          index: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          subnetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          index: S.optional(S.String),
+          subnetId: S.optional(S.String),
           primaryV4AddressSpec: S.optional(__S(864, __c27, 0)),
           primaryV6AddressSpec: S.optional(__S(864, __c27, 0)),
-          securityGroupIds: S.optional(__S(896, __c28, 0)).pipe(S.withDecodingDefaultKey([])),
+          securityGroupIds: S.optional(__S(896, __c28, 0)),
         }),
       ).annotate({ identifier: "NetworkInterfaceSpec" });
     case 1:
@@ -2467,10 +2459,10 @@ function __c31(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          memory: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          cores: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          coreFraction: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          gpus: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          memory: S.optional(S.String),
+          cores: S.optional(S.String),
+          coreFraction: S.optional(S.String),
+          gpus: S.optional(S.String),
         }),
       ).annotate({ identifier: "ResourcesSpec" });
   }
@@ -2596,7 +2588,7 @@ function __c35(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -2613,7 +2605,7 @@ function __c36(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
           diskId: S.optional(S.String),
           deviceName: S.optional(S.String),
         }).pipe(
@@ -2632,7 +2624,7 @@ function __c37(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
           filesystemId: S.optional(S.String),
           deviceName: S.optional(S.String),
         }).pipe(
@@ -2651,8 +2643,8 @@ function __c38(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          networkInterfaceIndex: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
+          networkInterfaceIndex: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2669,8 +2661,8 @@ function __c39(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          view: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("BASIC")),
+          instanceId: S.String.pipe(T.Label()),
+          view: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

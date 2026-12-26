@@ -301,13 +301,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          originGroupId: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          source: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          originGroupId: S.optional(S.String),
+          source: S.optional(S.String),
           enabled: S.optional(S.Boolean),
           backup: S.optional(S.Boolean),
           meta: S.optional(__S(10, __c2, 2)),
-          providerType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          providerType: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -377,8 +377,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          originId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          originId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -395,8 +395,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          originId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          originId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -429,8 +429,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          originGroupId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          originGroupId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -455,11 +455,11 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          originId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("0")),
-          source: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          enabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          backup: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          folderId: S.optional(S.String),
+          originId: S.String.pipe(T.Label()),
+          source: S.optional(S.String),
+          enabled: S.optional(S.Boolean),
+          backup: S.optional(S.Boolean),
           meta: S.optional(__S(10, __c2, 2)),
         }).pipe(
           T.Http({

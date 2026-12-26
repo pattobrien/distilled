@@ -591,16 +591,16 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          domains: S.optional(__S(77, __c2, 13)).pipe(S.withDecodingDefaultKey([])),
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          regionId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          folderId: S.optional(S.String),
+          labels: S.optional(__S(64, __c2, 0)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          domains: S.optional(__S(77, __c2, 13)),
+          serviceAccountId: S.optional(S.String),
+          regionId: S.optional(S.String),
+          deletionProtection: S.optional(S.Boolean),
           logOptions: S.optional(__S(82, __c2, 18)),
-          resourceUnits: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          resourceUnits: S.optional(S.String),
           routeOptions: S.optional(__S(85, __c2, 21)),
         }).pipe(
           T.Http({
@@ -793,7 +793,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          loadBalancerId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -810,7 +810,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          loadBalancerId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -855,7 +855,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -880,7 +880,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          loadBalancerId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -897,7 +897,7 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          loadBalancerId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -914,16 +914,16 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          loadBalancerId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          loadBalancerId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          domains: S.optional(__S(77, __c2, 13)).pipe(S.withDecodingDefaultKey([])),
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          labels: S.optional(__S(64, __c2, 0)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          domains: S.optional(__S(77, __c2, 13)),
+          serviceAccountId: S.optional(S.String),
+          deletionProtection: S.optional(S.Boolean),
           logOptions: S.optional(__S(82, __c2, 18)),
-          resourceUnits: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          resourceUnits: S.optional(S.String),
           routeOptions: S.optional(__S(85, __c2, 21)),
         }).pipe(
           T.Http({

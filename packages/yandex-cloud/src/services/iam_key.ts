@@ -340,12 +340,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          format: S.optional(S.String).pipe(S.withDecodingDefaultKey("PEM_FILE")),
-          keyAlgorithm: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ALGORITHM_UNSPECIFIED"),
-          ),
+          serviceAccountId: S.optional(S.String),
+          description: S.optional(S.String),
+          format: S.optional(S.String),
+          keyAlgorithm: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -386,7 +384,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          keyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -431,8 +429,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          format: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("PEM_FILE")),
+          keyId: S.String.pipe(T.Label()),
+          format: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -449,10 +447,10 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          format: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("PEM_FILE")),
-          serviceAccountId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          format: S.optional(S.String.pipe(T.Query())),
+          serviceAccountId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -478,9 +476,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          keyId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -506,9 +504,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          keyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          keyId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          description: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "PATCH",

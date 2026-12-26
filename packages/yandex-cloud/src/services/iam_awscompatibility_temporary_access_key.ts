@@ -72,9 +72,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sessionName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          policy: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subjectId: S.optional(S.String),
+          sessionName: S.optional(S.String),
+          policy: S.optional(S.String),
           duration: S.optional(S.String),
         }).pipe(
           T.Http({

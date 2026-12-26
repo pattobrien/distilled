@@ -110,8 +110,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          imageId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.optional(S.String),
+          imageId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -134,7 +134,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -151,7 +151,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          serverId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          serverId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",

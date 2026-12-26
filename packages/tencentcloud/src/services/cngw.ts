@@ -324,6 +324,38 @@ export interface CreateAIGWCustomGuardrailPolicyResponse {
   Result?: CreateAIGWCustomGuardrailPolicyResult | undefined;
   RequestId?: string | undefined;
 }
+export interface CreateAIGWLLMAutoRouteRecommendationRequest {
+  GatewayId: string;
+  ModelServiceIds: StringList;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface AIGWAISourceProbeInfo {
+  Version?: string | undefined;
+  LatencyMs?: number | undefined;
+}
+export interface CNAPIGwCreateCommonResult {
+  ID?: string | undefined;
+  Success?: boolean | undefined;
+  Probe?: AIGWAISourceProbeInfo | undefined;
+}
+export interface CreateAIGWLLMAutoRouteRecommendationResponse {
+  Result?: CNAPIGwCreateCommonResult | undefined;
+  RequestId?: string | undefined;
+}
+export interface CreateAIGWMAGRequest {
+  GatewayId: string;
+  Name: string;
+  ModelNames: StringList;
+  Description?: string | undefined;
+  AllowedModels?: AIGWAllowedModelList | undefined;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface CreateAIGWMAGResponse {
+  Result?: CNAPIGwCreateCommonResult | undefined;
+  RequestId?: string | undefined;
+}
 export interface AIGWQuotaSubItem {
   SubResourceId: string;
   QuotaLimit?: number | undefined;
@@ -350,15 +382,6 @@ export interface CreateCloudNativeAPIGatewayAIQuotaRequest {
   UserId?: string | undefined;
   /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
   region?: string | undefined;
-}
-export interface AIGWAISourceProbeInfo {
-  Version?: string | undefined;
-  LatencyMs?: number | undefined;
-}
-export interface CNAPIGwCreateCommonResult {
-  ID?: string | undefined;
-  Success?: boolean | undefined;
-  Probe?: AIGWAISourceProbeInfo | undefined;
 }
 export interface CreateCloudNativeAPIGatewayAIQuotaResponse {
   Result?: CNAPIGwCreateCommonResult | undefined;
@@ -634,6 +657,72 @@ export interface CreateCloudNativeAPIGatewayLLMModelAPIResponse {
   ModelAPIId?: string | undefined;
   RequestId?: string | undefined;
 }
+export interface AIGWLLMModelPriceTier {
+  TierIndex: number;
+  MinPromptTokens: number;
+  InputPrice: string;
+  OutputPrice: string;
+  MaxPromptTokens?: number | undefined;
+  CachedInputPrice?: string | undefined;
+}
+export type AIGWLLMModelPriceTierList = Array<AIGWLLMModelPriceTier>;
+export interface AIGWModelPriceTimePeriodItem {
+  PeriodIndex: number;
+  PeriodName: string;
+  ApplicableDay: string;
+  StartTime: string;
+  EndTime: string;
+  InputPrice: string;
+  OutputPrice: string;
+  CachedInputPrice?: string | undefined;
+}
+export type AIGWModelPriceTimePeriodItemList = Array<AIGWModelPriceTimePeriodItem>;
+export interface AIGWModelPriceDefaultPrice {
+  InputPrice?: string | undefined;
+  CachedInputPrice?: string | undefined;
+  OutputPrice?: string | undefined;
+}
+export interface KeyValue {
+  Key?: string | undefined;
+  Value?: string | undefined;
+}
+export type KeyValueList = Array<KeyValue>;
+export interface AIGWLLMModelPriceBillingItem {
+  ItemCode: string;
+  Price: string;
+}
+export type AIGWLLMModelPriceBillingItemList = Array<AIGWLLMModelPriceBillingItem>;
+export interface CreateCloudNativeAPIGatewayLLMModelPriceRequest {
+  GatewayId: string;
+  Provider: string;
+  ModelName: string;
+  PriceType: string;
+  PriceUnit: string;
+  Currency: string;
+  CustomProviderName?: string | undefined;
+  CustomProviderId?: string | undefined;
+  InputPrice?: string | undefined;
+  OutputPrice?: string | undefined;
+  CachedInputPrice?: string | undefined;
+  Tiers?: AIGWLLMModelPriceTierList | undefined;
+  TimePeriods?: AIGWModelPriceTimePeriodItemList | undefined;
+  DefaultPrice?: AIGWModelPriceDefaultPrice | undefined;
+  ExtParams?: KeyValueList | undefined;
+  SceneType?: string | undefined;
+  CatalogId?: string | undefined;
+  CatalogVersion?: number | undefined;
+  PriceItems?: AIGWLLMModelPriceBillingItemList | undefined;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface AIGWLLMModelPriceCreationResult {
+  Success?: boolean | undefined;
+  ModelPriceId?: string | undefined;
+}
+export interface CreateCloudNativeAPIGatewayLLMModelPriceResponse {
+  Result?: AIGWLLMModelPriceCreationResult | undefined;
+  RequestId?: string | undefined;
+}
 export interface CloudNativeAPIGatewayLLMModelFallbackRule {
   FallbackModels?: StringList | undefined;
 }
@@ -651,11 +740,6 @@ export interface AIGWModelRewriteRule {
   TargetModel?: string | undefined;
 }
 export type AIGWModelRewriteRuleList = Array<AIGWModelRewriteRule>;
-export interface KeyValue {
-  Key?: string | undefined;
-  Value?: string | undefined;
-}
-export type KeyValueList = Array<KeyValue>;
 export interface AIGWLoadBalanceConfig {
   Algorithm?: string | undefined;
 }
@@ -934,6 +1018,24 @@ export interface DeleteAIGWCustomGuardrailPolicyResponse {
   Result?: DeleteAIGWCustomGuardrailPolicyResult | undefined;
   RequestId?: string | undefined;
 }
+export interface DeleteAIGWLLMCustomModelRequest {
+  GatewayId: string;
+  CustomModelId: string;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface DeleteAIGWLLMCustomModelResponse {
+  RequestId?: string | undefined;
+}
+export interface DeleteAIGWMAGRequest {
+  GatewayId: string;
+  MagId: string;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface DeleteAIGWMAGResponse {
+  RequestId?: string | undefined;
+}
 export interface DeleteCloudNativeAPIGatewayAIQuotaRequest {
   GatewayId: string;
   Id: string;
@@ -1001,6 +1103,15 @@ export interface DeleteCloudNativeAPIGatewayLLMModelAPIRequest {
 }
 export interface DeleteCloudNativeAPIGatewayLLMModelAPIResponse {
   Result?: boolean | undefined;
+  RequestId?: string | undefined;
+}
+export interface DeleteCloudNativeAPIGatewayLLMModelPriceRequest {
+  GatewayId: string;
+  ModelPriceId?: string | undefined;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface DeleteCloudNativeAPIGatewayLLMModelPriceResponse {
   RequestId?: string | undefined;
 }
 export interface DeleteCloudNativeAPIGatewayLLMModelServiceRequest {
@@ -1379,6 +1490,92 @@ export interface DescribeAIGWLLMModelAPIIPRestrictionResponse {
   Result?: AIGWLLMIPRestrictionResult | undefined;
   RequestId?: string | undefined;
 }
+export interface DescribeAIGWLLMModelBillingCatalogsRequest {
+  GatewayId: string;
+  Provider?: string | undefined;
+  SceneTypes?: StringList | undefined;
+  CatalogId?: string | undefined;
+  Keyword?: string | undefined;
+  Limit?: number | undefined;
+  Offset?: number | undefined;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface AIGWLLMModelBillingItemDefinition {
+  ItemCode?: string | undefined;
+  DisplayName?: string | undefined;
+}
+export type AIGWLLMModelBillingItemDefinitionList = Array<AIGWLLMModelBillingItemDefinition>;
+export interface AIGWLLMModelBillingCatalog {
+  CatalogId?: string | undefined;
+  CatalogVersion?: number | undefined;
+  Provider?: string | undefined;
+  ModelName?: string | undefined;
+  DisplayName?: string | undefined;
+  SceneType?: string | undefined;
+  PriceUnits?: StringList | undefined;
+  SupportedOperations?: StringList | undefined;
+  PriceItemDefinitions?: AIGWLLMModelBillingItemDefinitionList | undefined;
+  MinGatewayVersion?: string | undefined;
+  Available?: boolean | undefined;
+  UnavailableReason?: string | undefined;
+}
+export type AIGWLLMModelBillingCatalogList = Array<AIGWLLMModelBillingCatalog>;
+export interface AIGWLLMModelBillingCatalogsResult {
+  Items?: AIGWLLMModelBillingCatalogList | undefined;
+  TotalCount?: number | undefined;
+}
+export interface DescribeAIGWLLMModelBillingCatalogsResponse {
+  Result?: AIGWLLMModelBillingCatalogsResult | undefined;
+  RequestId?: string | undefined;
+}
+export interface DescribeAIGWMAGRequest {
+  GatewayId: string;
+  MagId: string;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface AIGWMAGInfo {
+  MagId?: string | undefined;
+  Name?: string | undefined;
+  Description?: string | undefined;
+  ModelNames?: StringList | undefined;
+  ModelCount?: number | undefined;
+  ReferencedByCount?: number | undefined;
+  CreatedAt?: string | undefined;
+  UpdatedAt?: string | undefined;
+  AllowedModels?: AIGWAllowedModelList | undefined;
+}
+export interface AIGWMAGDetail {
+  MagInfo?: AIGWMAGInfo | undefined;
+  ReferencedByConsumerGroups?: StringList | undefined;
+}
+export interface DescribeAIGWMAGResponse {
+  Result?: AIGWMAGDetail | undefined;
+  RequestId?: string | undefined;
+}
+export interface Filter {
+  Name: string;
+  Values: StringList;
+}
+export type FilterList = Array<Filter>;
+export interface DescribeAIGWMAGListRequest {
+  GatewayId: string;
+  Limit: number;
+  Offset: number;
+  Filters?: FilterList | undefined;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export type AIGWMAGInfoList = Array<AIGWMAGInfo>;
+export interface AIGWMAGList {
+  TotalCount?: number | undefined;
+  MagList?: AIGWMAGInfoList | undefined;
+}
+export interface DescribeAIGWMAGListResponse {
+  Result?: AIGWMAGList | undefined;
+  RequestId?: string | undefined;
+}
 export interface DescribeCloudNativeAPIGatewayAIQuotaRequest {
   GatewayId: string;
   Id: string;
@@ -1423,11 +1620,6 @@ export interface DescribeCloudNativeAPIGatewayAIQuotaResponse {
   Result?: AIGWQuotaDetail | undefined;
   RequestId?: string | undefined;
 }
-export interface Filter {
-  Name: string;
-  Values: StringList;
-}
-export type FilterList = Array<Filter>;
 export interface DescribeCloudNativeAPIGatewayAIQuotaListRequest {
   GatewayId: string;
   Limit: number;
@@ -1739,6 +1931,68 @@ export interface ListCloudNativeAPIGatewayLLMModelAPI {
 }
 export interface DescribeCloudNativeAPIGatewayLLMModelAPIsResponse {
   Result?: ListCloudNativeAPIGatewayLLMModelAPI | undefined;
+  RequestId?: string | undefined;
+}
+export interface DescribeCloudNativeAPIGatewayLLMModelPriceListRequest {
+  GatewayId: string;
+  Filters?: FilterList | undefined;
+  Keyword?: string | undefined;
+  Limit?: number | undefined;
+  Offset?: number | undefined;
+  OnlyApplicableOfficialPrice?: boolean | undefined;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface AIGWOfficialModelPriceItem {
+  PriceType?: string | undefined;
+  PriceUnit?: string | undefined;
+  Currency?: string | undefined;
+  InputPrice?: string | undefined;
+  CachedInputPrice?: string | undefined;
+  OutputPrice?: string | undefined;
+  Tiers?: AIGWLLMModelPriceTierList | undefined;
+  TimePeriods?: AIGWModelPriceTimePeriodItemList | undefined;
+  DefaultPrice?: AIGWModelPriceDefaultPrice | undefined;
+}
+export interface AIGWLLMModelPrice {
+  ModelPriceId?: string | undefined;
+  ProviderName?: string | undefined;
+  CustomProviderName?: string | undefined;
+  CustomProviderId?: string | undefined;
+  ModelName?: string | undefined;
+  Currency?: string | undefined;
+  InputPrice?: string | undefined;
+  OutputPrice?: string | undefined;
+  PriceUnit?: string | undefined;
+  PriceType?: string | undefined;
+  CachedInputPrice?: string | undefined;
+  CreateTime?: string | undefined;
+  UpdateTime?: string | undefined;
+  Tiers?: AIGWLLMModelPriceTierList | undefined;
+  OfficialPriceStatus?: AIGWOfficialModelPriceItem | undefined;
+  ExtParams?: KeyValueList | undefined;
+  Provider?: string | undefined;
+  TimePeriods?: AIGWModelPriceTimePeriodItemList | undefined;
+  DefaultPrice?: AIGWModelPriceDefaultPrice | undefined;
+  SceneType?: string | undefined;
+  CatalogId?: string | undefined;
+  CatalogVersion?: number | undefined;
+  PriceItems?: AIGWLLMModelPriceBillingItemList | undefined;
+  ProviderId?: string | undefined;
+}
+export type AIGWLLMModelPriceList = Array<AIGWLLMModelPrice>;
+export interface AIGWLLMModelPriceProvider {
+  Provider?: string | undefined;
+  ProviderName?: string | undefined;
+}
+export type AIGWLLMModelPriceProviderList = Array<AIGWLLMModelPriceProvider>;
+export interface AIGWLLMModelPriceListResult {
+  DataList?: AIGWLLMModelPriceList | undefined;
+  ProviderList?: AIGWLLMModelPriceProviderList | undefined;
+  TotalCount?: number | undefined;
+}
+export interface DescribeCloudNativeAPIGatewayLLMModelPriceListResponse {
+  Result?: AIGWLLMModelPriceListResult | undefined;
   RequestId?: string | undefined;
 }
 export interface DescribeCloudNativeAPIGatewayLLMModelServiceRequest {
@@ -2557,6 +2811,19 @@ export interface ModifyAIGWLLMModelAPIIPRestrictionResponse {
   Result?: boolean | undefined;
   RequestId?: string | undefined;
 }
+export interface ModifyAIGWMAGRequest {
+  GatewayId: string;
+  MagId: string;
+  Name: string;
+  ModelNames: StringList;
+  Description?: string | undefined;
+  AllowedModels?: AIGWAllowedModelList | undefined;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface ModifyAIGWMAGResponse {
+  RequestId?: string | undefined;
+}
 export interface ModifyCloudNativeAPIGatewayAIQuotaRequest {
   GatewayId: string;
   Id: string;
@@ -2648,6 +2915,33 @@ export interface ModifyCloudNativeAPIGatewayLLMModelAPIRequest {
 }
 export interface ModifyCloudNativeAPIGatewayLLMModelAPIResponse {
   Result?: boolean | undefined;
+  RequestId?: string | undefined;
+}
+export interface ModifyCloudNativeAPIGatewayLLMModelPriceRequest {
+  GatewayId: string;
+  ModelPriceId?: string | undefined;
+  InputPrice?: string | undefined;
+  OutputPrice?: string | undefined;
+  PriceType?: string | undefined;
+  PriceUnit?: string | undefined;
+  Currency?: string | undefined;
+  CachedInputPrice?: string | undefined;
+  Tiers?: AIGWLLMModelPriceTierList | undefined;
+  Provider?: string | undefined;
+  ModelName?: string | undefined;
+  CustomProviderName?: string | undefined;
+  CustomProviderId?: string | undefined;
+  ExtParams?: KeyValueList | undefined;
+  TimePeriods?: AIGWModelPriceTimePeriodItemList | undefined;
+  DefaultPrice?: AIGWModelPriceDefaultPrice | undefined;
+  SceneType?: string | undefined;
+  CatalogId?: string | undefined;
+  CatalogVersion?: number | undefined;
+  PriceItems?: AIGWLLMModelPriceBillingItemList | undefined;
+  /** Region the call goes to (`X-TC-Region`), e.g. `ap-guangzhou`. Overrides the `Region` layer and the credentials' region. Leave it unset for a product that is not regional. */
+  region?: string | undefined;
+}
+export interface ModifyCloudNativeAPIGatewayLLMModelPriceResponse {
   RequestId?: string | undefined;
 }
 export interface ModifyCloudNativeAPIGatewayLLMModelServiceRequest {
@@ -2895,7 +3189,7 @@ export const addCloudNativeAPIGatewayConsumerGroupAuth: API.OperationMethod<
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(1, __c0, 1) as any as S.Schema<AddCloudNativeAPIGatewayConsumerGroupAuthRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<AddCloudNativeAPIGatewayConsumerGroupAuthResponse>,
+  output: __S(128, __c4, 0) as any as S.Schema<AddCloudNativeAPIGatewayConsumerGroupAuthResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -2911,8 +3205,8 @@ export const addCloudNativeAPIGatewayConsumerInGroup: API.OperationMethod<
   AddCloudNativeAPIGatewayConsumerInGroupError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(160, __c5, 0) as any as S.Schema<AddCloudNativeAPIGatewayConsumerInGroupRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<AddCloudNativeAPIGatewayConsumerInGroupResponse>,
+  input: __S(192, __c6, 0) as any as S.Schema<AddCloudNativeAPIGatewayConsumerInGroupRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<AddCloudNativeAPIGatewayConsumerInGroupResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -2928,8 +3222,8 @@ export const applyCloudNativeAPIGatewayLLMCache: API.OperationMethod<
   ApplyCloudNativeAPIGatewayLLMCacheError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(928, __c29, 0) as any as S.Schema<ApplyCloudNativeAPIGatewayLLMCacheRequest>,
-  output: __S(930, __c29, 2) as any as S.Schema<ApplyCloudNativeAPIGatewayLLMCacheResponse>,
+  input: __S(1248, __c39, 0) as any as S.Schema<ApplyCloudNativeAPIGatewayLLMCacheRequest>,
+  output: __S(1250, __c39, 2) as any as S.Schema<ApplyCloudNativeAPIGatewayLLMCacheResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -2945,8 +3239,8 @@ export const bindCloudNativeAPIGatewaySecretKey: API.OperationMethod<
   BindCloudNativeAPIGatewaySecretKeyError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1344, __c42, 0) as any as S.Schema<BindCloudNativeAPIGatewaySecretKeyRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<BindCloudNativeAPIGatewaySecretKeyResponse>,
+  input: __S(1728, __c54, 0) as any as S.Schema<BindCloudNativeAPIGatewaySecretKeyRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<BindCloudNativeAPIGatewaySecretKeyResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -2962,8 +3256,8 @@ export const checkCloudNativeAPIGatewayAIQuotaConflict: API.OperationMethod<
   CheckCloudNativeAPIGatewayAIQuotaConflictError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1760, __c55, 0) as any as S.Schema<CheckCloudNativeAPIGatewayAIQuotaConflictRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<CheckCloudNativeAPIGatewayAIQuotaConflictResponse>,
+  input: __S(2080, __c65, 0) as any as S.Schema<CheckCloudNativeAPIGatewayAIQuotaConflictRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<CheckCloudNativeAPIGatewayAIQuotaConflictResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -2979,8 +3273,8 @@ export const checkCloudNativeAPIGatewayMCPRouteMatch: API.OperationMethod<
   CheckCloudNativeAPIGatewayMCPRouteMatchError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2240, __c70, 0) as any as S.Schema<CheckCloudNativeAPIGatewayMCPRouteMatchRequest>,
-  output: __S(2242, __c70, 2) as any as S.Schema<CheckCloudNativeAPIGatewayMCPRouteMatchResponse>,
+  input: __S(2528, __c79, 0) as any as S.Schema<CheckCloudNativeAPIGatewayMCPRouteMatchRequest>,
+  output: __S(2530, __c79, 2) as any as S.Schema<CheckCloudNativeAPIGatewayMCPRouteMatchResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -2997,13 +3291,13 @@ export const checkCloudNativeAPIGatewayMCPToolVersionExist: API.OperationMethod<
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    2752,
-    __c86,
+    3040,
+    __c95,
     0,
   ) as any as S.Schema<CheckCloudNativeAPIGatewayMCPToolVersionExistRequest>,
   output: __S(
-    192,
-    __c6,
+    224,
+    __c7,
     0,
   ) as any as S.Schema<CheckCloudNativeAPIGatewayMCPToolVersionExistResponse>,
   errors: [],
@@ -3021,10 +3315,10 @@ export const compareCloudNativeAPIGatewayMCPToolVersion: API.OperationMethod<
   CompareCloudNativeAPIGatewayMCPToolVersionError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3232, __c101, 0) as any as S.Schema<CompareCloudNativeAPIGatewayMCPToolVersionRequest>,
+  input: __S(3520, __c110, 0) as any as S.Schema<CompareCloudNativeAPIGatewayMCPToolVersionRequest>,
   output: __S(
-    3234,
-    __c101,
+    3522,
+    __c110,
     2,
   ) as any as S.Schema<CompareCloudNativeAPIGatewayMCPToolVersionResponse>,
   errors: [],
@@ -3042,14 +3336,48 @@ export const createAIGWCustomGuardrailPolicy: API.OperationMethod<
   CreateAIGWCustomGuardrailPolicyError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3589, __c112, 5) as any as S.Schema<CreateAIGWCustomGuardrailPolicyRequest>,
-  output: __S(3591, __c112, 7) as any as S.Schema<CreateAIGWCustomGuardrailPolicyResponse>,
+  input: __S(4005, __c125, 5) as any as S.Schema<CreateAIGWCustomGuardrailPolicyRequest>,
+  output: __S(4007, __c125, 7) as any as S.Schema<CreateAIGWCustomGuardrailPolicyResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateAIGWCustomGuardrailPolicy",
+}));
+
+export type CreateAIGWLLMAutoRouteRecommendationError = TencentCloudOpError;
+export const createAIGWLLMAutoRouteRecommendation: API.OperationMethod<
+  CreateAIGWLLMAutoRouteRecommendationRequest,
+  CreateAIGWLLMAutoRouteRecommendationResponse,
+  CreateAIGWLLMAutoRouteRecommendationError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(4448, __c139, 0) as any as S.Schema<CreateAIGWLLMAutoRouteRecommendationRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<CreateAIGWLLMAutoRouteRecommendationResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateAIGWLLMAutoRouteRecommendation",
+}));
+
+export type CreateAIGWMAGError = TencentCloudOpError;
+export const createAIGWMAG: API.OperationMethod<
+  CreateAIGWMAGRequest,
+  CreateAIGWMAGResponse,
+  CreateAIGWMAGError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(256, __c8, 0) as any as S.Schema<CreateAIGWMAGRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<CreateAIGWMAGResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateAIGWMAG",
 }));
 
 export type CreateCloudNativeAPIGatewayAIQuotaError = TencentCloudOpError;
@@ -3059,8 +3387,8 @@ export const createCloudNativeAPIGatewayAIQuota: API.OperationMethod<
   CreateCloudNativeAPIGatewayAIQuotaError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4032, __c126, 0) as any as S.Schema<CreateCloudNativeAPIGatewayAIQuotaRequest>,
-  output: __S(4065, __c127, 1) as any as S.Schema<CreateCloudNativeAPIGatewayAIQuotaResponse>,
+  input: __S(576, __c18, 0) as any as S.Schema<CreateCloudNativeAPIGatewayAIQuotaRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<CreateCloudNativeAPIGatewayAIQuotaResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3076,10 +3404,10 @@ export const createCloudNativeAPIGatewayAIServiceSource: API.OperationMethod<
   CreateCloudNativeAPIGatewayAIServiceSourceError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(224, __c7, 0) as any as S.Schema<CreateCloudNativeAPIGatewayAIServiceSourceRequest>,
+  input: __S(640, __c20, 0) as any as S.Schema<CreateCloudNativeAPIGatewayAIServiceSourceRequest>,
   output: __S(
-    4065,
-    __c127,
+    4481,
+    __c140,
     1,
   ) as any as S.Schema<CreateCloudNativeAPIGatewayAIServiceSourceResponse>,
   errors: [],
@@ -3097,8 +3425,8 @@ export const createCloudNativeAPIGatewayConsumer: API.OperationMethod<
   CreateCloudNativeAPIGatewayConsumerError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(289, __c9, 1) as any as S.Schema<CreateCloudNativeAPIGatewayConsumerRequest>,
-  output: __S(4065, __c127, 1) as any as S.Schema<CreateCloudNativeAPIGatewayConsumerResponse>,
+  input: __S(705, __c22, 1) as any as S.Schema<CreateCloudNativeAPIGatewayConsumerRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<CreateCloudNativeAPIGatewayConsumerResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3114,8 +3442,8 @@ export const createCloudNativeAPIGatewayConsumerGroup: API.OperationMethod<
   CreateCloudNativeAPIGatewayConsumerGroupError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(352, __c11, 0) as any as S.Schema<CreateCloudNativeAPIGatewayConsumerGroupRequest>,
-  output: __S(4065, __c127, 1) as any as S.Schema<CreateCloudNativeAPIGatewayConsumerGroupResponse>,
+  input: __S(768, __c24, 0) as any as S.Schema<CreateCloudNativeAPIGatewayConsumerGroupRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<CreateCloudNativeAPIGatewayConsumerGroupResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3131,14 +3459,31 @@ export const createCloudNativeAPIGatewayLLMModelAPI: API.OperationMethod<
   CreateCloudNativeAPIGatewayLLMModelAPIError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(384, __c12, 0) as any as S.Schema<CreateCloudNativeAPIGatewayLLMModelAPIRequest>,
-  output: __S(385, __c12, 1) as any as S.Schema<CreateCloudNativeAPIGatewayLLMModelAPIResponse>,
+  input: __S(800, __c25, 0) as any as S.Schema<CreateCloudNativeAPIGatewayLLMModelAPIRequest>,
+  output: __S(801, __c25, 1) as any as S.Schema<CreateCloudNativeAPIGatewayLLMModelAPIResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "CreateCloudNativeAPIGatewayLLMModelAPI",
+}));
+
+export type CreateCloudNativeAPIGatewayLLMModelPriceError = TencentCloudOpError;
+export const createCloudNativeAPIGatewayLLMModelPrice: API.OperationMethod<
+  CreateCloudNativeAPIGatewayLLMModelPriceRequest,
+  CreateCloudNativeAPIGatewayLLMModelPriceResponse,
+  CreateCloudNativeAPIGatewayLLMModelPriceError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(960, __c30, 0) as any as S.Schema<CreateCloudNativeAPIGatewayLLMModelPriceRequest>,
+  output: __S(962, __c30, 2) as any as S.Schema<CreateCloudNativeAPIGatewayLLMModelPriceResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "CreateCloudNativeAPIGatewayLLMModelPrice",
 }));
 
 export type CreateCloudNativeAPIGatewayLLMModelServiceError = TencentCloudOpError;
@@ -3148,8 +3493,12 @@ export const createCloudNativeAPIGatewayLLMModelService: API.OperationMethod<
   CreateCloudNativeAPIGatewayLLMModelServiceError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(544, __c17, 0) as any as S.Schema<CreateCloudNativeAPIGatewayLLMModelServiceRequest>,
-  output: __S(545, __c17, 1) as any as S.Schema<CreateCloudNativeAPIGatewayLLMModelServiceResponse>,
+  input: __S(1056, __c33, 0) as any as S.Schema<CreateCloudNativeAPIGatewayLLMModelServiceRequest>,
+  output: __S(
+    1057,
+    __c33,
+    1,
+  ) as any as S.Schema<CreateCloudNativeAPIGatewayLLMModelServiceResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3165,8 +3514,8 @@ export const createCloudNativeAPIGatewayMCPRoute: API.OperationMethod<
   CreateCloudNativeAPIGatewayMCPRouteError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c20, 0) as any as S.Schema<CreateCloudNativeAPIGatewayMCPRouteRequest>,
-  output: __S(642, __c20, 2) as any as S.Schema<CreateCloudNativeAPIGatewayMCPRouteResponse>,
+  input: __S(1120, __c35, 0) as any as S.Schema<CreateCloudNativeAPIGatewayMCPRouteRequest>,
+  output: __S(1122, __c35, 2) as any as S.Schema<CreateCloudNativeAPIGatewayMCPRouteResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3182,8 +3531,8 @@ export const createCloudNativeAPIGatewayMCPServer: API.OperationMethod<
   CreateCloudNativeAPIGatewayMCPServerError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c21, 0) as any as S.Schema<CreateCloudNativeAPIGatewayMCPServerRequest>,
-  output: __S(4065, __c127, 1) as any as S.Schema<CreateCloudNativeAPIGatewayMCPServerResponse>,
+  input: __S(1152, __c36, 0) as any as S.Schema<CreateCloudNativeAPIGatewayMCPServerRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<CreateCloudNativeAPIGatewayMCPServerResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3199,8 +3548,8 @@ export const createCloudNativeAPIGatewayMCPTool: API.OperationMethod<
   CreateCloudNativeAPIGatewayMCPToolError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c24, 0) as any as S.Schema<CreateCloudNativeAPIGatewayMCPToolRequest>,
-  output: __S(4065, __c127, 1) as any as S.Schema<CreateCloudNativeAPIGatewayMCPToolResponse>,
+  input: __S(1344, __c42, 0) as any as S.Schema<CreateCloudNativeAPIGatewayMCPToolRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<CreateCloudNativeAPIGatewayMCPToolResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3216,8 +3565,8 @@ export const createCloudNativeAPIGatewaySecretKey: API.OperationMethod<
   CreateCloudNativeAPIGatewaySecretKeyError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c26, 0) as any as S.Schema<CreateCloudNativeAPIGatewaySecretKeyRequest>,
-  output: __S(4065, __c127, 1) as any as S.Schema<CreateCloudNativeAPIGatewaySecretKeyResponse>,
+  input: __S(1408, __c44, 0) as any as S.Schema<CreateCloudNativeAPIGatewaySecretKeyRequest>,
+  output: __S(4481, __c140, 1) as any as S.Schema<CreateCloudNativeAPIGatewaySecretKeyResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3234,13 +3583,13 @@ export const createOrModifyCloudNativeAPIGatewayIPRestriction: API.OperationMeth
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    896,
-    __c28,
+    1472,
+    __c46,
     0,
   ) as any as S.Schema<CreateOrModifyCloudNativeAPIGatewayIPRestrictionRequest>,
   output: __S(
-    96,
-    __c3,
+    128,
+    __c4,
     0,
   ) as any as S.Schema<CreateOrModifyCloudNativeAPIGatewayIPRestrictionResponse>,
   errors: [],
@@ -3258,14 +3607,48 @@ export const deleteAIGWCustomGuardrailPolicy: API.OperationMethod<
   DeleteAIGWCustomGuardrailPolicyError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c32, 0) as any as S.Schema<DeleteAIGWCustomGuardrailPolicyRequest>,
-  output: __S(1026, __c32, 2) as any as S.Schema<DeleteAIGWCustomGuardrailPolicyResponse>,
+  input: __S(1504, __c47, 0) as any as S.Schema<DeleteAIGWCustomGuardrailPolicyRequest>,
+  output: __S(1506, __c47, 2) as any as S.Schema<DeleteAIGWCustomGuardrailPolicyResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "DeleteAIGWCustomGuardrailPolicy",
+}));
+
+export type DeleteAIGWLLMCustomModelError = TencentCloudOpError;
+export const deleteAIGWLLMCustomModel: API.OperationMethod<
+  DeleteAIGWLLMCustomModelRequest,
+  DeleteAIGWLLMCustomModelResponse,
+  DeleteAIGWLLMCustomModelError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1536, __c48, 0) as any as S.Schema<DeleteAIGWLLMCustomModelRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteAIGWLLMCustomModelResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeleteAIGWLLMCustomModel",
+}));
+
+export type DeleteAIGWMAGError = TencentCloudOpError;
+export const deleteAIGWMAG: API.OperationMethod<
+  DeleteAIGWMAGRequest,
+  DeleteAIGWMAGResponse,
+  DeleteAIGWMAGError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1568, __c49, 0) as any as S.Schema<DeleteAIGWMAGRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteAIGWMAGResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeleteAIGWMAG",
 }));
 
 export type DeleteCloudNativeAPIGatewayAIQuotaError = TencentCloudOpError;
@@ -3275,8 +3658,8 @@ export const deleteCloudNativeAPIGatewayAIQuota: API.OperationMethod<
   DeleteCloudNativeAPIGatewayAIQuotaError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c33, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayAIQuotaRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayAIQuotaResponse>,
+  input: __S(1600, __c50, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayAIQuotaRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayAIQuotaResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3292,8 +3675,8 @@ export const deleteCloudNativeAPIGatewayAIServiceSource: API.OperationMethod<
   DeleteCloudNativeAPIGatewayAIServiceSourceError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1088, __c34, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayAIServiceSourceRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayAIServiceSourceResponse>,
+  input: __S(1632, __c51, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayAIServiceSourceRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayAIServiceSourceResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3309,8 +3692,8 @@ export const deleteCloudNativeAPIGatewayConsumer: API.OperationMethod<
   DeleteCloudNativeAPIGatewayConsumerError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1120, __c35, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayConsumerRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayConsumerResponse>,
+  input: __S(1664, __c52, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayConsumerRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayConsumerResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3326,8 +3709,8 @@ export const deleteCloudNativeAPIGatewayConsumerGroup: API.OperationMethod<
   DeleteCloudNativeAPIGatewayConsumerGroupError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1152, __c36, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayConsumerGroupRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayConsumerGroupResponse>,
+  input: __S(1696, __c53, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayConsumerGroupRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayConsumerGroupResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3343,8 +3726,8 @@ export const deleteCloudNativeAPIGatewayIPRestriction: API.OperationMethod<
   DeleteCloudNativeAPIGatewayIPRestrictionError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c37, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayIPRestrictionRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayIPRestrictionResponse>,
+  input: __S(1760, __c55, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayIPRestrictionRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayIPRestrictionResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3360,8 +3743,8 @@ export const deleteCloudNativeAPIGatewayLLMCache: API.OperationMethod<
   DeleteCloudNativeAPIGatewayLLMCacheError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1216, __c38, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMCacheRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMCacheResponse>,
+  input: __S(1792, __c56, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMCacheRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMCacheResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3377,14 +3760,31 @@ export const deleteCloudNativeAPIGatewayLLMModelAPI: API.OperationMethod<
   DeleteCloudNativeAPIGatewayLLMModelAPIError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1248, __c39, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMModelAPIRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMModelAPIResponse>,
+  input: __S(1824, __c57, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMModelAPIRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMModelAPIResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "DeleteCloudNativeAPIGatewayLLMModelAPI",
+}));
+
+export type DeleteCloudNativeAPIGatewayLLMModelPriceError = TencentCloudOpError;
+export const deleteCloudNativeAPIGatewayLLMModelPrice: API.OperationMethod<
+  DeleteCloudNativeAPIGatewayLLMModelPriceRequest,
+  DeleteCloudNativeAPIGatewayLLMModelPriceResponse,
+  DeleteCloudNativeAPIGatewayLLMModelPriceError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1856, __c58, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMModelPriceRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMModelPriceResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DeleteCloudNativeAPIGatewayLLMModelPrice",
 }));
 
 export type DeleteCloudNativeAPIGatewayLLMModelServiceError = TencentCloudOpError;
@@ -3394,8 +3794,8 @@ export const deleteCloudNativeAPIGatewayLLMModelService: API.OperationMethod<
   DeleteCloudNativeAPIGatewayLLMModelServiceError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1280, __c40, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMModelServiceRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMModelServiceResponse>,
+  input: __S(1888, __c59, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMModelServiceRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayLLMModelServiceResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3411,8 +3811,8 @@ export const deleteCloudNativeAPIGatewayMCPRoute: API.OperationMethod<
   DeleteCloudNativeAPIGatewayMCPRouteError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1312, __c41, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPRouteRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPRouteResponse>,
+  input: __S(1920, __c60, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPRouteRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPRouteResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3428,8 +3828,8 @@ export const deleteCloudNativeAPIGatewayMCPServer: API.OperationMethod<
   DeleteCloudNativeAPIGatewayMCPServerError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1376, __c43, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPServerRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPServerResponse>,
+  input: __S(1952, __c61, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPServerRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPServerResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3445,8 +3845,8 @@ export const deleteCloudNativeAPIGatewayMCPTool: API.OperationMethod<
   DeleteCloudNativeAPIGatewayMCPToolError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1408, __c44, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPToolRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPToolResponse>,
+  input: __S(1984, __c62, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPToolRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPToolResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3462,8 +3862,8 @@ export const deleteCloudNativeAPIGatewayMCPToolVersion: API.OperationMethod<
   DeleteCloudNativeAPIGatewayMCPToolVersionError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1440, __c45, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPToolVersionRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPToolVersionResponse>,
+  input: __S(2016, __c63, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPToolVersionRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<DeleteCloudNativeAPIGatewayMCPToolVersionResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3479,8 +3879,8 @@ export const deleteCloudNativeAPIGatewaySecretKey: API.OperationMethod<
   DeleteCloudNativeAPIGatewaySecretKeyError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1472, __c46, 0) as any as S.Schema<DeleteCloudNativeAPIGatewaySecretKeyRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DeleteCloudNativeAPIGatewaySecretKeyResponse>,
+  input: __S(2048, __c64, 0) as any as S.Schema<DeleteCloudNativeAPIGatewaySecretKeyRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DeleteCloudNativeAPIGatewaySecretKeyResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3496,10 +3896,10 @@ export const describeAIGWConsumerGroupAIQuotaAllocation: API.OperationMethod<
   DescribeAIGWConsumerGroupAIQuotaAllocationError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1504, __c47, 0) as any as S.Schema<DescribeAIGWConsumerGroupAIQuotaAllocationRequest>,
+  input: __S(2112, __c66, 0) as any as S.Schema<DescribeAIGWConsumerGroupAIQuotaAllocationRequest>,
   output: __S(
-    1506,
-    __c47,
+    2114,
+    __c66,
     2,
   ) as any as S.Schema<DescribeAIGWConsumerGroupAIQuotaAllocationResponse>,
   errors: [],
@@ -3517,8 +3917,8 @@ export const describeAIGWConsumerGroupAIQuotaList: API.OperationMethod<
   DescribeAIGWConsumerGroupAIQuotaListError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1536, __c48, 0) as any as S.Schema<DescribeAIGWConsumerGroupAIQuotaListRequest>,
-  output: __S(1541, __c48, 5) as any as S.Schema<DescribeAIGWConsumerGroupAIQuotaListResponse>,
+  input: __S(2144, __c67, 0) as any as S.Schema<DescribeAIGWConsumerGroupAIQuotaListRequest>,
+  output: __S(2149, __c67, 5) as any as S.Schema<DescribeAIGWConsumerGroupAIQuotaListResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3535,13 +3935,13 @@ export const describeAIGWCustomGuardrailBindableResources: API.OperationMethod<
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    1568,
-    __c49,
+    2176,
+    __c68,
     0,
   ) as any as S.Schema<DescribeAIGWCustomGuardrailBindableResourcesRequest>,
   output: __S(
-    1572,
-    __c49,
+    2180,
+    __c68,
     4,
   ) as any as S.Schema<DescribeAIGWCustomGuardrailBindableResourcesResponse>,
   errors: [],
@@ -3559,8 +3959,8 @@ export const describeAIGWCustomGuardrailCapabilities: API.OperationMethod<
   DescribeAIGWCustomGuardrailCapabilitiesError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1600, __c50, 0) as any as S.Schema<DescribeAIGWCustomGuardrailCapabilitiesRequest>,
-  output: __S(1603, __c50, 3) as any as S.Schema<DescribeAIGWCustomGuardrailCapabilitiesResponse>,
+  input: __S(2208, __c69, 0) as any as S.Schema<DescribeAIGWCustomGuardrailCapabilitiesRequest>,
+  output: __S(2211, __c69, 3) as any as S.Schema<DescribeAIGWCustomGuardrailCapabilitiesResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3576,8 +3976,8 @@ export const describeAIGWCustomGuardrailHits: API.OperationMethod<
   DescribeAIGWCustomGuardrailHitsError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1632, __c51, 0) as any as S.Schema<DescribeAIGWCustomGuardrailHitsRequest>,
-  output: __S(1636, __c51, 4) as any as S.Schema<DescribeAIGWCustomGuardrailHitsResponse>,
+  input: __S(2240, __c70, 0) as any as S.Schema<DescribeAIGWCustomGuardrailHitsRequest>,
+  output: __S(2244, __c70, 4) as any as S.Schema<DescribeAIGWCustomGuardrailHitsResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3593,8 +3993,8 @@ export const describeAIGWCustomGuardrailPolicy: API.OperationMethod<
   DescribeAIGWCustomGuardrailPolicyError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1696, __c53, 0) as any as S.Schema<DescribeAIGWCustomGuardrailPolicyRequest>,
-  output: __S(1697, __c53, 1) as any as S.Schema<DescribeAIGWCustomGuardrailPolicyResponse>,
+  input: __S(2304, __c72, 0) as any as S.Schema<DescribeAIGWCustomGuardrailPolicyRequest>,
+  output: __S(2305, __c72, 1) as any as S.Schema<DescribeAIGWCustomGuardrailPolicyResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3610,8 +4010,8 @@ export const describeAIGWCustomGuardrailPolicyList: API.OperationMethod<
   DescribeAIGWCustomGuardrailPolicyListError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1792, __c56, 0) as any as S.Schema<DescribeAIGWCustomGuardrailPolicyListRequest>,
-  output: __S(1795, __c56, 3) as any as S.Schema<DescribeAIGWCustomGuardrailPolicyListResponse>,
+  input: __S(2368, __c74, 0) as any as S.Schema<DescribeAIGWCustomGuardrailPolicyListRequest>,
+  output: __S(2371, __c74, 3) as any as S.Schema<DescribeAIGWCustomGuardrailPolicyListResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3627,14 +4027,65 @@ export const describeAIGWLLMModelAPIIPRestriction: API.OperationMethod<
   DescribeAIGWLLMModelAPIIPRestrictionError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1824, __c57, 0) as any as S.Schema<DescribeAIGWLLMModelAPIIPRestrictionRequest>,
-  output: __S(1826, __c57, 2) as any as S.Schema<DescribeAIGWLLMModelAPIIPRestrictionResponse>,
+  input: __S(2400, __c75, 0) as any as S.Schema<DescribeAIGWLLMModelAPIIPRestrictionRequest>,
+  output: __S(2402, __c75, 2) as any as S.Schema<DescribeAIGWLLMModelAPIIPRestrictionResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "DescribeAIGWLLMModelAPIIPRestriction",
+}));
+
+export type DescribeAIGWLLMModelBillingCatalogsError = TencentCloudOpError;
+export const describeAIGWLLMModelBillingCatalogs: API.OperationMethod<
+  DescribeAIGWLLMModelBillingCatalogsRequest,
+  DescribeAIGWLLMModelBillingCatalogsResponse,
+  DescribeAIGWLLMModelBillingCatalogsError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2432, __c76, 0) as any as S.Schema<DescribeAIGWLLMModelBillingCatalogsRequest>,
+  output: __S(2438, __c76, 6) as any as S.Schema<DescribeAIGWLLMModelBillingCatalogsResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DescribeAIGWLLMModelBillingCatalogs",
+}));
+
+export type DescribeAIGWMAGError = TencentCloudOpError;
+export const describeAIGWMAG: API.OperationMethod<
+  DescribeAIGWMAGRequest,
+  DescribeAIGWMAGResponse,
+  DescribeAIGWMAGError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2464, __c77, 0) as any as S.Schema<DescribeAIGWMAGRequest>,
+  output: __S(2466, __c77, 2) as any as S.Schema<DescribeAIGWMAGResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DescribeAIGWMAG",
+}));
+
+export type DescribeAIGWMAGListError = TencentCloudOpError;
+export const describeAIGWMAGList: API.OperationMethod<
+  DescribeAIGWMAGListRequest,
+  DescribeAIGWMAGListResponse,
+  DescribeAIGWMAGListError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(2592, __c81, 0) as any as S.Schema<DescribeAIGWMAGListRequest>,
+  output: __S(2595, __c81, 3) as any as S.Schema<DescribeAIGWMAGListResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DescribeAIGWMAGList",
 }));
 
 export type DescribeCloudNativeAPIGatewayAIQuotaError = TencentCloudOpError;
@@ -3644,8 +4095,8 @@ export const describeCloudNativeAPIGatewayAIQuota: API.OperationMethod<
   DescribeCloudNativeAPIGatewayAIQuotaError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1856, __c58, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayAIQuotaRequest>,
-  output: __S(1858, __c58, 2) as any as S.Schema<DescribeCloudNativeAPIGatewayAIQuotaResponse>,
+  input: __S(2656, __c83, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayAIQuotaRequest>,
+  output: __S(2658, __c83, 2) as any as S.Schema<DescribeCloudNativeAPIGatewayAIQuotaResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3661,8 +4112,8 @@ export const describeCloudNativeAPIGatewayAIQuotaList: API.OperationMethod<
   DescribeCloudNativeAPIGatewayAIQuotaListError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1888, __c59, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayAIQuotaListRequest>,
-  output: __S(1892, __c59, 4) as any as S.Schema<DescribeCloudNativeAPIGatewayAIQuotaListResponse>,
+  input: __S(2688, __c84, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayAIQuotaListRequest>,
+  output: __S(2692, __c84, 4) as any as S.Schema<DescribeCloudNativeAPIGatewayAIQuotaListResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3679,13 +4130,13 @@ export const describeCloudNativeAPIGatewayAIServiceSourceList: API.OperationMeth
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    1952,
-    __c61,
+    2720,
+    __c85,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayAIServiceSourceListRequest>,
   output: __S(
-    1956,
-    __c61,
+    2724,
+    __c85,
     4,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayAIServiceSourceListResponse>,
   errors: [],
@@ -3703,8 +4154,8 @@ export const describeCloudNativeAPIGatewayConsumer: API.OperationMethod<
   DescribeCloudNativeAPIGatewayConsumerError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1984, __c62, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayConsumerRequest>,
-  output: __S(1987, __c62, 3) as any as S.Schema<DescribeCloudNativeAPIGatewayConsumerResponse>,
+  input: __S(2752, __c86, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayConsumerRequest>,
+  output: __S(2755, __c86, 3) as any as S.Schema<DescribeCloudNativeAPIGatewayConsumerResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3720,10 +4171,10 @@ export const describeCloudNativeAPIGatewayConsumerGroup: API.OperationMethod<
   DescribeCloudNativeAPIGatewayConsumerGroupError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2080, __c65, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayConsumerGroupRequest>,
+  input: __S(2848, __c89, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayConsumerGroupRequest>,
   output: __S(
-    2081,
-    __c65,
+    2849,
+    __c89,
     1,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayConsumerGroupResponse>,
   errors: [],
@@ -3741,10 +4192,10 @@ export const describeCloudNativeAPIGatewayIPRestriction: API.OperationMethod<
   DescribeCloudNativeAPIGatewayIPRestrictionError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2112, __c66, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayIPRestrictionRequest>,
+  input: __S(2880, __c90, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayIPRestrictionRequest>,
   output: __S(
-    2114,
-    __c66,
+    2882,
+    __c90,
     2,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayIPRestrictionResponse>,
   errors: [],
@@ -3762,8 +4213,8 @@ export const describeCloudNativeAPIGatewayLLMCache: API.OperationMethod<
   DescribeCloudNativeAPIGatewayLLMCacheError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2144, __c67, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMCacheRequest>,
-  output: __S(2145, __c67, 1) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMCacheResponse>,
+  input: __S(2912, __c91, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMCacheRequest>,
+  output: __S(2913, __c91, 1) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMCacheResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3779,8 +4230,8 @@ export const describeCloudNativeAPIGatewayLLMCacheList: API.OperationMethod<
   DescribeCloudNativeAPIGatewayLLMCacheListError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2208, __c69, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMCacheListRequest>,
-  output: __S(2211, __c69, 3) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMCacheListResponse>,
+  input: __S(2976, __c93, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMCacheListRequest>,
+  output: __S(2979, __c93, 3) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMCacheListResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3797,13 +4248,13 @@ export const describeCloudNativeAPIGatewayLLMCacheOverview: API.OperationMethod<
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    2304,
-    __c72,
+    3008,
+    __c94,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMCacheOverviewRequest>,
   output: __S(
-    2306,
-    __c72,
+    3010,
+    __c94,
     2,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMCacheOverviewResponse>,
   errors: [],
@@ -3821,8 +4272,8 @@ export const describeCloudNativeAPIGatewayLLMModelAPI: API.OperationMethod<
   DescribeCloudNativeAPIGatewayLLMModelAPIError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2336, __c73, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelAPIRequest>,
-  output: __S(2337, __c73, 1) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelAPIResponse>,
+  input: __S(3072, __c96, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelAPIRequest>,
+  output: __S(3073, __c96, 1) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelAPIResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3838,14 +4289,39 @@ export const describeCloudNativeAPIGatewayLLMModelAPIs: API.OperationMethod<
   DescribeCloudNativeAPIGatewayLLMModelAPIsError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2400, __c75, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelAPIsRequest>,
-  output: __S(2403, __c75, 3) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelAPIsResponse>,
+  input: __S(3136, __c98, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelAPIsRequest>,
+  output: __S(3139, __c98, 3) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelAPIsResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "DescribeCloudNativeAPIGatewayLLMModelAPIs",
+}));
+
+export type DescribeCloudNativeAPIGatewayLLMModelPriceListError = TencentCloudOpError;
+export const describeCloudNativeAPIGatewayLLMModelPriceList: API.OperationMethod<
+  DescribeCloudNativeAPIGatewayLLMModelPriceListRequest,
+  DescribeCloudNativeAPIGatewayLLMModelPriceListResponse,
+  DescribeCloudNativeAPIGatewayLLMModelPriceListError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(
+    3168,
+    __c99,
+    0,
+  ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelPriceListRequest>,
+  output: __S(
+    3175,
+    __c99,
+    7,
+  ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelPriceListResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "DescribeCloudNativeAPIGatewayLLMModelPriceList",
 }));
 
 export type DescribeCloudNativeAPIGatewayLLMModelServiceError = TencentCloudOpError;
@@ -3856,13 +4332,13 @@ export const describeCloudNativeAPIGatewayLLMModelService: API.OperationMethod<
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    2432,
-    __c76,
+    3200,
+    __c100,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelServiceRequest>,
   output: __S(
-    2433,
-    __c76,
+    3201,
+    __c100,
     1,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelServiceResponse>,
   errors: [],
@@ -3881,13 +4357,13 @@ export const describeCloudNativeAPIGatewayLLMModelServices: API.OperationMethod<
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    2496,
-    __c78,
+    3264,
+    __c102,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelServicesRequest>,
   output: __S(
-    2499,
-    __c78,
+    3267,
+    __c102,
     3,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMModelServicesResponse>,
   errors: [],
@@ -3906,13 +4382,13 @@ export const describeCloudNativeAPIGatewayLLMTokenUsageList: API.OperationMethod
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    2528,
-    __c79,
+    3296,
+    __c103,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMTokenUsageListRequest>,
   output: __S(
-    2536,
-    __c79,
+    3304,
+    __c103,
     8,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMTokenUsageListResponse>,
   errors: [],
@@ -3931,13 +4407,13 @@ export const describeCloudNativeAPIGatewayLLMTokenUsageStatistics: API.Operation
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    2560,
-    __c80,
+    3328,
+    __c104,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMTokenUsageStatisticsRequest>,
   output: __S(
-    2564,
-    __c80,
+    3332,
+    __c104,
     4,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayLLMTokenUsageStatisticsResponse>,
   errors: [],
@@ -3955,8 +4431,12 @@ export const describeCloudNativeAPIGatewayMCPRouteList: API.OperationMethod<
   DescribeCloudNativeAPIGatewayMCPRouteListError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2592, __c81, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPRouteListRequest>,
-  output: __S(2596, __c81, 4) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPRouteListResponse>,
+  input: __S(3360, __c105, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPRouteListRequest>,
+  output: __S(
+    3364,
+    __c105,
+    4,
+  ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPRouteListResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3972,8 +4452,8 @@ export const describeCloudNativeAPIGatewayMCPServer: API.OperationMethod<
   DescribeCloudNativeAPIGatewayMCPServerError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2624, __c82, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerRequest>,
-  output: __S(2625, __c82, 1) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerResponse>,
+  input: __S(3392, __c106, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerRequest>,
+  output: __S(3393, __c106, 1) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -3989,8 +4469,12 @@ export const describeCloudNativeAPIGatewayMCPServerACL: API.OperationMethod<
   DescribeCloudNativeAPIGatewayMCPServerACLError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2688, __c84, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerACLRequest>,
-  output: __S(2690, __c84, 2) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerACLResponse>,
+  input: __S(3456, __c108, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerACLRequest>,
+  output: __S(
+    3458,
+    __c108,
+    2,
+  ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerACLResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4006,10 +4490,10 @@ export const describeCloudNativeAPIGatewayMCPServerAuth: API.OperationMethod<
   DescribeCloudNativeAPIGatewayMCPServerAuthError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2784, __c87, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerAuthRequest>,
+  input: __S(3552, __c111, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerAuthRequest>,
   output: __S(
-    2786,
-    __c87,
+    3554,
+    __c111,
     2,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerAuthResponse>,
   errors: [],
@@ -4027,10 +4511,10 @@ export const describeCloudNativeAPIGatewayMCPServerList: API.OperationMethod<
   DescribeCloudNativeAPIGatewayMCPServerListError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2848, __c89, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerListRequest>,
+  input: __S(3616, __c113, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerListRequest>,
   output: __S(
-    2851,
-    __c89,
+    3619,
+    __c113,
     3,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPServerListResponse>,
   errors: [],
@@ -4048,8 +4532,8 @@ export const describeCloudNativeAPIGatewayMCPTool: API.OperationMethod<
   DescribeCloudNativeAPIGatewayMCPToolError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2880, __c90, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolResponse>,
+  input: __S(3648, __c114, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4065,10 +4549,14 @@ export const describeCloudNativeAPIGatewayMCPToolACLList: API.OperationMethod<
   DescribeCloudNativeAPIGatewayMCPToolACLListError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2912, __c91, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolACLListRequest>,
+  input: __S(
+    3680,
+    __c115,
+    0,
+  ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolACLListRequest>,
   output: __S(
-    2916,
-    __c91,
+    3684,
+    __c115,
     4,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolACLListResponse>,
   errors: [],
@@ -4087,13 +4575,13 @@ export const describeCloudNativeAPIGatewayMCPToolImportTask: API.OperationMethod
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    2944,
-    __c92,
+    3712,
+    __c116,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolImportTaskRequest>,
   output: __S(
-    2948,
-    __c92,
+    3716,
+    __c116,
     4,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolImportTaskResponse>,
   errors: [],
@@ -4111,8 +4599,8 @@ export const describeCloudNativeAPIGatewayMCPToolList: API.OperationMethod<
   DescribeCloudNativeAPIGatewayMCPToolListError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(2976, __c93, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolListRequest>,
-  output: __S(2978, __c93, 2) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolListResponse>,
+  input: __S(3744, __c117, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolListRequest>,
+  output: __S(3746, __c117, 2) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolListResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4129,13 +4617,13 @@ export const describeCloudNativeAPIGatewayMCPToolsFromFile: API.OperationMethod<
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    3040,
-    __c95,
+    3808,
+    __c119,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolsFromFileRequest>,
   output: __S(
-    3044,
-    __c95,
+    3812,
+    __c119,
     4,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolsFromFileResponse>,
   errors: [],
@@ -4153,10 +4641,14 @@ export const describeCloudNativeAPIGatewayMCPToolVersion: API.OperationMethod<
   DescribeCloudNativeAPIGatewayMCPToolVersionError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3072, __c96, 0) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolVersionRequest>,
+  input: __S(
+    3840,
+    __c120,
+    0,
+  ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolVersionRequest>,
   output: __S(
-    3104,
-    __c97,
+    3872,
+    __c121,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolVersionResponse>,
   errors: [],
@@ -4175,13 +4667,13 @@ export const describeCloudNativeAPIGatewayMCPToolVersionList: API.OperationMetho
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    3136,
-    __c98,
+    3904,
+    __c122,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolVersionListRequest>,
   output: __S(
-    3140,
-    __c98,
+    3908,
+    __c122,
     4,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewayMCPToolVersionListResponse>,
   errors: [],
@@ -4199,8 +4691,8 @@ export const describeCloudNativeAPIGatewaySecretKey: API.OperationMethod<
   DescribeCloudNativeAPIGatewaySecretKeyError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3168, __c99, 0) as any as S.Schema<DescribeCloudNativeAPIGatewaySecretKeyRequest>,
-  output: __S(3169, __c99, 1) as any as S.Schema<DescribeCloudNativeAPIGatewaySecretKeyResponse>,
+  input: __S(3936, __c123, 0) as any as S.Schema<DescribeCloudNativeAPIGatewaySecretKeyRequest>,
+  output: __S(3937, __c123, 1) as any as S.Schema<DescribeCloudNativeAPIGatewaySecretKeyResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4216,10 +4708,10 @@ export const describeCloudNativeAPIGatewaySecretKeyList: API.OperationMethod<
   DescribeCloudNativeAPIGatewaySecretKeyListError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3264, __c102, 0) as any as S.Schema<DescribeCloudNativeAPIGatewaySecretKeyListRequest>,
+  input: __S(4128, __c129, 0) as any as S.Schema<DescribeCloudNativeAPIGatewaySecretKeyListRequest>,
   output: __S(
-    3267,
-    __c102,
+    4131,
+    __c129,
     3,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewaySecretKeyListResponse>,
   errors: [],
@@ -4238,13 +4730,13 @@ export const describeCloudNativeAPIGatewaySecretKeyValue: API.OperationMethod<
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(
-    3296,
-    __c103,
+    4160,
+    __c130,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewaySecretKeyValueRequest>,
   output: __S(
-    3104,
-    __c97,
+    3872,
+    __c121,
     0,
   ) as any as S.Schema<DescribeCloudNativeAPIGatewaySecretKeyValueResponse>,
   errors: [],
@@ -4262,8 +4754,8 @@ export const describeCNGWServicesWithRoutes: API.OperationMethod<
   DescribeCNGWServicesWithRoutesError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3328, __c104, 0) as any as S.Schema<DescribeCNGWServicesWithRoutesRequest>,
-  output: __S(3340, __c104, 12) as any as S.Schema<DescribeCNGWServicesWithRoutesResponse>,
+  input: __S(4192, __c131, 0) as any as S.Schema<DescribeCNGWServicesWithRoutesRequest>,
+  output: __S(4204, __c131, 12) as any as S.Schema<DescribeCNGWServicesWithRoutesResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4279,8 +4771,8 @@ export const exportAIGWCustomGuardrailHits: API.OperationMethod<
   ExportAIGWCustomGuardrailHitsError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3360, __c105, 0) as any as S.Schema<ExportAIGWCustomGuardrailHitsRequest>,
-  output: __S(3362, __c105, 2) as any as S.Schema<ExportAIGWCustomGuardrailHitsResponse>,
+  input: __S(4224, __c132, 0) as any as S.Schema<ExportAIGWCustomGuardrailHitsRequest>,
+  output: __S(4226, __c132, 2) as any as S.Schema<ExportAIGWCustomGuardrailHitsResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4296,8 +4788,8 @@ export const modifyAIGWCustomGuardrailPolicy: API.OperationMethod<
   ModifyAIGWCustomGuardrailPolicyError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3395, __c106, 3) as any as S.Schema<ModifyAIGWCustomGuardrailPolicyRequest>,
-  output: __S(3397, __c106, 5) as any as S.Schema<ModifyAIGWCustomGuardrailPolicyResponse>,
+  input: __S(4259, __c133, 3) as any as S.Schema<ModifyAIGWCustomGuardrailPolicyRequest>,
+  output: __S(4261, __c133, 5) as any as S.Schema<ModifyAIGWCustomGuardrailPolicyResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4313,14 +4805,31 @@ export const modifyAIGWLLMModelAPIIPRestriction: API.OperationMethod<
   ModifyAIGWLLMModelAPIIPRestrictionError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3424, __c107, 0) as any as S.Schema<ModifyAIGWLLMModelAPIIPRestrictionRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<ModifyAIGWLLMModelAPIIPRestrictionResponse>,
+  input: __S(4288, __c134, 0) as any as S.Schema<ModifyAIGWLLMModelAPIIPRestrictionRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<ModifyAIGWLLMModelAPIIPRestrictionResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ModifyAIGWLLMModelAPIIPRestriction",
+}));
+
+export type ModifyAIGWMAGError = TencentCloudOpError;
+export const modifyAIGWMAG: API.OperationMethod<
+  ModifyAIGWMAGRequest,
+  ModifyAIGWMAGResponse,
+  ModifyAIGWMAGError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(4320, __c135, 0) as any as S.Schema<ModifyAIGWMAGRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyAIGWMAGResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ModifyAIGWMAG",
 }));
 
 export type ModifyCloudNativeAPIGatewayAIQuotaError = TencentCloudOpError;
@@ -4330,8 +4839,8 @@ export const modifyCloudNativeAPIGatewayAIQuota: API.OperationMethod<
   ModifyCloudNativeAPIGatewayAIQuotaError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3456, __c108, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayAIQuotaRequest>,
-  output: __S(3458, __c108, 2) as any as S.Schema<ModifyCloudNativeAPIGatewayAIQuotaResponse>,
+  input: __S(4352, __c136, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayAIQuotaRequest>,
+  output: __S(4354, __c136, 2) as any as S.Schema<ModifyCloudNativeAPIGatewayAIQuotaResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4347,10 +4856,10 @@ export const modifyCloudNativeAPIGatewayAIServiceSource: API.OperationMethod<
   ModifyCloudNativeAPIGatewayAIServiceSourceError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3488, __c109, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayAIServiceSourceRequest>,
+  input: __S(4384, __c137, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayAIServiceSourceRequest>,
   output: __S(
-    3490,
-    __c109,
+    4386,
+    __c137,
     2,
   ) as any as S.Schema<ModifyCloudNativeAPIGatewayAIServiceSourceResponse>,
   errors: [],
@@ -4368,8 +4877,8 @@ export const modifyCloudNativeAPIGatewayConsumer: API.OperationMethod<
   ModifyCloudNativeAPIGatewayConsumerError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3520, __c110, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayConsumerRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayConsumerResponse>,
+  input: __S(4416, __c138, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayConsumerRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayConsumerResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4385,8 +4894,8 @@ export const modifyCloudNativeAPIGatewayConsumerGroup: API.OperationMethod<
   ModifyCloudNativeAPIGatewayConsumerGroupError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3552, __c111, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayConsumerGroupRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayConsumerGroupResponse>,
+  input: __S(4544, __c142, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayConsumerGroupRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayConsumerGroupResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4402,14 +4911,31 @@ export const modifyCloudNativeAPIGatewayLLMModelAPI: API.OperationMethod<
   ModifyCloudNativeAPIGatewayLLMModelAPIError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3712, __c116, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayLLMModelAPIRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayLLMModelAPIResponse>,
+  input: __S(4576, __c143, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayLLMModelAPIRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayLLMModelAPIResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ModifyCloudNativeAPIGatewayLLMModelAPI",
+}));
+
+export type ModifyCloudNativeAPIGatewayLLMModelPriceError = TencentCloudOpError;
+export const modifyCloudNativeAPIGatewayLLMModelPrice: API.OperationMethod<
+  ModifyCloudNativeAPIGatewayLLMModelPriceRequest,
+  ModifyCloudNativeAPIGatewayLLMModelPriceResponse,
+  ModifyCloudNativeAPIGatewayLLMModelPriceError,
+  TencentCloudOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(4608, __c144, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayLLMModelPriceRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayLLMModelPriceResponse>,
+  errors: [],
+  serviceErrors: TencentCloudServiceErrors,
+  protocol: TencentCloudProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "ModifyCloudNativeAPIGatewayLLMModelPrice",
 }));
 
 export type ModifyCloudNativeAPIGatewayLLMModelServiceError = TencentCloudOpError;
@@ -4419,8 +4945,8 @@ export const modifyCloudNativeAPIGatewayLLMModelService: API.OperationMethod<
   ModifyCloudNativeAPIGatewayLLMModelServiceError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3744, __c117, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayLLMModelServiceRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayLLMModelServiceResponse>,
+  input: __S(4640, __c145, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayLLMModelServiceRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayLLMModelServiceResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4436,8 +4962,8 @@ export const modifyCloudNativeAPIGatewayMCPRoute: API.OperationMethod<
   ModifyCloudNativeAPIGatewayMCPRouteError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3776, __c118, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPRouteRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPRouteResponse>,
+  input: __S(4672, __c146, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPRouteRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPRouteResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4453,10 +4979,10 @@ export const modifyCloudNativeAPIGatewayMCPRouteStatus: API.OperationMethod<
   ModifyCloudNativeAPIGatewayMCPRouteStatusError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3808, __c119, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPRouteStatusRequest>,
+  input: __S(4704, __c147, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPRouteStatusRequest>,
   output: __S(
-    3809,
-    __c119,
+    4705,
+    __c147,
     1,
   ) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPRouteStatusResponse>,
   errors: [],
@@ -4474,8 +5000,8 @@ export const modifyCloudNativeAPIGatewayMCPServer: API.OperationMethod<
   ModifyCloudNativeAPIGatewayMCPServerError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3840, __c120, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerResponse>,
+  input: __S(4736, __c148, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4491,8 +5017,8 @@ export const modifyCloudNativeAPIGatewayMCPServerACL: API.OperationMethod<
   ModifyCloudNativeAPIGatewayMCPServerACLError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3872, __c121, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerACLRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerACLResponse>,
+  input: __S(4768, __c149, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerACLRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerACLResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4508,8 +5034,8 @@ export const modifyCloudNativeAPIGatewayMCPServerAuth: API.OperationMethod<
   ModifyCloudNativeAPIGatewayMCPServerAuthError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3904, __c122, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerAuthRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerAuthResponse>,
+  input: __S(4800, __c150, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerAuthRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerAuthResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4525,8 +5051,8 @@ export const modifyCloudNativeAPIGatewayMCPServerStatus: API.OperationMethod<
   ModifyCloudNativeAPIGatewayMCPServerStatusError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3936, __c123, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerStatusRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerStatusResponse>,
+  input: __S(4832, __c151, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerStatusRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPServerStatusResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4542,8 +5068,8 @@ export const modifyCloudNativeAPIGatewayMCPTool: API.OperationMethod<
   ModifyCloudNativeAPIGatewayMCPToolError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(3968, __c124, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolResponse>,
+  input: __S(288, __c9, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4559,8 +5085,8 @@ export const modifyCloudNativeAPIGatewayMCPToolACL: API.OperationMethod<
   ModifyCloudNativeAPIGatewayMCPToolACLError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4000, __c125, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolACLRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolACLResponse>,
+  input: __S(320, __c10, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolACLRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolACLResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4576,8 +5102,8 @@ export const modifyCloudNativeAPIGatewayMCPToolStatus: API.OperationMethod<
   ModifyCloudNativeAPIGatewayMCPToolStatusError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4160, __c130, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolStatusRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolStatusResponse>,
+  input: __S(352, __c11, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolStatusRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<ModifyCloudNativeAPIGatewayMCPToolStatusResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4593,8 +5119,8 @@ export const modifyCloudNativeAPIGatewaySecretKey: API.OperationMethod<
   ModifyCloudNativeAPIGatewaySecretKeyError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4192, __c131, 0) as any as S.Schema<ModifyCloudNativeAPIGatewaySecretKeyRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<ModifyCloudNativeAPIGatewaySecretKeyResponse>,
+  input: __S(384, __c12, 0) as any as S.Schema<ModifyCloudNativeAPIGatewaySecretKeyRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<ModifyCloudNativeAPIGatewaySecretKeyResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4610,12 +5136,12 @@ export const removeCloudNativeAPIGatewayConsumerGroupAuth: API.OperationMethod<
   RemoveCloudNativeAPIGatewayConsumerGroupAuthError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(
-    4224,
-    __c132,
+  input: __S(416, __c13, 0) as any as S.Schema<RemoveCloudNativeAPIGatewayConsumerGroupAuthRequest>,
+  output: __S(
+    128,
+    __c4,
     0,
-  ) as any as S.Schema<RemoveCloudNativeAPIGatewayConsumerGroupAuthRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<RemoveCloudNativeAPIGatewayConsumerGroupAuthResponse>,
+  ) as any as S.Schema<RemoveCloudNativeAPIGatewayConsumerGroupAuthResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4631,8 +5157,8 @@ export const removeCloudNativeAPIGatewayConsumerInGroup: API.OperationMethod<
   RemoveCloudNativeAPIGatewayConsumerInGroupError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4256, __c133, 0) as any as S.Schema<RemoveCloudNativeAPIGatewayConsumerInGroupRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<RemoveCloudNativeAPIGatewayConsumerInGroupResponse>,
+  input: __S(448, __c14, 0) as any as S.Schema<RemoveCloudNativeAPIGatewayConsumerInGroupRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<RemoveCloudNativeAPIGatewayConsumerInGroupResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4648,12 +5174,8 @@ export const rollbackCloudNativeAPIGatewayMCPToolVersion: API.OperationMethod<
   RollbackCloudNativeAPIGatewayMCPToolVersionError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(
-    4288,
-    __c134,
-    0,
-  ) as any as S.Schema<RollbackCloudNativeAPIGatewayMCPToolVersionRequest>,
-  output: __S(192, __c6, 0) as any as S.Schema<RollbackCloudNativeAPIGatewayMCPToolVersionResponse>,
+  input: __S(480, __c15, 0) as any as S.Schema<RollbackCloudNativeAPIGatewayMCPToolVersionRequest>,
+  output: __S(224, __c7, 0) as any as S.Schema<RollbackCloudNativeAPIGatewayMCPToolVersionResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4669,8 +5191,8 @@ export const unbindCloudNativeAPIGatewaySecretKey: API.OperationMethod<
   UnbindCloudNativeAPIGatewaySecretKeyError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4320, __c135, 0) as any as S.Schema<UnbindCloudNativeAPIGatewaySecretKeyRequest>,
-  output: __S(96, __c3, 0) as any as S.Schema<UnbindCloudNativeAPIGatewaySecretKeyResponse>,
+  input: __S(512, __c16, 0) as any as S.Schema<UnbindCloudNativeAPIGatewaySecretKeyRequest>,
+  output: __S(128, __c4, 0) as any as S.Schema<UnbindCloudNativeAPIGatewaySecretKeyResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4686,8 +5208,8 @@ export const updateCloudNativeAPIGatewayMCPTools: API.OperationMethod<
   UpdateCloudNativeAPIGatewayMCPToolsError,
   TencentCloudOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(4352, __c136, 0) as any as S.Schema<UpdateCloudNativeAPIGatewayMCPToolsRequest>,
-  output: __S(3104, __c97, 0) as any as S.Schema<UpdateCloudNativeAPIGatewayMCPToolsResponse>,
+  input: __S(544, __c17, 0) as any as S.Schema<UpdateCloudNativeAPIGatewayMCPToolsRequest>,
+  output: __S(3872, __c121, 0) as any as S.Schema<UpdateCloudNativeAPIGatewayMCPToolsResponse>,
   errors: [],
   serviceErrors: TencentCloudServiceErrors,
   protocol: TencentCloudProtocol,
@@ -4700,7 +5222,7 @@ export const updateCloudNativeAPIGatewayMCPTools: API.OperationMethod<
 function __c0(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(__S(135, __c4, 7));
+      return S.Array(__S(165, __c5, 5));
     case 1:
       return S.suspend(() =>
         S.Struct({
@@ -4729,10 +5251,23 @@ function __c1(j: number): any {
 function __c2(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.Number);
+      return S.suspend(() =>
+        S.Struct({
+          Model: S.optional(S.String),
+          Provider: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWAllowedModel" });
+    case 1:
+      return S.Array(__S(64, __c2, 0));
   }
 }
 function __c3(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(S.Number);
+  }
+}
+function __c4(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4742,62 +5277,53 @@ function __c3(j: number): any {
       ).annotate({ identifier: "AddCloudNativeAPIGatewayConsumerGroupAuthResponse" });
   }
 }
-function __c4(j: number): any {
+function __c5(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          Model: S.optional(S.String),
-          Provider: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "AIGWAllowedModel" });
-    case 1:
-      return S.Array(__S(128, __c4, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
           Name: S.optional(S.String),
           Priority: S.optional(S.Number),
-          Weekdays: S.optional(__S(64, __c2, 0)),
+          Weekdays: S.optional(__S(96, __c3, 0)),
           StartTime: S.optional(S.String),
           EndTime: S.optional(S.String),
           CurrentHit: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "AIGWTimeWindowRule" });
-    case 3:
-      return S.Array(__S(130, __c4, 2));
-    case 4:
+    case 1:
+      return S.Array(__S(160, __c5, 0));
+    case 2:
       return S.suspend(() =>
         S.Struct({
           Enabled: S.optional(S.Boolean),
-          Rules: S.optional(__S(131, __c4, 3)),
+          Rules: S.optional(__S(161, __c5, 1)),
         }),
       ).annotate({ identifier: "AIGWTimeWindowConfig" });
-    case 5:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           Model: S.optional(S.String),
           Provider: S.optional(S.String),
           Enabled: S.optional(S.Boolean),
-          Rules: S.optional(__S(131, __c4, 3)),
+          Rules: S.optional(__S(161, __c5, 1)),
         }),
       ).annotate({ identifier: "AIGWModelTimeWindow" });
-    case 6:
-      return S.Array(__S(133, __c4, 5));
-    case 7:
+    case 4:
+      return S.Array(__S(163, __c5, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
           ScopeType: S.optional(S.String),
           AllowList: S.optional(__S(32, __c1, 0)),
           MagRefs: S.optional(__S(32, __c1, 0)),
-          AllowedModels: S.optional(__S(129, __c4, 1)),
-          TimeWindow: S.optional(__S(132, __c4, 4)),
-          ModelTimeWindows: S.optional(__S(134, __c4, 6)),
+          AllowedModels: S.optional(__S(65, __c2, 1)),
+          TimeWindow: S.optional(__S(162, __c5, 2)),
+          ModelTimeWindows: S.optional(__S(164, __c5, 4)),
         }),
       ).annotate({ identifier: "AIGWModelScope" });
   }
 }
-function __c5(j: number): any {
+function __c6(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4816,7 +5342,7 @@ function __c5(j: number): any {
       ).annotate({ identifier: "AddCloudNativeAPIGatewayConsumerInGroupRequest" });
   }
 }
-function __c6(j: number): any {
+function __c7(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4827,7 +5353,256 @@ function __c6(j: number): any {
       ).annotate({ identifier: "AddCloudNativeAPIGatewayConsumerInGroupResponse" });
   }
 }
-function __c7(j: number): any {
+function __c8(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          Name: S.String,
+          ModelNames: __S(32, __c1, 0),
+          Description: S.optional(S.String),
+          AllowedModels: S.optional(__S(65, __c2, 1)),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(T.Action({ service: "cngw", version: "2023-04-18", action: "CreateAIGWMAG" })),
+      ).annotate({ identifier: "CreateAIGWMAGRequest" });
+  }
+}
+function __c9(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ServerId: S.String,
+          ToolId: S.String,
+          Name: S.String,
+          Path: S.String,
+          ContentType: S.String,
+          Method: S.String,
+          DisplayName: S.optional(S.String),
+          InputParams: S.optional(__S(1377, __c43, 1)),
+          Description: S.optional(S.String),
+          ToolVersion: S.optional(S.String),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "ModifyCloudNativeAPIGatewayMCPTool",
+          }),
+        ),
+      ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPToolRequest" });
+  }
+}
+function __c10(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ServerId: S.String,
+          ToolId: S.String,
+          ACLType: S.String,
+          ACLConsumerIds: S.optional(__S(32, __c1, 0)),
+          ACLConsumerGroupIds: S.optional(__S(32, __c1, 0)),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "ModifyCloudNativeAPIGatewayMCPToolACL",
+          }),
+        ),
+      ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPToolACLRequest" });
+  }
+}
+function __c11(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ServerId: S.String,
+          Status: S.String,
+          ToolId: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "ModifyCloudNativeAPIGatewayMCPToolStatus",
+          }),
+        ),
+      ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPToolStatusRequest" });
+  }
+}
+function __c12(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          Name: S.String,
+          SecretKeyId: S.String.pipe(T.SensitiveValue({})),
+          Description: S.optional(S.String),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "ModifyCloudNativeAPIGatewaySecretKey",
+          }),
+        ),
+      ).annotate({ identifier: "ModifyCloudNativeAPIGatewaySecretKeyRequest" });
+  }
+}
+function __c13(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ResourceType: S.String,
+          ResourceId: S.String,
+          ConsumerGroupIds: __S(32, __c1, 0),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "RemoveCloudNativeAPIGatewayConsumerGroupAuth",
+          }),
+        ),
+      ).annotate({ identifier: "RemoveCloudNativeAPIGatewayConsumerGroupAuthRequest" });
+  }
+}
+function __c14(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ConsumerGroupId: S.String,
+          ConsumerIds: __S(32, __c1, 0),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "RemoveCloudNativeAPIGatewayConsumerInGroup",
+          }),
+        ),
+      ).annotate({ identifier: "RemoveCloudNativeAPIGatewayConsumerInGroupRequest" });
+  }
+}
+function __c15(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ServerId: S.String,
+          ToolId: S.String,
+          ToolVersion: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "RollbackCloudNativeAPIGatewayMCPToolVersion",
+          }),
+        ),
+      ).annotate({ identifier: "RollbackCloudNativeAPIGatewayMCPToolVersionRequest" });
+  }
+}
+function __c16(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ResourceType: S.String,
+          ResourceIds: __S(32, __c1, 0),
+          SecretKeyId: S.String.pipe(T.SensitiveValue({})),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "UnbindCloudNativeAPIGatewaySecretKey",
+          }),
+        ),
+      ).annotate({ identifier: "UnbindCloudNativeAPIGatewaySecretKeyRequest" });
+  }
+}
+function __c17(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          MCPServerId: S.String,
+          Tools: __S(3780, __c118, 4),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "UpdateCloudNativeAPIGatewayMCPTools",
+          }),
+        ),
+      ).annotate({ identifier: "UpdateCloudNativeAPIGatewayMCPToolsRequest" });
+  }
+}
+function __c18(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ResourceType: S.String,
+          QuotaType: S.String,
+          PeriodUnit: S.String,
+          ResourceId: S.optional(S.String),
+          Enabled: S.optional(S.Boolean),
+          QuotaLimit: S.optional(S.Number),
+          ExceedAction: S.optional(S.String),
+          CacheHitStat: S.optional(S.String),
+          Scope: S.optional(S.String),
+          SubResourceType: S.optional(S.String),
+          SubResources: S.optional(__S(609, __c19, 1)),
+          SetExceedPercentage: S.optional(S.Boolean),
+          ExceedPercentage: S.optional(S.Number),
+          QuotaCarryOverEnabled: S.optional(S.Boolean),
+          QuotaCarryOverLimit: S.optional(S.Number),
+          UserScope: S.optional(S.String),
+          UserId: S.optional(S.String),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "CreateCloudNativeAPIGatewayAIQuota",
+          }),
+        ),
+      ).annotate({ identifier: "CreateCloudNativeAPIGatewayAIQuotaRequest" });
+  }
+}
+function __c19(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          SubResourceId: S.String,
+          QuotaLimit: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "AIGWQuotaSubItem" });
+    case 1:
+      return S.Array(__S(608, __c19, 0));
+  }
+}
+function __c20(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4836,7 +5611,7 @@ function __c7(j: number): any {
           SourceType: S.String,
           SourceName: S.optional(S.String),
           SourceProduct: S.optional(S.String),
-          SourceInfo: S.optional(__S(257, __c8, 1)),
+          SourceInfo: S.optional(__S(673, __c21, 1)),
           Description: S.optional(S.String),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
@@ -4849,7 +5624,7 @@ function __c7(j: number): any {
       ).annotate({ identifier: "CreateCloudNativeAPIGatewayAIServiceSourceRequest" });
   }
 }
-function __c8(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4863,21 +5638,21 @@ function __c8(j: number): any {
       return S.suspend(() =>
         S.Struct({
           InstanceId: S.optional(S.String),
-          Auth: S.optional(__S(256, __c8, 0)),
+          Auth: S.optional(__S(672, __c21, 0)),
           Addresses: S.optional(__S(32, __c1, 0)),
           Region: S.optional(S.String),
         }),
       ).annotate({ identifier: "CNAPIGwAIServiceSourceInfo" });
   }
 }
-function __c9(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           Name: S.NullOr(S.String),
           Description: S.optional(S.NullOr(S.String)),
-          Validity: S.optional(__S(320, __c10, 0)),
+          Validity: S.optional(__S(736, __c23, 0)),
         }),
       ).annotate({ identifier: "AutoSecretKey" });
     case 1:
@@ -4890,7 +5665,7 @@ function __c9(j: number): any {
           OperationSource: S.optional(S.String),
           Status: S.optional(S.String),
           SecretBindType: S.optional(S.String),
-          AutoSecretKey: S.optional(__S(288, __c9, 0)),
+          AutoSecretKey: S.optional(__S(704, __c22, 0)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -4902,7 +5677,7 @@ function __c9(j: number): any {
       ).annotate({ identifier: "CreateCloudNativeAPIGatewayConsumerRequest" });
   }
 }
-function __c10(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4912,13 +5687,13 @@ function __c10(j: number): any {
           Amount: S.optional(S.Number),
           Unit: S.optional(S.String),
           TimeZone: S.optional(S.String),
-          ReminderDays: S.optional(S.NullOr(__S(64, __c2, 0))),
+          ReminderDays: S.optional(S.NullOr(__S(96, __c3, 0))),
           DisableReminder: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "APIKeyValidity" });
   }
 }
-function __c11(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4940,7 +5715,7 @@ function __c11(j: number): any {
       ).annotate({ identifier: "CreateCloudNativeAPIGatewayConsumerGroupRequest" });
   }
 }
-function __c12(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -4950,19 +5725,19 @@ function __c12(j: number): any {
           SceneType: S.String,
           RequestProtocol: S.String,
           ListModelServiceId: __S(32, __c1, 0),
-          RouteList: __S(449, __c14, 1),
+          RouteList: __S(865, __c27, 1),
           BasePath: S.optional(S.String),
           Description: S.optional(S.String),
-          ModelServiceRoute: S.optional(__S(503, __c15, 23)),
-          MatchHeaders: S.optional(__S(505, __c15, 25)),
+          ModelServiceRoute: S.optional(__S(919, __c28, 23)),
+          MatchHeaders: S.optional(__S(921, __c28, 25)),
           EnableCrossServiceFallback: S.optional(S.Boolean),
-          CrossServiceFallbackConfig: S.optional(__S(509, __c15, 29)),
-          TagFilter: S.optional(__S(510, __c15, 30)),
-          LogConfig: S.optional(__S(416, __c13, 0)),
-          MaxDocumentsConfig: S.optional(__S(511, __c15, 31)),
-          SensitiveWordRoute: S.optional(__S(512, __c16, 0)),
-          PriorityScheduleConfig: S.optional(__S(513, __c16, 1)),
-          ModelNameRoute: S.optional(__S(514, __c16, 2)),
+          CrossServiceFallbackConfig: S.optional(__S(925, __c28, 29)),
+          TagFilter: S.optional(__S(926, __c28, 30)),
+          LogConfig: S.optional(__S(832, __c26, 0)),
+          MaxDocumentsConfig: S.optional(__S(927, __c28, 31)),
+          SensitiveWordRoute: S.optional(__S(928, __c29, 0)),
+          PriorityScheduleConfig: S.optional(__S(929, __c29, 1)),
+          ModelNameRoute: S.optional(__S(930, __c29, 2)),
           StandardModelName: S.optional(S.String),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
@@ -4983,7 +5758,7 @@ function __c12(j: number): any {
       ).annotate({ identifier: "CreateCloudNativeAPIGatewayLLMModelAPIResponse" });
   }
 }
-function __c13(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5000,7 +5775,7 @@ function __c13(j: number): any {
       ).annotate({ identifier: "AIGWLogConfig" });
   }
 }
-function __c14(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5012,10 +5787,10 @@ function __c14(j: number): any {
         }),
       ).annotate({ identifier: "DefaultKongRoute" });
     case 1:
-      return S.Array(__S(448, __c14, 0));
+      return S.Array(__S(864, __c27, 0));
   }
 }
-function __c15(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5026,7 +5801,7 @@ function __c15(j: number): any {
         }),
       ).annotate({ identifier: "CloudNativeAPIGatewayLLMModelServiceRouteWeightedStrategy" });
     case 1:
-      return S.Array(__S(480, __c15, 0));
+      return S.Array(__S(896, __c28, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -5037,7 +5812,7 @@ function __c15(j: number): any {
         }),
       ).annotate({ identifier: "CloudNativeAPIGatewayLLMModelServiceRouteModelNameStrategy" });
     case 3:
-      return S.Array(__S(482, __c15, 2));
+      return S.Array(__S(898, __c28, 2));
     case 4:
       return S.suspend(() =>
         S.Struct({
@@ -5045,11 +5820,11 @@ function __c15(j: number): any {
         }),
       ).annotate({ identifier: "AIGWLatencyPriorityRouteRule" });
     case 5:
-      return S.Array(__S(484, __c15, 4));
+      return S.Array(__S(900, __c28, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
-          Rules: __S(485, __c15, 5),
+          Rules: __S(901, __c28, 5),
           LatencyMetric: S.String,
           RouteMode: S.optional(S.String),
         }),
@@ -5058,8 +5833,8 @@ function __c15(j: number): any {
       return S.suspend(() =>
         S.Struct({
           SelectedTypes: __S(32, __c1, 0),
-          WeightedConfig: S.optional(__S(481, __c15, 1)),
-          LatencyPriorityConfig: S.optional(__S(486, __c15, 6)),
+          WeightedConfig: S.optional(__S(897, __c28, 1)),
+          LatencyPriorityConfig: S.optional(__S(902, __c28, 6)),
         }),
       ).annotate({ identifier: "AIGWIntentRouteTarget" });
     case 8:
@@ -5070,18 +5845,18 @@ function __c15(j: number): any {
           IntentId: S.optional(S.String),
           IntentName: S.optional(S.String),
           StandardModelName: S.optional(S.String),
-          Target: S.optional(__S(487, __c15, 7)),
+          Target: S.optional(__S(903, __c28, 7)),
         }),
       ).annotate({ identifier: "AIGWIntentRouteRule" });
     case 9:
-      return S.Array(__S(488, __c15, 8));
+      return S.Array(__S(904, __c28, 8));
     case 10:
       return S.suspend(() =>
         S.Struct({
           IntentModelServiceId: S.String,
           ConfidenceThreshold: S.Number,
           DefaultModelServiceId: S.String,
-          Rules: S.optional(__S(489, __c15, 9)),
+          Rules: S.optional(__S(905, __c28, 9)),
           DefaultStandardModelName: S.optional(S.String),
           IntentStandardModelName: S.optional(S.String),
         }),
@@ -5094,11 +5869,11 @@ function __c15(j: number): any {
         }),
       ).annotate({ identifier: "AIGWCacheAwareRouteCandidate" });
     case 12:
-      return S.Array(__S(491, __c15, 11));
+      return S.Array(__S(907, __c28, 11));
     case 13:
       return S.suspend(() =>
         S.Struct({
-          Candidates: S.optional(__S(492, __c15, 12)),
+          Candidates: S.optional(__S(908, __c28, 12)),
         }),
       ).annotate({ identifier: "AIGWCacheAwareRouteConfig" });
     case 14:
@@ -5111,9 +5886,9 @@ function __c15(j: number): any {
       return S.suspend(() =>
         S.Struct({
           SelectedTypes: __S(32, __c1, 0),
-          WeightedConfig: S.optional(__S(481, __c15, 1)),
-          LatencyPriorityConfig: S.optional(__S(486, __c15, 6)),
-          ModelServiceConfig: S.optional(__S(494, __c15, 14)),
+          WeightedConfig: S.optional(__S(897, __c28, 1)),
+          LatencyPriorityConfig: S.optional(__S(902, __c28, 6)),
+          ModelServiceConfig: S.optional(__S(910, __c28, 14)),
         }),
       ).annotate({ identifier: "AIGWLLMModelServiceSubRoute" });
     case 16:
@@ -5121,17 +5896,17 @@ function __c15(j: number): any {
         S.Struct({
           MinTokenLength: S.Number,
           MaxTokenLength: S.Number,
-          Target: __S(495, __c15, 15),
+          Target: __S(911, __c28, 15),
         }),
       ).annotate({ identifier: "AIGWTokenLengthRouteRule" });
     case 17:
-      return S.Array(__S(496, __c15, 16));
+      return S.Array(__S(912, __c28, 16));
     case 18:
       return S.suspend(() =>
         S.Struct({
           DefaultEncodingName: S.optional(S.String),
-          DefaultTarget: S.optional(__S(495, __c15, 15)),
-          Rules: S.optional(__S(497, __c15, 17)),
+          DefaultTarget: S.optional(__S(911, __c28, 15)),
+          Rules: S.optional(__S(913, __c28, 17)),
         }),
       ).annotate({ identifier: "AIGWTokenLengthRoute" });
     case 19:
@@ -5156,13 +5931,13 @@ function __c15(j: number): any {
         }),
       ).annotate({ identifier: "AIGWAutoRouteRule" });
     case 21:
-      return S.Array(__S(500, __c15, 20));
+      return S.Array(__S(916, __c28, 20));
     case 22:
       return S.suspend(() =>
         S.Struct({
           DefaultModelServiceId: S.String,
           IntentModelServiceId: S.String,
-          Rules: __S(501, __c15, 21),
+          Rules: __S(917, __c28, 21),
           ConfidenceThreshold: S.Number,
           DefaultModelServiceName: S.optional(S.NullOr(S.String)),
           IntentModelServiceName: S.optional(S.NullOr(S.String)),
@@ -5175,14 +5950,14 @@ function __c15(j: number): any {
       return S.suspend(() =>
         S.Struct({
           SelectedTypes: __S(32, __c1, 0),
-          WeightedConfig: S.optional(__S(481, __c15, 1)),
-          ModelNameConfig: S.optional(__S(483, __c15, 3)),
-          IntentRouteConfig: S.optional(__S(490, __c15, 10)),
-          LatencyPriorityConfig: S.optional(__S(486, __c15, 6)),
-          CacheAwareRouteConfig: S.optional(__S(493, __c15, 13)),
-          TokenLengthRouteConfig: S.optional(__S(498, __c15, 18)),
-          RouteSessionAffinityConfig: S.optional(__S(499, __c15, 19)),
-          AutoRouteConfig: S.optional(__S(502, __c15, 22)),
+          WeightedConfig: S.optional(__S(897, __c28, 1)),
+          ModelNameConfig: S.optional(__S(899, __c28, 3)),
+          IntentRouteConfig: S.optional(__S(906, __c28, 10)),
+          LatencyPriorityConfig: S.optional(__S(902, __c28, 6)),
+          CacheAwareRouteConfig: S.optional(__S(909, __c28, 13)),
+          TokenLengthRouteConfig: S.optional(__S(914, __c28, 18)),
+          RouteSessionAffinityConfig: S.optional(__S(915, __c28, 19)),
+          AutoRouteConfig: S.optional(__S(918, __c28, 22)),
           CaseInsensitive: S.optional(S.NullOr(S.Boolean)),
         }),
       ).annotate({ identifier: "CloudNativeAPIGatewayLLMModelServiceRoute" });
@@ -5195,7 +5970,7 @@ function __c15(j: number): any {
         }),
       ).annotate({ identifier: "AIGWKVMatch" });
     case 25:
-      return S.Array(__S(504, __c15, 24));
+      return S.Array(__S(920, __c28, 24));
     case 26:
       return S.suspend(() =>
         S.Struct({
@@ -5204,7 +5979,7 @@ function __c15(j: number): any {
         }),
       ).annotate({ identifier: "AIGWFallbackServiceItem" });
     case 27:
-      return S.Array(__S(506, __c15, 26));
+      return S.Array(__S(922, __c28, 26));
     case 28:
       return S.suspend(() =>
         S.Struct({
@@ -5216,8 +5991,8 @@ function __c15(j: number): any {
       return S.suspend(() =>
         S.Struct({
           TriggerConditions: __S(32, __c1, 0),
-          FallbackServiceChain: __S(507, __c15, 27),
-          QuotaFallbackTrigger: S.optional(__S(508, __c15, 28)),
+          FallbackServiceChain: __S(923, __c28, 27),
+          QuotaFallbackTrigger: S.optional(__S(924, __c28, 28)),
         }),
       ).annotate({ identifier: "AIGWCrossServiceFallbackConfig" });
     case 30:
@@ -5236,7 +6011,7 @@ function __c15(j: number): any {
       ).annotate({ identifier: "AIGWRerankMaxDocumentsConfig" });
   }
 }
-function __c16(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5245,8 +6020,8 @@ function __c16(j: number): any {
           ModelServiceRefs: S.optional(__S(32, __c1, 0)),
           ModelServiceNames: S.optional(__S(32, __c1, 0)),
           SelectedTypes: S.optional(__S(32, __c1, 0)),
-          WeightedConfig: S.optional(__S(481, __c15, 1)),
-          ModelNameConfig: S.optional(__S(483, __c15, 3)),
+          WeightedConfig: S.optional(__S(897, __c28, 1)),
+          ModelNameConfig: S.optional(__S(899, __c28, 3)),
           StandardModelName: S.optional(S.String),
         }),
       ).annotate({ identifier: "AIGWSensitiveWordRoute" });
@@ -5264,7 +6039,118 @@ function __c16(j: number): any {
       ).annotate({ identifier: "AIGWModelNameRoute" });
   }
 }
-function __c17(j: number): any {
+function __c30(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          Provider: S.String,
+          ModelName: S.String,
+          PriceType: S.String,
+          PriceUnit: S.String,
+          Currency: S.String,
+          CustomProviderName: S.optional(S.String),
+          CustomProviderId: S.optional(S.String),
+          InputPrice: S.optional(S.String),
+          OutputPrice: S.optional(S.String),
+          CachedInputPrice: S.optional(S.String),
+          Tiers: S.optional(__S(1025, __c32, 1)),
+          TimePeriods: S.optional(__S(1027, __c32, 3)),
+          DefaultPrice: S.optional(__S(1028, __c32, 4)),
+          ExtParams: S.optional(__S(993, __c31, 1)),
+          SceneType: S.optional(S.String),
+          CatalogId: S.optional(S.String),
+          CatalogVersion: S.optional(S.Number),
+          PriceItems: S.optional(__S(1030, __c32, 6)),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "CreateCloudNativeAPIGatewayLLMModelPrice",
+          }),
+        ),
+      ).annotate({ identifier: "CreateCloudNativeAPIGatewayLLMModelPriceRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          Success: S.optional(S.Boolean),
+          ModelPriceId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWLLMModelPriceCreationResult" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Result: S.optional(__S(961, __c30, 1)),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CreateCloudNativeAPIGatewayLLMModelPriceResponse" });
+  }
+}
+function __c31(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Key: S.optional(S.String),
+          Value: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "KeyValue" });
+    case 1:
+      return S.Array(__S(992, __c31, 0));
+  }
+}
+function __c32(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          TierIndex: S.Number,
+          MinPromptTokens: S.Number,
+          InputPrice: S.String,
+          OutputPrice: S.String,
+          MaxPromptTokens: S.optional(S.Number),
+          CachedInputPrice: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWLLMModelPriceTier" });
+    case 1:
+      return S.Array(__S(1024, __c32, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          PeriodIndex: S.Number,
+          PeriodName: S.String,
+          ApplicableDay: S.String,
+          StartTime: S.String,
+          EndTime: S.String,
+          InputPrice: S.String,
+          OutputPrice: S.String,
+          CachedInputPrice: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWModelPriceTimePeriodItem" });
+    case 3:
+      return S.Array(__S(1026, __c32, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          InputPrice: S.optional(S.String),
+          CachedInputPrice: S.optional(S.String),
+          OutputPrice: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWModelPriceDefaultPrice" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          ItemCode: S.String,
+          Price: S.String,
+        }),
+      ).annotate({ identifier: "AIGWLLMModelPriceBillingItem" });
+    case 6:
+      return S.Array(__S(1029, __c32, 5));
+  }
+}
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5278,9 +6164,9 @@ function __c17(j: number): any {
           SecretKeyIds: S.optional(__S(32, __c1, 0)),
           DefaultModel: S.optional(S.String),
           EnableModelFallback: S.optional(S.Boolean),
-          ModelFallbackRule: S.optional(__S(608, __c19, 0)),
+          ModelFallbackRule: S.optional(__S(1088, __c34, 0)),
           EnableModelParamCheck: S.optional(S.Boolean),
-          ModelParamCheckRule: S.optional(__S(609, __c19, 1)),
+          ModelParamCheckRule: S.optional(__S(1089, __c34, 1)),
           Description: S.optional(S.String),
           UpstreamURL: S.optional(S.String),
           ConnectTimeout: S.optional(S.Number),
@@ -5289,22 +6175,22 @@ function __c17(j: number): any {
           Retries: S.optional(S.Number),
           UpstreamUrlMode: S.optional(S.String),
           SNI: S.optional(S.String),
-          QuotaLimit: S.optional(__S(610, __c19, 2)),
+          QuotaLimit: S.optional(__S(1090, __c34, 2)),
           Tags: S.optional(__S(32, __c1, 0)),
-          ModelRewriteRules: S.optional(__S(612, __c19, 4)),
+          ModelRewriteRules: S.optional(__S(1092, __c34, 4)),
           CustomProviderName: S.optional(S.String),
           CustomProviderId: S.optional(S.String),
           ExternalInstanceId: S.optional(S.String),
-          ExtParams: S.optional(__S(577, __c18, 1)),
+          ExtParams: S.optional(__S(993, __c31, 1)),
           KeyRotationEnabled: S.optional(S.Boolean),
           KeyRotationPeriodDays: S.optional(S.Number),
           SourceId: S.optional(S.String),
           Namespace: S.optional(S.String),
           ServiceName: S.optional(S.String),
           Protocol: S.optional(S.String),
-          LoadBalanceConfig: S.optional(__S(613, __c19, 5)),
-          SmartBalance: S.optional(__S(613, __c19, 5)),
-          LengthLimitConfig: S.optional(__S(614, __c19, 6)),
+          LoadBalanceConfig: S.optional(__S(1093, __c34, 5)),
+          SmartBalance: S.optional(__S(1093, __c34, 5)),
+          LengthLimitConfig: S.optional(__S(1094, __c34, 6)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -5324,20 +6210,7 @@ function __c17(j: number): any {
       ).annotate({ identifier: "CreateCloudNativeAPIGatewayLLMModelServiceResponse" });
   }
 }
-function __c18(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Key: S.optional(S.String),
-          Value: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "KeyValue" });
-    case 1:
-      return S.Array(__S(576, __c18, 0));
-  }
-}
-function __c19(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5368,7 +6241,7 @@ function __c19(j: number): any {
         }),
       ).annotate({ identifier: "AIGWModelRewriteRule" });
     case 4:
-      return S.Array(__S(611, __c19, 3));
+      return S.Array(__S(1091, __c34, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
@@ -5384,7 +6257,7 @@ function __c19(j: number): any {
       ).annotate({ identifier: "AIGWLengthLimitConfig" });
   }
 }
-function __c20(j: number): any {
+function __c35(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5392,7 +6265,7 @@ function __c20(j: number): any {
           GatewayId: S.String,
           ServerId: S.String,
           Description: S.optional(S.String),
-          HeaderMatch: S.optional(__S(2273, __c71, 1)),
+          HeaderMatch: S.optional(__S(2561, __c80, 1)),
           Methods: S.optional(__S(32, __c1, 0)),
           Name: S.optional(S.String),
           Path: S.optional(S.String),
@@ -5417,13 +6290,13 @@ function __c20(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(S.NullOr(__S(641, __c20, 1))),
+          Result: S.optional(S.NullOr(__S(1121, __c35, 1))),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateCloudNativeAPIGatewayMCPRouteResponse" });
   }
 }
-function __c21(j: number): any {
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5434,18 +6307,18 @@ function __c21(j: number): any {
           ServerType: S.String,
           Transport: S.String,
           UpstreamType: S.String,
-          UpstreamInfo: S.optional(__S(736, __c23, 0)),
-          SessionConfig: S.optional(__S(705, __c22, 1)),
+          UpstreamInfo: S.optional(__S(1216, __c38, 0)),
+          SessionConfig: S.optional(__S(1185, __c37, 1)),
           Timeout: S.optional(S.Number),
           RetryCount: S.optional(S.Number),
           Description: S.optional(S.String),
           EnableHealthCheck: S.optional(S.Boolean),
-          HealthCheck: S.optional(__S(706, __c22, 2)),
+          HealthCheck: S.optional(__S(1186, __c37, 2)),
           PreserveHost: S.optional(S.Boolean),
-          LogConfig: S.optional(__S(416, __c13, 0)),
-          ParamRewriteConfig: S.optional(__S(710, __c22, 6)),
+          LogConfig: S.optional(__S(832, __c26, 0)),
+          ParamRewriteConfig: S.optional(__S(1190, __c37, 6)),
           ResponseContentType: S.optional(S.String),
-          MappingConfig: S.optional(__S(711, __c22, 7)),
+          MappingConfig: S.optional(__S(1191, __c37, 7)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -5457,7 +6330,7 @@ function __c21(j: number): any {
       ).annotate({ identifier: "CreateCloudNativeAPIGatewayMCPServerRequest" });
   }
 }
-function __c22(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5471,7 +6344,7 @@ function __c22(j: number): any {
       return S.suspend(() =>
         S.Struct({
           SessionStorage: S.optional(S.String),
-          RedisConfig: S.optional(__S(960, __c30, 0)),
+          RedisConfig: S.optional(__S(1280, __c40, 0)),
         }),
       ).annotate({ identifier: "AIGWMCPSessionConfig" });
     case 2:
@@ -5485,7 +6358,7 @@ function __c22(j: number): any {
           HealthCheckPath: S.optional(S.String),
           HealthCheckMethod: S.optional(S.String),
           HealthyHttpStatusRanges: S.optional(__S(32, __c1, 0)),
-          HealthyHttpStatuses: S.optional(__S(64, __c2, 0)),
+          HealthyHttpStatuses: S.optional(__S(96, __c3, 0)),
           HealthyStatusMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "AIGWHealthCheckSetting" });
@@ -5498,18 +6371,18 @@ function __c22(j: number): any {
         }),
       ).annotate({ identifier: "AIGWMCPServerParamRewriteRule" });
     case 4:
-      return S.Array(__S(707, __c22, 3));
+      return S.Array(__S(1187, __c37, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
-          Headers: S.optional(__S(708, __c22, 4)),
+          Headers: S.optional(__S(1188, __c37, 4)),
         }),
       ).annotate({ identifier: "AIGWMCPServerRequestRewriteConfig" });
     case 6:
       return S.suspend(() =>
         S.Struct({
           Enable: S.optional(S.Boolean),
-          Request: S.optional(__S(709, __c22, 5)),
+          Request: S.optional(__S(1189, __c37, 5)),
         }),
       ).annotate({ identifier: "AIGWMCPServerParamRewriteConfig" });
     case 7:
@@ -5523,7 +6396,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "AIGWDBMappingConfig" });
   }
 }
-function __c23(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5538,12 +6411,117 @@ function __c23(j: number): any {
           ServiceGroup: S.optional(S.String),
           MCPEndpoint: S.optional(S.String),
           MessageEndpoint: S.optional(S.String),
-          TLSConfig: S.optional(__S(704, __c22, 0)),
+          TLSConfig: S.optional(__S(1184, __c37, 0)),
         }),
       ).annotate({ identifier: "AIGWMCPUpstreamInfo" });
   }
 }
-function __c24(j: number): any {
+function __c39(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ResourceType: S.String,
+          ResourceId: S.String,
+          Enable: S.Boolean,
+          ExactCache: S.optional(__S(1312, __c41, 0)),
+          SemanticCache: S.optional(__S(1315, __c41, 3)),
+          EnableCacheIsolation: S.optional(S.Boolean),
+          CacheIsolationDimension: S.optional(S.String),
+          CacheOnlySuccess: S.optional(S.Boolean),
+          CacheHeaderIndicator: S.optional(S.Boolean),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "ApplyCloudNativeAPIGatewayLLMCache",
+          }),
+        ),
+      ).annotate({ identifier: "ApplyCloudNativeAPIGatewayLLMCacheRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          Success: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "AIGWCommonResult" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Result: S.optional(__S(1249, __c39, 1)),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ApplyCloudNativeAPIGatewayLLMCacheResponse" });
+  }
+}
+function __c40(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Host: S.optional(S.String),
+          Port: S.optional(S.Number),
+          Username: S.optional(S.String),
+          Password: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          RedisConfigId: S.optional(S.String),
+          Type: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWRedisConfig" });
+  }
+}
+function __c41(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Enable: S.optional(S.Boolean),
+          TTL: S.optional(S.Number),
+          CacheKeyStrategy: S.optional(S.String),
+          CacheKeyDimension: S.optional(S.String),
+          MaxChainDepth: S.optional(S.Number),
+          RedisConfig: S.optional(__S(1280, __c40, 0)),
+        }),
+      ).annotate({ identifier: "AIGWExactCacheConfig" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          Host: S.optional(S.String),
+          ApiKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          Database: S.optional(S.String),
+          Account: S.optional(S.String),
+          Type: S.optional(S.String),
+          VDBConfigId: S.optional(S.String),
+          VDBConfigName: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWVDBConfig" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Host: S.String,
+          Port: S.Number,
+          Username: S.String,
+          Password: S.String.pipe(T.SensitiveValue({})),
+          ModelId: S.String,
+          ESConfigId: S.optional(S.String),
+          ESConfigName: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWESConfig" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          Enable: S.optional(S.Boolean),
+          SimilarityThreshold: S.optional(S.Number),
+          MaxTokenDistance: S.optional(S.Number),
+          TTL: S.optional(S.Number),
+          VDBConfig: S.optional(__S(1313, __c41, 1)),
+          VectorStoreType: S.optional(S.String),
+          ESConfig: S.optional(__S(1314, __c41, 2)),
+        }),
+      ).annotate({ identifier: "AIGWSemanticCacheConfig" });
+  }
+}
+function __c42(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5556,7 +6534,7 @@ function __c24(j: number): any {
           Path: S.String,
           DisplayName: S.optional(S.String),
           ServiceId: S.optional(S.String),
-          InputParams: S.optional(__S(801, __c25, 1)),
+          InputParams: S.optional(__S(1377, __c43, 1)),
           Description: S.optional(S.String),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
@@ -5569,7 +6547,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "CreateCloudNativeAPIGatewayMCPToolRequest" });
   }
 }
-function __c25(j: number): any {
+function __c43(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5580,16 +6558,16 @@ function __c25(j: number): any {
           Position: S.String,
           Description: S.optional(S.String),
           Default: S.optional(S.String),
-          Items: S.optional(__S(800, __c25, 0)),
-          Properties: S.optional(S.suspend(() => __S(801, __c25, 1))),
+          Items: S.optional(__S(1376, __c43, 0)),
+          Properties: S.optional(S.suspend(() => __S(1377, __c43, 1))),
           BackendName: S.optional(S.String),
         }),
       ).annotate({ identifier: "CNAPIGwMCPToolParam" });
     case 1:
-      return S.Array(__S(800, __c25, 0));
+      return S.Array(__S(1376, __c43, 0));
   }
 }
-function __c26(j: number): any {
+function __c44(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5600,20 +6578,20 @@ function __c26(j: number): any {
           ResourceType: S.String,
           SecretType: S.String,
           Description: S.optional(S.String),
-          JWTCredentialConfig: S.optional(__S(864, __c27, 0)),
+          JWTCredentialConfig: S.optional(__S(1440, __c45, 0)),
           KmsKeyName: S.optional(S.String),
           KmsKeyVersion: S.optional(S.String),
-          OAuthCredentialConfig: S.optional(__S(865, __c27, 1)),
-          OIDCCredentialConfig: S.optional(__S(866, __c27, 2)),
+          OAuthCredentialConfig: S.optional(__S(1441, __c45, 1)),
+          OIDCCredentialConfig: S.optional(__S(1442, __c45, 2)),
           Provider: S.optional(S.String),
           SecretValue: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          AKSKCredentialConfig: S.optional(__S(867, __c27, 3)),
-          CAMCredentialConfig: S.optional(__S(868, __c27, 4)),
-          BearerTokenCredentialConfig: S.optional(__S(869, __c27, 5)),
-          CustomHeaderCredentialConfig: S.optional(__S(870, __c27, 6)),
-          QueryParamCredentialConfig: S.optional(__S(871, __c27, 7)),
-          BasicCredentialConfig: S.optional(__S(872, __c27, 8)),
-          Validity: S.optional(__S(320, __c10, 0)),
+          AKSKCredentialConfig: S.optional(__S(1443, __c45, 3)),
+          CAMCredentialConfig: S.optional(__S(1444, __c45, 4)),
+          BearerTokenCredentialConfig: S.optional(__S(1445, __c45, 5)),
+          CustomHeaderCredentialConfig: S.optional(__S(1446, __c45, 6)),
+          QueryParamCredentialConfig: S.optional(__S(1447, __c45, 7)),
+          BasicCredentialConfig: S.optional(__S(1448, __c45, 8)),
+          Validity: S.optional(__S(736, __c23, 0)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -5625,7 +6603,7 @@ function __c26(j: number): any {
       ).annotate({ identifier: "CreateCloudNativeAPIGatewaySecretKeyRequest" });
   }
 }
-function __c27(j: number): any {
+function __c45(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5696,7 +6674,7 @@ function __c27(j: number): any {
       ).annotate({ identifier: "AIGWBasicCredentialConfig" });
   }
 }
-function __c28(j: number): any {
+function __c46(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5718,112 +6696,7 @@ function __c28(j: number): any {
       ).annotate({ identifier: "CreateOrModifyCloudNativeAPIGatewayIPRestrictionRequest" });
   }
 }
-function __c29(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ResourceType: S.String,
-          ResourceId: S.String,
-          Enable: S.Boolean,
-          ExactCache: S.optional(__S(992, __c31, 0)),
-          SemanticCache: S.optional(__S(995, __c31, 3)),
-          EnableCacheIsolation: S.optional(S.Boolean),
-          CacheIsolationDimension: S.optional(S.String),
-          CacheOnlySuccess: S.optional(S.Boolean),
-          CacheHeaderIndicator: S.optional(S.Boolean),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "ApplyCloudNativeAPIGatewayLLMCache",
-          }),
-        ),
-      ).annotate({ identifier: "ApplyCloudNativeAPIGatewayLLMCacheRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          Success: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "AIGWCommonResult" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          Result: S.optional(__S(929, __c29, 1)),
-          RequestId: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "ApplyCloudNativeAPIGatewayLLMCacheResponse" });
-  }
-}
-function __c30(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Host: S.optional(S.String),
-          Port: S.optional(S.Number),
-          Username: S.optional(S.String),
-          Password: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          RedisConfigId: S.optional(S.String),
-          Type: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "AIGWRedisConfig" });
-  }
-}
-function __c31(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Enable: S.optional(S.Boolean),
-          TTL: S.optional(S.Number),
-          CacheKeyStrategy: S.optional(S.String),
-          CacheKeyDimension: S.optional(S.String),
-          MaxChainDepth: S.optional(S.Number),
-          RedisConfig: S.optional(__S(960, __c30, 0)),
-        }),
-      ).annotate({ identifier: "AIGWExactCacheConfig" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          Host: S.optional(S.String),
-          ApiKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          Database: S.optional(S.String),
-          Account: S.optional(S.String),
-          Type: S.optional(S.String),
-          VDBConfigId: S.optional(S.String),
-          VDBConfigName: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "AIGWVDBConfig" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          Host: S.String,
-          Port: S.Number,
-          Username: S.String,
-          Password: S.String.pipe(T.SensitiveValue({})),
-          ModelId: S.String,
-          ESConfigId: S.optional(S.String),
-          ESConfigName: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "AIGWESConfig" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          Enable: S.optional(S.Boolean),
-          SimilarityThreshold: S.optional(S.Number),
-          MaxTokenDistance: S.optional(S.Number),
-          TTL: S.optional(S.Number),
-          VDBConfig: S.optional(__S(993, __c31, 1)),
-          VectorStoreType: S.optional(S.String),
-          ESConfig: S.optional(__S(994, __c31, 2)),
-        }),
-      ).annotate({ identifier: "AIGWSemanticCacheConfig" });
-  }
-}
-function __c32(j: number): any {
+function __c47(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5843,19 +6716,45 @@ function __c32(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Success: S.optional(S.Boolean),
-          FailedResources: S.optional(__S(3617, __c113, 1)),
+          FailedResources: S.optional(__S(4033, __c126, 1)),
         }),
       ).annotate({ identifier: "DeleteAIGWCustomGuardrailPolicyResult" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1025, __c32, 1)),
+          Result: S.optional(__S(1505, __c47, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DeleteAIGWCustomGuardrailPolicyResponse" });
   }
 }
-function __c33(j: number): any {
+function __c48(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          CustomModelId: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({ service: "cngw", version: "2023-04-18", action: "DeleteAIGWLLMCustomModel" }),
+        ),
+      ).annotate({ identifier: "DeleteAIGWLLMCustomModelRequest" });
+  }
+}
+function __c49(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          MagId: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(T.Action({ service: "cngw", version: "2023-04-18", action: "DeleteAIGWMAG" })),
+      ).annotate({ identifier: "DeleteAIGWMAGRequest" });
+  }
+}
+function __c50(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5873,7 +6772,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "DeleteCloudNativeAPIGatewayAIQuotaRequest" });
   }
 }
-function __c34(j: number): any {
+function __c51(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5892,7 +6791,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "DeleteCloudNativeAPIGatewayAIServiceSourceRequest" });
   }
 }
-function __c35(j: number): any {
+function __c52(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5911,7 +6810,7 @@ function __c35(j: number): any {
       ).annotate({ identifier: "DeleteCloudNativeAPIGatewayConsumerRequest" });
   }
 }
-function __c36(j: number): any {
+function __c53(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -5930,100 +6829,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "DeleteCloudNativeAPIGatewayConsumerGroupRequest" });
   }
 }
-function __c37(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          SourceId: S.String,
-          SourceType: S.String,
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "DeleteCloudNativeAPIGatewayIPRestriction",
-          }),
-        ),
-      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayIPRestrictionRequest" });
-  }
-}
-function __c38(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ResourceType: S.String,
-          ResourceId: S.String,
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "DeleteCloudNativeAPIGatewayLLMCache",
-          }),
-        ),
-      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayLLMCacheRequest" });
-  }
-}
-function __c39(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ModelAPIId: S.String,
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "DeleteCloudNativeAPIGatewayLLMModelAPI",
-          }),
-        ),
-      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayLLMModelAPIRequest" });
-  }
-}
-function __c40(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ModelServiceId: S.String,
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "DeleteCloudNativeAPIGatewayLLMModelService",
-          }),
-        ),
-      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayLLMModelServiceRequest" });
-  }
-}
-function __c41(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          RouteId: S.String,
-          ServerId: S.String,
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "DeleteCloudNativeAPIGatewayMCPRoute",
-          }),
-        ),
-      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayMCPRouteRequest" });
-  }
-}
-function __c42(j: number): any {
+function __c54(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6043,7 +6849,118 @@ function __c42(j: number): any {
       ).annotate({ identifier: "BindCloudNativeAPIGatewaySecretKeyRequest" });
   }
 }
-function __c43(j: number): any {
+function __c55(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          SourceId: S.String,
+          SourceType: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "DeleteCloudNativeAPIGatewayIPRestriction",
+          }),
+        ),
+      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayIPRestrictionRequest" });
+  }
+}
+function __c56(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ResourceType: S.String,
+          ResourceId: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "DeleteCloudNativeAPIGatewayLLMCache",
+          }),
+        ),
+      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayLLMCacheRequest" });
+  }
+}
+function __c57(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ModelAPIId: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "DeleteCloudNativeAPIGatewayLLMModelAPI",
+          }),
+        ),
+      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayLLMModelAPIRequest" });
+  }
+}
+function __c58(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ModelPriceId: S.optional(S.String),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "DeleteCloudNativeAPIGatewayLLMModelPrice",
+          }),
+        ),
+      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayLLMModelPriceRequest" });
+  }
+}
+function __c59(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ModelServiceId: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "DeleteCloudNativeAPIGatewayLLMModelService",
+          }),
+        ),
+      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayLLMModelServiceRequest" });
+  }
+}
+function __c60(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          RouteId: S.String,
+          ServerId: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "DeleteCloudNativeAPIGatewayMCPRoute",
+          }),
+        ),
+      ).annotate({ identifier: "DeleteCloudNativeAPIGatewayMCPRouteRequest" });
+  }
+}
+function __c61(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6061,7 +6978,7 @@ function __c43(j: number): any {
       ).annotate({ identifier: "DeleteCloudNativeAPIGatewayMCPServerRequest" });
   }
 }
-function __c44(j: number): any {
+function __c62(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6080,7 +6997,7 @@ function __c44(j: number): any {
       ).annotate({ identifier: "DeleteCloudNativeAPIGatewayMCPToolRequest" });
   }
 }
-function __c45(j: number): any {
+function __c63(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6100,7 +7017,7 @@ function __c45(j: number): any {
       ).annotate({ identifier: "DeleteCloudNativeAPIGatewayMCPToolVersionRequest" });
   }
 }
-function __c46(j: number): any {
+function __c64(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6118,7 +7035,31 @@ function __c46(j: number): any {
       ).annotate({ identifier: "DeleteCloudNativeAPIGatewaySecretKeyRequest" });
   }
 }
-function __c47(j: number): any {
+function __c65(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ResourceType: S.String,
+          QuotaType: S.String,
+          PeriodUnit: S.String,
+          ResourceId: S.optional(S.String),
+          SubResourceType: S.optional(S.String),
+          UserScope: S.optional(S.String),
+          UserId: S.optional(S.String),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "CheckCloudNativeAPIGatewayAIQuotaConflict",
+          }),
+        ),
+      ).annotate({ identifier: "CheckCloudNativeAPIGatewayAIQuotaConflictRequest" });
+  }
+}
+function __c66(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6146,13 +7087,13 @@ function __c47(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1505, __c47, 1)),
+          Result: S.optional(__S(2113, __c66, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeAIGWConsumerGroupAIQuotaAllocationResponse" });
   }
 }
-function __c48(j: number): any {
+function __c67(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6211,7 +7152,7 @@ function __c48(j: number): any {
         }),
       ).annotate({ identifier: "AIGWQuotaRelationListItem" });
     case 2:
-      return S.Array(__S(1537, __c48, 1));
+      return S.Array(__S(2145, __c67, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -6225,21 +7166,21 @@ function __c48(j: number): any {
       return S.suspend(() =>
         S.Struct({
           TotalCount: S.optional(S.Number),
-          DataList: S.optional(__S(1538, __c48, 2)),
-          AlarmStatistics: S.optional(__S(1539, __c48, 3)),
+          DataList: S.optional(__S(2146, __c67, 2)),
+          AlarmStatistics: S.optional(__S(2147, __c67, 3)),
           OrganizationRevision: S.optional(S.String),
         }),
       ).annotate({ identifier: "AIGWConsumerGroupAIQuotaListResult" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1540, __c48, 4)),
+          Result: S.optional(__S(2148, __c67, 4)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeAIGWConsumerGroupAIQuotaListResponse" });
   }
 }
-function __c49(j: number): any {
+function __c68(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6275,24 +7216,24 @@ function __c49(j: number): any {
         }),
       ).annotate({ identifier: "CustomGuardrailBindableResource" });
     case 2:
-      return S.Array(__S(1569, __c49, 1));
+      return S.Array(__S(2177, __c68, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           TotalCount: S.optional(S.Number),
-          DataList: S.optional(__S(1570, __c49, 2)),
+          DataList: S.optional(__S(2178, __c68, 2)),
         }),
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailBindableResourcesResult" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1571, __c49, 3)),
+          Result: S.optional(__S(2179, __c68, 3)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailBindableResourcesResponse" });
   }
 }
-function __c50(j: number): any {
+function __c69(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6336,19 +7277,19 @@ function __c50(j: number): any {
           SupportsFieldMapping: S.optional(S.Boolean),
           DefaultBlockMessage: S.optional(S.String),
           MaxBlockMessageLength: S.optional(S.Number),
-          Limits: S.optional(__S(1601, __c50, 1)),
+          Limits: S.optional(__S(2209, __c69, 1)),
         }),
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailCapabilitiesResult" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1602, __c50, 2)),
+          Result: S.optional(__S(2210, __c69, 2)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailCapabilitiesResponse" });
   }
 }
-function __c51(j: number): any {
+function __c70(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6358,7 +7299,7 @@ function __c51(j: number): any {
           EndTime: S.Number,
           Offset: S.optional(S.Number),
           Limit: S.optional(S.Number),
-          Filters: S.optional(__S(1665, __c52, 1)),
+          Filters: S.optional(__S(2273, __c71, 1)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -6396,25 +7337,25 @@ function __c51(j: number): any {
         }),
       ).annotate({ identifier: "CustomGuardrailHit" });
     case 2:
-      return S.Array(__S(1633, __c51, 1));
+      return S.Array(__S(2241, __c70, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           TotalCount: S.optional(S.Number),
-          Hits: S.optional(__S(1634, __c51, 2)),
+          Hits: S.optional(__S(2242, __c70, 2)),
           Truncated: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailHitsResult" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1635, __c51, 3)),
+          Result: S.optional(__S(2243, __c70, 3)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailHitsResponse" });
   }
 }
-function __c52(j: number): any {
+function __c71(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6424,10 +7365,10 @@ function __c52(j: number): any {
         }),
       ).annotate({ identifier: "CustomGuardrailHitFilter" });
     case 1:
-      return S.Array(__S(1664, __c52, 0));
+      return S.Array(__S(2272, __c71, 0));
   }
 }
-function __c53(j: number): any {
+function __c72(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6446,13 +7387,13 @@ function __c53(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1737, __c54, 9)),
+          Result: S.optional(__S(2345, __c73, 9)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailPolicyResponse" });
   }
 }
-function __c54(j: number): any {
+function __c73(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6489,7 +7430,7 @@ function __c54(j: number): any {
           BlockMessageMode: S.optional(S.String),
           BlockMessage: S.optional(S.String),
           RewriteEnabled: S.optional(S.Boolean),
-          FieldMapping: S.optional(__S(1730, __c54, 2)),
+          FieldMapping: S.optional(__S(2338, __c73, 2)),
         }),
       ).annotate({ identifier: "CustomGuardrailDecisionConfig" });
     case 4:
@@ -6519,7 +7460,7 @@ function __c54(j: number): any {
       return S.suspend(() =>
         S.Struct({
           BindType: S.optional(S.String),
-          Resources: S.optional(__S(3649, __c114, 1)),
+          Resources: S.optional(__S(4065, __c127, 1)),
         }),
       ).annotate({ identifier: "CustomGuardrailScope" });
     case 7:
@@ -6537,7 +7478,7 @@ function __c54(j: number): any {
         }),
       ).annotate({ identifier: "CustomGuardrailPolicyBinding" });
     case 8:
-      return S.Array(__S(1735, __c54, 7));
+      return S.Array(__S(2343, __c73, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
@@ -6546,13 +7487,13 @@ function __c54(j: number): any {
           Description: S.optional(S.String),
           Enabled: S.optional(S.Boolean),
           EffectiveEnabled: S.optional(S.Boolean),
-          ServiceConfig: S.optional(__S(1728, __c54, 0)),
-          AuthConfig: S.optional(__S(1729, __c54, 1)),
-          DecisionConfig: S.optional(__S(1731, __c54, 3)),
-          BehaviorConfig: S.optional(__S(1732, __c54, 4)),
-          FilterConfig: S.optional(__S(1733, __c54, 5)),
-          Scope: S.optional(__S(1734, __c54, 6)),
-          Bindings: S.optional(__S(1736, __c54, 8)),
+          ServiceConfig: S.optional(__S(2336, __c73, 0)),
+          AuthConfig: S.optional(__S(2337, __c73, 1)),
+          DecisionConfig: S.optional(__S(2339, __c73, 3)),
+          BehaviorConfig: S.optional(__S(2340, __c73, 4)),
+          FilterConfig: S.optional(__S(2341, __c73, 5)),
+          Scope: S.optional(__S(2342, __c73, 6)),
+          Bindings: S.optional(__S(2344, __c73, 8)),
           SyncStatus: S.optional(S.String),
           SyncError: S.optional(S.String),
           CreateTime: S.optional(S.String),
@@ -6561,31 +7502,7 @@ function __c54(j: number): any {
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailPolicyResult" });
   }
 }
-function __c55(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ResourceType: S.String,
-          QuotaType: S.String,
-          PeriodUnit: S.String,
-          ResourceId: S.optional(S.String),
-          SubResourceType: S.optional(S.String),
-          UserScope: S.optional(S.String),
-          UserId: S.optional(S.String),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "CheckCloudNativeAPIGatewayAIQuotaConflict",
-          }),
-        ),
-      ).annotate({ identifier: "CheckCloudNativeAPIGatewayAIQuotaConflictRequest" });
-  }
-}
-function __c56(j: number): any {
+function __c74(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6593,7 +7510,7 @@ function __c56(j: number): any {
           GatewayId: S.String,
           Limit: S.Number,
           Keyword: S.optional(S.String),
-          Filters: S.optional(__S(1665, __c52, 1)),
+          Filters: S.optional(__S(2273, __c71, 1)),
           Offset: S.optional(S.Number),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
@@ -6605,24 +7522,24 @@ function __c56(j: number): any {
         ),
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailPolicyListRequest" });
     case 1:
-      return S.Array(__S(1737, __c54, 9));
+      return S.Array(__S(2345, __c73, 9));
     case 2:
       return S.suspend(() =>
         S.Struct({
           TotalCount: S.optional(S.Number),
-          DataList: S.optional(__S(1793, __c56, 1)),
+          DataList: S.optional(__S(2369, __c74, 1)),
         }),
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailPolicyListResult" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1794, __c56, 2)),
+          Result: S.optional(__S(2370, __c74, 2)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeAIGWCustomGuardrailPolicyListResponse" });
   }
 }
-function __c57(j: number): any {
+function __c75(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6649,13 +7566,219 @@ function __c57(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1825, __c57, 1)),
+          Result: S.optional(__S(2401, __c75, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeAIGWLLMModelAPIIPRestrictionResponse" });
   }
 }
-function __c58(j: number): any {
+function __c76(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          Provider: S.optional(S.String),
+          SceneTypes: S.optional(__S(32, __c1, 0)),
+          CatalogId: S.optional(S.String),
+          Keyword: S.optional(S.String),
+          Limit: S.optional(S.Number),
+          Offset: S.optional(S.Number),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "DescribeAIGWLLMModelBillingCatalogs",
+          }),
+        ),
+      ).annotate({ identifier: "DescribeAIGWLLMModelBillingCatalogsRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          ItemCode: S.optional(S.String),
+          DisplayName: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWLLMModelBillingItemDefinition" });
+    case 2:
+      return S.Array(__S(2433, __c76, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          CatalogId: S.optional(S.String),
+          CatalogVersion: S.optional(S.Number),
+          Provider: S.optional(S.String),
+          ModelName: S.optional(S.String),
+          DisplayName: S.optional(S.String),
+          SceneType: S.optional(S.String),
+          PriceUnits: S.optional(__S(32, __c1, 0)),
+          SupportedOperations: S.optional(__S(32, __c1, 0)),
+          PriceItemDefinitions: S.optional(__S(2434, __c76, 2)),
+          MinGatewayVersion: S.optional(S.String),
+          Available: S.optional(S.Boolean),
+          UnavailableReason: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWLLMModelBillingCatalog" });
+    case 4:
+      return S.Array(__S(2435, __c76, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          Items: S.optional(__S(2436, __c76, 4)),
+          TotalCount: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "AIGWLLMModelBillingCatalogsResult" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          Result: S.optional(__S(2437, __c76, 5)),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "DescribeAIGWLLMModelBillingCatalogsResponse" });
+  }
+}
+function __c77(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          MagId: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(T.Action({ service: "cngw", version: "2023-04-18", action: "DescribeAIGWMAG" })),
+      ).annotate({ identifier: "DescribeAIGWMAGRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          MagInfo: S.optional(__S(2496, __c78, 0)),
+          ReferencedByConsumerGroups: S.optional(__S(32, __c1, 0)),
+        }),
+      ).annotate({ identifier: "AIGWMAGDetail" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Result: S.optional(__S(2465, __c77, 1)),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "DescribeAIGWMAGResponse" });
+  }
+}
+function __c78(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          MagId: S.optional(S.String),
+          Name: S.optional(S.String),
+          Description: S.optional(S.String),
+          ModelNames: S.optional(__S(32, __c1, 0)),
+          ModelCount: S.optional(S.Number),
+          ReferencedByCount: S.optional(S.Number),
+          CreatedAt: S.optional(S.String),
+          UpdatedAt: S.optional(S.String),
+          AllowedModels: S.optional(__S(65, __c2, 1)),
+        }),
+      ).annotate({ identifier: "AIGWMAGInfo" });
+  }
+}
+function __c79(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ServerId: S.String,
+          ExcludeRouteId: S.optional(S.String),
+          HeaderMatch: S.optional(__S(2561, __c80, 1)),
+          Methods: S.optional(__S(32, __c1, 0)),
+          Path: S.optional(S.String),
+          PathMatchType: S.optional(S.String),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "CheckCloudNativeAPIGatewayMCPRouteMatch",
+          }),
+        ),
+      ).annotate({ identifier: "CheckCloudNativeAPIGatewayMCPRouteMatchRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          ConflictRouteId: S.optional(S.String),
+          IsConflict: S.optional(S.Boolean),
+          Reason: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWMCPRouteCheckResult" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Result: S.optional(S.NullOr(__S(2529, __c79, 1))),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CheckCloudNativeAPIGatewayMCPRouteMatchResponse" });
+  }
+}
+function __c80(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Key: S.String,
+          MatchType: S.String,
+          Value: S.String,
+        }),
+      ).annotate({ identifier: "AIGWHeaderRule" });
+    case 1:
+      return S.Array(__S(2560, __c80, 0));
+  }
+}
+function __c81(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          Limit: S.Number,
+          Offset: S.Number,
+          Filters: S.optional(__S(2625, __c82, 1)),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({ service: "cngw", version: "2023-04-18", action: "DescribeAIGWMAGList" }),
+        ),
+      ).annotate({ identifier: "DescribeAIGWMAGListRequest" });
+    case 1:
+      return S.Array(__S(2496, __c78, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          TotalCount: S.optional(S.Number),
+          MagList: S.optional(__S(2593, __c81, 1)),
+        }),
+      ).annotate({ identifier: "AIGWMAGList" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          Result: S.optional(__S(2594, __c81, 2)),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "DescribeAIGWMAGListResponse" });
+  }
+}
+function __c82(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Name: S.String,
+          Values: __S(32, __c1, 0),
+        }),
+      ).annotate({ identifier: "Filter" });
+    case 1:
+      return S.Array(__S(2624, __c82, 0));
+  }
+}
+function __c83(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6695,7 +7818,7 @@ function __c58(j: number): any {
           UsedExact: S.optional(S.NullOr(S.Number)),
           ConsumerGroupPath: S.optional(S.String),
           ConsumerGroupActive: S.optional(S.Boolean),
-          SubResources: S.optional(__S(4129, __c129, 1)),
+          SubResources: S.optional(__S(609, __c19, 1)),
           QuotaCarryOverEnabled: S.optional(S.Boolean),
           QuotaCarryOverLimit: S.optional(S.Number),
           QuotaCarryInAmount: S.optional(S.Number),
@@ -6711,13 +7834,13 @@ function __c58(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1857, __c58, 1)),
+          Result: S.optional(__S(2657, __c83, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayAIQuotaResponse" });
   }
 }
-function __c59(j: number): any {
+function __c84(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6726,7 +7849,7 @@ function __c59(j: number): any {
           Limit: S.Number,
           Offset: S.optional(S.Number),
           Keyword: S.optional(S.String),
-          Filters: S.optional(__S(1921, __c60, 1)),
+          Filters: S.optional(__S(2625, __c82, 1)),
           AlarmLevels: S.optional(__S(32, __c1, 0)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
@@ -6775,37 +7898,24 @@ function __c59(j: number): any {
         }),
       ).annotate({ identifier: "AIGWQuota" });
     case 2:
-      return S.Array(__S(1889, __c59, 1));
+      return S.Array(__S(2689, __c84, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           TotalCount: S.optional(S.Number),
-          DataList: S.optional(__S(1890, __c59, 2)),
+          DataList: S.optional(__S(2690, __c84, 2)),
         }),
       ).annotate({ identifier: "AIGWQuotaList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1891, __c59, 3)),
+          Result: S.optional(__S(2691, __c84, 3)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayAIQuotaListResponse" });
   }
 }
-function __c60(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Name: S.String,
-          Values: __S(32, __c1, 0),
-        }),
-      ).annotate({ identifier: "Filter" });
-    case 1:
-      return S.Array(__S(1920, __c60, 0));
-  }
-}
-function __c61(j: number): any {
+function __c85(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6814,7 +7924,7 @@ function __c61(j: number): any {
           Limit: S.Number,
           Offset: S.Number,
           Keyword: S.optional(S.String),
-          Filters: S.optional(__S(1921, __c60, 1)),
+          Filters: S.optional(__S(2625, __c82, 1)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -6831,7 +7941,7 @@ function __c61(j: number): any {
           SourceId: S.optional(S.String),
           SourceType: S.optional(S.String),
           SourceProduct: S.optional(S.String),
-          SourceInfo: S.optional(__S(257, __c8, 1)),
+          SourceInfo: S.optional(__S(673, __c21, 1)),
           Description: S.optional(S.String),
           CreateTime: S.optional(S.String),
           UpdateTime: S.optional(S.String),
@@ -6839,24 +7949,24 @@ function __c61(j: number): any {
         }),
       ).annotate({ identifier: "CNAPIGwAIServiceSource" });
     case 2:
-      return S.Array(__S(1953, __c61, 1));
+      return S.Array(__S(2721, __c85, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          DataList: S.optional(__S(1954, __c61, 2)),
+          DataList: S.optional(__S(2722, __c85, 2)),
           TotalCount: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CNAPIGwAIServiceSourceList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1955, __c61, 3)),
+          Result: S.optional(__S(2723, __c85, 3)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayAIServiceSourceListResponse" });
   }
 }
-function __c62(j: number): any {
+function __c86(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6873,7 +7983,7 @@ function __c62(j: number): any {
         ),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayConsumerRequest" });
     case 1:
-      return S.Array(__S(2016, __c63, 0));
+      return S.Array(__S(2784, __c87, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -6883,7 +7993,7 @@ function __c62(j: number): any {
           ModifyTime: S.optional(S.String),
           Priority: S.optional(S.String),
           Description: S.optional(S.NullOr(S.String)),
-          ConsumerGroups: S.optional(S.NullOr(__S(1985, __c62, 1))),
+          ConsumerGroups: S.optional(S.NullOr(__S(2753, __c86, 1))),
           SyncStatus: S.optional(S.String),
           SourceType: S.optional(S.String),
           SyncedVersion: S.optional(S.String),
@@ -6893,21 +8003,21 @@ function __c62(j: number): any {
           Origin: S.optional(S.String),
           SyncSourceId: S.optional(S.String),
           ExternalId: S.optional(S.String),
-          ModelScope: S.optional(__S(135, __c4, 7)),
-          EffectiveAllowedModels: S.optional(__S(129, __c4, 1)),
-          ConsumerInheritModelScope: S.optional(__S(2048, __c64, 0)),
+          ModelScope: S.optional(__S(165, __c5, 5)),
+          EffectiveAllowedModels: S.optional(__S(65, __c2, 1)),
+          ConsumerInheritModelScope: S.optional(__S(2816, __c88, 0)),
         }),
       ).annotate({ identifier: "CNAPIGwConsumer" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(1986, __c62, 2)),
+          Result: S.optional(__S(2754, __c86, 2)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayConsumerResponse" });
   }
 }
-function __c63(j: number): any {
+function __c87(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6923,25 +8033,25 @@ function __c63(j: number): any {
           SourceType: S.optional(S.String),
           SyncedVersion: S.optional(S.String),
           ExternalId: S.optional(S.String),
-          ModelScope: S.optional(__S(135, __c4, 7)),
-          EffectiveAllowedModels: S.optional(__S(129, __c4, 1)),
+          ModelScope: S.optional(__S(165, __c5, 5)),
+          EffectiveAllowedModels: S.optional(__S(65, __c2, 1)),
         }),
       ).annotate({ identifier: "CNAPIGwConsumerGroup" });
   }
 }
-function __c64(j: number): any {
+function __c88(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           ScopeType: S.optional(S.String),
           AllowList: S.optional(__S(32, __c1, 0)),
-          AllowedModels: S.optional(__S(129, __c4, 1)),
+          AllowedModels: S.optional(__S(65, __c2, 1)),
         }),
       ).annotate({ identifier: "AIGWConsumerModelScope" });
   }
 }
-function __c65(j: number): any {
+function __c89(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6960,13 +8070,13 @@ function __c65(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2016, __c63, 0)),
+          Result: S.optional(__S(2784, __c87, 0)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayConsumerGroupResponse" });
   }
 }
-function __c66(j: number): any {
+function __c90(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -6996,13 +8106,13 @@ function __c66(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(S.NullOr(__S(2113, __c66, 1))),
+          Result: S.optional(S.NullOr(__S(2881, __c90, 1))),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayIPRestrictionResponse" });
   }
 }
-function __c67(j: number): any {
+function __c91(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7022,13 +8132,13 @@ function __c67(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2176, __c68, 0)),
+          Result: S.optional(__S(2944, __c92, 0)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMCacheResponse" });
   }
 }
-function __c68(j: number): any {
+function __c92(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7038,8 +8148,8 @@ function __c68(j: number): any {
           ResourceId: S.optional(S.String),
           ResourceName: S.optional(S.String),
           Enable: S.optional(S.Boolean),
-          ExactCache: S.optional(__S(992, __c31, 0)),
-          SemanticCache: S.optional(__S(995, __c31, 3)),
+          ExactCache: S.optional(__S(1312, __c41, 0)),
+          SemanticCache: S.optional(__S(1315, __c41, 3)),
           EnableCacheIsolation: S.optional(S.Boolean),
           CacheIsolationDimension: S.optional(S.String),
           CacheOnlySuccess: S.optional(S.Boolean),
@@ -7051,7 +8161,7 @@ function __c68(j: number): any {
       ).annotate({ identifier: "AIGWLLMCacheConfig" });
   }
 }
-function __c69(j: number): any {
+function __c93(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7069,76 +8179,24 @@ function __c69(j: number): any {
         ),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMCacheListRequest" });
     case 1:
-      return S.Array(__S(2176, __c68, 0));
+      return S.Array(__S(2944, __c92, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          DataList: S.optional(__S(2209, __c69, 1)),
+          DataList: S.optional(__S(2977, __c93, 1)),
           TotalCount: S.optional(S.Number),
         }),
       ).annotate({ identifier: "AIGWLLMCacheConfigList" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2210, __c69, 2)),
+          Result: S.optional(__S(2978, __c93, 2)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMCacheListResponse" });
   }
 }
-function __c70(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ServerId: S.String,
-          ExcludeRouteId: S.optional(S.String),
-          HeaderMatch: S.optional(__S(2273, __c71, 1)),
-          Methods: S.optional(__S(32, __c1, 0)),
-          Path: S.optional(S.String),
-          PathMatchType: S.optional(S.String),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "CheckCloudNativeAPIGatewayMCPRouteMatch",
-          }),
-        ),
-      ).annotate({ identifier: "CheckCloudNativeAPIGatewayMCPRouteMatchRequest" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          ConflictRouteId: S.optional(S.String),
-          IsConflict: S.optional(S.Boolean),
-          Reason: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "AIGWMCPRouteCheckResult" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          Result: S.optional(S.NullOr(__S(2241, __c70, 1))),
-          RequestId: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CheckCloudNativeAPIGatewayMCPRouteMatchResponse" });
-  }
-}
-function __c71(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Key: S.String,
-          MatchType: S.String,
-          Value: S.String,
-        }),
-      ).annotate({ identifier: "AIGWHeaderRule" });
-    case 1:
-      return S.Array(__S(2272, __c71, 0));
-  }
-}
-function __c72(j: number): any {
+function __c94(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7165,13 +8223,33 @@ function __c72(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2305, __c72, 1)),
+          Result: S.optional(__S(3009, __c94, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMCacheOverviewResponse" });
   }
 }
-function __c73(j: number): any {
+function __c95(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ServerId: S.String,
+          ToolId: S.String,
+          ToolVersion: S.String,
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "CheckCloudNativeAPIGatewayMCPToolVersionExist",
+          }),
+        ),
+      ).annotate({ identifier: "CheckCloudNativeAPIGatewayMCPToolVersionExistRequest" });
+  }
+}
+function __c96(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7190,13 +8268,13 @@ function __c73(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2374, __c74, 6)),
+          Result: S.optional(__S(3110, __c97, 6)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMModelAPIResponse" });
   }
 }
-function __c74(j: number): any {
+function __c97(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7208,13 +8286,13 @@ function __c74(j: number): any {
         }),
       ).annotate({ identifier: "AIGWCustomDesensitizeRule" });
     case 1:
-      return S.Array(__S(2368, __c74, 0));
+      return S.Array(__S(3104, __c97, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           Enabled: S.optional(S.Boolean),
           PredefinedRuleTypes: S.optional(__S(32, __c1, 0)),
-          CustomRules: S.optional(__S(2369, __c74, 1)),
+          CustomRules: S.optional(__S(3105, __c97, 1)),
           Scope: S.optional(__S(32, __c1, 0)),
         }),
       ).annotate({ identifier: "AIGWLogDesensitizeConfig" });
@@ -7223,7 +8301,7 @@ function __c74(j: number): any {
         S.Struct({
           Enabled: S.optional(S.Boolean),
           PredefinedRuleTypes: S.optional(__S(32, __c1, 0)),
-          CustomRules: S.optional(__S(2369, __c74, 1)),
+          CustomRules: S.optional(__S(3105, __c97, 1)),
           PlaceholderFormat: S.optional(S.String),
           OnFailure: S.optional(S.String),
         }),
@@ -7233,13 +8311,13 @@ function __c74(j: number): any {
         S.Struct({
           PrincipalId: S.optional(S.String),
           PrincipalName: S.optional(S.String),
-          ModelScope: S.optional(__S(135, __c4, 7)),
+          ModelScope: S.optional(__S(165, __c5, 5)),
           EffectiveModelNames: S.optional(__S(32, __c1, 0)),
-          EffectiveAllowedModels: S.optional(S.NullOr(__S(129, __c4, 1))),
+          EffectiveAllowedModels: S.optional(S.NullOr(__S(65, __c2, 1))),
         }),
       ).annotate({ identifier: "AIGWAuthModelScopeItem" });
     case 5:
-      return S.Array(__S(2372, __c74, 4));
+      return S.Array(__S(3108, __c97, 4));
     case 6:
       return S.suspend(() =>
         S.Struct({
@@ -7249,36 +8327,36 @@ function __c74(j: number): any {
           Name: S.optional(S.String),
           SceneType: S.optional(S.String),
           RequestProtocol: S.optional(S.String),
-          RouteList: S.optional(__S(449, __c14, 1)),
+          RouteList: S.optional(__S(865, __c27, 1)),
           BasePath: S.optional(S.String),
           StripPath: S.optional(S.Boolean),
           Description: S.optional(S.String),
           ModelServiceId: S.optional(S.String),
           ModelServiceName: S.optional(S.String),
-          ModelServiceRoute: S.optional(__S(503, __c15, 23)),
-          MatchHeaders: S.optional(__S(505, __c15, 25)),
+          ModelServiceRoute: S.optional(__S(919, __c28, 23)),
+          MatchHeaders: S.optional(__S(921, __c28, 25)),
           EnableCrossServiceFallback: S.optional(S.Boolean),
-          CrossServiceFallbackConfig: S.optional(__S(509, __c15, 29)),
+          CrossServiceFallbackConfig: S.optional(__S(925, __c28, 29)),
           DescribeCloudNativeAPIGatewayLLMModelAPI: S.optional(S.Boolean),
-          TagFilter: S.optional(__S(510, __c15, 30)),
-          LogConfig: S.optional(__S(416, __c13, 0)),
-          LogDesensitizeConfig: S.optional(__S(2370, __c74, 2)),
-          ForwardDesensitizeConfig: S.optional(__S(2371, __c74, 3)),
-          MaxDocumentsConfig: S.optional(__S(511, __c15, 31)),
-          SensitiveWordRoute: S.optional(__S(512, __c16, 0)),
-          ConsumerGroupModelScopes: S.optional(__S(2373, __c74, 5)),
-          ConsumerInheritModelScope: S.optional(__S(2048, __c64, 0)),
-          ConsumerDirectModelScopes: S.optional(__S(2373, __c74, 5)),
-          SecretKeyModelScopes: S.optional(__S(2373, __c74, 5)),
-          PriorityScheduleConfig: S.optional(__S(513, __c16, 1)),
+          TagFilter: S.optional(__S(926, __c28, 30)),
+          LogConfig: S.optional(__S(832, __c26, 0)),
+          LogDesensitizeConfig: S.optional(__S(3106, __c97, 2)),
+          ForwardDesensitizeConfig: S.optional(__S(3107, __c97, 3)),
+          MaxDocumentsConfig: S.optional(__S(927, __c28, 31)),
+          SensitiveWordRoute: S.optional(__S(928, __c29, 0)),
+          ConsumerGroupModelScopes: S.optional(__S(3109, __c97, 5)),
+          ConsumerInheritModelScope: S.optional(__S(2816, __c88, 0)),
+          ConsumerDirectModelScopes: S.optional(__S(3109, __c97, 5)),
+          SecretKeyModelScopes: S.optional(__S(3109, __c97, 5)),
+          PriorityScheduleConfig: S.optional(__S(929, __c29, 1)),
           PlaygroundAvailable: S.optional(S.Boolean),
-          ModelNameRoute: S.optional(__S(514, __c16, 2)),
+          ModelNameRoute: S.optional(__S(930, __c29, 2)),
           StandardModelName: S.optional(S.String),
         }),
       ).annotate({ identifier: "CloudNativeAPIGatewayLLMModelAPI" });
   }
 }
-function __c75(j: number): any {
+function __c98(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7286,7 +8364,7 @@ function __c75(j: number): any {
           GatewayId: S.String,
           Limit: S.optional(S.Number),
           Offset: S.optional(S.Number),
-          Filters: S.optional(__S(1921, __c60, 1)),
+          Filters: S.optional(__S(2625, __c82, 1)),
           Keyword: S.optional(S.String),
           ConsumerGroupId: S.optional(S.String),
           UseToBind: S.optional(S.Boolean),
@@ -7302,24 +8380,115 @@ function __c75(j: number): any {
         ),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMModelAPIsRequest" });
     case 1:
-      return S.Array(__S(2374, __c74, 6));
+      return S.Array(__S(3110, __c97, 6));
     case 2:
       return S.suspend(() =>
         S.Struct({
           TotalCount: S.optional(S.Number),
-          DataList: S.optional(__S(2401, __c75, 1)),
+          DataList: S.optional(__S(3137, __c98, 1)),
         }),
       ).annotate({ identifier: "ListCloudNativeAPIGatewayLLMModelAPI" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2402, __c75, 2)),
+          Result: S.optional(__S(3138, __c98, 2)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMModelAPIsResponse" });
   }
 }
-function __c76(j: number): any {
+function __c99(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          Filters: S.optional(__S(2625, __c82, 1)),
+          Keyword: S.optional(S.String),
+          Limit: S.optional(S.Number),
+          Offset: S.optional(S.Number),
+          OnlyApplicableOfficialPrice: S.optional(S.Boolean),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "DescribeCloudNativeAPIGatewayLLMModelPriceList",
+          }),
+        ),
+      ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMModelPriceListRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          PriceType: S.optional(S.String),
+          PriceUnit: S.optional(S.String),
+          Currency: S.optional(S.String),
+          InputPrice: S.optional(S.String),
+          CachedInputPrice: S.optional(S.String),
+          OutputPrice: S.optional(S.String),
+          Tiers: S.optional(__S(1025, __c32, 1)),
+          TimePeriods: S.optional(__S(1027, __c32, 3)),
+          DefaultPrice: S.optional(__S(1028, __c32, 4)),
+        }),
+      ).annotate({ identifier: "AIGWOfficialModelPriceItem" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          ModelPriceId: S.optional(S.String),
+          ProviderName: S.optional(S.String),
+          CustomProviderName: S.optional(S.String),
+          CustomProviderId: S.optional(S.String),
+          ModelName: S.optional(S.String),
+          Currency: S.optional(S.String),
+          InputPrice: S.optional(S.String),
+          OutputPrice: S.optional(S.String),
+          PriceUnit: S.optional(S.String),
+          PriceType: S.optional(S.String),
+          CachedInputPrice: S.optional(S.String),
+          CreateTime: S.optional(S.String),
+          UpdateTime: S.optional(S.String),
+          Tiers: S.optional(__S(1025, __c32, 1)),
+          OfficialPriceStatus: S.optional(__S(3169, __c99, 1)),
+          ExtParams: S.optional(__S(993, __c31, 1)),
+          Provider: S.optional(S.String),
+          TimePeriods: S.optional(__S(1027, __c32, 3)),
+          DefaultPrice: S.optional(__S(1028, __c32, 4)),
+          SceneType: S.optional(S.String),
+          CatalogId: S.optional(S.String),
+          CatalogVersion: S.optional(S.Number),
+          PriceItems: S.optional(__S(1030, __c32, 6)),
+          ProviderId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWLLMModelPrice" });
+    case 3:
+      return S.Array(__S(3170, __c99, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          Provider: S.optional(S.String),
+          ProviderName: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "AIGWLLMModelPriceProvider" });
+    case 5:
+      return S.Array(__S(3172, __c99, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          DataList: S.optional(__S(3171, __c99, 3)),
+          ProviderList: S.optional(__S(3173, __c99, 5)),
+          TotalCount: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "AIGWLLMModelPriceListResult" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          Result: S.optional(__S(3174, __c99, 6)),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMModelPriceListResponse" });
+  }
+}
+function __c100(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7338,13 +8507,13 @@ function __c76(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2465, __c77, 1)),
+          Result: S.optional(__S(3233, __c101, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMModelServiceResponse" });
   }
 }
-function __c77(j: number): any {
+function __c101(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7370,9 +8539,9 @@ function __c77(j: number): any {
           ModelSelector: S.optional(S.String),
           DefaultModel: S.optional(S.String),
           EnableModelFallback: S.optional(S.Boolean),
-          ModelFallbackRule: S.optional(__S(608, __c19, 0)),
+          ModelFallbackRule: S.optional(__S(1088, __c34, 0)),
           EnableModelParamCheck: S.optional(S.Boolean),
-          ModelParamCheckRule: S.optional(__S(609, __c19, 1)),
+          ModelParamCheckRule: S.optional(__S(1089, __c34, 1)),
           Description: S.optional(S.String),
           ConnectTimeout: S.optional(S.Number),
           WriteTimeout: S.optional(S.Number),
@@ -7380,20 +8549,20 @@ function __c77(j: number): any {
           Retries: S.optional(S.Number),
           UpstreamUrlMode: S.optional(S.String),
           SNI: S.optional(S.String),
-          QuotaLimit: S.optional(__S(610, __c19, 2)),
+          QuotaLimit: S.optional(__S(1090, __c34, 2)),
           Tags: S.optional(S.String),
           SecretKeyIds: S.optional(__S(32, __c1, 0)),
-          ModelRewriteRules: S.optional(__S(612, __c19, 4)),
+          ModelRewriteRules: S.optional(__S(1092, __c34, 4)),
           SourceId: S.optional(S.String),
           Namespace: S.optional(S.String),
           ServiceName: S.optional(S.String),
           Protocol: S.optional(S.String),
-          ExtParams: S.optional(__S(577, __c18, 1)),
+          ExtParams: S.optional(__S(993, __c31, 1)),
           CustomProviderName: S.optional(S.String),
           KeyRotationEnabled: S.optional(S.Boolean),
           KeyRotationPeriodDays: S.optional(S.Number),
           ExternalInstanceId: S.optional(S.String),
-          LoadBalanceConfig: S.optional(__S(613, __c19, 5)),
+          LoadBalanceConfig: S.optional(__S(1093, __c34, 5)),
           CanPublish: S.optional(S.Boolean),
           PublishStatus: S.optional(S.String),
           SyncStatus: S.optional(S.String),
@@ -7401,15 +8570,15 @@ function __c77(j: number): any {
           SyncedVersion: S.optional(S.String),
           Status: S.optional(S.String),
           EnableHealthCheck: S.optional(S.Boolean),
-          HealthCheck: S.optional(__S(2464, __c77, 0)),
-          LengthLimitConfig: S.optional(__S(614, __c19, 6)),
-          SmartBalance: S.optional(__S(613, __c19, 5)),
+          HealthCheck: S.optional(__S(3232, __c101, 0)),
+          LengthLimitConfig: S.optional(__S(1094, __c34, 6)),
+          SmartBalance: S.optional(__S(1093, __c34, 5)),
           CustomProviderId: S.optional(S.String),
         }),
       ).annotate({ identifier: "CloudNativeAPIGatewayLLMModelService" });
   }
 }
-function __c78(j: number): any {
+function __c102(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7417,7 +8586,7 @@ function __c78(j: number): any {
           GatewayId: S.String,
           Limit: S.optional(S.Number),
           Offset: S.optional(S.Number),
-          Filters: S.optional(__S(1921, __c60, 1)),
+          Filters: S.optional(__S(2625, __c82, 1)),
           ModelAPIId: S.optional(S.String),
           SecretKeyId: S.optional(S.String.pipe(T.SensitiveValue({}))),
           Keyword: S.optional(S.String),
@@ -7431,24 +8600,24 @@ function __c78(j: number): any {
         ),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMModelServicesRequest" });
     case 1:
-      return S.Array(__S(2465, __c77, 1));
+      return S.Array(__S(3233, __c101, 1));
     case 2:
       return S.suspend(() =>
         S.Struct({
           TotalCount: S.optional(S.Number),
-          DataList: S.optional(__S(2497, __c78, 1)),
+          DataList: S.optional(__S(3265, __c102, 1)),
         }),
       ).annotate({ identifier: "ListCloudNativeAPIGatewayLLMModelService" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2498, __c78, 2)),
+          Result: S.optional(__S(3266, __c102, 2)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMModelServicesResponse" });
   }
 }
-function __c79(j: number): any {
+function __c103(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7457,7 +8626,7 @@ function __c79(j: number): any {
           StartTime: S.Number,
           EndTime: S.Number,
           Dimension: S.optional(S.String),
-          Filters: S.optional(__S(1921, __c60, 1)),
+          Filters: S.optional(__S(2625, __c82, 1)),
           Limit: S.optional(S.Number),
           Offset: S.optional(S.Number),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
@@ -7478,7 +8647,7 @@ function __c79(j: number): any {
         }),
       ).annotate({ identifier: "AIGWConsumerGroupBrief" });
     case 2:
-      return S.Array(__S(2529, __c79, 1));
+      return S.Array(__S(3297, __c103, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -7487,13 +8656,13 @@ function __c79(j: number): any {
         }),
       ).annotate({ identifier: "AIGWLLMResourceDimension" });
     case 4:
-      return S.Array(__S(2531, __c79, 3));
+      return S.Array(__S(3299, __c103, 3));
     case 5:
       return S.suspend(() =>
         S.Struct({
           ConsumerId: S.optional(S.String),
           ConsumerName: S.optional(S.String),
-          ConsumerGroups: S.optional(__S(2530, __c79, 2)),
+          ConsumerGroups: S.optional(__S(3298, __c103, 2)),
           ModelServiceId: S.optional(S.String),
           ModelServiceName: S.optional(S.String),
           InputTokens: S.optional(S.Number),
@@ -7503,16 +8672,16 @@ function __c79(j: number): any {
           RequestCount: S.optional(S.Number),
           Cost: S.optional(S.String),
           Currency: S.optional(S.String),
-          DimensionList: S.optional(S.NullOr(__S(2532, __c79, 4))),
+          DimensionList: S.optional(S.NullOr(__S(3300, __c103, 4))),
           UserId: S.optional(S.String),
         }),
       ).annotate({ identifier: "AIGWLLMTokenUsageItem" });
     case 6:
-      return S.Array(__S(2533, __c79, 5));
+      return S.Array(__S(3301, __c103, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
-          DataList: S.optional(__S(2534, __c79, 6)),
+          DataList: S.optional(__S(3302, __c103, 6)),
           TotalCount: S.optional(S.Number),
           OrgAttributionIncomplete: S.optional(S.NullOr(S.Boolean)),
         }),
@@ -7520,13 +8689,13 @@ function __c79(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2535, __c79, 7)),
+          Result: S.optional(__S(3303, __c103, 7)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMTokenUsageListResponse" });
   }
 }
-function __c80(j: number): any {
+function __c104(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7535,7 +8704,7 @@ function __c80(j: number): any {
           StartTime: S.Number,
           EndTime: S.Number,
           Dimension: S.optional(S.String),
-          Filters: S.optional(__S(1921, __c60, 1)),
+          Filters: S.optional(__S(2625, __c82, 1)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -7554,7 +8723,7 @@ function __c80(j: number): any {
         }),
       ).annotate({ identifier: "AIGWTopConsumersItem" });
     case 2:
-      return S.Array(__S(2561, __c80, 1));
+      return S.Array(__S(3329, __c104, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -7564,7 +8733,7 @@ function __c80(j: number): any {
           TotalCachedReadInputTokens: S.optional(S.Number),
           TotalCost: S.optional(S.String),
           Currency: S.optional(S.String),
-          TopConsumers: S.optional(__S(2562, __c80, 2)),
+          TopConsumers: S.optional(__S(3330, __c104, 2)),
           TotalTokens: S.optional(S.Number),
           OrgAttributionIncomplete: S.optional(S.NullOr(S.Boolean)),
         }),
@@ -7572,13 +8741,13 @@ function __c80(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2563, __c80, 3)),
+          Result: S.optional(__S(3331, __c104, 3)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayLLMTokenUsageStatisticsResponse" });
   }
 }
-function __c81(j: number): any {
+function __c105(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7601,7 +8770,7 @@ function __c81(j: number): any {
         S.Struct({
           CreateTime: S.optional(S.String),
           Expression: S.optional(S.String),
-          HeaderMatch: S.optional(__S(2273, __c71, 1)),
+          HeaderMatch: S.optional(__S(2561, __c80, 1)),
           IsDefault: S.optional(S.Boolean),
           Methods: S.optional(__S(32, __c1, 0)),
           Name: S.optional(S.String),
@@ -7615,24 +8784,24 @@ function __c81(j: number): any {
         }),
       ).annotate({ identifier: "AIGWMCPRoute" });
     case 2:
-      return S.Array(__S(2593, __c81, 1));
+      return S.Array(__S(3361, __c105, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          DataList: S.optional(__S(2594, __c81, 2)),
+          DataList: S.optional(__S(3362, __c105, 2)),
           TotalCount: S.optional(S.Number),
         }),
       ).annotate({ identifier: "AIGWMCPRouteListResult" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(S.NullOr(__S(2595, __c81, 3))),
+          Result: S.optional(S.NullOr(__S(3363, __c105, 3))),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPRouteListResponse" });
   }
 }
-function __c82(j: number): any {
+function __c106(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7651,13 +8820,13 @@ function __c82(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2659, __c83, 3)),
+          Result: S.optional(__S(3427, __c107, 3)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPServerResponse" });
   }
 }
-function __c83(j: number): any {
+function __c107(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7674,7 +8843,7 @@ function __c83(j: number): any {
           ServiceGroup: S.optional(S.String),
           MCPEndpoint: S.optional(S.String),
           MessageEndpoint: S.optional(S.String),
-          TLSConfig: S.optional(__S(704, __c22, 0)),
+          TLSConfig: S.optional(__S(1184, __c37, 0)),
         }),
       ).annotate({ identifier: "AIGWMCPUpstreamInfoDetail" });
     case 1:
@@ -7698,7 +8867,7 @@ function __c83(j: number): any {
         S.Struct({
           Enable: S.optional(S.Boolean),
           VerifyType: S.optional(S.String),
-          OAuthConfig: S.optional(__S(2657, __c83, 1)),
+          OAuthConfig: S.optional(__S(3425, __c107, 1)),
         }),
       ).annotate({ identifier: "AIGWGatewayVerifyConfig" });
     case 3:
@@ -7711,8 +8880,8 @@ function __c83(j: number): any {
           UpstreamType: S.optional(S.String),
           DisplayName: S.optional(S.String),
           MCPEndpoint: S.optional(S.String),
-          UpstreamInfo: S.optional(S.NullOr(__S(2656, __c83, 0))),
-          SessionConfig: S.optional(S.NullOr(__S(705, __c22, 1))),
+          UpstreamInfo: S.optional(S.NullOr(__S(3424, __c107, 0))),
+          SessionConfig: S.optional(S.NullOr(__S(1185, __c37, 1))),
           Timeout: S.optional(S.Number),
           RetryCount: S.optional(S.Number),
           CreateTime: S.optional(S.String),
@@ -7720,21 +8889,21 @@ function __c83(j: number): any {
           Description: S.optional(S.String),
           Status: S.optional(S.String),
           EnableHealthCheck: S.optional(S.Boolean),
-          HealthCheck: S.optional(S.NullOr(__S(706, __c22, 2))),
+          HealthCheck: S.optional(S.NullOr(__S(1186, __c37, 2))),
           ToolCountLimit: S.optional(S.Number),
           ConflictStrategy: S.optional(S.String),
           MarketStatus: S.optional(S.String),
           PreserveHost: S.optional(S.Boolean),
-          LogConfig: S.optional(__S(416, __c13, 0)),
-          ParamRewriteConfig: S.optional(__S(710, __c22, 6)),
-          GatewayVerifyConfig: S.optional(__S(2658, __c83, 2)),
+          LogConfig: S.optional(__S(832, __c26, 0)),
+          ParamRewriteConfig: S.optional(__S(1190, __c37, 6)),
+          GatewayVerifyConfig: S.optional(__S(3426, __c107, 2)),
           ResponseContentType: S.optional(S.String),
-          MappingConfig: S.optional(__S(711, __c22, 7)),
+          MappingConfig: S.optional(__S(1191, __c37, 7)),
         }),
       ).annotate({ identifier: "AIGWMCPServer" });
   }
 }
-function __c84(j: number): any {
+function __c108(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7754,21 +8923,21 @@ function __c84(j: number): any {
       return S.suspend(() =>
         S.Struct({
           ACLType: S.optional(S.String),
-          ACLConsumers: S.optional(__S(2721, __c85, 1)),
-          ACLConsumerGroups: S.optional(__S(2721, __c85, 1)),
+          ACLConsumers: S.optional(__S(3489, __c109, 1)),
+          ACLConsumerGroups: S.optional(__S(3489, __c109, 1)),
           AuthType: S.optional(S.String),
         }),
       ).annotate({ identifier: "AIGWMCPServerACLResult" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2689, __c84, 1)),
+          Result: S.optional(__S(3457, __c108, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPServerACLResponse" });
   }
 }
-function __c85(j: number): any {
+function __c109(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7778,30 +8947,45 @@ function __c85(j: number): any {
         }),
       ).annotate({ identifier: "AIGWACLSubject" });
     case 1:
-      return S.Array(__S(2720, __c85, 0));
+      return S.Array(__S(3488, __c109, 0));
   }
 }
-function __c86(j: number): any {
+function __c110(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          BaseVersion: S.String,
           GatewayId: S.String,
           ServerId: S.String,
+          TargetVersion: S.String,
           ToolId: S.String,
-          ToolVersion: S.String,
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
             service: "cngw",
             version: "2023-04-18",
-            action: "CheckCloudNativeAPIGatewayMCPToolVersionExist",
+            action: "CompareCloudNativeAPIGatewayMCPToolVersion",
           }),
         ),
-      ).annotate({ identifier: "CheckCloudNativeAPIGatewayMCPToolVersionExistRequest" });
+      ).annotate({ identifier: "CompareCloudNativeAPIGatewayMCPToolVersionRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          Breaking: S.optional(S.Number),
+          Compatible: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "AIGWChangeSummary" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          Result: S.optional(__S(3521, __c110, 1)),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CompareCloudNativeAPIGatewayMCPToolVersionResponse" });
   }
 }
-function __c87(j: number): any {
+function __c111(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7821,21 +9005,21 @@ function __c87(j: number): any {
       return S.suspend(() =>
         S.Struct({
           AuthType: S.optional(S.String),
-          JWTAuthConfig: S.optional(__S(2816, __c88, 0)),
-          OAuthAuthConfig: S.optional(__S(2817, __c88, 1)),
-          OIDCAuthConfig: S.optional(__S(2818, __c88, 2)),
+          JWTAuthConfig: S.optional(__S(3584, __c112, 0)),
+          OAuthAuthConfig: S.optional(__S(3585, __c112, 1)),
+          OIDCAuthConfig: S.optional(__S(3586, __c112, 2)),
         }),
       ).annotate({ identifier: "AIGWMCPServerAuthResult" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2785, __c87, 1)),
+          Result: S.optional(__S(3553, __c111, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPServerAuthResponse" });
   }
 }
-function __c88(j: number): any {
+function __c112(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7878,7 +9062,7 @@ function __c88(j: number): any {
       ).annotate({ identifier: "AIGWOIDCAuthPluginConfig" });
   }
 }
-function __c89(j: number): any {
+function __c113(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7897,24 +9081,24 @@ function __c89(j: number): any {
         ),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPServerListRequest" });
     case 1:
-      return S.Array(__S(2659, __c83, 3));
+      return S.Array(__S(3427, __c107, 3));
     case 2:
       return S.suspend(() =>
         S.Struct({
           TotalCount: S.optional(S.Number),
-          DataList: S.optional(S.NullOr(__S(2849, __c89, 1))),
+          DataList: S.optional(S.NullOr(__S(3617, __c113, 1))),
         }),
       ).annotate({ identifier: "AIGWMCPServerList" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2850, __c89, 2)),
+          Result: S.optional(__S(3618, __c113, 2)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPServerListResponse" });
   }
 }
-function __c90(j: number): any {
+function __c114(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7933,7 +9117,7 @@ function __c90(j: number): any {
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPToolRequest" });
   }
 }
-function __c91(j: number): any {
+function __c115(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -7958,30 +9142,30 @@ function __c91(j: number): any {
           ToolId: S.optional(S.String),
           ToolName: S.optional(S.String),
           ACLType: S.optional(S.String),
-          ACLConsumers: S.optional(__S(2721, __c85, 1)),
-          ACLConsumerGroups: S.optional(__S(2721, __c85, 1)),
+          ACLConsumers: S.optional(__S(3489, __c109, 1)),
+          ACLConsumerGroups: S.optional(__S(3489, __c109, 1)),
         }),
       ).annotate({ identifier: "AIGWMCPToolACLItem" });
     case 2:
-      return S.Array(__S(2913, __c91, 1));
+      return S.Array(__S(3681, __c115, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
           ACLType: S.optional(S.String),
-          DataList: S.optional(__S(2914, __c91, 2)),
+          DataList: S.optional(__S(3682, __c115, 2)),
           TotalCount: S.optional(S.Number),
         }),
       ).annotate({ identifier: "AIGWMCPToolACLListResult" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2915, __c91, 3)),
+          Result: S.optional(__S(3683, __c115, 3)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPToolACLListResponse" });
   }
 }
-function __c92(j: number): any {
+function __c116(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8009,7 +9193,7 @@ function __c92(j: number): any {
         }),
       ).annotate({ identifier: "CNAPIGwMCPToolImportResult" });
     case 2:
-      return S.Array(__S(2945, __c92, 1));
+      return S.Array(__S(3713, __c116, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -8020,20 +9204,20 @@ function __c92(j: number): any {
           TaskId: S.optional(S.String),
           TaskStartTime: S.optional(S.NullOr(S.String)),
           TaskStatus: S.optional(S.String),
-          ToolsImportResult: S.optional(__S(2946, __c92, 2)),
+          ToolsImportResult: S.optional(__S(3714, __c116, 2)),
           TotalCount: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CNAPIGwMCPToolImportTaskResult" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2947, __c92, 3)),
+          Result: S.optional(__S(3715, __c116, 3)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPToolImportTaskResponse" });
   }
 }
-function __c93(j: number): any {
+function __c117(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8055,20 +9239,20 @@ function __c93(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          DataList: S.optional(__S(3012, __c94, 4)),
+          DataList: S.optional(__S(3780, __c118, 4)),
           TotalCount: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CNAPIGwMCPToolList" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(2977, __c93, 1)),
+          Result: S.optional(__S(3745, __c117, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPToolListResponse" });
   }
 }
-function __c94(j: number): any {
+function __c118(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8081,12 +9265,12 @@ function __c94(j: number): any {
         }),
       ).annotate({ identifier: "AIGWMCPToolDBParam" });
     case 1:
-      return S.Array(__S(3008, __c94, 0));
+      return S.Array(__S(3776, __c118, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           SqlTemplate: S.optional(S.String),
-          Params: S.optional(__S(3009, __c94, 1)),
+          Params: S.optional(__S(3777, __c118, 1)),
           Database: S.optional(S.String),
           Table: S.optional(S.String),
         }),
@@ -8102,20 +9286,20 @@ function __c94(j: number): any {
           ContentType: S.optional(S.String),
           ServiceId: S.optional(S.NullOr(S.String)),
           Path: S.optional(S.String),
-          InputParams: S.optional(__S(801, __c25, 1)),
+          InputParams: S.optional(__S(1377, __c43, 1)),
           CreateTime: S.optional(S.String),
           UpdateTime: S.optional(S.String),
           Status: S.optional(S.String),
           CurrentVersion: S.optional(S.String),
           Type: S.optional(S.String),
-          DatabaseConfig: S.optional(__S(3010, __c94, 2)),
+          DatabaseConfig: S.optional(__S(3778, __c118, 2)),
         }),
       ).annotate({ identifier: "CNAPIGwMCPTool" });
     case 4:
-      return S.Array(__S(3011, __c94, 3));
+      return S.Array(__S(3779, __c118, 3));
   }
 }
-function __c95(j: number): any {
+function __c119(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8138,7 +9322,7 @@ function __c95(j: number): any {
         S.Struct({
           ContentType: S.optional(S.String),
           Description: S.optional(S.NullOr(S.String)),
-          InputParams: S.optional(__S(801, __c25, 1)),
+          InputParams: S.optional(__S(1377, __c43, 1)),
           Method: S.optional(S.String),
           Name: S.optional(S.String),
           Path: S.optional(S.String),
@@ -8148,24 +9332,24 @@ function __c95(j: number): any {
         }),
       ).annotate({ identifier: "CNAPIGwMCPToolPreview" });
     case 2:
-      return S.Array(__S(3041, __c95, 1));
+      return S.Array(__S(3809, __c119, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          DataList: S.optional(__S(3042, __c95, 2)),
+          DataList: S.optional(__S(3810, __c119, 2)),
           TotalCount: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CNAPIGwParseMCPToolsResult" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(3043, __c95, 3)),
+          Result: S.optional(__S(3811, __c119, 3)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPToolsFromFileResponse" });
   }
 }
-function __c96(j: number): any {
+function __c120(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8185,7 +9369,7 @@ function __c96(j: number): any {
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPToolVersionRequest" });
   }
 }
-function __c97(j: number): any {
+function __c121(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8196,7 +9380,7 @@ function __c97(j: number): any {
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPToolVersionResponse" });
   }
 }
-function __c98(j: number): any {
+function __c122(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8226,24 +9410,24 @@ function __c98(j: number): any {
         }),
       ).annotate({ identifier: "AIGWMCPToolVersion" });
     case 2:
-      return S.Array(__S(3137, __c98, 1));
+      return S.Array(__S(3905, __c122, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          MCPToolVersions: S.optional(__S(3138, __c98, 2)),
+          MCPToolVersions: S.optional(__S(3906, __c122, 2)),
           TotalCount: S.optional(S.Number),
         }),
       ).annotate({ identifier: "AIGWMCPToolVersionList" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(3139, __c98, 3)),
+          Result: S.optional(__S(3907, __c122, 3)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewayMCPToolVersionListResponse" });
   }
 }
-function __c99(j: number): any {
+function __c123(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8263,13 +9447,13 @@ function __c99(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(3202, __c100, 2)),
+          Result: S.optional(__S(3970, __c124, 2)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewaySecretKeyResponse" });
   }
 }
-function __c100(j: number): any {
+function __c124(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8282,7 +9466,7 @@ function __c100(j: number): any {
         }),
       ).annotate({ identifier: "AIGWSimpleSecretKey" });
     case 1:
-      return S.Array(__S(3200, __c100, 0));
+      return S.Array(__S(3968, __c124, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
@@ -8291,13 +9475,13 @@ function __c100(j: number): any {
           CreateTime: S.optional(S.String),
           Description: S.optional(S.NullOr(S.String)),
           GenerateType: S.optional(S.String),
-          JWTCredentialConfig: S.optional(__S(864, __c27, 0)),
+          JWTCredentialConfig: S.optional(__S(1440, __c45, 0)),
           KmsKeyName: S.optional(S.NullOr(S.String)),
           KmsKeyVersion: S.optional(S.NullOr(S.String)),
           ModifyTime: S.optional(S.String),
           Name: S.optional(S.String),
-          OAuthCredentialConfig: S.optional(__S(865, __c27, 1)),
-          OIDCCredentialConfig: S.optional(__S(866, __c27, 2)),
+          OAuthCredentialConfig: S.optional(__S(1441, __c45, 1)),
+          OIDCCredentialConfig: S.optional(__S(1442, __c45, 2)),
           Provider: S.optional(S.String),
           ResourceType: S.optional(S.String),
           SecretKeyId: S.optional(S.String.pipe(T.SensitiveValue({}))),
@@ -8307,21 +9491,21 @@ function __c100(j: number): any {
           SyncStatus: S.optional(S.String),
           SourceType: S.optional(S.String),
           SyncedVersion: S.optional(S.String),
-          AKSKCredentialConfig: S.optional(__S(867, __c27, 3)),
-          CAMCredentialConfig: S.optional(__S(868, __c27, 4)),
-          BearerTokenCredentialConfig: S.optional(__S(869, __c27, 5)),
-          BasicCredentialConfig: S.optional(__S(872, __c27, 8)),
-          CustomHeaderCredentialConfig: S.optional(__S(870, __c27, 6)),
-          QueryParamCredentialConfig: S.optional(__S(871, __c27, 7)),
-          BoundModelSecretKeys: S.optional(__S(3201, __c100, 1)),
-          BoundConsumerSecretKeys: S.optional(__S(3201, __c100, 1)),
+          AKSKCredentialConfig: S.optional(__S(1443, __c45, 3)),
+          CAMCredentialConfig: S.optional(__S(1444, __c45, 4)),
+          BearerTokenCredentialConfig: S.optional(__S(1445, __c45, 5)),
+          BasicCredentialConfig: S.optional(__S(1448, __c45, 8)),
+          CustomHeaderCredentialConfig: S.optional(__S(1446, __c45, 6)),
+          QueryParamCredentialConfig: S.optional(__S(1447, __c45, 7)),
+          BoundModelSecretKeys: S.optional(__S(3969, __c124, 1)),
+          BoundConsumerSecretKeys: S.optional(__S(3969, __c124, 1)),
           CredentialGenerateType: S.optional(S.String),
           CreationSource: S.optional(S.String),
           BatchId: S.optional(S.String),
           ExpireTime: S.optional(S.String),
           ExpireDate: S.optional(S.String),
           ExpireTimeZone: S.optional(S.String),
-          ReminderDays: S.optional(__S(64, __c2, 0)),
+          ReminderDays: S.optional(__S(96, __c3, 0)),
           ExpireVersion: S.optional(S.Number),
           ExpirationStatus: S.optional(S.String),
           ExpirationSyncStatus: S.optional(S.String),
@@ -8332,42 +9516,159 @@ function __c100(j: number): any {
       ).annotate({ identifier: "CNAPIGwSecretKey" });
   }
 }
-function __c101(j: number): any {
+function __c125(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          BaseVersion: S.String,
+          AddressMode: S.String,
+          ServiceId: S.optional(S.String),
+          Endpoint: S.optional(S.String),
+          SSLVerify: S.optional(S.NullOr(S.Boolean)),
+          QueryPassthroughEnabled: S.optional(S.NullOr(S.Boolean)),
+          HeaderAllowList: S.optional(S.NullOr(__S(32, __c1, 0))),
+        }),
+      ).annotate({ identifier: "CustomGuardrailServiceConfigInput" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          HitFieldPath: S.String,
+          HitValue: S.String,
+          MessageFieldPath: S.optional(S.String),
+          RewriteFieldPath: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CustomGuardrailFieldMappingInput" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          ContractMode: S.String,
+          BlockMessageMode: S.String,
+          FieldMapping: __S(4001, __c125, 1),
+          BlockMessage: S.optional(S.String),
+          RewriteEnabled: S.optional(S.NullOr(S.Boolean)),
+        }),
+      ).annotate({ identifier: "CustomGuardrailDecisionConfigInput" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          AuthType: S.String,
+          HeaderName: S.optional(S.String),
+          ApiKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+        }),
+      ).annotate({ identifier: "CustomGuardrailAuthConfigInput" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          Direction: S.String,
+          HandleAction: S.String,
+          TimeoutMs: S.Number,
+          FailureMode: S.String,
+        }),
+      ).annotate({ identifier: "CustomGuardrailBehaviorConfigInput" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
           GatewayId: S.String,
-          ServerId: S.String,
-          TargetVersion: S.String,
-          ToolId: S.String,
+          Name: S.String,
+          ServiceConfig: __S(4000, __c125, 0),
+          DecisionConfig: __S(4002, __c125, 2),
+          Scope: __S(4098, __c128, 2),
+          AuthConfig: __S(4003, __c125, 3),
+          BehaviorConfig: __S(4004, __c125, 4),
+          Description: S.optional(S.String),
+          Enabled: S.optional(S.Boolean),
+          FilterConfig: S.optional(__S(4099, __c128, 3)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
             service: "cngw",
             version: "2023-04-18",
-            action: "CompareCloudNativeAPIGatewayMCPToolVersion",
+            action: "CreateAIGWCustomGuardrailPolicy",
           }),
         ),
-      ).annotate({ identifier: "CompareCloudNativeAPIGatewayMCPToolVersionRequest" });
-    case 1:
+      ).annotate({ identifier: "CreateAIGWCustomGuardrailPolicyRequest" });
+    case 6:
       return S.suspend(() =>
         S.Struct({
-          Breaking: S.optional(S.Number),
-          Compatible: S.optional(S.Number),
+          Success: S.optional(S.Boolean),
+          PolicyId: S.optional(S.String),
+          AddedResources: S.optional(__S(4065, __c127, 1)),
+          FailedResources: S.optional(__S(4033, __c126, 1)),
+          SyncStatus: S.optional(S.String),
         }),
-      ).annotate({ identifier: "AIGWChangeSummary" });
+      ).annotate({ identifier: "CreateAIGWCustomGuardrailPolicyResult" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          Result: S.optional(__S(4006, __c125, 6)),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CreateAIGWCustomGuardrailPolicyResponse" });
+  }
+}
+function __c126(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ResourceType: S.optional(S.String),
+          ResourceId: S.optional(S.String),
+          RouteId: S.optional(S.String),
+          Error: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CustomGuardrailSyncFailure" });
+    case 1:
+      return S.Array(__S(4032, __c126, 0));
+  }
+}
+function __c127(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ResourceType: S.optional(S.String),
+          ResourceId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CustomGuardrailResourceRef" });
+    case 1:
+      return S.Array(__S(4064, __c127, 0));
+  }
+}
+function __c128(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ResourceType: S.String,
+          ResourceId: S.String,
+        }),
+      ).annotate({ identifier: "CustomGuardrailResourceRefInput" });
+    case 1:
+      return S.Array(__S(4096, __c128, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(3233, __c101, 1)),
-          RequestId: S.optional(S.String),
+          BindType: S.String,
+          Resources: S.optional(S.NullOr(__S(4097, __c128, 1))),
         }),
-      ).annotate({ identifier: "CompareCloudNativeAPIGatewayMCPToolVersionResponse" });
+      ).annotate({ identifier: "CustomGuardrailScopeInput" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          RequestStreamMode: S.optional(S.NullOr(S.String)),
+          ResponseStreamMode: S.optional(S.NullOr(S.String)),
+          RequestKeywords: S.optional(S.NullOr(__S(32, __c1, 0))),
+          ResponseKeywords: S.optional(S.NullOr(__S(32, __c1, 0))),
+          KeywordMatchMode: S.optional(S.NullOr(S.String)),
+          KeywordCaseSensitive: S.optional(S.NullOr(S.Boolean)),
+          SamplingEnabled: S.optional(S.NullOr(S.Boolean)),
+          RequestSamplingRate: S.optional(S.NullOr(S.Number)),
+          ResponseSamplingRate: S.optional(S.NullOr(S.Number)),
+        }),
+      ).annotate({ identifier: "CustomGuardrailFilterConfigInput" });
   }
 }
-function __c102(j: number): any {
+function __c129(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8375,7 +9676,7 @@ function __c102(j: number): any {
           GatewayId: S.String,
           Limit: S.Number,
           Offset: S.Number,
-          Filters: S.optional(__S(1921, __c60, 1)),
+          Filters: S.optional(__S(2625, __c82, 1)),
           Keyword: S.optional(S.String),
           ResourceId: S.optional(S.String),
           ResourceType: S.optional(S.String),
@@ -8391,11 +9692,11 @@ function __c102(j: number): any {
         ),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewaySecretKeyListRequest" });
     case 1:
-      return S.Array(__S(3202, __c100, 2));
+      return S.Array(__S(3970, __c124, 2));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          SecretKeys: S.optional(__S(3265, __c102, 1)),
+          SecretKeys: S.optional(__S(4129, __c129, 1)),
           TotalCount: S.optional(S.Number),
           ExpiringSoonCount: S.optional(S.Number),
         }),
@@ -8403,13 +9704,13 @@ function __c102(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(3266, __c102, 2)),
+          Result: S.optional(__S(4130, __c129, 2)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewaySecretKeyListResponse" });
   }
 }
-function __c103(j: number): any {
+function __c130(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8428,7 +9729,7 @@ function __c103(j: number): any {
       ).annotate({ identifier: "DescribeCloudNativeAPIGatewaySecretKeyValueRequest" });
   }
 }
-function __c104(j: number): any {
+function __c131(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8436,7 +9737,7 @@ function __c104(j: number): any {
           GatewayId: S.String,
           Limit: S.optional(S.Number),
           Offset: S.optional(S.Number),
-          Filters: S.optional(__S(577, __c18, 1)),
+          Filters: S.optional(__S(993, __c31, 1)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -8462,7 +9763,7 @@ function __c104(j: number): any {
         }),
       ).annotate({ identifier: "KongTarget" });
     case 2:
-      return S.Array(__S(3329, __c104, 1));
+      return S.Array(__S(4193, __c131, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
@@ -8488,7 +9789,7 @@ function __c104(j: number): any {
           SourceID: S.optional(S.String),
           SourceName: S.optional(S.String),
           SourceType: S.optional(S.String),
-          Targets: S.optional(S.NullOr(__S(3330, __c104, 2))),
+          Targets: S.optional(S.NullOr(__S(4194, __c131, 2))),
         }),
       ).annotate({ identifier: "KongUpstreamInfo" });
     case 4:
@@ -8500,7 +9801,7 @@ function __c104(j: number): any {
           Name: S.optional(S.String),
           Path: S.optional(S.NullOr(S.String)),
           Tags: S.optional(__S(32, __c1, 0)),
-          UpstreamInfo: S.optional(__S(3331, __c104, 3)),
+          UpstreamInfo: S.optional(__S(4195, __c131, 3)),
           UpstreamType: S.optional(S.String),
         }),
       ).annotate({ identifier: "KongServicePreview" });
@@ -8513,7 +9814,7 @@ function __c104(j: number): any {
         }),
       ).annotate({ identifier: "KongUserTagKV" });
     case 6:
-      return S.Array(__S(3333, __c104, 5));
+      return S.Array(__S(4197, __c131, 5));
     case 7:
       return S.suspend(() =>
         S.Struct({
@@ -8529,48 +9830,48 @@ function __c104(j: number): any {
           CreatedTime: S.optional(S.String),
           ServiceName: S.optional(S.String),
           ServiceID: S.optional(S.String),
-          DestinationPorts: S.optional(__S(64, __c2, 0)),
-          Headers: S.optional(__S(577, __c18, 1)),
+          DestinationPorts: S.optional(__S(96, __c3, 0)),
+          Headers: S.optional(__S(993, __c31, 1)),
           RequestBuffering: S.optional(S.Boolean),
           ResponseBuffering: S.optional(S.Boolean),
           RegexPriority: S.optional(S.Number),
-          QueryStringParameters: S.optional(__S(577, __c18, 1)),
+          QueryStringParameters: S.optional(__S(993, __c31, 1)),
           RouteSource: S.optional(S.String),
-          Tags: S.optional(__S(3334, __c104, 6)),
+          Tags: S.optional(__S(4198, __c131, 6)),
           Timeout: S.optional(S.NullOr(S.Number)),
           TimeoutSource: S.optional(S.String),
         }),
       ).annotate({ identifier: "KongRoutePreview" });
     case 8:
-      return S.Array(__S(3335, __c104, 7));
+      return S.Array(__S(4199, __c131, 7));
     case 9:
       return S.suspend(() =>
         S.Struct({
-          Service: S.optional(__S(3332, __c104, 4)),
+          Service: S.optional(__S(4196, __c131, 4)),
           RouteTotalCount: S.optional(S.Number),
           RouteHasMore: S.optional(S.Boolean),
-          Routes: S.optional(__S(3336, __c104, 8)),
+          Routes: S.optional(__S(4200, __c131, 8)),
         }),
       ).annotate({ identifier: "KongServiceRoute" });
     case 10:
-      return S.Array(__S(3337, __c104, 9));
+      return S.Array(__S(4201, __c131, 9));
     case 11:
       return S.suspend(() =>
         S.Struct({
-          ServiceList: S.optional(__S(3338, __c104, 10)),
+          ServiceList: S.optional(__S(4202, __c131, 10)),
           TotalCount: S.optional(S.Number),
         }),
       ).annotate({ identifier: "KongServiceWithRoutes" });
     case 12:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(3339, __c104, 11)),
+          Result: S.optional(__S(4203, __c131, 11)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "DescribeCNGWServicesWithRoutesResponse" });
   }
 }
-function __c105(j: number): any {
+function __c132(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8578,7 +9879,7 @@ function __c105(j: number): any {
           GatewayId: S.String,
           StartTime: S.Number,
           EndTime: S.Number,
-          Filters: S.optional(__S(1665, __c52, 1)),
+          Filters: S.optional(__S(2273, __c71, 1)),
           Format: S.optional(S.String),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
@@ -8601,13 +9902,13 @@ function __c105(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(3361, __c105, 1)),
+          Result: S.optional(__S(4225, __c132, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "ExportAIGWCustomGuardrailHitsResponse" });
   }
 }
-function __c106(j: number): any {
+function __c133(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8636,7 +9937,7 @@ function __c106(j: number): any {
           BlockMessageMode: S.optional(S.String),
           BlockMessage: S.optional(S.String),
           RewriteEnabled: S.optional(S.NullOr(S.Boolean)),
-          FieldMapping: S.optional(__S(1730, __c54, 2)),
+          FieldMapping: S.optional(__S(2338, __c73, 2)),
         }),
       ).annotate({ identifier: "CustomGuardrailDecisionConfigPatch" });
     case 3:
@@ -8647,12 +9948,12 @@ function __c106(j: number): any {
           Name: S.optional(S.String),
           Description: S.optional(S.String),
           Enabled: S.optional(S.Boolean),
-          ServiceConfig: S.optional(__S(3392, __c106, 0)),
-          AuthConfig: S.optional(__S(3393, __c106, 1)),
-          DecisionConfig: S.optional(__S(3394, __c106, 2)),
-          BehaviorConfig: S.optional(__S(1732, __c54, 4)),
-          FilterConfig: S.optional(__S(3683, __c115, 3)),
-          Scope: S.optional(__S(3682, __c115, 2)),
+          ServiceConfig: S.optional(__S(4256, __c133, 0)),
+          AuthConfig: S.optional(__S(4257, __c133, 1)),
+          DecisionConfig: S.optional(__S(4258, __c133, 2)),
+          BehaviorConfig: S.optional(__S(2340, __c73, 4)),
+          FilterConfig: S.optional(__S(4099, __c128, 3)),
+          Scope: S.optional(__S(4098, __c128, 2)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -8666,23 +9967,23 @@ function __c106(j: number): any {
       return S.suspend(() =>
         S.Struct({
           Success: S.optional(S.Boolean),
-          Policy: S.optional(__S(1737, __c54, 9)),
-          AddedResources: S.optional(__S(3649, __c114, 1)),
+          Policy: S.optional(__S(2345, __c73, 9)),
+          AddedResources: S.optional(__S(4065, __c127, 1)),
           RemovedCount: S.optional(S.Number),
-          FailedResources: S.optional(__S(3617, __c113, 1)),
+          FailedResources: S.optional(__S(4033, __c126, 1)),
           SyncStatus: S.optional(S.String),
         }),
       ).annotate({ identifier: "ModifyAIGWCustomGuardrailPolicyResult" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(3396, __c106, 4)),
+          Result: S.optional(__S(4260, __c133, 4)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "ModifyAIGWCustomGuardrailPolicyResponse" });
   }
 }
-function __c107(j: number): any {
+function __c134(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8703,7 +10004,23 @@ function __c107(j: number): any {
       ).annotate({ identifier: "ModifyAIGWLLMModelAPIIPRestrictionRequest" });
   }
 }
-function __c108(j: number): any {
+function __c135(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          MagId: S.String,
+          Name: S.String,
+          ModelNames: __S(32, __c1, 0),
+          Description: S.optional(S.String),
+          AllowedModels: S.optional(__S(65, __c2, 1)),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(T.Action({ service: "cngw", version: "2023-04-18", action: "ModifyAIGWMAG" })),
+      ).annotate({ identifier: "ModifyAIGWMAGRequest" });
+  }
+}
+function __c136(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8718,7 +10035,7 @@ function __c108(j: number): any {
           CacheHitStat: S.optional(S.String),
           Scope: S.optional(S.String),
           SubResourceType: S.optional(S.String),
-          SubResources: S.optional(__S(4129, __c129, 1)),
+          SubResources: S.optional(__S(609, __c19, 1)),
           SetExceedPercentage: S.optional(S.Boolean),
           ExceedPercentage: S.optional(S.Number),
           QuotaCarryOverEnabled: S.optional(S.Boolean),
@@ -8742,13 +10059,13 @@ function __c108(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(3457, __c108, 1)),
+          Result: S.optional(__S(4353, __c136, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayAIQuotaResponse" });
   }
 }
-function __c109(j: number): any {
+function __c137(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8758,7 +10075,7 @@ function __c109(j: number): any {
           SourceType: S.optional(S.String),
           SourceId: S.optional(S.String),
           Description: S.optional(S.String),
-          SourceInfo: S.optional(__S(257, __c8, 1)),
+          SourceInfo: S.optional(__S(673, __c21, 1)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -8771,19 +10088,19 @@ function __c109(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          Probe: S.optional(__S(4096, __c128, 0)),
+          Probe: S.optional(__S(4512, __c141, 0)),
         }),
       ).annotate({ identifier: "AIGWModifyAIServiceSourceResult" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          Result: S.optional(__S(3489, __c109, 1)),
+          Result: S.optional(__S(4385, __c137, 1)),
           RequestId: S.optional(S.String),
         }),
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayAIServiceSourceResponse" });
   }
 }
-function __c110(j: number): any {
+function __c138(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8804,7 +10121,55 @@ function __c110(j: number): any {
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayConsumerRequest" });
   }
 }
-function __c111(j: number): any {
+function __c139(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ModelServiceIds: __S(32, __c1, 0),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "CreateAIGWLLMAutoRouteRecommendation",
+          }),
+        ),
+      ).annotate({ identifier: "CreateAIGWLLMAutoRouteRecommendationRequest" });
+  }
+}
+function __c140(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          ID: S.optional(S.String),
+          Success: S.optional(S.Boolean),
+          Probe: S.optional(__S(4512, __c141, 0)),
+        }),
+      ).annotate({ identifier: "CNAPIGwCreateCommonResult" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          Result: S.optional(__S(4480, __c140, 0)),
+          RequestId: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CreateAIGWLLMAutoRouteRecommendationResponse" });
+  }
+}
+function __c141(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          Version: S.optional(S.String),
+          LatencyMs: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "AIGWAISourceProbeInfo" });
+  }
+}
+function __c142(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8825,159 +10190,7 @@ function __c111(j: number): any {
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayConsumerGroupRequest" });
   }
 }
-function __c112(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          AddressMode: S.String,
-          ServiceId: S.optional(S.String),
-          Endpoint: S.optional(S.String),
-          SSLVerify: S.optional(S.NullOr(S.Boolean)),
-          QueryPassthroughEnabled: S.optional(S.NullOr(S.Boolean)),
-          HeaderAllowList: S.optional(S.NullOr(__S(32, __c1, 0))),
-        }),
-      ).annotate({ identifier: "CustomGuardrailServiceConfigInput" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          HitFieldPath: S.String,
-          HitValue: S.String,
-          MessageFieldPath: S.optional(S.String),
-          RewriteFieldPath: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CustomGuardrailFieldMappingInput" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          ContractMode: S.String,
-          BlockMessageMode: S.String,
-          FieldMapping: __S(3585, __c112, 1),
-          BlockMessage: S.optional(S.String),
-          RewriteEnabled: S.optional(S.NullOr(S.Boolean)),
-        }),
-      ).annotate({ identifier: "CustomGuardrailDecisionConfigInput" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          AuthType: S.String,
-          HeaderName: S.optional(S.String),
-          ApiKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
-        }),
-      ).annotate({ identifier: "CustomGuardrailAuthConfigInput" });
-    case 4:
-      return S.suspend(() =>
-        S.Struct({
-          Direction: S.String,
-          HandleAction: S.String,
-          TimeoutMs: S.Number,
-          FailureMode: S.String,
-        }),
-      ).annotate({ identifier: "CustomGuardrailBehaviorConfigInput" });
-    case 5:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          Name: S.String,
-          ServiceConfig: __S(3584, __c112, 0),
-          DecisionConfig: __S(3586, __c112, 2),
-          Scope: __S(3682, __c115, 2),
-          AuthConfig: __S(3587, __c112, 3),
-          BehaviorConfig: __S(3588, __c112, 4),
-          Description: S.optional(S.String),
-          Enabled: S.optional(S.Boolean),
-          FilterConfig: S.optional(__S(3683, __c115, 3)),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "CreateAIGWCustomGuardrailPolicy",
-          }),
-        ),
-      ).annotate({ identifier: "CreateAIGWCustomGuardrailPolicyRequest" });
-    case 6:
-      return S.suspend(() =>
-        S.Struct({
-          Success: S.optional(S.Boolean),
-          PolicyId: S.optional(S.String),
-          AddedResources: S.optional(__S(3649, __c114, 1)),
-          FailedResources: S.optional(__S(3617, __c113, 1)),
-          SyncStatus: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CreateAIGWCustomGuardrailPolicyResult" });
-    case 7:
-      return S.suspend(() =>
-        S.Struct({
-          Result: S.optional(__S(3590, __c112, 6)),
-          RequestId: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CreateAIGWCustomGuardrailPolicyResponse" });
-  }
-}
-function __c113(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          ResourceType: S.optional(S.String),
-          ResourceId: S.optional(S.String),
-          RouteId: S.optional(S.String),
-          Error: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CustomGuardrailSyncFailure" });
-    case 1:
-      return S.Array(__S(3616, __c113, 0));
-  }
-}
-function __c114(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          ResourceType: S.optional(S.String),
-          ResourceId: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CustomGuardrailResourceRef" });
-    case 1:
-      return S.Array(__S(3648, __c114, 0));
-  }
-}
-function __c115(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          ResourceType: S.String,
-          ResourceId: S.String,
-        }),
-      ).annotate({ identifier: "CustomGuardrailResourceRefInput" });
-    case 1:
-      return S.Array(__S(3680, __c115, 0));
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          BindType: S.String,
-          Resources: S.optional(S.NullOr(__S(3681, __c115, 1))),
-        }),
-      ).annotate({ identifier: "CustomGuardrailScopeInput" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          RequestStreamMode: S.optional(S.NullOr(S.String)),
-          ResponseStreamMode: S.optional(S.NullOr(S.String)),
-          RequestKeywords: S.optional(S.NullOr(__S(32, __c1, 0))),
-          ResponseKeywords: S.optional(S.NullOr(__S(32, __c1, 0))),
-          KeywordMatchMode: S.optional(S.NullOr(S.String)),
-          KeywordCaseSensitive: S.optional(S.NullOr(S.Boolean)),
-          SamplingEnabled: S.optional(S.NullOr(S.Boolean)),
-          RequestSamplingRate: S.optional(S.NullOr(S.Number)),
-          ResponseSamplingRate: S.optional(S.NullOr(S.Number)),
-        }),
-      ).annotate({ identifier: "CustomGuardrailFilterConfigInput" });
-  }
-}
-function __c116(j: number): any {
+function __c143(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -8988,16 +10201,16 @@ function __c116(j: number): any {
           BasePath: S.optional(S.String),
           Description: S.optional(S.String),
           ListModelServiceId: S.optional(__S(32, __c1, 0)),
-          ModelServiceRoute: S.optional(__S(503, __c15, 23)),
-          MatchHeaders: S.optional(__S(505, __c15, 25)),
-          ModelNameRoute: S.optional(__S(514, __c16, 2)),
+          ModelServiceRoute: S.optional(__S(919, __c28, 23)),
+          MatchHeaders: S.optional(__S(921, __c28, 25)),
+          ModelNameRoute: S.optional(__S(930, __c29, 2)),
           EnableCrossServiceFallback: S.optional(S.Boolean),
-          CrossServiceFallbackConfig: S.optional(__S(509, __c15, 29)),
-          TagFilter: S.optional(__S(510, __c15, 30)),
-          LogConfig: S.optional(__S(416, __c13, 0)),
-          MaxDocumentsConfig: S.optional(__S(511, __c15, 31)),
-          SensitiveWordRoute: S.optional(__S(512, __c16, 0)),
-          PriorityScheduleConfig: S.optional(__S(513, __c16, 1)),
+          CrossServiceFallbackConfig: S.optional(__S(925, __c28, 29)),
+          TagFilter: S.optional(__S(926, __c28, 30)),
+          LogConfig: S.optional(__S(832, __c26, 0)),
+          MaxDocumentsConfig: S.optional(__S(927, __c28, 31)),
+          SensitiveWordRoute: S.optional(__S(928, __c29, 0)),
+          PriorityScheduleConfig: S.optional(__S(929, __c29, 1)),
           StandardModelName: S.optional(S.String),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
@@ -9010,7 +10223,43 @@ function __c116(j: number): any {
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayLLMModelAPIRequest" });
   }
 }
-function __c117(j: number): any {
+function __c144(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          GatewayId: S.String,
+          ModelPriceId: S.optional(S.String),
+          InputPrice: S.optional(S.String),
+          OutputPrice: S.optional(S.String),
+          PriceType: S.optional(S.String),
+          PriceUnit: S.optional(S.String),
+          Currency: S.optional(S.String),
+          CachedInputPrice: S.optional(S.String),
+          Tiers: S.optional(__S(1025, __c32, 1)),
+          Provider: S.optional(S.String),
+          ModelName: S.optional(S.String),
+          CustomProviderName: S.optional(S.String),
+          CustomProviderId: S.optional(S.String),
+          ExtParams: S.optional(__S(993, __c31, 1)),
+          TimePeriods: S.optional(__S(1027, __c32, 3)),
+          DefaultPrice: S.optional(__S(1028, __c32, 4)),
+          SceneType: S.optional(S.String),
+          CatalogId: S.optional(S.String),
+          CatalogVersion: S.optional(S.Number),
+          PriceItems: S.optional(__S(1030, __c32, 6)),
+          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
+        }).pipe(
+          T.Action({
+            service: "cngw",
+            version: "2023-04-18",
+            action: "ModifyCloudNativeAPIGatewayLLMModelPrice",
+          }),
+        ),
+      ).annotate({ identifier: "ModifyCloudNativeAPIGatewayLLMModelPriceRequest" });
+  }
+}
+function __c145(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9021,9 +10270,9 @@ function __c117(j: number): any {
           DefaultModel: S.optional(S.String),
           ModelSelector: S.optional(S.String),
           EnableModelFallback: S.optional(S.Boolean),
-          ModelFallbackRule: S.optional(__S(608, __c19, 0)),
+          ModelFallbackRule: S.optional(__S(1088, __c34, 0)),
           EnableModelParamCheck: S.optional(S.Boolean),
-          ModelParamCheckRule: S.optional(__S(609, __c19, 1)),
+          ModelParamCheckRule: S.optional(__S(1089, __c34, 1)),
           Description: S.optional(S.String),
           UpstreamURL: S.optional(S.String),
           ConnectTimeout: S.optional(S.Number),
@@ -9032,11 +10281,11 @@ function __c117(j: number): any {
           Retries: S.optional(S.Number),
           UpstreamUrlMode: S.optional(S.String),
           SNI: S.optional(S.String),
-          QuotaLimit: S.optional(__S(610, __c19, 2)),
+          QuotaLimit: S.optional(__S(1090, __c34, 2)),
           Tags: S.optional(__S(32, __c1, 0)),
-          ModelRewriteRules: S.optional(__S(612, __c19, 4)),
+          ModelRewriteRules: S.optional(__S(1092, __c34, 4)),
           ExternalInstanceId: S.optional(S.String),
-          ExtParams: S.optional(__S(577, __c18, 1)),
+          ExtParams: S.optional(__S(993, __c31, 1)),
           KeyRotationEnabled: S.optional(S.Boolean),
           KeyRotationPeriodDays: S.optional(S.Number),
           SourceId: S.optional(S.String),
@@ -9045,9 +10294,9 @@ function __c117(j: number): any {
           Protocol: S.optional(S.String),
           CustomProviderName: S.optional(S.String),
           CustomProviderId: S.optional(S.String),
-          LoadBalanceConfig: S.optional(__S(613, __c19, 5)),
-          SmartBalance: S.optional(__S(613, __c19, 5)),
-          LengthLimitConfig: S.optional(__S(614, __c19, 6)),
+          LoadBalanceConfig: S.optional(__S(1093, __c34, 5)),
+          SmartBalance: S.optional(__S(1093, __c34, 5)),
+          LengthLimitConfig: S.optional(__S(1094, __c34, 6)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -9059,7 +10308,7 @@ function __c117(j: number): any {
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayLLMModelServiceRequest" });
   }
 }
-function __c118(j: number): any {
+function __c146(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9068,7 +10317,7 @@ function __c118(j: number): any {
           RouteId: S.String,
           ServerId: S.String,
           Description: S.optional(S.String),
-          HeaderMatch: S.optional(__S(2273, __c71, 1)),
+          HeaderMatch: S.optional(__S(2561, __c80, 1)),
           Methods: S.optional(__S(32, __c1, 0)),
           Path: S.optional(S.String),
           PathMatchType: S.optional(S.String),
@@ -9084,7 +10333,7 @@ function __c118(j: number): any {
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPRouteRequest" });
   }
 }
-function __c119(j: number): any {
+function __c147(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9111,7 +10360,7 @@ function __c119(j: number): any {
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPRouteStatusResponse" });
   }
 }
-function __c120(j: number): any {
+function __c148(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9122,16 +10371,16 @@ function __c120(j: number): any {
           UpstreamType: S.String,
           Timeout: S.optional(S.Number),
           RetryCount: S.optional(S.Number),
-          UpstreamInfo: S.optional(__S(736, __c23, 0)),
-          SessionConfig: S.optional(__S(705, __c22, 1)),
+          UpstreamInfo: S.optional(__S(1216, __c38, 0)),
+          SessionConfig: S.optional(__S(1185, __c37, 1)),
           Description: S.optional(S.String),
           EnableHealthCheck: S.optional(S.Boolean),
-          HealthCheck: S.optional(__S(706, __c22, 2)),
+          HealthCheck: S.optional(__S(1186, __c37, 2)),
           PreserveHost: S.optional(S.Boolean),
-          LogConfig: S.optional(__S(416, __c13, 0)),
-          ParamRewriteConfig: S.optional(__S(710, __c22, 6)),
+          LogConfig: S.optional(__S(832, __c26, 0)),
+          ParamRewriteConfig: S.optional(__S(1190, __c37, 6)),
           ResponseContentType: S.optional(S.String),
-          MappingConfig: S.optional(__S(711, __c22, 7)),
+          MappingConfig: S.optional(__S(1191, __c37, 7)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -9143,7 +10392,7 @@ function __c120(j: number): any {
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPServerRequest" });
   }
 }
-function __c121(j: number): any {
+function __c149(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9164,7 +10413,7 @@ function __c121(j: number): any {
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPServerACLRequest" });
   }
 }
-function __c122(j: number): any {
+function __c150(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9172,9 +10421,9 @@ function __c122(j: number): any {
           GatewayId: S.String,
           ServerId: S.String,
           AuthType: S.String,
-          JWTAuthConfig: S.optional(__S(2816, __c88, 0)),
-          OAuthAuthConfig: S.optional(__S(2817, __c88, 1)),
-          OIDCAuthConfig: S.optional(__S(2818, __c88, 2)),
+          JWTAuthConfig: S.optional(__S(3584, __c112, 0)),
+          OAuthAuthConfig: S.optional(__S(3585, __c112, 1)),
+          OIDCAuthConfig: S.optional(__S(3586, __c112, 2)),
           region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
         }).pipe(
           T.Action({
@@ -9186,7 +10435,7 @@ function __c122(j: number): any {
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPServerAuthRequest" });
   }
 }
-function __c123(j: number): any {
+function __c151(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -9203,270 +10452,6 @@ function __c123(j: number): any {
           }),
         ),
       ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPServerStatusRequest" });
-  }
-}
-function __c124(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ServerId: S.String,
-          ToolId: S.String,
-          Name: S.String,
-          Path: S.String,
-          ContentType: S.String,
-          Method: S.String,
-          DisplayName: S.optional(S.String),
-          InputParams: S.optional(__S(801, __c25, 1)),
-          Description: S.optional(S.String),
-          ToolVersion: S.optional(S.String),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "ModifyCloudNativeAPIGatewayMCPTool",
-          }),
-        ),
-      ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPToolRequest" });
-  }
-}
-function __c125(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ServerId: S.String,
-          ToolId: S.String,
-          ACLType: S.String,
-          ACLConsumerIds: S.optional(__S(32, __c1, 0)),
-          ACLConsumerGroupIds: S.optional(__S(32, __c1, 0)),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "ModifyCloudNativeAPIGatewayMCPToolACL",
-          }),
-        ),
-      ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPToolACLRequest" });
-  }
-}
-function __c126(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ResourceType: S.String,
-          QuotaType: S.String,
-          PeriodUnit: S.String,
-          ResourceId: S.optional(S.String),
-          Enabled: S.optional(S.Boolean),
-          QuotaLimit: S.optional(S.Number),
-          ExceedAction: S.optional(S.String),
-          CacheHitStat: S.optional(S.String),
-          Scope: S.optional(S.String),
-          SubResourceType: S.optional(S.String),
-          SubResources: S.optional(__S(4129, __c129, 1)),
-          SetExceedPercentage: S.optional(S.Boolean),
-          ExceedPercentage: S.optional(S.Number),
-          QuotaCarryOverEnabled: S.optional(S.Boolean),
-          QuotaCarryOverLimit: S.optional(S.Number),
-          UserScope: S.optional(S.String),
-          UserId: S.optional(S.String),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "CreateCloudNativeAPIGatewayAIQuota",
-          }),
-        ),
-      ).annotate({ identifier: "CreateCloudNativeAPIGatewayAIQuotaRequest" });
-  }
-}
-function __c127(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          ID: S.optional(S.String),
-          Success: S.optional(S.Boolean),
-          Probe: S.optional(__S(4096, __c128, 0)),
-        }),
-      ).annotate({ identifier: "CNAPIGwCreateCommonResult" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          Result: S.optional(__S(4064, __c127, 0)),
-          RequestId: S.optional(S.String),
-        }),
-      ).annotate({ identifier: "CreateCloudNativeAPIGatewayAIQuotaResponse" });
-  }
-}
-function __c128(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          Version: S.optional(S.String),
-          LatencyMs: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "AIGWAISourceProbeInfo" });
-  }
-}
-function __c129(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          SubResourceId: S.String,
-          QuotaLimit: S.optional(S.Number),
-        }),
-      ).annotate({ identifier: "AIGWQuotaSubItem" });
-    case 1:
-      return S.Array(__S(4128, __c129, 0));
-  }
-}
-function __c130(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ServerId: S.String,
-          Status: S.String,
-          ToolId: S.String,
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "ModifyCloudNativeAPIGatewayMCPToolStatus",
-          }),
-        ),
-      ).annotate({ identifier: "ModifyCloudNativeAPIGatewayMCPToolStatusRequest" });
-  }
-}
-function __c131(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          Name: S.String,
-          SecretKeyId: S.String.pipe(T.SensitiveValue({})),
-          Description: S.optional(S.String),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "ModifyCloudNativeAPIGatewaySecretKey",
-          }),
-        ),
-      ).annotate({ identifier: "ModifyCloudNativeAPIGatewaySecretKeyRequest" });
-  }
-}
-function __c132(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ResourceType: S.String,
-          ResourceId: S.String,
-          ConsumerGroupIds: __S(32, __c1, 0),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "RemoveCloudNativeAPIGatewayConsumerGroupAuth",
-          }),
-        ),
-      ).annotate({ identifier: "RemoveCloudNativeAPIGatewayConsumerGroupAuthRequest" });
-  }
-}
-function __c133(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ConsumerGroupId: S.String,
-          ConsumerIds: __S(32, __c1, 0),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "RemoveCloudNativeAPIGatewayConsumerInGroup",
-          }),
-        ),
-      ).annotate({ identifier: "RemoveCloudNativeAPIGatewayConsumerInGroupRequest" });
-  }
-}
-function __c134(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ServerId: S.String,
-          ToolId: S.String,
-          ToolVersion: S.String,
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "RollbackCloudNativeAPIGatewayMCPToolVersion",
-          }),
-        ),
-      ).annotate({ identifier: "RollbackCloudNativeAPIGatewayMCPToolVersionRequest" });
-  }
-}
-function __c135(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          ResourceType: S.String,
-          ResourceIds: __S(32, __c1, 0),
-          SecretKeyId: S.String.pipe(T.SensitiveValue({})),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "UnbindCloudNativeAPIGatewaySecretKey",
-          }),
-        ),
-      ).annotate({ identifier: "UnbindCloudNativeAPIGatewaySecretKeyRequest" });
-  }
-}
-function __c136(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          GatewayId: S.String,
-          MCPServerId: S.String,
-          Tools: __S(3012, __c94, 4),
-          region: S.optional(S.String.pipe(T.Header("X-TC-Region"))),
-        }).pipe(
-          T.Action({
-            service: "cngw",
-            version: "2023-04-18",
-            action: "UpdateCloudNativeAPIGatewayMCPTools",
-          }),
-        ),
-      ).annotate({ identifier: "UpdateCloudNativeAPIGatewayMCPToolsRequest" });
   }
 }
 // Schema table: entry i is schema j of builder f, made on first reach.

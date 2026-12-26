@@ -880,10 +880,10 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           lockboxSecretSpec: S.optional(__S(64, __c2, 0)),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(96, __c3, 0)),
           params: S.optional(__S(146, __c4, 18)),
         }).pipe(
           T.Http({
@@ -1296,7 +1296,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          connectionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -1313,7 +1313,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          connectionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1360,18 +1360,16 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          mdbClusterId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          namePatternOrId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          authorId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          withCanUse: S.optional(S.Boolean.pipe(T.Query())).pipe(S.withDecodingDefaultKey(false)),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          mdbClusterId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          namePatternOrId: S.optional(S.String.pipe(T.Query())),
+          authorId: S.optional(S.String.pipe(T.Query())),
+          withCanUse: S.optional(S.Boolean.pipe(T.Query())),
           isOnpremise: S.optional(S.Boolean.pipe(T.Query())),
           isManual: S.optional(S.Boolean.pipe(T.Query())),
-          dbType: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey("DB_TYPE_UNSPECIFIED"),
-          ),
+          dbType: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1397,9 +1395,9 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          connectionId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1425,7 +1423,7 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          connectionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1442,11 +1440,11 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          connectionId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(96, __c3, 0)),
           params: S.optional(__S(146, __c4, 18)),
         }).pipe(
           T.Http({

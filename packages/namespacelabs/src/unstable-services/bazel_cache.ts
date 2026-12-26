@@ -81,7 +81,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -216,12 +216,12 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          version: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          site: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          enableRemoteAssetApi: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          experimentalDirectMtls: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          experimentalCacheName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          key: S.optional(S.String),
+          version: S.optional(S.String),
+          site: S.optional(S.String),
+          enableRemoteAssetApi: S.optional(S.Boolean),
+          experimentalDirectMtls: S.optional(S.Boolean),
+          experimentalCacheName: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

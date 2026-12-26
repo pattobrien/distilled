@@ -177,7 +177,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          labels: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(0, __c0, 0)),
         }),
       ).annotate({ identifier: "LicenseServerMetadata" });
     case 2:
@@ -228,20 +228,18 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          installationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          productType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("PRODUCT_TYPE_UNSPECIFIED"),
-          ),
-          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          usage: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          installationId: S.optional(S.String),
+          productType: S.optional(S.String),
+          type: S.optional(S.String),
+          usage: S.optional(S.String),
           timestamp: S.optional(S.String),
-          hardwareFingerprint: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          licenseId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          requestedValue: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          hardwareFingerprint: S.optional(S.String),
+          licenseId: S.optional(S.String),
+          requestedValue: S.optional(S.String),
           serverTimestamp: S.optional(S.String),
-          prevRecordHash: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          recordHash: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          signature: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          prevRecordHash: S.optional(S.String),
+          recordHash: S.optional(S.String),
+          signature: S.optional(S.String),
         }),
       ).annotate({ identifier: "UsageEntry" });
     case 1:
@@ -249,8 +247,8 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          licenseServerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          usage: S.optional(__S(9, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          licenseServerId: S.optional(S.String),
+          usage: S.optional(__S(9, __c2, 1)),
         }).pipe(
           T.Http({
             method: "POST",

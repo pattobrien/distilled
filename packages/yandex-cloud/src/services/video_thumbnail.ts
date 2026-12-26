@@ -309,8 +309,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          thumbnailIds: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
+          channelId: S.optional(S.String),
+          thumbnailIds: S.optional(__S(0, __c0, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -400,7 +400,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          thumbnailId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          thumbnailId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -417,7 +417,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          thumbnailId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          thumbnailId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -440,7 +440,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          thumbnailId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          thumbnailId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -471,11 +471,11 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          channelId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          channelId: S.optional(S.String.pipe(T.Query())),
           episodeId: S.optional(S.String.pipe(T.Query())),
           videoId: S.optional(S.String.pipe(T.Query())),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

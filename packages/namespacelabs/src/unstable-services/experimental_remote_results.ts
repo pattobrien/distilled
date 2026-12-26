@@ -82,7 +82,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -882,9 +882,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          finalizeToken: S.optional(S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
+          finalizeToken: S.optional(S.Uint8ArrayFromBase64.pipe(T.SensitiveValue({}))),
         }).pipe(
           T.Http({
             method: "POST",
@@ -906,8 +904,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          paginationCursor: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          maxEntries: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          paginationCursor: S.optional(S.Uint8ArrayFromBase64),
+          maxEntries: S.optional(S.String),
           notOlderThan: S.optional(S.String),
         }).pipe(
           T.Http({
@@ -945,23 +943,23 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          size: S.optional(S.String),
         }),
       ).annotate({ identifier: "CommandOutputToUpload" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          kind: S.optional(S.String).pipe(S.withDecodingDefaultKey("PACKAGE_KIND_UNSPECIFIED")),
-          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          kind: S.optional(S.String),
+          size: S.optional(S.String),
           digest: S.optional(__S(288, __c9, 0)),
         }),
       ).annotate({ identifier: "BaseContentsToUpload" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          path: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          size: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          mode: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          path: S.optional(S.String),
+          size: S.optional(S.String),
+          mode: S.optional(S.Number),
           ctime: S.optional(S.String),
           digest: S.optional(__S(288, __c9, 0)),
           mtime: S.optional(S.String),
@@ -972,16 +970,16 @@ function __c2(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          totalSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          totalSize: S.optional(S.String),
           digest: S.optional(__S(288, __c9, 0)),
         }),
       ).annotate({ identifier: "PackedSnapshotToUpload" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          key: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          key: S.optional(S.String),
           baseContents: S.optional(__S(65, __c2, 1)),
-          largeFiles: S.optional(__S(67, __c2, 3)).pipe(S.withDecodingDefaultKey([])),
+          largeFiles: S.optional(__S(67, __c2, 3)),
           packed: S.optional(__S(68, __c2, 4)),
         }),
       ).annotate({ identifier: "SnapshotToUpload" });
@@ -990,9 +988,9 @@ function __c2(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          resultReference: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          resultReference: S.optional(S.Uint8ArrayFromBase64),
           commandOutput: S.optional(__S(64, __c2, 0)),
-          snapshots: S.optional(__S(70, __c2, 6)).pipe(S.withDecodingDefaultKey([])),
+          snapshots: S.optional(__S(70, __c2, 6)),
           annotations: S.optional(__S(320, __c10, 0)),
         }).pipe(
           T.Http({
@@ -1074,7 +1072,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resultId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resultId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1105,8 +1103,8 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resultId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          snapshotKey: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resultId: S.optional(S.String),
+          snapshotKey: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1143,7 +1141,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          outputId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          outputId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1179,7 +1177,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resultId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          resultId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1201,9 +1199,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          inputs: S.optional(__S(269, __c8, 13)).pipe(S.withDecodingDefaultKey([])),
-          resultId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          includeInputs: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          inputs: S.optional(__S(269, __c8, 13)),
+          resultId: S.optional(S.String),
+          includeInputs: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",

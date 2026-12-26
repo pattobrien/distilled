@@ -448,14 +448,14 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          role: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String),
+          role: S.optional(S.String),
         }),
       ).annotate({ identifier: "Author" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          content: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          content: S.optional(S.String),
         }),
       ).annotate({ identifier: "Text" });
     case 2:
@@ -469,14 +469,14 @@ function __c0(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          content: S.optional(__S(3, __c0, 3)).pipe(S.withDecodingDefaultKey([])),
+          content: S.optional(__S(3, __c0, 3)),
         }),
       ).annotate({ identifier: "MessageContent" });
     case 5:
       return S.suspend(() =>
         S.Struct({
           author: S.optional(__S(0, __c0, 0)),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(64, __c2, 0)),
           content: S.optional(__S(4, __c0, 4)),
         }),
       ).annotate({ identifier: "MessageData" });
@@ -485,14 +485,14 @@ function __c0(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          messages: S.optional(__S(6, __c0, 6)).pipe(S.withDecodingDefaultKey([])),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          defaultMessageAuthorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          messages: S.optional(__S(6, __c0, 6)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          defaultMessageAuthorId: S.optional(S.String),
           expirationConfig: S.optional(__S(65, __c2, 1)),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          tools: S.optional(__S(80, __c2, 16)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(64, __c2, 0)),
+          tools: S.optional(__S(80, __c2, 16)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -642,7 +642,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          threadId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          threadId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -659,7 +659,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          threadId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          threadId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -676,9 +676,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -704,13 +704,13 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          threadId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          threadId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
           expirationConfig: S.optional(__S(65, __c2, 1)),
-          labels: S.optional(__S(64, __c2, 0)).pipe(S.withDecodingDefaultKey({})),
-          tools: S.optional(__S(80, __c2, 16)).pipe(S.withDecodingDefaultKey([])),
+          labels: S.optional(__S(64, __c2, 0)),
+          tools: S.optional(__S(80, __c2, 16)),
         }).pipe(
           T.Http({
             method: "PATCH",

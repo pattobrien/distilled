@@ -127,8 +127,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          datasetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          projectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          datasetId: S.optional(S.String),
+          projectId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -173,8 +173,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          datasetId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          projectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          datasetId: S.optional(S.String),
+          projectId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

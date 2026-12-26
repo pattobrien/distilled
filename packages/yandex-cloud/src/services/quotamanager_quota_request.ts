@@ -347,8 +347,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          quotaRequestId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          quotaIds: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
+          quotaRequestId: S.String.pipe(T.Label()),
+          quotaIds: S.optional(__S(0, __c0, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -393,8 +393,8 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          quotaId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          desiredLimit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          quotaId: S.optional(S.String),
+          desiredLimit: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CreateQuotaRequestRequestDesiredQuotaLimit" });
     case 1:
@@ -403,7 +403,7 @@ function __c2(j: number): any {
       return S.suspend(() =>
         S.Struct({
           resource: S.optional(__S(12, __c3, 0)),
-          desiredQuotaLimits: S.optional(__S(9, __c2, 1)).pipe(S.withDecodingDefaultKey([])),
+          desiredQuotaLimits: S.optional(__S(9, __c2, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -431,7 +431,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          quotaRequestId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          quotaRequestId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -478,9 +478,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          quotaRequestId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          quotaRequestId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -507,9 +507,9 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           resource: S.optional(__S(12, __c3, 0).pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

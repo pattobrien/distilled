@@ -6,7 +6,13 @@ import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Redacted from "effect/Redacted";
 import { WhopServiceErrors } from "../errors.ts";
 import { paginateRelay } from "../pagination.ts";
-import { WhopProtocol, type WhopOpError, type WhopOpContext } from "../protocol.ts";
+import {
+  WhopProtocol,
+  WhopPublicProtocol,
+  type WhopPublicOpContext,
+  type WhopOpError,
+  type WhopOpContext,
+} from "../protocol.ts";
 import * as Retry from "../retry.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
@@ -93,7 +99,7 @@ export class NotFound
         /*@__PURE__*/ S.Union([/*@__PURE__*/ S.suspend(() => __S(1, __c0, 1)), S.String]),
       ),
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -860,7 +866,7 @@ export const listAppCategories: API.PaginatedOperationMethod<
   ListAppCategoriesRequest,
   ListAppCategoriesResponse,
   ListAppCategoriesError,
-  WhopOpContext,
+  WhopPublicOpContext,
   AppCategory
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
@@ -868,7 +874,7 @@ export const listAppCategories: API.PaginatedOperationMethod<
     output: __S(211, __c13, 3) as any as S.Schema<ListAppCategoriesResponse>,
     errors: [BadRequest],
     serviceErrors: WhopServiceErrors,
-    protocol: WhopProtocol,
+    protocol: WhopPublicProtocol,
     retry: Retry.Retry,
     telemetry: TELEMETRY,
     span: "ListAppCategories",

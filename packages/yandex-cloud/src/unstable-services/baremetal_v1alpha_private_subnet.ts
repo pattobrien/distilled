@@ -437,12 +437,12 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          hardwarePoolId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          hardwarePoolId: S.optional(S.String),
           vrfOptionsSpec: S.optional(__S(13, __c3, 1)),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(11, __c2, 3)).pipe(S.withDecodingDefaultKey({})),
+          folderId: S.optional(S.String),
+          labels: S.optional(__S(11, __c2, 3)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -509,18 +509,18 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          startIp: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          endIp: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          startIp: S.optional(S.String),
+          endIp: S.optional(S.String),
           dnsOptions: S.optional(__S(10, __c2, 2)),
         }),
       ).annotate({ identifier: "DhcpOptionsSpec" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          vrfId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          cidr: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          vrfId: S.optional(S.String),
+          cidr: S.optional(S.String),
           dhcpOptions: S.optional(__S(12, __c3, 0)),
-          gatewayIp: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          gatewayIp: S.optional(S.String),
         }),
       ).annotate({ identifier: "VrfOptionsSpec" });
   }
@@ -530,7 +530,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          privateSubnetId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -547,7 +547,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          privateSubnetId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -601,9 +601,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          privateSubnetId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -629,11 +629,11 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -659,12 +659,12 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateSubnetId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          privateSubnetId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
           vrfOptionsSpec: S.optional(__S(13, __c3, 1)),
-          labels: S.optional(__S(11, __c2, 3)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(11, __c2, 3)),
         }).pipe(
           T.Http({
             method: "PATCH",

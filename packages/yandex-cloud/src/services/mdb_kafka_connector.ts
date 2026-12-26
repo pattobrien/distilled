@@ -741,8 +741,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          topics: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          fileCompressionType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          topics: S.optional(S.String),
+          fileCompressionType: S.optional(S.String),
           fileMaxRecords: S.optional(S.String),
           s3Connection: S.optional(__S(68, __c4, 4)),
         }),
@@ -750,13 +750,13 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          tables: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tables: S.optional(S.String),
         }),
       ).annotate({ identifier: "StaticTablesSpec" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          routeField: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          routeField: S.optional(S.String),
         }),
       ).annotate({ identifier: "DynamicTablesSpec" });
     case 3:
@@ -764,7 +764,7 @@ function __c0(j: number): any {
         S.Struct({
           topics: S.optional(S.String),
           topicsRegex: S.optional(S.String),
-          controlTopic: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          controlTopic: S.optional(S.String),
           metastoreConnection: S.optional(__S(69, __c4, 5)),
           s3Connection: S.optional(__S(70, __c4, 6)),
           staticTables: S.optional(__S(1, __c0, 1)),
@@ -776,22 +776,18 @@ function __c0(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          sourceConnectorName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          groups: S.optional(__S(50, __c3, 2)).pipe(S.withDecodingDefaultKey([])),
-          replicationPolicy: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("REPLICATION_POLICY_UNSPECIFIED"),
-          ),
-          offsetSyncsTopicLocation: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("OFFSET_SYNCS_TOPIC_LOCATION_UNSPECIFIED"),
-          ),
+          sourceConnectorName: S.optional(S.String),
+          groups: S.optional(__S(50, __c3, 2)),
+          replicationPolicy: S.optional(S.String),
+          offsetSyncsTopicLocation: S.optional(S.String),
         }),
       ).annotate({ identifier: "ConnectorConfigMirrorCheckpointSpec" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
           tasksMax: S.optional(S.String),
-          properties: S.optional(__S(48, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          properties: S.optional(__S(48, __c3, 0)),
           placement: S.optional(__S(32, __c2, 0)),
           connectorConfigMirrormaker: S.optional(__S(66, __c4, 2)),
           connectorConfigS3Sink: S.optional(__S(0, __c0, 0)),
@@ -802,7 +798,7 @@ function __c0(j: number): any {
     case 6:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
           connectorSpec: S.optional(__S(5, __c0, 5)),
         }).pipe(
           T.Http({
@@ -868,20 +864,18 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          bootstrapServers: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          saslUsername: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          saslPassword: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          saslMechanism: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          securityProtocol: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sslTruststoreCertificates: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          bootstrapServers: S.optional(S.String),
+          saslUsername: S.optional(S.String),
+          saslPassword: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          saslMechanism: S.optional(S.String),
+          securityProtocol: S.optional(S.String),
+          sslTruststoreCertificates: S.optional(S.String),
         }),
       ).annotate({ identifier: "ExternalClusterConnectionSpec" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          alias: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          alias: S.optional(S.String),
           thisCluster: S.optional(__S(49, __c3, 1)),
           externalCluster: S.optional(__S(64, __c4, 0)),
         }),
@@ -891,35 +885,31 @@ function __c4(j: number): any {
         S.Struct({
           sourceCluster: S.optional(__S(65, __c4, 1)),
           targetCluster: S.optional(__S(65, __c4, 1)),
-          topics: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          topics: S.optional(S.String),
           replicationFactor: S.optional(S.String),
         }),
       ).annotate({ identifier: "ConnectorConfigMirrorMakerSpec" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          accessKeyId: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          secretAccessKey: S.optional(S.String.pipe(T.SensitiveValue({}))).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          endpoint: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          region: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          accessKeyId: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          secretAccessKey: S.optional(S.String.pipe(T.SensitiveValue({}))),
+          endpoint: S.optional(S.String),
+          region: S.optional(S.String),
         }),
       ).annotate({ identifier: "ExternalS3StorageSpec" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          bucketName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          bucketName: S.optional(S.String),
           externalS3: S.optional(__S(67, __c4, 3)),
         }),
       ).annotate({ identifier: "S3ConnectionSpec" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          catalogUri: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          warehouse: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          catalogUri: S.optional(S.String),
+          warehouse: S.optional(S.String),
         }),
       ).annotate({ identifier: "MetastoreConnectionSpec" });
     case 6:
@@ -931,22 +921,22 @@ function __c4(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          defaultCommitBranch: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          defaultIdColumns: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          defaultPartitionBy: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          evolveSchemaEnabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          schemaForceOptional: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          schemaCaseInsensitive: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          defaultCommitBranch: S.optional(S.String),
+          defaultIdColumns: S.optional(S.String),
+          defaultPartitionBy: S.optional(S.String),
+          evolveSchemaEnabled: S.optional(S.Boolean),
+          schemaForceOptional: S.optional(S.Boolean),
+          schemaCaseInsensitive: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "IcebergTablesConfigSpec" });
     case 8:
       return S.suspend(() =>
         S.Struct({
-          groupIdPrefix: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          groupIdPrefix: S.optional(S.String),
           commitIntervalMs: S.optional(S.String),
           commitTimeoutMs: S.optional(S.String),
           commitThreads: S.optional(S.String),
-          transactionalPrefix: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          transactionalPrefix: S.optional(S.String),
         }),
       ).annotate({ identifier: "IcebergControlSpec" });
   }
@@ -956,8 +946,8 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          connectorName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          connectorName: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -974,8 +964,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          connectorName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          connectorName: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1135,9 +1125,9 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -1163,8 +1153,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          connectorName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          connectorName: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1181,8 +1171,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          connectorName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          connectorName: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1199,7 +1189,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          topics: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          topics: S.optional(S.String),
           fileMaxRecords: S.optional(S.String),
           s3Connection: S.optional(__S(68, __c4, 4)),
         }),
@@ -1209,7 +1199,7 @@ function __c11(j: number): any {
         S.Struct({
           topics: S.optional(S.String),
           topicsRegex: S.optional(S.String),
-          controlTopic: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          controlTopic: S.optional(S.String),
           metastoreConnection: S.optional(__S(69, __c4, 5)),
           s3Connection: S.optional(__S(70, __c4, 6)),
           tablesConfig: S.optional(__S(71, __c4, 7)),
@@ -1219,20 +1209,16 @@ function __c11(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          groups: S.optional(__S(50, __c3, 2)).pipe(S.withDecodingDefaultKey([])),
-          replicationPolicy: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("REPLICATION_POLICY_UNSPECIFIED"),
-          ),
-          offsetSyncsTopicLocation: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("OFFSET_SYNCS_TOPIC_LOCATION_UNSPECIFIED"),
-          ),
+          groups: S.optional(__S(50, __c3, 2)),
+          replicationPolicy: S.optional(S.String),
+          offsetSyncsTopicLocation: S.optional(S.String),
         }),
       ).annotate({ identifier: "UpdateConnectorConfigMirrorCheckpointSpec" });
     case 3:
       return S.suspend(() =>
         S.Struct({
           tasksMax: S.optional(S.String),
-          properties: S.optional(__S(48, __c3, 0)).pipe(S.withDecodingDefaultKey({})),
+          properties: S.optional(__S(48, __c3, 0)),
           connectorConfigMirrormaker: S.optional(__S(66, __c4, 2)),
           connectorConfigS3Sink: S.optional(__S(176, __c11, 0)),
           connectorConfigIcebergSink: S.optional(__S(177, __c11, 1)),
@@ -1242,8 +1228,8 @@ function __c11(j: number): any {
     case 4:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          connectorName: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          clusterId: S.String.pipe(T.Label()),
+          connectorName: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
           connectorSpec: S.optional(__S(179, __c11, 3)),
         }).pipe(

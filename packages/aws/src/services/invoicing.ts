@@ -145,7 +145,7 @@ export class ResourceNotFoundException
       /*@__PURE__*/ T.AwsQueryError({ code: "InvoicingResourceNotFound", httpResponseCode: 404 }),
       /*@__PURE__*/ T.HttpError(404),
     ),
-  ).pipe(C.withBadRequestError) {}
+  ).pipe(C.withNotFoundError) {}
 export class ServiceQuotaExceededException
   extends /*@__PURE__*/ S.TaggedError<ServiceQuotaExceededException>()(
     "ServiceQuotaExceededException",
@@ -251,6 +251,7 @@ export interface CreateInvoiceUnitResponse {
 export type ProcurementPortalName =
   | "SAP_BUSINESS_NETWORK"
   | "COUPA"
+  | "JAGGAER"
   | "ZIP"
   | "CUSTOM"
   | (string & {});

@@ -82,7 +82,7 @@ export class NotFound
       message: S.String,
       body: S.Unknown,
       headers: /*@__PURE__*/ S.optional(/*@__PURE__*/ S.Record(S.String, S.String)),
-    }).pipe(C.withBadRequestError),
+    }).pipe(C.withNotFoundError),
     [{ status: 404 }],
   )
 {
@@ -1173,8 +1173,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          generation: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          id: S.optional(S.String),
+          generation: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1211,7 +1211,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1250,7 +1250,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1275,11 +1275,11 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          visibleName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          policies: S.optional(__S(90, __c22, 2)).pipe(S.withDecodingDefaultKey([])),
-          externalAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(93, __c23, 1)).pipe(S.withDecodingDefaultKey([])),
-          enrolledGroups: S.optional(__S(104, __c26, 0)).pipe(S.withDecodingDefaultKey([])),
+          visibleName: S.optional(S.String),
+          policies: S.optional(__S(90, __c22, 2)),
+          externalAccountId: S.optional(S.String),
+          labels: S.optional(__S(93, __c23, 1)),
+          enrolledGroups: S.optional(__S(104, __c26, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1295,8 +1295,8 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          policies: S.optional(__S(13, __c3, 1)).pipe(S.withDecodingDefaultKey([])),
+          name: S.optional(S.String),
+          policies: S.optional(__S(13, __c3, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1318,8 +1318,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          publicKeyPem: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          permissions: S.optional(__S(109, __c27, 1)).pipe(S.withDecodingDefaultKey([])),
+          publicKeyPem: S.optional(S.String),
+          permissions: S.optional(__S(109, __c27, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1341,12 +1341,12 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          actorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          durationSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          policies: S.optional(__S(37, __c9, 1)).pipe(S.withDecodingDefaultKey([])),
+          tenantId: S.optional(S.String),
+          actorId: S.optional(S.String),
+          durationSecs: S.optional(S.String),
+          policies: S.optional(__S(37, __c9, 1)),
           access: S.optional(__S(38, __c9, 2)),
-          publicKeyPem: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          publicKeyPem: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1369,8 +1369,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          policyType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          value: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          policyType: S.optional(S.String),
+          value: S.optional(S.String),
         }),
       ).annotate({ identifier: "TenantTokenPolicy" });
     case 1:
@@ -1378,7 +1378,7 @@ function __c9(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          grants: S.optional(__S(109, __c27, 1)).pipe(S.withDecodingDefaultKey([])),
+          grants: S.optional(__S(109, __c27, 1)),
         }),
       ).annotate({ identifier: "AccessPolicy" });
   }
@@ -1388,10 +1388,10 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          actorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          durationSecs: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          policies: S.optional(__S(37, __c9, 1)).pipe(S.withDecodingDefaultKey([])),
+          tenantId: S.optional(S.String),
+          actorId: S.optional(S.String),
+          durationSecs: S.optional(S.String),
+          policies: S.optional(__S(37, __c9, 1)),
           access: S.optional(__S(38, __c9, 2)),
         }).pipe(
           T.Http({
@@ -1444,10 +1444,10 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          limit: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          cursor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          creatorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          externalAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          limit: S.optional(S.Number),
+          cursor: S.optional(S.String),
+          creatorId: S.optional(S.String),
+          externalAccountId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1503,7 +1503,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tenantId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1519,7 +1519,7 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tenantId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1535,7 +1535,7 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          tenantId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1551,9 +1551,9 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          policies: S.optional(__S(90, __c22, 2)).pipe(S.withDecodingDefaultKey([])),
-          revision: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          tenantId: S.optional(S.String),
+          policies: S.optional(__S(90, __c22, 2)),
+          revision: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1569,10 +1569,10 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          tenantId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          visibleName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          policies: S.optional(__S(90, __c22, 2)).pipe(S.withDecodingDefaultKey([])),
-          labels: S.optional(__S(93, __c23, 1)).pipe(S.withDecodingDefaultKey([])),
+          tenantId: S.optional(S.String),
+          visibleName: S.optional(S.String),
+          policies: S.optional(__S(90, __c22, 2)),
+          labels: S.optional(__S(93, __c23, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1588,8 +1588,8 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          generation: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          id: S.optional(S.String),
+          generation: S.optional(S.String),
           spec: S.optional(__S(113, __c28, 1)),
         }).pipe(
           T.Http({
@@ -1606,11 +1606,11 @@ function __c20(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          creatorId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          visibleName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          policies: S.optional(__S(90, __c22, 2)).pipe(S.withDecodingDefaultKey([])),
-          externalAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(93, __c23, 1)).pipe(S.withDecodingDefaultKey([])),
+          creatorId: S.optional(S.String),
+          visibleName: S.optional(S.String),
+          policies: S.optional(__S(90, __c22, 2)),
+          externalAccountId: S.optional(S.String),
+          labels: S.optional(__S(93, __c23, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1748,7 +1748,7 @@ function __c29(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

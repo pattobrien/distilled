@@ -74,26 +74,18 @@ export type AnthropicBeta =
   | "message-threads-2026-08-12"
   | "analytics-usage-cost-2026-08-24"
   | "experimental-claude-tag-2026-10-21"
-  | "message-batches-2024-09-24"
-  | "prompt-caching-2024-07-31"
-  | "pdfs-2024-09-25"
-  | "token-counting-2024-11-01"
-  | "token-efficient-tools-2025-02-19"
-  | "files-api-2025-04-14"
-  | "extended-cache-ttl-2025-04-11"
-  | "skills-2025-10-02"
-  | "cache-diagnosis-2026-04-07"
-  | "ce-user-management-2026-07-13"
   | "admin-ip-allowlist-2026-10-22"
   | "ce-claude-code-managed-settings-2026-10-06"
   | "ce-connectors-2026-09-16"
   | "ce-project-tags-2026-10-09"
   | "efs-2026-10-01"
   | "google-managed-data-controls-2026-09-01"
+  | "mcp-client-2026-11-21"
   | "platform-efs-attestation-2026-11-05"
+  | "resumption-2026-10-08"
+  | "thinking-display-titles-2026-12-01"
   | "user-profiles-billing-2026-10-01"
   | (string & {});
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type ArchiveDeploymentRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ArchiveDeploymentRequest {
   /** Unique identifier of the deployment to archive. */
@@ -448,7 +440,6 @@ export interface BetaManagedAgentsDeployment {
   /** Time the deployment was archived. Null if not archived. */
   archived_at: string | null;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type CreateDeploymentRequestAnthropicBetaList = Array<AnthropicBeta>;
 /** Specification for an Agent. Provide a specific `version` or use the short-form `agent="agent_id"` for the most recent version */
 export interface BetaManagedAgentsAgentParams {
@@ -588,7 +579,6 @@ export interface CreateDeploymentRequest {
   /** Whether the agent can keep working and respond to messages while its tool calls run. Applies to each session created from this deployment. With `enabled`, the request gets a 400 if a model that the agent can use does not support async tools. Defaults to `{"type": "disabled"}`. */
   async_tools?: BetaManagedAgentsSessionAsyncToolsParams | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type GetDeploymentRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface GetDeploymentRequest {
   /** Unique identifier of the deployment. */
@@ -600,7 +590,6 @@ export interface GetDeploymentRequest {
   /** Optional header to select the Workspace for this request. The value is a Workspace ID (for example, `wrkspc_011CZkZaBF1tNoB5wlCeusgy`). Only needed for credentials that can act on more than one Workspace. A credential that belongs to a specific Workspace may omit it; if sent, it must match that Workspace. */
   anthropicWorkspaceId?: string | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type ListDeploymentsRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ListDeploymentsRequest {
   /** Maximum results per page. Default 20, maximum 100. */
@@ -633,7 +622,6 @@ export interface BetaManagedAgentsListDeploymentsData {
   /** Opaque cursor for the next page. Null when no more results. */
   next_page?: string | null | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type PauseDeploymentRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface PauseDeploymentRequest {
   /** Unique identifier of the deployment to pause. */
@@ -645,7 +633,6 @@ export interface PauseDeploymentRequest {
   /** Optional header to select the Workspace for this request. The value is a Workspace ID (for example, `wrkspc_011CZkZaBF1tNoB5wlCeusgy`). Only needed for credentials that can act on more than one Workspace. A credential that belongs to a specific Workspace may omit it; if sent, it must match that Workspace. */
   anthropicWorkspaceId?: string | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type RunDeploymentNowRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface RunDeploymentNowRequest {
   /** Unique identifier of the deployment to run. */
@@ -750,7 +737,6 @@ export interface BetaManagedAgentsDeploymentRun {
   /** Time this run record was persisted. */
   created_at: string;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type UnpauseDeploymentRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface UnpauseDeploymentRequest {
   /** Unique identifier of the deployment to unpause. */
@@ -762,7 +748,6 @@ export interface UnpauseDeploymentRequest {
   /** Optional header to select the Workspace for this request. The value is a Workspace ID (for example, `wrkspc_011CZkZaBF1tNoB5wlCeusgy`). Only needed for credentials that can act on more than one Workspace. A credential that belongs to a specific Workspace may omit it; if sent, it must match that Workspace. */
   anthropicWorkspaceId?: string | undefined;
 }
-/** This endpoint is in beta: requests must send `managed-agents-2026-04-01` in this header. */
 export type UpdateDeploymentRequestAnthropicBetaList = Array<AnthropicBeta>;
 export type UpdateDeploymentRequestVaultIdsList = Array<string>;
 /** Initial events. Full replacement. Omit to preserve. Cannot be cleared. At least 1, maximum 50. */

@@ -289,18 +289,18 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          appId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String),
+          appId: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/TaskList", code: 200 })),
       ).annotate({ identifier: "ListTaskRequest" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.String.pipe(S.withDecodingDefaultKey("")),
-          appId: S.String.pipe(S.withDecodingDefaultKey("")),
-          appDescription: S.String.pipe(S.withDecodingDefaultKey("")),
-          startedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          enqueuedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          taskId: S.String,
+          appId: S.String,
+          appDescription: S.String,
+          startedAt: S.Number,
+          enqueuedAt: S.Number,
         }),
       ).annotate({ identifier: "TaskStats" });
     case 2:
@@ -308,7 +308,7 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          tasks: __S(2, __c0, 2).pipe(S.withDecodingDefaultKey([])),
+          tasks: __S(2, __c0, 2),
         }),
       ).annotate({ identifier: "ListTaskResponse" });
   }
@@ -318,9 +318,9 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          containerIp: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          imexHostIp: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          taskId: S.optional(S.String),
+          containerIp: S.optional(S.String),
+          imexHostIp: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/TaskClusterHello", code: 200 }),
         ),
@@ -328,12 +328,12 @@ function __c1(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          clusterId: S.String.pipe(S.withDecodingDefaultKey("")),
-          clusterRank: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          containerIps: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
-          containerIpv4Ips: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
-          imexPeerIps: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
-          fabricIds: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
+          clusterId: S.String,
+          clusterRank: S.Number,
+          containerIps: __S(8, __c2, 0),
+          containerIpv4Ips: __S(8, __c2, 0),
+          imexPeerIps: __S(8, __c2, 0),
+          fabricIds: __S(8, __c2, 0),
         }),
       ).annotate({ identifier: "TaskClusterHelloResponse" });
   }
@@ -355,7 +355,7 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          inputIds: __S(8, __c2, 0).pipe(S.withDecodingDefaultKey([])),
+          inputIds: __S(8, __c2, 0),
         }),
       ).annotate({ identifier: "TaskCurrentInputsResponse" });
   }
@@ -365,7 +365,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          taskId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -377,8 +377,8 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          jwt: S.String.pipe(T.SensitiveValue({})).pipe(S.withDecodingDefaultKey("")),
-          url: S.String.pipe(S.withDecodingDefaultKey("")),
+          jwt: S.String.pipe(T.SensitiveValue({})),
+          url: S.String,
         }),
       ).annotate({ identifier: "TaskGetCommandRouterAccessResponse" });
   }
@@ -388,7 +388,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          taskId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          taskId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/TaskGetInfo", code: 200 }),
         ),
@@ -396,31 +396,29 @@ function __c5(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          type: S.String.pipe(S.withDecodingDefaultKey("GPU_TYPE_UNSPECIFIED")),
-          count: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          gpuType: S.String.pipe(S.withDecodingDefaultKey("")),
+          type: S.String,
+          count: S.Number,
+          gpuType: S.String,
         }),
       ).annotate({ identifier: "GPUConfig" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          id: S.String.pipe(S.withDecodingDefaultKey("")),
-          startedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          finishedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          id: S.String,
+          startedAt: S.Number,
+          finishedAt: S.Number,
           result: S.optional(__S(24, __c6, 0)),
-          enqueuedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          gpuType: S.String.pipe(S.withDecodingDefaultKey("")),
-          sandboxId: S.String.pipe(S.withDecodingDefaultKey("")),
-          snapshotBehavior: S.String.pipe(
-            S.withDecodingDefaultKey("TASK_SNAPSHOT_BEHAVIOR_UNSPECIFIED"),
-          ),
+          enqueuedAt: S.Number,
+          gpuType: S.String,
+          sandboxId: S.String,
+          snapshotBehavior: S.String,
           gpuConfig: S.optional(__S(21, __c5, 1)),
         }),
       ).annotate({ identifier: "TaskInfo" });
     case 3:
       return S.suspend(() =>
         S.Struct({
-          appId: S.String.pipe(S.withDecodingDefaultKey("")),
+          appId: S.String,
           info: S.optional(__S(22, __c5, 2)),
         }),
       ).annotate({ identifier: "TaskGetInfoResponse" });
@@ -431,15 +429,15 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("GENERIC_STATUS_UNSPECIFIED")),
-          exception: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          exitcode: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          traceback: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          serializedTb: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          tbLineCache: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
+          status: S.optional(S.String),
+          exception: S.optional(S.String),
+          exitcode: S.optional(S.Number),
+          traceback: S.optional(S.String),
+          serializedTb: S.optional(S.Uint8ArrayFromBase64),
+          tbLineCache: S.optional(S.Uint8ArrayFromBase64),
           data: S.optional(S.Uint8ArrayFromBase64),
           dataBlobId: S.optional(S.String),
-          propagationReason: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          propagationReason: S.optional(S.String),
         }),
       ).annotate({ identifier: "GenericResult" });
   }
@@ -450,9 +448,7 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           result: S.optional(__S(24, __c6, 0)),
-          terminationReason: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("TASK_TERMINATION_REASON_UNSPECIFIED"),
-          ),
+          terminationReason: S.optional(S.String),
         }).pipe(T.Http({ method: "POST", uri: "/modal.client.ModalClient/TaskResult", code: 200 })),
       ).annotate({ identifier: "TaskResultRequest" });
     case 1:

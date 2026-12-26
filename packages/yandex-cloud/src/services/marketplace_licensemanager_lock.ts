@@ -370,8 +370,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.optional(S.String),
+          resourceId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -416,7 +416,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          lockId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          lockId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -433,8 +433,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.optional(S.String.pipe(T.Query())),
+          resourceId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -497,7 +497,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          lockId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          lockId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -514,12 +514,12 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.optional(S.String.pipe(T.Query())),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -545,8 +545,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          resourceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceId: S.String.pipe(T.Label()),
+          resourceId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

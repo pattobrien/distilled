@@ -287,8 +287,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          subjectIds: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
-          filter: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          subjectIds: S.optional(__S(0, __c0, 0)),
+          filter: S.optional(S.String),
           fieldMask: S.optional(S.String),
           resourceContext: S.optional(__S(16, __c1, 0)),
         }).pipe(
@@ -313,8 +313,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          id: S.optional(S.String),
+          type: S.optional(S.String),
         }),
       ).annotate({ identifier: "Resource" });
     case 1:
@@ -419,7 +419,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          subjectId: S.String.pipe(T.Label()),
           fieldMask: S.optional(S.String.pipe(T.Query())),
           resourceContext: S.optional(__S(16, __c1, 0).pipe(T.Query())),
         }).pipe(
@@ -445,9 +445,9 @@ function __c4(j: number): any {
       return S.suspend(() =>
         S.Struct({
           resourceContext: S.optional(__S(16, __c1, 0).pipe(T.Query())),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          filter: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
           fieldMask: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({

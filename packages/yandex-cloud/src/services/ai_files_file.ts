@@ -328,12 +328,12 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          mimeType: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          content: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey({})),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          mimeType: S.optional(S.String),
+          content: S.optional(S.Uint8ArrayFromBase64),
+          labels: S.optional(__S(4, __c1, 0)),
           expirationConfig: S.optional(__S(5, __c1, 1)),
         }).pipe(
           T.Http({
@@ -383,7 +383,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          fileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          fileId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -402,7 +402,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          fileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          fileId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -419,7 +419,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          fileId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          fileId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -442,9 +442,9 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -470,12 +470,12 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          fileId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          fileId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
           expirationConfig: S.optional(__S(5, __c1, 1)),
-          labels: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey({})),
+          labels: S.optional(__S(4, __c1, 0)),
         }).pipe(
           T.Http({
             method: "PATCH",

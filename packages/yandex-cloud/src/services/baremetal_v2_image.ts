@@ -336,8 +336,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          imageId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(T.Label()),
+          imageId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -370,21 +370,21 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          vendor: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          physicalCores: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          frequencyMhz: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          count: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          threads: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          id: S.optional(S.String),
+          name: S.optional(S.String),
+          vendor: S.optional(S.String),
+          physicalCores: S.optional(S.String),
+          frequencyMhz: S.optional(S.String),
+          count: S.optional(S.String),
+          threads: S.optional(S.String),
         }),
       ).annotate({ identifier: "UserCPU" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("DISK_DRIVE_TYPE_UNSPECIFIED")),
-          count: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          sizeBytes: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          type: S.optional(S.String),
+          count: S.optional(S.String),
+          sizeBytes: S.optional(S.String),
         }),
       ).annotate({ identifier: "DiskDriveConfiguration" });
     case 2:
@@ -392,8 +392,8 @@ function __c2(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sizeBytes: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          id: S.optional(S.String),
+          sizeBytes: S.optional(S.String),
         }),
       ).annotate({ identifier: "UserRAM" });
     case 4:
@@ -401,21 +401,19 @@ function __c2(j: number): any {
     case 5:
       return S.suspend(() =>
         S.Struct({
-          interfaceCount: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          interfaceCount: S.optional(S.String),
         }),
       ).annotate({ identifier: "ConfigurationNetworkInterfaceMCLagAggregationOptions" });
     case 6:
       return S.suspend(() =>
         S.Struct({
-          id: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          configurationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          linkSpeedGbps: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          availableModes: S.optional(__S(36, __c2, 4)).pipe(S.withDecodingDefaultKey([])),
+          id: S.optional(S.String),
+          name: S.optional(S.String),
+          configurationId: S.optional(S.String),
+          linkSpeedGbps: S.optional(S.String),
+          availableModes: S.optional(__S(36, __c2, 4)),
           mcLagOptions: S.optional(__S(37, __c2, 5)),
-          mainMode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("INTERFACE_MODE_UNSPECIFIED"),
-          ),
+          mainMode: S.optional(S.String),
         }),
       ).annotate({ identifier: "ConfigurationNetworkInterface" });
     case 7:
@@ -423,30 +421,26 @@ function __c2(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          configurationId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          configurationId: S.optional(S.String),
+          name: S.optional(S.String),
           cpu: S.optional(__S(32, __c2, 0)),
-          diskDrives: S.optional(__S(34, __c2, 2)).pipe(S.withDecodingDefaultKey([])),
+          diskDrives: S.optional(__S(34, __c2, 2)),
           ram: S.optional(__S(35, __c2, 3)),
-          networkInterfaces: S.optional(__S(39, __c2, 7)).pipe(S.withDecodingDefaultKey([])),
-          mountingAvailability: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("MOUNTING_AVAILABILITY_UNSPECIFIED"),
-          ),
-          deviceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          serverType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("SERVER_TYPE_UNSPECIFIED"),
-          ),
+          networkInterfaces: S.optional(__S(39, __c2, 7)),
+          mountingAvailability: S.optional(S.String),
+          deviceId: S.optional(S.String),
+          serverType: S.optional(S.String),
         }),
       ).annotate({ identifier: "UserConfiguration" });
     case 9:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(T.Label()),
           stockConfigurationId: S.optional(S.String),
           customConfiguration: S.optional(__S(40, __c2, 8)),
-          imageFolderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          imageFolderId: S.optional(S.String),
+          pageSize: S.optional(S.String),
+          pageToken: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -476,11 +470,11 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -497,10 +491,10 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

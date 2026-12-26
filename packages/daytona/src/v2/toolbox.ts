@@ -272,18 +272,17 @@ const openEventStream = (
     const client = yield* HttpClient.HttpClient;
     const transport = (cause: HttpClientError.HttpClientError) =>
       new ToolboxStreamError({ message: `Daytona event stream ${path} failed: ${cause.message}` });
-    const response = yield* client
-      .execute(
-        HttpClientRequest.get(`${root}${path}`).pipe(
-          HttpClientRequest.setUrlParams(queryOf(query)),
-          HttpClientRequest.setHeaders({
-            ...requestHeaders(creds),
-            ...queryOf(headers),
-            Accept: "text/event-stream",
-          }),
-        ),
-      )
-      .pipe(Effect.mapError(transport));
+    const response = yield* Send.execute(
+      client,
+      HttpClientRequest.get(`${root}${path}`).pipe(
+        HttpClientRequest.setUrlParams(queryOf(query)),
+        HttpClientRequest.setHeaders({
+          ...requestHeaders(creds),
+          ...queryOf(headers),
+          Accept: "text/event-stream",
+        }),
+      ),
+    ).pipe(Effect.mapError(transport));
     if (!isOk(response.status)) {
       return yield* new ToolboxStreamError(yield* failureOf(response));
     }
@@ -818,8 +817,7 @@ const bulkRequest = (
     const creds = yield* credentialsFor(sandboxId);
     const root = yield* toolboxRoot(creds);
     const client = yield* HttpClient.HttpClient;
-    const response = yield* Send.send(
-      yield* Effect.context<HttpClient.HttpClient>(),
+    const response = yield* Send.execute(
       client,
       HttpClientRequest.post(`${root}${path}`).pipe(
         HttpClientRequest.setUrlParams(queryOf(query)),

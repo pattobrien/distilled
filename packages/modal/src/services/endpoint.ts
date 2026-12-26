@@ -222,6 +222,7 @@ export interface EndpointGetInfoResponseEndpointInfoSummary {
   modelPath: string;
   /** Model name to send in requests to the endpoint. */
   modelName: string;
+  activeDeploymentId: string;
 }
 export interface EndpointGetInfoResponseEndpointHandleMetadata {
   appId: string;
@@ -291,6 +292,7 @@ export type AppState =
   | "APP_STATE_DISABLED"
   | "APP_STATE_DETACHED_DISCONNECTED"
   | "APP_STATE_DERIVED"
+  | "APP_STATE_UNDEPLOYED"
   | (string & {});
 export type EndpointProvisioningStatus =
   | "ENDPOINT_PROVISIONING_STATUS_UNSPECIFIED"
@@ -467,7 +469,7 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          regions: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
+          regions: S.optional(__S(0, __c0, 0)),
         }),
       ).annotate({ identifier: "EndpointComputeRegionSpecExplicitRegions" });
     case 2:
@@ -481,22 +483,22 @@ function __c0(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          repoId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          revision: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          repoId: S.optional(S.String),
+          revision: S.optional(S.String),
           huggingfaceToken: S.optional(S.String.pipe(T.SensitiveValue({}))),
         }),
       ).annotate({ identifier: "EndpointHuggingFaceModelSource" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          volumeId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          modelPath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          volumeId: S.optional(S.String),
+          modelPath: S.optional(S.String),
         }),
       ).annotate({ identifier: "EndpointModalVolumeModelSource" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          baseModelRepoId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          baseModelRepoId: S.optional(S.String),
           huggingface: S.optional(__S(3, __c0, 3)),
           modalVolume: S.optional(__S(4, __c0, 4)),
         }),
@@ -524,21 +526,17 @@ function __c0(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          proxyRegions: S.optional(__S(0, __c0, 0)).pipe(S.withDecodingDefaultKey([])),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          proxyRegions: S.optional(__S(0, __c0, 0)),
           computeRegion: S.optional(__S(2, __c0, 2)),
           model: S.optional(__S(6, __c0, 6)),
-          apiSurfaces: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          inputModalities: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          unauthenticated: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          servingMode: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ENDPOINT_SERVING_MODE_UNSPECIFIED"),
-          ),
-          sharedEndpointNoticeAcknowledged: S.optional(S.Boolean).pipe(
-            S.withDecodingDefaultKey(false),
-          ),
+          apiSurfaces: S.optional(__S(16, __c1, 0)),
+          inputModalities: S.optional(__S(16, __c1, 0)),
+          environmentName: S.optional(S.String),
+          unauthenticated: S.optional(S.Boolean),
+          servingMode: S.optional(S.String),
+          sharedEndpointNoticeAcknowledged: S.optional(S.Boolean),
           recipeId: S.optional(S.String),
           autoscalerSettings: S.optional(__S(7, __c0, 7)),
           frontierRecipeJson: S.optional(S.String),
@@ -549,10 +547,10 @@ function __c0(j: number): any {
     case 9:
       return S.suspend(() =>
         S.Struct({
-          endpointId: S.String.pipe(S.withDecodingDefaultKey("")),
-          endpointPageUrl: S.String.pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          modelName: S.String.pipe(S.withDecodingDefaultKey("")),
+          endpointId: S.String,
+          endpointPageUrl: S.String,
+          name: S.String,
+          modelName: S.String,
         }),
       ).annotate({ identifier: "CreateEndpointResponse" });
   }
@@ -574,8 +572,8 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          name: S.optional(S.String),
+          environmentName: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/EndpointGetByName", code: 200 }),
         ),
@@ -583,8 +581,8 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          endpointId: S.String.pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          endpointId: S.String,
+          environmentName: S.String,
         }),
       ).annotate({ identifier: "EndpointGetByNameResponse" });
   }
@@ -594,7 +592,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          endpointId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          endpointId: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/EndpointGetInfo", code: 200 }),
         ),
@@ -602,25 +600,26 @@ function __c4(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          repoId: S.String.pipe(S.withDecodingDefaultKey("")),
-          revision: S.String.pipe(S.withDecodingDefaultKey("")),
-          serviceUrl: S.String.pipe(S.withDecodingDefaultKey("")),
-          requiresProxyAuth: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
-          servingMode: S.String.pipe(S.withDecodingDefaultKey("ENDPOINT_SERVING_MODE_UNSPECIFIED")),
-          status: S.String.pipe(S.withDecodingDefaultKey("ENDPOINT_STATUS_UNSPECIFIED")),
+          name: S.String,
+          repoId: S.String,
+          revision: S.String,
+          serviceUrl: S.String,
+          requiresProxyAuth: S.Boolean,
+          servingMode: S.String,
+          status: S.String,
           lifecycle: S.optional(__S(80, __c5, 0)),
-          volumeId: S.String.pipe(S.withDecodingDefaultKey("")),
-          modelPath: S.String.pipe(S.withDecodingDefaultKey("")),
-          modelName: S.String.pipe(S.withDecodingDefaultKey("")),
+          volumeId: S.String,
+          modelPath: S.String,
+          modelName: S.String,
+          activeDeploymentId: S.String,
         }),
       ).annotate({ identifier: "EndpointGetInfoResponseEndpointInfoSummary" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          appId: S.String.pipe(S.withDecodingDefaultKey("")),
-          serverId: S.String.pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          appId: S.String,
+          serverId: S.String,
+          environmentName: S.String,
         }),
       ).annotate({ identifier: "EndpointGetInfoResponseEndpointHandleMetadata" });
     case 3:
@@ -637,12 +636,12 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          status: S.String.pipe(S.withDecodingDefaultKey("ENDPOINT_LIFECYCLE_STATUS_UNSPECIFIED")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
-          stoppedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          stoppedBy: S.String.pipe(S.withDecodingDefaultKey("")),
-          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          status: S.String,
+          createdAt: S.Number,
+          createdBy: S.String,
+          stoppedAt: S.Number,
+          stoppedBy: S.String,
+          environmentName: S.String,
         }),
       ).annotate({ identifier: "EndpointLifecycle" });
   }
@@ -662,9 +661,9 @@ function __c6(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          baseModelRepoId: S.String.pipe(S.withDecodingDefaultKey("")),
-          supportedInputModalities: __S(16, __c1, 0).pipe(S.withDecodingDefaultKey([])),
-          availableServingModes: __S(16, __c1, 0).pipe(S.withDecodingDefaultKey([])),
+          baseModelRepoId: S.String,
+          supportedInputModalities: __S(16, __c1, 0),
+          availableServingModes: __S(16, __c1, 0),
         }),
       ).annotate({ identifier: "EndpointModel" });
     case 2:
@@ -672,7 +671,7 @@ function __c6(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          models: __S(98, __c6, 2).pipe(S.withDecodingDefaultKey([])),
+          models: __S(98, __c6, 2),
         }),
       ).annotate({ identifier: "EndpointGetLibraryResponse" });
   }
@@ -682,7 +681,7 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          endpointId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          endpointId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -704,21 +703,21 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          maxObjects: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
-          createdBefore: S.optional(S.Number).pipe(S.withDecodingDefaultKey(0)),
+          maxObjects: S.optional(S.Number),
+          createdBefore: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ListPagination" });
     case 1:
       return S.suspend(() =>
         S.Struct({
-          nameContains: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          status: S.optional(S.String).pipe(S.withDecodingDefaultKey("STATUS_UNSPECIFIED")),
+          nameContains: S.optional(S.String),
+          status: S.optional(S.String),
         }),
       ).annotate({ identifier: "EndpointListFilter" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          environmentName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          environmentName: S.optional(S.String),
           pagination: S.optional(__S(128, __c8, 0)),
           filter: S.optional(__S(129, __c8, 1)),
         }).pipe(
@@ -728,35 +727,33 @@ function __c8(j: number): any {
     case 3:
       return S.suspend(() =>
         S.Struct({
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          createdBy: S.String.pipe(S.withDecodingDefaultKey("")),
+          createdAt: S.Number,
+          createdBy: S.String,
         }),
       ).annotate({ identifier: "CreationInfo" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
+          name: S.String,
           creationInfo: S.optional(__S(131, __c8, 3)),
         }),
       ).annotate({ identifier: "EndpointMetadata" });
     case 5:
       return S.suspend(() =>
         S.Struct({
-          endpointId: S.String.pipe(S.withDecodingDefaultKey("")),
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          description: S.String.pipe(S.withDecodingDefaultKey("")),
-          activeDeploymentId: S.String.pipe(S.withDecodingDefaultKey("")),
-          updatedAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
+          endpointId: S.String,
+          name: S.String,
+          description: S.String,
+          activeDeploymentId: S.String,
+          updatedAt: S.Number,
           metadata: S.optional(__S(132, __c8, 4)),
-          appState: S.String.pipe(S.withDecodingDefaultKey("APP_STATE_UNSPECIFIED")),
-          functionId: S.String.pipe(S.withDecodingDefaultKey("")),
-          createdByAvatarUrl: S.String.pipe(S.withDecodingDefaultKey("")),
-          provisioningStatus: S.String.pipe(
-            S.withDecodingDefaultKey("ENDPOINT_PROVISIONING_STATUS_UNSPECIFIED"),
-          ),
-          status: S.String.pipe(S.withDecodingDefaultKey("")),
-          servingMode: S.String.pipe(S.withDecodingDefaultKey("ENDPOINT_SERVING_MODE_UNSPECIFIED")),
-          unauthenticated: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
+          appState: S.String,
+          functionId: S.String,
+          createdByAvatarUrl: S.String,
+          provisioningStatus: S.String,
+          status: S.String,
+          servingMode: S.String,
+          unauthenticated: S.Boolean,
         }),
       ).annotate({ identifier: "EndpointListItem" });
     case 6:
@@ -764,8 +761,8 @@ function __c8(j: number): any {
     case 7:
       return S.suspend(() =>
         S.Struct({
-          items: __S(134, __c8, 6).pipe(S.withDecodingDefaultKey([])),
-          environmentName: S.String.pipe(S.withDecodingDefaultKey("")),
+          items: __S(134, __c8, 6),
+          environmentName: S.String,
         }),
       ).annotate({ identifier: "ListEndpointResponse" });
   }
@@ -775,10 +772,8 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          endpointId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          source: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ENDPOINT_STOP_SOURCE_UNSPECIFIED"),
-          ),
+          endpointId: S.optional(S.String),
+          source: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/EndpointStop", code: 200 }),
         ),

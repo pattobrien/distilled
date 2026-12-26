@@ -105,8 +105,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          secretName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          secretName: S.optional(S.String),
         }),
       ).annotate({ identifier: "FolderAndName" });
     case 1:
@@ -114,7 +114,7 @@ function __c0(j: number): any {
         S.Struct({
           secretId: S.optional(S.String.pipe(T.Query())),
           folderAndName: S.optional(__S(0, __c0, 0).pipe(T.Query())),
-          versionId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          versionId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -141,8 +141,8 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          secretId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          versionId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          secretId: S.String.pipe(T.Label()),
+          versionId: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

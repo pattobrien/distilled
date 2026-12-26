@@ -37,7 +37,7 @@ import {
   OPEN_ENUM_TRAIT,
   memberBases,
   PROTO3_BYTES_METADATA,
-  PROTO3_PRESENCE_METADATA,
+  PROTO3_JSON_METADATA,
   smithyWireName,
   STREAM_WHEN_TRAIT,
   streamMediaTypeOf,
@@ -106,12 +106,11 @@ export const errorCategories = (
   if (typeof status === "number") {
     if (status === 401 || status === 403) add("AuthError");
     else if (status === 402) add("QuotaError");
+    else if (status === 404 || status === 410) add("NotFoundError");
     else if (
       status === 400 ||
-      status === 404 ||
       status === 405 ||
       status === 406 ||
-      status === 410 ||
       status === 413 ||
       status === 415 ||
       status === 422
@@ -171,6 +170,13 @@ export const RAW_RESPONSE_TRAIT = "com.distilled.openapi#rawResponse";
 export const COMMA_DELIMITED_TRAIT = "com.distilled.openapi#commaDelimited";
 export const DEEP_OBJECT_TRAIT = "com.distilled.openapi#deepObject";
 export const QUERY_PARAMS_TRAIT = "com.distilled.openapi#queryParams";
+/**
+ * A header member whose value travels as JSON text: OpenAPI's
+ * `content: { "application/json": { schema } }` on a header parameter or a
+ * response header, in place of `schema`. Emitted as
+ * `T.Header(name, { json: true })`.
+ */
+export const JSON_HEADER_TRAIT = "com.distilled.openapi#jsonHeader";
 const QUERY_STYLE_PIPES: ReadonlyArray<readonly [string, string]> = [
   [COMMA_DELIMITED_TRAIT, "T.CommaDelimited()"],
   [DEEP_OBJECT_TRAIT, "T.DeepObject()"],
@@ -454,7 +460,7 @@ export interface EmittedMember {
   readonly traits: Record<string, any>;
   /** A binary upload's body: see {@link rawUploadBody}. */
   readonly rawUpload?: boolean;
-  /** The value the member decodes to when the wire leaves it out. */
+  /** The value the member decodes to when a response leaves it out. */
   readonly decodingDefault?: { readonly value: unknown };
 }
 
@@ -864,6 +870,14 @@ export interface SdkSpec {
      */
     readonly extraConfig?: (ctx: OperationEmit) => string[];
     /**
+     * The protocol and context of an operation that takes no credentials:
+     * its `smithy.api#auth` trait is empty (`[]`), from the spec's
+     * `security` or a patch. The protocol sends no credentials, and the
+     * context leaves out the credentials service. Without `noAuth`, such an
+     * operation uses the default protocol and sends the credentials.
+     */
+    readonly noAuth?: { readonly protocol: string; readonly contextType: string };
+    /**
      * Per-operation `protocol` / `contextType` replacing the declared
      * defaults, e.g. an unauthenticated login endpoint on a public protocol
      * whose context has no credentials. Return `undefined` for the defaults.
@@ -895,6 +909,13 @@ export interface SdkSpec {
    * `KEY_DICTIONARY` const when {@link SdkSpec.rootKeyDictionary} is set.
    */
   readonly header?: (ctx: { readonly hasPaginated: boolean; readonly model: any }) => string;
+
+  /**
+   * Path from a generated module to the package's `src/`, for the default
+   * header's imports. Default `..` (`src/services/<name>.ts`); `../..` for
+   * modules in a subdirectory (`src/services/graph/<name>.ts`).
+   */
+  readonly srcPath?: string;
 
   /** Final pass over the assembled module (e.g. pruning unused imports). */
   readonly postProcess?: (code: string) => string;
@@ -1109,21 +1130,22 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
           ? "header"
           : (extraBindingOf(traits) ?? ("smithy.api#httpPayload" in traits ? "rawBody" : "body"));
 
+  // Proto3 JSON leaves out a member that holds its default, so each such
+  // member of a response carries the default for the decode to fill in.
+  const proto3Json = model.metadata?.[PROTO3_JSON_METADATA] === true;
+
   // Shapes reachable from any response/error root — used to scope the
   // blanket-nullable-optionals rule to reads (the wire returns explicit
-  // nulls; requests only accept null where a nullable trait says so).
+  // nulls; requests only accept null where a nullable trait says so), and
+  // the proto3 defaults.
   const responseReachable =
-    spec.optionalsNullable === true
+    spec.optionalsNullable === true || proto3Json
       ? reachableFrom(
           shapes,
           [...selected.map((op) => op.def.__output), ...collectOpErrorIds(selected, shapes)],
           shapeDeps,
         )
       : undefined;
-
-  // A proto3 message leaves a member without presence out at its default, so
-  // each such member carries the default for the decode to fill in.
-  const proto3Presence = model.metadata?.[PROTO3_PRESENCE_METADATA] === true;
 
   const opInputIds = new Set(selected.map((op) => op.def.__input));
   const memberInfos = (d: any, ownerId?: string): EmittedMember[] =>
@@ -1145,9 +1167,14 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
               opInputIds.has(ownerId)
             )) ||
           (DEFAULT_TRAIT in traits && ownerId !== undefined && !requestReachable.has(ownerId)),
-        decodingDefault:
-          proto3Presence && DEFAULT_TRAIT in traits ? { value: traits[DEFAULT_TRAIT] } : undefined,
         binding,
+        decodingDefault:
+          proto3Json &&
+          DEFAULT_TRAIT in traits &&
+          ownerId !== undefined &&
+          responseReachable?.has(ownerId)
+            ? { value: traits[DEFAULT_TRAIT] }
+            : undefined,
         rawUpload:
           binding === "rawBody" &&
           base.target === "smithy.api#Blob" &&
@@ -1160,9 +1187,9 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
           // Blanket-nullable optionals (v0 surface): every optional BODY
           // member of a response-reachable shape accepts/announces null
           // in addition to being omittable.
-          (responseReachable !== undefined &&
+          (spec.optionalsNullable === true &&
             ownerId !== undefined &&
-            responseReachable.has(ownerId) &&
+            responseReachable?.has(ownerId) === true &&
             !base.required &&
             binding === "body"),
       };
@@ -1220,7 +1247,13 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       case "query":
         return [info.wire === info.tsName ? "T.Query()" : `T.Query(${q(info.wire)})`];
       case "header":
-        return [info.wire === info.tsName ? "T.Header()" : `T.Header(${q(info.wire)})`];
+        return [
+          JSON_HEADER_TRAIT in info.traits
+            ? `T.Header(${q(info.wire)}, { json: true })`
+            : info.wire === info.tsName
+              ? "T.Header()"
+              : `T.Header(${q(info.wire)})`,
+        ];
       case "rawBody":
         return ["T.HttpBody()"];
       case "body":
@@ -1310,9 +1343,11 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
   const emitMember = (info: EmittedMember, selfIdx: number): string => {
     const expr = memberExpr(info, selfIdx);
     const member = info.required ? expr : `S.optional(${expr})`;
-    return info.decodingDefault === undefined
-      ? `  ${q(info.tsName)}: ${member},`
-      : `  ${q(info.tsName)}: ${member}.pipe(S.withDecodingDefaultKey(${JSON.stringify(info.decodingDefault.value)})),`;
+    const fill =
+      info.decodingDefault === undefined
+        ? ""
+        : `.pipe(S.withDecodingDefaultKey(${JSON.stringify(info.decodingDefault.value)}))`;
+    return `  ${q(info.tsName)}: ${member}${fill},`;
   };
 
   const opIoShapes = new Set<string>();
@@ -1843,6 +1878,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
 
   const usedProtocols = new Set<string>();
   let usesCallInput = false;
+  let usedNoAuth = false;
   const emitOperation =
     spec.operation ??
     ((ctx: OperationEmit): string => {
@@ -1851,7 +1887,11 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         throw new Error("SdkSpec needs either operationDecl or operation");
       }
       const errList = [...ctx.errorNames, ...(decl.commonErrorClasses ?? [])];
-      const overrides = decl.overrides?.(ctx);
+      const auth = ctx.op.def.traits?.["smithy.api#auth"];
+      const noAuth = decl.noAuth !== undefined && Array.isArray(auth) && auth.length === 0;
+      if (noAuth) usedNoAuth = true;
+      const overrides: ReturnType<NonNullable<typeof decl.overrides>> =
+        decl.overrides?.(ctx) ?? (noAuth ? decl.noAuth : undefined);
       const contextType = overrides?.contextType ?? decl.contextType;
       const paginated = ctx.pagination !== undefined;
       const streamWhen = paginated ? undefined : streamWhenOf(ctx.op);
@@ -1886,6 +1926,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         );
       }
       const streamLines: string[] = [];
+      let streamInputNames: string[] = [];
       if (streamWhen !== undefined) {
         if (shapes[streamWhen.items] === undefined) {
           throw new Error(
@@ -1904,6 +1945,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
             return [member.tsName, value];
           }),
         );
+        streamInputNames = Object.keys(fixed);
         streamLines.push(
           `items: ${ref(streamWhen.items, indexOf.size)}`,
           `streamInput: ${JSON.stringify(fixed)}`,
@@ -1923,10 +1965,14 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
         );
       if (takesCallInput) usesCallInput = true;
       const callInput = takesCallInput ? ` & ${callInputDecl.type}` : "";
+      const inputType =
+        streamInputNames.length === 0
+          ? ctx.inputName
+          : `Omit<${ctx.inputName}, ${streamInputNames.map((n) => JSON.stringify(n)).join(" | ")}>`;
       const typeAnnotation =
         overrides?.typeAnnotation ??
         `API.${OPERATION_TYPE[kind]}<\n` +
-          `  ${ctx.inputName}${callInput},\n` +
+          `  ${inputType}${callInput},\n` +
           `  ${ctx.outputTsType},\n` +
           `  ${ctx.opName}Error,\n` +
           `  ${contextType}` +
@@ -2278,6 +2324,7 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       throw new Error("the default header needs operationDecl — or pass header");
     }
     const retryNs = decl.retry?.split(".")[0];
+    const srcPath = spec.srcPath ?? "..";
     // Imports the used pagination profiles pull in: their protocol consts
     // (from the protocol module) and strategy/injected-member names (from
     // the pagination module).
@@ -2313,21 +2360,26 @@ export const generateService = (model: any, spec: SdkSpec): GeneratedService => 
       `import * as S from "@distilled.cloud/core/schema-lite";\n` +
       `import * as API from "@distilled.cloud/core/api";\n` +
       (usesCategories ? `import * as C from "@distilled.cloud/core/category";\n` : "") +
-      `import * as T from "../traits.ts";\n` +
+      `import * as T from "${srcPath}/traits.ts";\n` +
       `import {\n` +
       (spec.operation || usedProtocols.has(decl.protocol) ? `  ${decl.protocol},\n` : "") +
       profileProtocols.map((p) => `  ${p},\n`).join("") +
+      (usedNoAuth && decl.noAuth && usedProtocols.has(decl.noAuth.protocol)
+        ? `  ${decl.noAuth.protocol},\n  type ${decl.noAuth.contextType},\n`
+        : "") +
       `  type ${decl.commonErrorType},\n` +
       `  type ${decl.contextType},\n` +
-      `} from "../protocol.ts";\n` +
+      `} from "${srcPath}/protocol.ts";\n` +
       (ctx.hasPaginated && pagImports.length
-        ? `import { ${pagImports.join(", ")} } from "../pagination.ts";\n`
+        ? `import { ${pagImports.join(", ")} } from "${srcPath}/pagination.ts";\n`
         : "") +
-      (errorImports.length ? `import { ${errorImports.join(", ")} } from "../errors.ts";\n` : "") +
+      (errorImports.length
+        ? `import { ${errorImports.join(", ")} } from "${srcPath}/errors.ts";\n`
+        : "") +
       (decl.callInput && (decl.callInput.streamingOnly !== true || usesCallInput)
         ? `import type { ${decl.callInput.type} } from "${decl.callInput.from}";\n`
         : "") +
-      (retryNs ? `import * as ${retryNs} from "../retry.ts";\n\n` : "\n") +
+      (retryNs ? `import * as ${retryNs} from "${srcPath}/retry.ts";\n\n` : "\n") +
       // Re-exported so inferred provider types downstream can always name them.
       `export type { ${decl.commonErrorType}, ${decl.contextType} };\n\n` +
       (spec.rootKeyDictionary

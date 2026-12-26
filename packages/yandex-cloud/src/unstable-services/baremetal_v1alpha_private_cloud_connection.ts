@@ -292,8 +292,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          routingInstanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          vrfId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          routingInstanceId: S.optional(S.String),
+          vrfId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -338,7 +338,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateCloudConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          privateCloudConnectionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -355,7 +355,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateCloudConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          privateCloudConnectionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -389,11 +389,11 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          orderBy: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          orderBy: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -419,9 +419,9 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          privateCloudConnectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          privateCloudConnectionId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          routingInstanceId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          routingInstanceId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "PATCH",

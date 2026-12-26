@@ -74,26 +74,18 @@ export type AnthropicBeta =
   | "message-threads-2026-08-12"
   | "analytics-usage-cost-2026-08-24"
   | "experimental-claude-tag-2026-10-21"
-  | "message-batches-2024-09-24"
-  | "prompt-caching-2024-07-31"
-  | "pdfs-2024-09-25"
-  | "token-counting-2024-11-01"
-  | "token-efficient-tools-2025-02-19"
-  | "files-api-2025-04-14"
-  | "extended-cache-ttl-2025-04-11"
-  | "skills-2025-10-02"
-  | "cache-diagnosis-2026-04-07"
-  | "ce-user-management-2026-07-13"
   | "admin-ip-allowlist-2026-10-22"
   | "ce-claude-code-managed-settings-2026-10-06"
   | "ce-connectors-2026-09-16"
   | "ce-project-tags-2026-10-09"
   | "efs-2026-10-01"
   | "google-managed-data-controls-2026-09-01"
+  | "mcp-client-2026-11-21"
   | "platform-efs-attestation-2026-11-05"
+  | "resumption-2026-10-08"
+  | "thinking-display-titles-2026-12-01"
   | "user-profiles-billing-2026-10-01"
   | (string & {});
-/** Optional header to specify the beta version(s) you want to use. */
 export type DeleteFileRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface DeleteFileRequest {
   /** ID of the File. */
@@ -111,7 +103,6 @@ export interface BetaFileDeleteResponse {
   /** Deleted object type. For file deletion, this is always `"file_deleted"`. */
   type?: string | undefined;
 }
-/** Optional header to specify the beta version(s) you want to use. */
 export type DownloadFileRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface DownloadFileRequest {
   /** ID of the File. */
@@ -128,7 +119,6 @@ export interface DownloadFileResponse {
   /** Media type of the body, from the response's `Content-Type` header (e.g. `image/jpeg`). */
   contentType?: string | undefined;
 }
-/** Optional header to specify the beta version(s) you want to use. */
 export type GetFileMetadataRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface GetFileMetadataRequest {
   /** ID of the File. */
@@ -167,7 +157,6 @@ export interface BetaFileMetadataSchema {
   type: string;
 }
 export type ListFilesRequestIdsList = Array<string>;
-/** Optional header to specify the beta version(s) you want to use. */
 export type ListFilesRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface ListFilesRequest {
   /** Opaque page cursor returned in a prior list response's `next_page`. Prefixed `page_`. */
@@ -193,7 +182,6 @@ export interface BetaFileListResponse {
   /** Opaque cursor for the next page. Supply as `?page=` to fetch the next page; null when there are no more results. */
   next_page?: string | null | undefined;
 }
-/** Optional header to specify the beta version(s) you want to use. */
 export type UploadFileRequestAnthropicBetaList = Array<AnthropicBeta>;
 export interface UploadFileRequest {
   /** Optional header to specify the beta version(s) you want to use. */

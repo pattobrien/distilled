@@ -1632,8 +1632,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          instanceGroupYaml: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
+          instanceGroupYaml: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -1678,19 +1678,19 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(128, __c4, 0)).pipe(S.withDecodingDefaultKey({})),
+          folderId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(128, __c4, 0)),
           instanceTemplate: S.optional(__S(147, __c4, 19)),
           scalePolicy: S.optional(__S(153, __c4, 25)),
           deployPolicy: S.optional(__S(154, __c4, 26)),
           allocationPolicy: S.optional(__S(157, __c4, 29)),
           loadBalancerSpec: S.optional(__S(159, __c4, 31)),
           healthChecksSpec: S.optional(__S(164, __c5, 4)),
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          variables: S.optional(__S(166, __c5, 6)).pipe(S.withDecodingDefaultKey([])),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          serviceAccountId: S.optional(S.String),
+          variables: S.optional(__S(166, __c5, 6)),
+          deletionProtection: S.optional(S.Boolean),
           applicationLoadBalancerSpec: S.optional(__S(159, __c4, 31)),
           autoHealingPolicy: S.optional(__S(167, __c5, 7)),
         }).pipe(
@@ -2027,7 +2027,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceGroupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2044,8 +2044,8 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          managedInstanceIds: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          instanceGroupId: S.String.pipe(T.Label()),
+          managedInstanceIds: S.optional(__S(96, __c3, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2062,8 +2062,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          managedInstanceIds: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          instanceGroupId: S.String.pipe(T.Label()),
+          managedInstanceIds: S.optional(__S(96, __c3, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2080,7 +2080,7 @@ function __c9(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceGroupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2097,8 +2097,8 @@ function __c10(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindings: S.optional(__S(704, __c22, 0)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindings: S.optional(__S(704, __c22, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2115,7 +2115,7 @@ function __c11(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceGroupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2132,7 +2132,7 @@ function __c12(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceGroupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2149,8 +2149,8 @@ function __c13(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          managedInstanceIds: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
+          instanceGroupId: S.String.pipe(T.Label()),
+          managedInstanceIds: S.optional(__S(96, __c3, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2167,9 +2167,7 @@ function __c14(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          action: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("ACCESS_BINDING_ACTION_UNSPECIFIED"),
-          ),
+          action: S.optional(S.String),
           accessBinding: S.optional(__S(737, __c23, 1)),
         }),
       ).annotate({ identifier: "AccessBindingDelta" });
@@ -2178,8 +2176,8 @@ function __c14(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          accessBindingDeltas: S.optional(__S(449, __c14, 1)).pipe(S.withDecodingDefaultKey([])),
+          resourceId: S.String.pipe(T.Label()),
+          accessBindingDeltas: S.optional(__S(449, __c14, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2196,8 +2194,8 @@ function __c15(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          instanceGroupYaml: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          instanceGroupId: S.String.pipe(T.Label()),
+          instanceGroupYaml: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "PATCH",
@@ -2214,7 +2212,7 @@ function __c16(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceGroupId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -2231,21 +2229,21 @@ function __c17(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          instanceGroupId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          labels: S.optional(__S(128, __c4, 0)).pipe(S.withDecodingDefaultKey({})),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          labels: S.optional(__S(128, __c4, 0)),
           instanceTemplate: S.optional(__S(147, __c4, 19)),
           scalePolicy: S.optional(__S(153, __c4, 25)),
           deployPolicy: S.optional(__S(154, __c4, 26)),
           allocationPolicy: S.optional(__S(157, __c4, 29)),
           healthChecksSpec: S.optional(__S(164, __c5, 4)),
-          serviceAccountId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          serviceAccountId: S.optional(S.String),
           loadBalancerSpec: S.optional(__S(159, __c4, 31)),
           applicationLoadBalancerSpec: S.optional(__S(159, __c4, 31)),
-          variables: S.optional(__S(166, __c5, 6)).pipe(S.withDecodingDefaultKey([])),
-          deletionProtection: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          variables: S.optional(__S(166, __c5, 6)),
+          deletionProtection: S.optional(S.Boolean),
           autoHealingPolicy: S.optional(__S(167, __c5, 7)),
         }).pipe(
           T.Http({
@@ -2263,9 +2261,9 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          managedInstanceIds: S.optional(__S(96, __c3, 0)).pipe(S.withDecodingDefaultKey([])),
-          createAnother: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          instanceGroupId: S.String.pipe(T.Label()),
+          managedInstanceIds: S.optional(__S(96, __c3, 0)),
+          createAnother: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",
@@ -2282,8 +2280,8 @@ function __c19(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          view: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("BASIC")),
+          instanceGroupId: S.String.pipe(T.Label()),
+          view: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2356,9 +2354,9 @@ function __c21(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          resourceId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          resourceId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2407,11 +2405,11 @@ function __c24(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          view: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("BASIC")),
+          folderId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
+          view: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2437,10 +2435,10 @@ function __c25(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          instanceGroupId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2520,10 +2518,10 @@ function __c26(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          instanceGroupId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -2556,10 +2554,10 @@ function __c27(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceGroupId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          instanceGroupId: S.String.pipe(T.Label()),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",

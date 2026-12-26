@@ -169,10 +169,10 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectId: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          subjectId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -211,9 +211,9 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          clientId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          subjectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          clientInstanceInfo: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          clientId: S.optional(S.String),
+          subjectId: S.optional(S.String),
+          clientInstanceInfo: S.optional(S.String),
         }),
       ).annotate({ identifier: "RevokeFilter" });
     case 1:

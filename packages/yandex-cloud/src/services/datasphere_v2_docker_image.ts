@@ -85,8 +85,8 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          projectId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          dockerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          projectId: S.optional(S.String),
+          dockerId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

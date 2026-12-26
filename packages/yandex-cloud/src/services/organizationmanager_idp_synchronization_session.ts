@@ -371,9 +371,9 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sessionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          failed: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
-          failReason: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.String.pipe(T.Label()),
+          failed: S.optional(S.Boolean),
+          failReason: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -418,7 +418,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sessionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -487,7 +487,7 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sessionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          sessionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "POST",
@@ -504,12 +504,10 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectContainerId: S.optional(S.String.pipe(T.Query())).pipe(
-            S.withDecodingDefaultKey(""),
-          ),
-          pageSize: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("0")),
-          pageToken: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
-          filter: S.optional(S.String.pipe(T.Query())).pipe(S.withDecodingDefaultKey("")),
+          subjectContainerId: S.optional(S.String.pipe(T.Query())),
+          pageSize: S.optional(S.String.pipe(T.Query())),
+          pageToken: S.optional(S.String.pipe(T.Query())),
+          filter: S.optional(S.String.pipe(T.Query())),
         }).pipe(
           T.Http({
             method: "GET",
@@ -535,11 +533,9 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          subjectContainerId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          agentId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sessionType: S.optional(S.String).pipe(
-            S.withDecodingDefaultKey("SESSION_TYPE_UNSPECIFIED"),
-          ),
+          subjectContainerId: S.optional(S.String),
+          agentId: S.optional(S.String),
+          sessionType: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -556,8 +552,8 @@ function __c8(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          sessionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          progressEntries: S.optional(__S(19, __c4, 3)).pipe(S.withDecodingDefaultKey([])),
+          sessionId: S.String.pipe(T.Label()),
+          progressEntries: S.optional(__S(19, __c4, 3)),
         }).pipe(
           T.Http({
             method: "POST",

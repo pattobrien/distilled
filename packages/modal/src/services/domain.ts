@@ -160,7 +160,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          domainName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          domainName: S.optional(S.String),
         }).pipe(
           T.Http({ method: "POST", uri: "/modal.client.ModalClient/DomainCreate", code: 200 }),
         ),
@@ -168,8 +168,8 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          domainId: S.String.pipe(S.withDecodingDefaultKey("")),
-          dnsRecords: __S(5, __c1, 1).pipe(S.withDecodingDefaultKey([])),
+          domainId: S.String,
+          dnsRecords: __S(5, __c1, 1),
         }),
       ).annotate({ identifier: "CreateDomainResponse" });
   }
@@ -179,9 +179,9 @@ function __c1(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          type: S.String.pipe(S.withDecodingDefaultKey("DNS_RECORD_TYPE_A")),
-          name: S.String.pipe(S.withDecodingDefaultKey("")),
-          value: S.String.pipe(S.withDecodingDefaultKey("")),
+          type: S.String,
+          name: S.String,
+          value: S.String,
         }),
       ).annotate({ identifier: "DNSRecord" });
     case 1:
@@ -201,7 +201,7 @@ function __c2(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          domains: __S(9, __c2, 1).pipe(S.withDecodingDefaultKey([])),
+          domains: __S(9, __c2, 1),
         }),
       ).annotate({ identifier: "ListDomainResponse" });
   }
@@ -211,11 +211,11 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          domainId: S.String.pipe(S.withDecodingDefaultKey("")),
-          domainName: S.String.pipe(S.withDecodingDefaultKey("")),
-          createdAt: S.Number.pipe(S.withDecodingDefaultKey(0)),
-          certificateStatus: S.String.pipe(S.withDecodingDefaultKey("CERTIFICATE_STATUS_PENDING")),
-          dnsRecords: __S(5, __c1, 1).pipe(S.withDecodingDefaultKey([])),
+          domainId: S.String,
+          domainName: S.String,
+          createdAt: S.Number,
+          certificateStatus: S.String,
+          dnsRecords: __S(5, __c1, 1),
         }),
       ).annotate({ identifier: "Domain" });
   }
@@ -225,7 +225,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          domainId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          domainId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

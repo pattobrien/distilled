@@ -301,12 +301,12 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          scanLangPackages: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          registryId: S.optional(S.String),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          scanLangPackages: S.optional(S.Boolean),
           rules: S.optional(__S(20, __c2, 4)),
-          disabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          disabled: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "POST",
@@ -384,7 +384,7 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          scanPolicyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          scanPolicyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -401,7 +401,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          registryId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          registryId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -441,7 +441,7 @@ function __c6(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          scanPolicyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          scanPolicyId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -458,13 +458,13 @@ function __c7(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          scanPolicyId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          scanPolicyId: S.String.pipe(T.Label()),
           updateMask: S.optional(S.String),
-          name: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          scanLangPackages: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          name: S.optional(S.String),
+          description: S.optional(S.String),
+          scanLangPackages: S.optional(S.Boolean),
           rules: S.optional(__S(20, __c2, 4)),
-          disabled: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
+          disabled: S.optional(S.Boolean),
         }).pipe(
           T.Http({
             method: "PATCH",

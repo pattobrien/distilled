@@ -129,7 +129,7 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          connectionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "DELETE",
@@ -152,7 +152,7 @@ function __c2(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
+          connectionId: S.String.pipe(T.Label()),
         }).pipe(
           T.Http({
             method: "GET",
@@ -186,9 +186,9 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          connectionId: S.String.pipe(T.Label()).pipe(S.withDecodingDefaultKey("")),
-          data: S.optional(S.Uint8ArrayFromBase64).pipe(S.withDecodingDefaultKey("")),
-          type: S.optional(S.String).pipe(S.withDecodingDefaultKey("DATA_TYPE_UNSPECIFIED")),
+          connectionId: S.String.pipe(T.Label()),
+          data: S.optional(S.Uint8ArrayFromBase64),
+          type: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",

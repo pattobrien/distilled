@@ -225,13 +225,13 @@ function __c0(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          phrase: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          period: S.optional(S.String).pipe(S.withDecodingDefaultKey("PERIOD_UNSPECIFIED")),
+          phrase: S.optional(S.String),
+          period: S.optional(S.String),
           fromDate: S.optional(S.String),
           toDate: S.optional(S.String),
-          regions: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          devices: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          regions: S.optional(__S(8, __c2, 0)),
+          devices: S.optional(__S(4, __c1, 0)),
+          folderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -276,10 +276,10 @@ function __c3(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          phrase: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          region: S.optional(S.String).pipe(S.withDecodingDefaultKey("REGION_UNSPECIFIED")),
-          devices: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          phrase: S.optional(S.String),
+          region: S.optional(S.String),
+          devices: S.optional(__S(4, __c1, 0)),
+          folderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -313,7 +313,7 @@ function __c4(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          folderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
@@ -346,11 +346,11 @@ function __c5(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          phrase: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          numPhrases: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          regions: S.optional(__S(8, __c2, 0)).pipe(S.withDecodingDefaultKey([])),
-          devices: S.optional(__S(4, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          folderId: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          phrase: S.optional(S.String),
+          numPhrases: S.optional(S.String),
+          regions: S.optional(__S(8, __c2, 0)),
+          devices: S.optional(__S(4, __c1, 0)),
+          folderId: S.optional(S.String),
         }).pipe(
           T.Http({
             method: "POST",
