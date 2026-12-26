@@ -910,6 +910,7 @@ const buildPackage = async (
     isEntry?: boolean;
     name?: string;
     moduleIds?: string[];
+    imports?: string[];
     rendered?: Record<string, number>;
     sourcemapFileName?: string | null;
     latin1?: boolean;
@@ -1117,6 +1118,7 @@ const buildPackage = async (
         isEntry: c.isEntry,
         name: c.name,
         moduleIds: c.moduleIds,
+        imports: c.imports.map(out),
         rendered: Object.fromEntries(
           c.moduleIds.map((id: string) => [id, c.modules[id]?.renderedLength ?? 0]),
         ),
@@ -1172,8 +1174,21 @@ const buildPackage = async (
     console.warn(
       `bundle-lib: ${plan.name}: group code outside its chunk:\n  ${big.slice(0, 20).join("\n  ")}`,
     );
-  if (output.some((c) => c.moduleIds?.length === 1 && c.moduleIds[0] === RUNTIME_MODULE_ID))
-    throw new Error(`${plan.name}: rolldown runtime got a chunk of its own`);
+  const runtimeChunks = output.filter(
+    (c) => c.moduleIds?.length === 1 && c.moduleIds[0] === RUNTIME_MODULE_ID,
+  );
+  for (const runtime of runtimeChunks) {
+    const dir = runtime.fileName.startsWith("_browser/") ? "_browser/" : "";
+    const first = `${dir}${fileOf(groupNames[0]!)}.js`;
+    const apart = output.some(
+      (c) =>
+        c.isEntry &&
+        c.fileName.startsWith("_browser/") === (dir !== "") &&
+        c.fileName !== first &&
+        !c.imports?.includes(first),
+    );
+    if (!apart) throw new Error(`${plan.name}: rolldown runtime got a chunk of its own`);
+  }
   toLatin1(lib, output);
 
   // Facades for grouped public modules.
