@@ -156,6 +156,12 @@ export interface MessageEmissionOptions {
   readonly commonErrorType: string;
   /** The hand-written module with the three above, relative to `src/services/`. */
   readonly from: string;
+  /**
+   * A handler may also fail with `commonErrorType`, as a call it makes does.
+   * The SDK's `connect` turns that into a `Duplex.AskRefused`.
+   * @default false: with `Duplex.AskRefused` only
+   */
+  readonly handlersFailLikeOperations?: boolean;
   readonly sourceNote?: string;
 }
 
@@ -171,6 +177,10 @@ export const messageEmission = (
 ): Pick<Required<SdkSpec>, "operation" | "header" | "footer" | "postProcess"> => {
   const events: string[] = [];
   const asks: Array<{ readonly entry: string; readonly handler: string }> = [];
+  const refusal =
+    o.handlersFailLikeOperations === true
+      ? `Duplex.AskRefused | ${o.commonErrorType}`
+      : "Duplex.AskRefused";
 
   const operation = (ctx: OperationEmit): string => {
     const message = messageOf(ctx);
@@ -213,7 +223,7 @@ export const messageEmission = (
           } }`,
           handler: `  ${doc}  readonly ${key}?: (input: ${ctx.inputName}) => Effect.Effect<${
             answers ? ctx.outputTsType : "void"
-          }, Duplex.AskRefused, R>;`,
+          }, ${refusal}, R>;`,
         });
         return "";
       }
