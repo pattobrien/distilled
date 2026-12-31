@@ -5,6 +5,7 @@
     { "path": "./packages/acme/tsconfig.test.json" },
     { "path": "./packages/acme/tsconfig.scripts.json" },
     { "path": "./packages/acp/tsconfig.json" },
+    { "path": "./packages/acp/tsconfig.test.json" },
     { "path": "./packages/acp/tsconfig.scripts.json" },
     { "path": "./packages/agent37/tsconfig.json" },
     { "path": "./packages/agent37/tsconfig.test.json" },

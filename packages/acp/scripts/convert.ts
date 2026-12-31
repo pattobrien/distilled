@@ -1,7 +1,7 @@
 #!/usr/bin/env -S node --conditions=bun
 /**
  * convert — the Agent Client Protocol schemas → Smithy JSON models in
- * .generated-specs, one for each protocol version and schema.
+ * .generated-specs, one for each protocol version, schema and role.
  *
  * ACP publishes two JSON Schemas per version: the stable one, and one that
  * adds what is not yet stable. {@link SCHEMAS} lists where each comes from.
@@ -10,9 +10,9 @@
  * for `protocol`; `proxy` is a role this SDK does not have). A method with a
  * `<X>Response` def is answered; one without is a notification.
  *
- * This SDK is the client side, so a method is a message of this kind:
+ * What a method is depends on whether this role handles it:
  *
- *                 the agent handles it         the client handles it
+ *                 the other side handles it    this side handles it
  *   answered      request       we ask         ask     it asks, we answer
  *   not answered  notification  we tell it     event   it tells us
  *
@@ -69,7 +69,7 @@ const pascal = (method: string) => segments(method).map(words).join("");
 const verbFirst = (method: string) =>
   method.includes("_") ? pascal(method) : segments(method).reverse().map(words).join("");
 
-const messagesOf = (schemas: Record<string, any>): MessageSpec[] => {
+const messagesOf = (schemas: Record<string, any>, role: "client" | "agent"): MessageSpec[] => {
   const methods = new Map<string, { method: string; side: string; defs: string[] }>();
   for (const [name, def] of Object.entries(schemas)) {
     const { "x-method": method, "x-side": side } = def;
@@ -93,11 +93,11 @@ const messagesOf = (schemas: Record<string, any>): MessageSpec[] => {
       return {
         ...shared,
         name: subject in schemas ? `Get${subject}` : subject,
-        kind: side === "client" ? "ask" : "request",
+        kind: side === role ? "ask" : "request",
         output: ref(response),
       };
     }
-    return side === "client"
+    return side === role
       ? { ...shared, name: `${pascal(method)}s`, kind: "event" }
       : { ...shared, name: verbFirst(method), kind: "notification" };
   });
@@ -112,15 +112,20 @@ const messagesOf = (schemas: Record<string, any>): MessageSpec[] => {
 
 for (const { version, unstable, file } of SCHEMAS) {
   const schemas: Record<string, any> = readJson(file).$defs;
-  const model = convertMessagesToSmithy(
-    { schemas, messages: messagesOf(schemas) },
-    { namespace: "com.agentclientprotocol", serviceName: "Acp", constEnums: true },
-  );
-  model.metadata = { ...model.metadata, acp: { version } };
-  if (unstable) markUnstable(model);
-  // The package root is the stable v1 client, under the name it has always had.
-  const name = version === "v1" && !unstable ? "acp" : `${version}-client`;
-  writeModel(path.join(root, `.generated-specs/${unstable ? "unstable-" : ""}${name}.json`), model);
+  for (const role of ["client", "agent"] as const) {
+    const model = convertMessagesToSmithy(
+      { schemas, messages: messagesOf(schemas, role) },
+      { namespace: "com.agentclientprotocol", serviceName: "Acp", constEnums: true },
+    );
+    model.metadata = { ...model.metadata, acp: { version, role } };
+    if (unstable) markUnstable(model);
+    // The package root is the stable v1 client, under the name it has always had.
+    const name = version === "v1" && role === "client" && !unstable ? "acp" : `${version}-${role}`;
+    writeModel(
+      path.join(root, `.generated-specs/${unstable ? "unstable-" : ""}${name}.json`),
+      model,
+    );
+  }
 }
 
 /**
