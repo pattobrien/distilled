@@ -392,6 +392,88 @@ test("a message over `maxMessageBytes`, or the layer's limit, ends the connectio
     }),
   ));
 
+describe("`closed` tells a side that only has handlers", () => {
+  const entries = [
+    { entry: "v1", Client: V1Client, Agent: V1Agent },
+    { entry: "v2", Client: V2Client, Agent: V2Agent },
+    { entry: "unstable v1", Client: V1UnstableClient, Agent: V1UnstableAgent },
+    { entry: "unstable v2", Client: V2UnstableClient, Agent: V2UnstableAgent },
+  ];
+
+  test.each(entries)("$entry: that the other side went away", ({ Client, Agent }) =>
+    run(
+      Effect.gen(function* () {
+        const toClient = yield* socketPair;
+        yield* Effect.gen(function* () {
+          const waiting = yield* Effect.forkChild(Client.closed);
+          yield* Effect.scoped(Layer.build(Agent.connect({ socket: toClient.agent })));
+          expect(yield* Fiber.join(waiting)).toMatchObject({
+            _tag: "AcpConnectionError",
+            message: "the agent closed the connection",
+          });
+        }).pipe(Effect.provide(Client.connect({ socket: toClient.client })));
+
+        const toAgent = yield* socketPair;
+        yield* Effect.gen(function* () {
+          const waiting = yield* Effect.forkChild(Agent.closed);
+          yield* Effect.scoped(Layer.build(Client.connect({ socket: toAgent.client })));
+          expect(yield* Fiber.join(waiting)).toMatchObject({
+            message: "the client closed the connection",
+          });
+          yield* Agent.drained;
+        }).pipe(Effect.provide(Agent.connect({ socket: toAgent.agent })));
+      }),
+    ),
+  );
+
+  test("that it closed the connection itself", () =>
+    run(
+      Effect.gen(function* () {
+        const socket = yield* socketPair;
+        const waiting = yield* Effect.gen(function* () {
+          const connection = yield* V1Client.AcpConnection;
+          return yield* Effect.forkDetach(connection.closed);
+        }).pipe(Effect.provide(V1Client.connect({ socket: socket.client })));
+        expect(yield* Fiber.join(waiting)).toMatchObject({
+          message: "the connection to the agent was closed",
+        });
+      }),
+    ));
+
+  test("that it ended the connection over a message that is too large, or too many", () =>
+    run(
+      Effect.gen(function* () {
+        const reasonOf = Effect.fnUntraced(function* (
+          options: { readonly maxMessageBytes?: number; readonly eventBuffer?: number },
+          texts: ReadonlyArray<string>,
+        ) {
+          const socket = yield* socketPair;
+          const agent = V1Agent.connect({ socket: socket.agent });
+          const client = V1Client.connect({
+            socket: socket.client,
+            ...options,
+            onSessionUpdate: () => Effect.sleep("20 millis"),
+          });
+          return yield* Effect.gen(function* () {
+            yield* Effect.forEach(texts, (text) =>
+              V1Agent.updateSession({
+                sessionId: "s-1",
+                update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text } },
+              }),
+            ).pipe(Effect.ignore, Effect.forkChild);
+            return yield* V1Client.closed;
+          }).pipe(Effect.provide(Layer.mergeAll(agent, client)));
+        });
+        expect(yield* reasonOf({ maxMessageBytes: 200 }, ["a".repeat(200)])).toMatchObject({
+          message: "the connection to the agent closed: 1009: a message is larger than 200 bytes",
+        });
+        expect(yield* reasonOf({ eventBuffer: 1 }, ["1", "2", "3", "4"])).toMatchObject({
+          message: "session/update messages were not read fast enough",
+        });
+      }),
+    ));
+});
+
 test("extension methods go both ways, through the raw connection and its handlers", () =>
   run(
     Effect.gen(function* () {

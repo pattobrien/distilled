@@ -178,7 +178,13 @@ export const openHeld = (
       }),
       onInvalid: onUnreadable,
       skipInvalidEvents: true,
-      onClosed: () => new AcpConnectionError({ message: `the ${peer} closed the connection` }),
+      onClosed: (by) =>
+        new AcpConnectionError({
+          message:
+            by === "peer"
+              ? `the ${peer} closed the connection`
+              : `the connection to the ${peer} was closed`,
+        }),
       onOverflow: (type) =>
         new AcpConnectionError({ message: `${type} messages were not read fast enough` }),
     });

@@ -200,6 +200,28 @@ describe("a client that speaks v1 and v2", () => {
     ),
   );
 
+  test("is told by `closed` that the agent went away, after what it sent last is handled", () =>
+    run(
+      Effect.gen(function* () {
+        const socket = yield* socketPair;
+        const { agreed, seen } = speakBoth(socket.client);
+        const agent = V2Agent.connect({
+          socket: socket.agent,
+          onInitialize: ({ protocolVersion }) => Effect.succeed({ protocolVersion, info }),
+        });
+        const connection = yield* Effect.gen(function* () {
+          const { connection } = yield* agreed;
+          const update = { sessionUpdate: "state_update", state: "idle" } as const;
+          yield* V2Agent.updateSession({ sessionId: "s-1", update });
+          return connection;
+        }).pipe(Effect.provide(agent));
+        expect(yield* connection.closed).toMatchObject({
+          message: "the agent closed the connection",
+        });
+        expect(seen).toEqual(["v2 state_update"]);
+      }),
+    ));
+
   test("gives the agreed version's handlers what the agent asked of an extension before", () =>
     run(
       Effect.gen(function* () {

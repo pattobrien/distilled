@@ -69,6 +69,7 @@ export const version = <R = never>({
 export type { ExtensionHandlers, ExtensionMessage } from "../../connection.ts";
 export * from "../../errors.ts";
 export {
+  closed,
   drained,
   AcpConnection,
   AcpUnstableProtocol,

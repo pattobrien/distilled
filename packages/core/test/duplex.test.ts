@@ -535,6 +535,123 @@ describe("event handlers", () => {
     ));
 });
 
+describe("closed", () => {
+  const update = (text: string) => ({ method: "session/update", params: { text } });
+
+  test.each([
+    { how: "the peer hangs up", reason: "closed by peer", options: {} },
+    { how: "the transport fails", reason: "network", options: {} },
+    {
+      how: "an event stream overflows",
+      reason: "overflow session/update",
+      options: { eventBuffer: 1, closeOnOverflow: true },
+    },
+  ])("tells everyone who waits, before and after, that $how", ({ how, reason, options }) =>
+    scoped(
+      Effect.gen(function* () {
+        const peer = yield* connectPeer({
+          onClosed: (by) => new PeerError({ reason: `closed by ${by}` }),
+          ...options,
+        });
+        const waiting = yield* Effect.forkChild(
+          Effect.all([peer.connection.closed, peer.connection.closed], {
+            concurrency: "unbounded",
+          }),
+        );
+        yield* Effect.sleep(10);
+        expect(waiting.pollUnsafe()).toBeUndefined();
+        if (how === "the peer hangs up") yield* peer.hangUp;
+        else if (how === "the transport fails") yield* peer.drop("network");
+        else yield* Effect.andThen(peer.say(update("one")), peer.say(update("two")));
+        const why = new PeerError({ reason });
+        expect(yield* Fiber.join(waiting)).toEqual([why, why]);
+        expect(yield* peer.connection.closed).toEqual(why);
+        expect(yield* Effect.flip(peer.on(newSession({ cwd: "/" })))).toEqual(why);
+      }),
+    ),
+  );
+
+  test("comes after the handlers of every event that arrived before the end", () =>
+    scoped(
+      Effect.gen(function* () {
+        const seen: string[] = [];
+        const gate = yield* Deferred.make<void>();
+        const peer = yield* connectPeer({
+          onEvent: {
+            "session/update": ({ text }) =>
+              Effect.andThen(
+                Deferred.await(gate),
+                Effect.sync(() => seen.push(text)),
+              ),
+          },
+        });
+        yield* peer.say(update("one"));
+        yield* peer.say(update("two"));
+        yield* peer.hangUp;
+        const waiting = yield* Effect.forkChild(peer.connection.closed);
+        yield* Effect.sleep(10);
+        expect(waiting.pollUnsafe()).toBeUndefined();
+        yield* Deferred.succeed(gate, undefined);
+        yield* Fiber.join(waiting);
+        expect(seen).toEqual(["one", "two"]);
+      }),
+    ));
+
+  test("comes after events that were held as the connection ended, once they have a handler", () =>
+    scoped(
+      Effect.gen(function* () {
+        const seen: string[] = [];
+        const peer = yield* connectPeer({ events: [], holdUntilHandled: true });
+        yield* peer.say(update("one"));
+        yield* peer.hangUp;
+        yield* peer.connection.closed;
+        yield* peer.connection.handle({
+          events: [{ type: "session/update", input: Update }],
+          onEvent: {
+            "session/update": ({ text }) =>
+              Effect.andThen(
+                Effect.sleep(10),
+                Effect.sync(() => seen.push(text)),
+              ),
+          },
+        });
+        yield* peer.connection.closed;
+        expect(seen).toEqual(["one"]);
+      }),
+    ));
+
+  test("comes, as does drained, when our scope closes as soon as the connection is open", () =>
+    run(
+      Effect.gen(function* () {
+        const { connection } = yield* Effect.scoped(connectPeer());
+        yield* connection.drained;
+        expect(yield* connection.closed).toEqual(new PeerError({ reason: "closed" }));
+      }),
+    ));
+
+  test("comes when our own scope closes, whatever its handlers do", () =>
+    run(
+      Effect.gen(function* () {
+        const { connection, waiting } = yield* Effect.scoped(
+          Effect.gen(function* () {
+            const { connection, say } = yield* connectPeer({
+              onClosed: (by) => new PeerError({ reason: `closed by ${by}` }),
+              onEvent: { "session/update": () => Effect.never },
+            });
+            yield* say(update("one"));
+            const waiting = yield* Effect.forkDetach(connection.closed);
+            yield* Effect.sleep(10);
+            expect(waiting.pollUnsafe()).toBeUndefined();
+            return { connection, waiting };
+          }),
+        );
+        const why = new PeerError({ reason: "closed by scope" });
+        expect(yield* Fiber.join(waiting)).toEqual(why);
+        expect(yield* connection.closed).toEqual(why);
+      }),
+    ));
+});
+
 describe("messages in no list", () => {
   const cancellation = { method: "$/cancel", idParam: "requestId" };
 

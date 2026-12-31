@@ -40,6 +40,7 @@ export const connect = <R = never>({
 export type { ExtensionHandlers, ExtensionMessage } from "../connection.ts";
 export * from "../errors.ts";
 export {
+  agentClosed as closed,
   agentDrained as drained,
   AcpAgentConnection,
   AcpAgentV2Protocol,

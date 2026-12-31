@@ -378,6 +378,14 @@ export interface Connection<E> {
    */
   readonly drained: Effect.Effect<void>;
   /**
+   * Waits until the connection ends, and gives the failure that says why: the
+   * one its requests fail with from then on. It then waits for {@link drained},
+   * so {@link Bindings.onEvent} has handled every event that arrived before the
+   * end, unless the connection's scope closed, which interrupts it. An event
+   * handler that waits for it waits for itself.
+   */
+  readonly closed: Effect.Effect<E>;
+  /**
    * Adds messages and handlers for the rest of the connection. A type bound
    * again takes the new schema and handler; its old handler stays if there is
    * no new one. Events that wait in a stream go to the handler that replaces it.
@@ -484,8 +492,11 @@ export interface OpenOptions<E, R> extends Bindings<R> {
   readonly wire: Wire<E>;
   readonly transport: Transport<E>;
   readonly onInvalid: (invalid: InvalidMessage) => E;
-  /** The failure for a request on a connection that closed cleanly. */
-  readonly onClosed: () => E;
+  /**
+   * The failure for a request on a connection that closed cleanly: `by` the
+   * peer, or with the `scope` it was opened in.
+   */
+  readonly onClosed: (by: "peer" | "scope") => E;
   /** The failure of an event stream whose reader fell {@link eventBuffer} messages behind. */
   readonly onOverflow: (type: string) => E;
   /**
@@ -659,10 +670,11 @@ export const open = <E, R = never>(
     const stopped = yield* Deferred.make<void>();
     yield* Effect.forever(Effect.flatten(Queue.take(inbox))).pipe(
       Effect.ensuring(Deferred.succeed(stopped, undefined)),
-      Effect.forkScoped,
+      Effect.forkScoped({ startImmediately: true }),
     );
 
     let ended: { readonly error: E; readonly cleanly: boolean } | undefined;
+    const ending = yield* Deferred.make<E>();
 
     const carried = (error: E) =>
       new RpcClientError({
@@ -718,15 +730,16 @@ export const open = <E, R = never>(
         { discard: true },
       );
     });
-    const end = (outcome: { readonly error: E } | undefined): Effect.Effect<void> =>
+    const end = (outcome: { readonly error: E } | "peer" | "scope"): Effect.Effect<void> =>
       Effect.suspend(() => {
         if (ended !== undefined) return Effect.void;
         ended =
-          outcome === undefined
-            ? { error: options.onClosed(), cleanly: true }
+          typeof outcome === "string"
+            ? { error: options.onClosed(outcome), cleanly: true }
             : { ...outcome, cleanly: false };
         const { error } = ended;
         return Effect.gen(function* () {
+          yield* Deferred.succeed(ending, error);
           yield* Queue.offer(disconnects, PEER);
           yield* deliverReply({ _tag: "ClientProtocolError", error: carried(error) });
           yield* endStreams;
@@ -1025,7 +1038,7 @@ export const open = <E, R = never>(
       ).pipe(Effect.uninterruptible);
 
     // Finalizers run in reverse, so this one runs while the client still delivers failures.
-    yield* Effect.addFinalizer(() => end(undefined));
+    yield* Effect.addFinalizer(() => end("scope"));
 
     yield* bind(options);
     holding = options.holdUntilHandled === true;
@@ -1037,9 +1050,17 @@ export const open = <E, R = never>(
         }
       }
     }).pipe(
-      Effect.catch((error: E | Cause.Done) => end(Cause.isDone(error) ? undefined : { error })),
+      Effect.catch((error: E | Cause.Done) => end(Cause.isDone(error) ? "peer" : { error })),
       Effect.forkScoped,
     );
+
+    const drained = Effect.suspend(() => {
+      const reached = Deferred.makeUnsafe<void>();
+      return Effect.andThen(
+        Queue.offer(inbox, Deferred.succeed(reached, undefined)),
+        Effect.raceFirst(Deferred.await(reached), Deferred.await(stopped)),
+      );
+    });
 
     return {
       request: (method, payload) =>
@@ -1072,13 +1093,8 @@ export const open = <E, R = never>(
               }),
             );
       },
-      drained: Effect.suspend(() => {
-        const reached = Deferred.makeUnsafe<void>();
-        return Effect.andThen(
-          Queue.offer(inbox, Deferred.succeed(reached, undefined)),
-          Effect.raceFirst(Deferred.await(reached), Deferred.await(stopped)),
-        );
-      }),
+      drained,
+      closed: Effect.tap(Deferred.await(ending), drained),
       handle: bind,
       invalid: onInvalid,
     } satisfies Connection<E>;

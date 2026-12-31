@@ -64,6 +64,21 @@ export const drained: Effect.Effect<void, never, AcpConnection> = /*@__PURE__*/ 
 export const agentDrained: Effect.Effect<void, never, AcpAgentConnection> =
   /*@__PURE__*/ Effect.flatMap(AcpAgentConnection, (connection) => connection.drained);
 
+/**
+ * Waits until the connection ends, and gives the error that says why: the
+ * agent went away, the socket failed, a message was too large, events were not
+ * handled fast enough, or our own scope closed. The `on*` handlers of events
+ * have then handled every one that arrived before the end, unless our own scope
+ * closed, which interrupts them. Don't wait for it in the handler of an event:
+ * it waits for that handler.
+ */
+export const closed: Effect.Effect<AcpWireError, never, AcpConnection> =
+  /*@__PURE__*/ Effect.flatMap(AcpConnection, (connection) => connection.closed);
+
+/** {@link closed}, for an agent. */
+export const agentClosed: Effect.Effect<AcpWireError, never, AcpAgentConnection> =
+  /*@__PURE__*/ Effect.flatMap(AcpAgentConnection, (connection) => connection.closed);
+
 // No request timeout: a prompt turn runs as long as the agent works on it.
 const protocol = <Id, E>(
   connection: Context.Key<Id, Duplex.Connection<AcpWireError>>,
