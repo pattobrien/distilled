@@ -1,0 +1,9 @@
+{
+  "method": "PUT",
+  "route": "/api/artifacts/mcp/upload/{upload_id}",
+  "body": "recorded for a fixture\n",
+  "status": 409,
+  "response": {
+    "error": "already_used"
+  }
+}

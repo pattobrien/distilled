@@ -26,6 +26,13 @@
  * `x-export: <area>` is exported as a type from that area's module though no
  * operation refers to it: the JSON inside a string field, or the shared error body.
  *
+ * The artifacts MCP server's tools are the `artifacts_mcp` module: each is one
+ * operation at `POST /api/artifacts/mcp/tools/<name>`, which ArtifactsProtocol
+ * sends as a `tools/call`. Its input is the tool's `inputSchema` in the
+ * server's `tools/list` (`specs/artifacts-tools.json`). The server declares no
+ * results, so those are hand-written from live answers (`specs/artifacts.json`),
+ * with the same `x-unverified` marks.
+ *
  * Header parameters are modeled (`headerParams`): `anthropic-beta` (an array,
  * sent comma-separated), `anthropic-workspace-id`, `anthropic-user-profile-id`
  * and `anthropic-version`, which overrides the version the protocol sends.
@@ -158,6 +165,7 @@ function documentUnverified(node: any): any {
 
 const fullSpec = readSpec("spec-mirror-anthropic/specs/openapi.json");
 const codeSpec = documentUnverified(readSpec("code.json"));
+const artifactsSpec = documentUnverified(readSpec("artifacts.json"));
 
 /** Resolve `$ref`s against the components of `spec`. */
 function deref(spec: any, node: any): any {
@@ -212,6 +220,19 @@ const codeAreaOf = (route: string): string => {
 };
 for (const [route, pathItem] of Object.entries<Record<string, unknown>>(codeSpec.paths)) {
   addPath(codeSpec, `code_${codeAreaOf(route)}`, route, pathItem, true);
+}
+
+const artifactTools = new Map<string, any>(
+  readSpec("artifacts-tools.json").tools.map((tool: any) => [tool.name, tool]),
+);
+for (const [route, pathItem] of Object.entries<any>(artifactsSpec.paths)) {
+  const name = /\/tools\/([^/]+)$/.exec(route)?.[1];
+  if (name !== undefined) {
+    const schema = artifactTools.get(name)?.inputSchema;
+    if (schema === undefined) throw new Error(`${route}: no such tool in artifacts-tools.json`);
+    pathItem.post.requestBody = { required: true, content: { "application/json": { schema } } };
+  }
+  addPath(artifactsSpec, "artifacts_mcp", route, pathItem, true);
 }
 
 // ---- 3. Pagination ---------------------------------------------------------
@@ -361,7 +382,8 @@ for (const slug of [...buckets.keys()].sort()) {
       // and src/errors.ts.
       statusToErrorClass: {},
       serverStreaming: isCode,
-      operationNames: (id, ctx) => (isCode ? id : operationName(id, ctx.path, ctx.method)),
+      operationNames: (id, ctx) =>
+        spec === fullSpec ? operationName(id, ctx.path, ctx.method) : id,
     },
   );
 

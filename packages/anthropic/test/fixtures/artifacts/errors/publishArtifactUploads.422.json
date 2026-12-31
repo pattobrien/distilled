@@ -1,0 +1,38 @@
+{
+  "method": "POST",
+  "route": "/api/artifacts/mcp/tools/publish_files",
+  "body": {
+    "slug": "00000000-0000-4000-8000-000000000001",
+    "base_version": "1700000003-0003",
+    "mode": "patch",
+    "files": [
+      {
+        "as": "project/recorded.txt",
+        "uri": "artifact-file://00000000-0000-4000-8000-000000000001/ba036e932dc7e23a38ba7a8b1a1bd9db6689c379264def9689bc7a1170ec1f25"
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "_meta": {
+        "anthropic/frameStatus": 422
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "publish_files failed (HTTP 422): manifest entry \"project/rec (shortened)"
+        }
+      ],
+      "structuredContent": {
+        "error": {
+          "message": "manifest entry \"project/recorded.txt\": sha256 ba036e932dc7e23a38ba7a8b1a1bd9db6689c379264def9689bc7a1170ec1f25 is not staged for this artifact — upload it first, or send its content in this request",
+          "status": 422
+        }
+      },
+      "isError": true
+    }
+  }
+}

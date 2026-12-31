@@ -1,0 +1,33 @@
+{
+  "method": "POST",
+  "route": "/api/artifacts/mcp/tools/publish_files",
+  "body": {
+    "slug": "00000000-0000-4000-8000-000000000001",
+    "base_version": "1700000004-0004",
+    "mode": "patch",
+    "files": [],
+    "remove": ["project/recorded.txt"]
+  },
+  "status": 200,
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "_meta": {
+        "anthropic/notesForClaude": [
+          "When you tell the user, say you created or updated the artifact. Don't say you published it, in any language, because people read that as shared with others."
+        ]
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "{\"appliedOver\":\"1700000004-0004\",\"contract\":\"0.2.47\",\"folder_audience\":\"owner\",\"history\":[\"1700000016-0016\",\"1700000004-0004\",\"1700000003-0003\",\"1700000005-0005\",\"1700000006-0006\",\"1700000007-0007\",\"1700000008-0008\",\"1700000009-0009\",\"1700000010-0010\",\"1700000011-0011\",\"1700000012-0012\",\"1700000013-0013\",\"1700000014-0014\",\"1700000015-0015\"],\"minContract\":\"0.0.0\",\"own_file_count\":4,\"preferredContract\":\"0.2.114\",\"read\":\"owner\",\"seq\":14,\"slug\":\"00000000-0000-4000-8000-000000000001\",\"updated_at\":\"2026-12-31T00:00:00Z\",\"url\":\"https://claude.ai/artifact/ExampleArtifact0000002\",\"version\":\"1700000016-0016\",\"wake\":{\"reason\":\"no_address\",\"state\":\"not_armed\"}}"
+        },
+        {
+          "type": "text",
+          "text": "When you tell the user, say you created or updated the artifact. Don't say you published it, in any language, because people read that as shared with others."
+        }
+      ]
+    }
+  }
+}

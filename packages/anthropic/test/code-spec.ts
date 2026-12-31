@@ -20,7 +20,7 @@ export interface Operation {
   readonly responses: Record<string, Content>;
 }
 
-interface Spec {
+export interface Spec {
   readonly paths: Record<string, Record<string, Operation>>;
   readonly components: {
     readonly parameters?: Record<string, Parameter>;
@@ -83,11 +83,12 @@ const importable = (schema: JsonSchema.JsonSchema): JsonSchema.JsonSchema => {
   };
 };
 
-export const mismatch = (schema: JsonSchema.JsonSchema, value: unknown): string | undefined => {
-  const document = JsonSchema.fromSchemaOpenApi3_1({
-    ...schema,
-    $defs: spec.components.schemas,
-  });
+export const mismatchIn = (
+  schemas: Spec["components"]["schemas"],
+  schema: JsonSchema.JsonSchema,
+  value: unknown,
+): string | undefined => {
+  const document = JsonSchema.fromSchemaOpenApi3_1({ ...schema, $defs: schemas });
   const decoder = SchemaRepresentation.fromJsonSchemaDocument(document, {
     onEnter: importable,
     patterns: "apply",
@@ -98,3 +99,6 @@ export const mismatch = (schema: JsonSchema.JsonSchema, value: unknown): string 
   })(value);
   return result._tag === "Failure" ? String(result.failure) : undefined;
 };
+
+export const mismatch = (schema: JsonSchema.JsonSchema, value: unknown): string | undefined =>
+  mismatchIn(spec.components.schemas, schema, value);

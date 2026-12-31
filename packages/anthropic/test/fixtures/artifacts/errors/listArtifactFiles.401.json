@@ -1,0 +1,16 @@
+{
+  "method": "POST",
+  "route": "/api/artifacts/mcp/tools/list_files",
+  "body": {
+    "slug": "00000000-0000-4000-8000-000000000001"
+  },
+  "status": 401,
+  "response": {
+    "type": "error",
+    "error": {
+      "type": "authentication_error",
+      "message": "Invalid bearer token"
+    },
+    "request_id": "req_01Example000000000000001"
+  }
+}

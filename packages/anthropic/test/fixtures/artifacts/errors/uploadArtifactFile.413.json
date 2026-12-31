@@ -1,0 +1,9 @@
+{
+  "method": "PUT",
+  "route": "/api/artifacts/mcp/upload/{upload_id}",
+  "body": "longer than the bytes that were promised\n",
+  "status": 413,
+  "response": {
+    "error": "size_mismatch"
+  }
+}
