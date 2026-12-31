@@ -72,7 +72,9 @@ export const valueRefs = (
 };
 
 const isOperation = (init: Node, code: string) =>
-  /\bAPI\.make(Paginated|Streaming|Streamable|Call)?\(/.test(code.slice(init.start, init.end));
+  /\b(?:API\.make(?:Paginated|Streaming|Streamable|Call)?|Duplex\.(?:request|notify|events|messages))\(/.test(
+    code.slice(init.start, init.end),
+  );
 
 export const privatizeSchemas = (
   code: string,

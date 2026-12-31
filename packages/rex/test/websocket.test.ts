@@ -8,6 +8,7 @@ import * as NodeWS from "@effect/platform-node/NodeWS";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
+import * as Schema from "effect/Schema";
 import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
 import { afterEach, describe, expect, test } from "vitest";
@@ -22,6 +23,16 @@ import {
 import * as RexUnix from "../src/unix-socket.ts";
 
 const LIMIT = 4096;
+
+const decodeFrame = Schema.decodeSync(
+  Schema.fromJsonString(
+    Schema.Struct({
+      type: Schema.String,
+      id: Schema.optionalKey(Schema.String),
+      method: Schema.optionalKey(Schema.String),
+    }),
+  ),
+);
 
 const closers: Array<() => void> = [];
 afterEach(() => {
@@ -52,7 +63,7 @@ const serveRex = async (listen: (server: http.Server) => Promise<void>): Promise
     socket.on("close", (code) => seen.closes.push(code));
     socket.on("message", (data: Buffer) => {
       seen.sizes.push(data.length);
-      const frame = JSON.parse(data.toString("utf8"));
+      const frame = decodeFrame(data.toString("utf8"));
       if (frame.type === "hello") {
         socket.send(
           JSON.stringify({
@@ -147,7 +158,11 @@ describe("websocket transports", () => {
     ] as const) {
       expect(seen.paths).toEqual([CONTROL_PATH]);
       expect(seen.protocols).toEqual([CONTROL_SUBPROTOCOL]);
-      expect(result.answered).toEqual({ seq: 1, payload: { method: "server.version" } });
+      expect(result.answered).toEqual({
+        _tag: "Success",
+        seq: 1,
+        value: { method: "server.version" },
+      });
       expect(result.event).toEqual([
         { seq: 1, payload: { type: "session_view_changed", payload: { revision: 1 } } },
       ]);
@@ -185,12 +200,12 @@ describe("websocket transports", () => {
         ),
       ),
     );
-    expect(result.atLimit.payload).toEqual({ method: "echo" });
+    expect(result.atLimit).toMatchObject({ value: { method: "echo" } });
     expect(result.overLimit).toBeInstanceOf(InvalidInput);
     expect(result.overLimit.message).toBe(
       `The request is ${LIMIT + 1} bytes as sent, over the server's limit of ${LIMIT}`,
     );
-    expect(result.after.payload).toEqual({ method: "echo" });
+    expect(result.after).toMatchObject({ value: { method: "echo" } });
     expect(seen.sizes.slice(1, 2)).toEqual([LIMIT]);
     expect(seen.closes.filter((code) => code === 1009)).toEqual([]);
   });

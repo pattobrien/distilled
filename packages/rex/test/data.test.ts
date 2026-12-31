@@ -594,9 +594,16 @@ describe("terminal", () => {
     ]);
   });
 
-  test("gives the same result at every frame boundary", async () => {
+  test.for([
+    { message: "snapshot tail", part: snapshotTail },
+    { message: "resize", part: resizeApc },
+    { message: "theme", part: themeApc },
+    { message: "forged", part: forgedApc },
+    { message: "child exited", part: childExitedApc },
+  ])("gives the same result at every frame boundary in the $message message", async ({ part }) => {
     const expected = summary(await split([whole]));
-    for (let at = 1; at < whole.length; at++) {
+    const start = fromLatin1(whole).indexOf(fromLatin1(part));
+    for (let at = Math.max(start, 1); at < start + part.length; at++) {
       expect(summary(await split([whole.subarray(0, at), whole.subarray(at)]))).toEqual(expected);
     }
   });

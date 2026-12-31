@@ -26,12 +26,9 @@
  * `x-export: <area>` is exported as a type from that area's module though no
  * operation refers to it: the JSON inside a string field, or the shared error body.
  *
- * The artifacts MCP server's tools are the `artifacts_mcp` module: each is one
- * operation at `POST /api/artifacts/mcp/tools/<name>`, which ArtifactsProtocol
- * sends as a `tools/call`. Its input is the tool's `inputSchema` in the
- * server's `tools/list` (`specs/artifacts-tools.json`). The server declares no
- * results, so those are hand-written from live answers (`specs/artifacts.json`),
- * with the same `x-unverified` marks.
+ * An area the document leaves out whole has only a directory in `patches/`. It
+ * starts as an empty model marked unstable, and its patches add every
+ * operation and shape (`patches/artifacts_mcp`).
  *
  * Header parameters are modeled (`headerParams`): `anthropic-beta` (an array,
  * sent comma-separated), `anthropic-workspace-id`, `anthropic-user-profile-id`
@@ -52,7 +49,7 @@ import * as path from "node:path";
 import { SERVER_STREAMING_TRAIT, streamsSseEvents } from "@distilled.cloud/dev/codegen/members";
 import { clearModels, writeModel } from "@distilled.cloud/dev/codegen/models";
 import { convertOpenApiToSmithy } from "@distilled.cloud/dev/codegen/openapi";
-import { finalizeConvert } from "@distilled.cloud/dev/codegen/patches";
+import { finalizeConvert, patchSchemas } from "@distilled.cloud/dev/codegen/patches";
 import { toVerbNoun } from "@distilled.cloud/dev/codegen/rewrite-operation-ids";
 import { resolveSpecPath } from "@distilled.cloud/dev/codegen/spec-path";
 import { markUnstable } from "@distilled.cloud/dev/codegen/stability";
@@ -165,7 +162,6 @@ function documentUnverified(node: any): any {
 
 const fullSpec = readSpec("spec-mirror-anthropic/specs/openapi.json");
 const codeSpec = documentUnverified(readSpec("code.json"));
-const artifactsSpec = documentUnverified(readSpec("artifacts.json"));
 
 /** Resolve `$ref`s against the components of `spec`. */
 function deref(spec: any, node: any): any {
@@ -222,17 +218,9 @@ for (const [route, pathItem] of Object.entries<Record<string, unknown>>(codeSpec
   addPath(codeSpec, `code_${codeAreaOf(route)}`, route, pathItem, true);
 }
 
-const artifactTools = new Map<string, any>(
-  readSpec("artifacts-tools.json").tools.map((tool: any) => [tool.name, tool]),
-);
-for (const [route, pathItem] of Object.entries<any>(artifactsSpec.paths)) {
-  const name = /\/tools\/([^/]+)$/.exec(route)?.[1];
-  if (name !== undefined) {
-    const schema = artifactTools.get(name)?.inputSchema;
-    if (schema === undefined) throw new Error(`${route}: no such tool in artifacts-tools.json`);
-    pathItem.post.requestBody = { required: true, content: { "application/json": { schema } } };
-  }
-  addPath(artifactsSpec, "artifacts_mcp", route, pathItem, true);
+for (const entry of fs.readdirSync(path.join(rootDir, "patches"), { withFileTypes: true })) {
+  if (!entry.isDirectory() || buckets.has(entry.name)) continue;
+  buckets.set(entry.name, { spec: fullSpec, paths: {}, unstable: true });
 }
 
 // ---- 3. Pagination ---------------------------------------------------------
@@ -378,19 +366,26 @@ for (const slug of [...buckets.keys()].sort()) {
       serviceName: toPascal(slug),
       headerParams: true,
       binaryTypes: true,
+      // Event and content-block unions are told apart by a `type` const;
+      // read it as a literal so `e.type === "…"` narrows.
+      constEnums: true,
       // Every failure is the shared error envelope — see the module docblock
       // and src/errors.ts.
       statusToErrorClass: {},
       serverStreaming: isCode,
       operationNames: (id, ctx) =>
         spec === fullSpec ? operationName(id, ctx.path, ctx.method) : id,
+      // Spec schemas a patch in patches/<slug>/ targets but no operation uses.
+      extraSchemas: await patchSchemas(path.join(rootDir, "patches", slug)),
     },
   );
 
   tagExports(model);
 
   const operations = Object.entries<any>(model.shapes).filter(([, s]) => s.type === "operation");
-  if (operations.length === 0) throw new Error(`${slug}: no operations converted`);
+  if (operations.length === 0 && Object.keys(paths).length > 0) {
+    throw new Error(`${slug}: no operations converted`);
+  }
   for (const [id, { traits }] of operations) {
     if (traits?.[SERVER_STREAMING_TRAIT] !== undefined && !streamsSseEvents(traits)) {
       throw new Error(`${id}: describe each streamed event as \`{ event, data, id? }\``);

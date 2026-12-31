@@ -69,16 +69,17 @@ describe.each([{ signQuery: false }, { signQuery: true }])("signQuery: $signQuer
   });
 
   test.each([
-    ["TransportError", unreachable.pipe(signed)],
-    ["DecodeError", answering(brokenBody).client.pipe(signed)],
+    ["TransportError", unreachable.pipe(signed), "/<redacted>"],
+    ["DecodeError", answering(brokenBody).client.pipe(signed), "/<redacted>"],
     [
       "StatusCodeError",
       answering(() => new Response(null, { status: 403 })).client.pipe(
         signed,
         HttpClient.filterStatusOk,
       ),
+      "list-type=",
     ],
-  ])("a %s does not hold the session token", async (tag, client) => {
+  ])("a %s does not hold the session token", async (tag, client, shownUrl) => {
     const error = await Effect.runPromise(
       client.get(url).pipe(
         Effect.flatMap((response) => response.text),
@@ -87,7 +88,7 @@ describe.each([{ signQuery: false }, { signQuery: true }])("signQuery: $signQuer
     );
     if (!HttpClientError.isHttpClientError(error)) throw new Error("expected an HttpClientError");
     expect(error.reason._tag).toBe(tag);
-    expect(error.request.url).toContain("list-type=");
+    expect(error.request.url).toContain(shownUrl);
     expect(inspect(error, { customInspect: false, depth: Infinity })).not.toContain(sessionToken);
   });
 

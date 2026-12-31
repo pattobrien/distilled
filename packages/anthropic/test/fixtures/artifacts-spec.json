@@ -1,0 +1,543 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Claude artifacts MCP server (/api/artifacts/mcp), undocumented",
+    "version": "0"
+  },
+  "paths": {
+    "/api/artifacts/mcp/tools/list_files": {
+      "post": {
+        "operationId": "listArtifactFiles",
+        "description": "List the files of an artifact, with the version to give as `base_version` in a publish.",
+        "responses": {
+          "200": {
+            "description": "The tool's result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactFileList"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artifacts/mcp/tools/read_file": {
+      "post": {
+        "operationId": "readArtifactFiles",
+        "description": "Read 1 to 32 files of an artifact whole. A file that came with the artifact's type is refused, and so is a file of an artifact made from a type that is neither text nor a known media type.",
+        "responses": {
+          "200": {
+            "description": "The tool's result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactFileContents"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artifacts/mcp/tools/create_from_type": {
+      "post": {
+        "operationId": "createArtifactFromType",
+        "description": "Create a private artifact from an artifact type.",
+        "responses": {
+          "200": {
+            "description": "The tool's result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreatedArtifact"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artifacts/mcp/tools/authorize_upload": {
+      "post": {
+        "operationId": "authorizeArtifactUpload",
+        "description": "Ask where to upload files before a publish names them. A file that the artifact already holds has no `upload`.",
+        "responses": {
+          "200": {
+            "description": "The tool's result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ArtifactUploads"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artifacts/mcp/upload/{upload_id}": {
+      "put": {
+        "operationId": "uploadArtifactFile",
+        "description": "Upload the bytes of one file that `authorizeArtifactUpload` gave an upload for. An upload can be used once: after its bytes are stored, a second one fails with `UploadAlreadyUsed`. One that was refused can be used again.",
+        "parameters": [
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "description": "The last segment of the upload's `url`."
+            }
+          },
+          {
+            "name": "X-Upload-Token",
+            "in": "header",
+            "required": true,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/octet-stream": {
+              "schema": {
+                "type": "string",
+                "format": "binary"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "What was stored.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StoredArtifactFile"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/artifacts/mcp/tools/publish_files": {
+      "post": {
+        "operationId": "publishArtifactUploads",
+        "description": "Publish uploaded files as one new version of an artifact. A `base_version` that is not live is a `Conflict`.",
+        "responses": {
+          "200": {
+            "description": "The tool's result.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PublishedArtifact"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "schemas": {
+      "ArtifactFile": {
+        "type": "object",
+        "required": ["path"],
+        "properties": {
+          "path": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "sha256": {
+            "type": "string",
+            "description": "64 lowercase hex characters."
+          },
+          "of_type": {
+            "type": "boolean",
+            "description": "The file came with the artifact's type and cannot be changed."
+          },
+          "ref": {
+            "type": "string",
+            "description": "The reference to another artifact's file.",
+            "x-unverified": true
+          },
+          "resolved_ref": {
+            "type": "string",
+            "x-unverified": true
+          }
+        }
+      },
+      "ArtifactFileList": {
+        "type": "object",
+        "required": ["slug", "version", "read", "files"],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "read": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["owner", "users", "org", "public"]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Who the artifact is shared with: `owner`, `users`, `org` or `public`. Only `owner` was seen live."
+          },
+          "folder_audience": {
+            "type": "string"
+          },
+          "type_slug": {
+            "type": "string"
+          },
+          "blank": {
+            "type": "boolean",
+            "x-unverified": true
+          },
+          "content": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "index": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "kept_in": {
+                "type": "string"
+              }
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtifactFile"
+            }
+          },
+          "of_type_paths_and_bytes": {
+            "type": "string",
+            "description": "The type's other files, one `<path> <bytes>` a line."
+          },
+          "note": {
+            "type": "string"
+          }
+        }
+      },
+      "ReadArtifactFile": {
+        "type": "object",
+        "required": ["uri", "path", "content_type", "size", "sha256"],
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "path": {
+            "type": "string"
+          },
+          "content_type": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          },
+          "sha256": {
+            "type": "string"
+          }
+        }
+      },
+      "ArtifactResource": {
+        "type": "object",
+        "required": ["uri"],
+        "properties": {
+          "uri": {
+            "type": "string"
+          },
+          "mimeType": {
+            "type": "string"
+          },
+          "blob": {
+            "type": "string",
+            "description": "The file's bytes in base64."
+          },
+          "text": {
+            "type": "string",
+            "x-unverified": true
+          }
+        }
+      },
+      "ArtifactFileContents": {
+        "type": "object",
+        "required": ["slug", "files"],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReadArtifactFile"
+            }
+          },
+          "missing": {
+            "type": "string",
+            "description": "Says which of `paths` name no file."
+          },
+          "notice": {
+            "type": "string"
+          },
+          "contents": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtifactResource"
+            },
+            "description": "The bytes of `files`, matched by `uri`."
+          }
+        }
+      },
+      "CreatedArtifact": {
+        "type": "object",
+        "required": ["slug", "url", "version"],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "type": {
+            "type": "object",
+            "required": ["slug"],
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "current": {
+                "type": "string"
+              },
+              "target": {
+                "type": ["string", "null"]
+              }
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "content": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "index": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "kept_in": {
+                "type": "string",
+                "description": "Where the type keeps its content; `database` was seen live."
+              }
+            }
+          },
+          "instructions_truncated": {
+            "type": "boolean"
+          },
+          "next": {
+            "type": "string"
+          },
+          "notice": {
+            "type": "string"
+          },
+          "tool_spelling": {
+            "type": "string"
+          },
+          "embeds_note": {
+            "type": "string"
+          },
+          "viewer_note": {
+            "type": "string"
+          },
+          "authorship_notice": {
+            "type": "string"
+          }
+        }
+      },
+      "ArtifactUploadTarget": {
+        "type": "object",
+        "required": ["method", "url", "headers", "expiresAt"],
+        "properties": {
+          "method": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "headers": {
+            "type": "object",
+            "required": ["X-Upload-Token"],
+            "properties": {
+              "X-Upload-Token": {
+                "type": "string"
+              }
+            }
+          },
+          "expiresAt": {
+            "type": "string"
+          }
+        }
+      },
+      "ArtifactUpload": {
+        "type": "object",
+        "required": ["sha256", "uri"],
+        "properties": {
+          "sha256": {
+            "type": "string"
+          },
+          "uri": {
+            "type": "string",
+            "description": "What `files[].uri` of a publish takes."
+          },
+          "upload": {
+            "$ref": "#/components/schemas/ArtifactUploadTarget"
+          }
+        }
+      },
+      "ArtifactUploads": {
+        "type": "object",
+        "required": ["files"],
+        "properties": {
+          "arguments": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "slug": {
+                "type": "string"
+              }
+            }
+          },
+          "files": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ArtifactUpload"
+            }
+          }
+        }
+      },
+      "StoredArtifactFile": {
+        "type": "object",
+        "required": ["sha256", "size"],
+        "properties": {
+          "sha256": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer"
+          }
+        }
+      },
+      "PublishedArtifact": {
+        "type": "object",
+        "required": ["slug", "url", "version", "read"],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "url": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "read": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": ["owner", "users", "org", "public"]
+              },
+              {
+                "type": "string"
+              }
+            ],
+            "description": "Who the artifact is shared with: `owner`, `users`, `org` or `public`. Only `owner` was seen live."
+          },
+          "seq": {
+            "type": "integer"
+          },
+          "own_file_count": {
+            "type": "integer"
+          },
+          "updated_at": {
+            "type": "string"
+          },
+          "appliedOver": {
+            "type": "string",
+            "description": "The version that this one replaced."
+          },
+          "history": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "contract": {
+            "type": "string"
+          },
+          "minContract": {
+            "type": "string"
+          },
+          "preferredContract": {
+            "type": "string"
+          },
+          "folder_audience": {
+            "type": "string"
+          },
+          "files_downloads": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "files_kept": {
+            "type": "string",
+            "x-unverified": true
+          },
+          "wake": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string"
+              },
+              "reason": {
+                "type": "string"
+              }
+            }
+          },
+          "authorship_notice": {
+            "type": "string"
+          }
+        }
+      }
+    }
+  }
+}

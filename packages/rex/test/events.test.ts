@@ -3,6 +3,7 @@ import type * as Cause from "effect/Cause";
 import * as Effect from "effect/Effect";
 import * as Queue from "effect/Queue";
 import * as Result from "effect/Result";
+import * as Schema from "effect/Schema";
 import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
 import { describe, expect, test } from "vitest";
@@ -12,11 +13,11 @@ import {
   type EventStreamError,
   type RequestError,
   type EventFrame,
-  memoryPair,
   RexConnection,
   RexEventDecodeError,
   events,
 } from "../src/index.ts";
+import { memoryPair } from "./memory-pair.ts";
 
 const SESSION = "session:01a28629-89b5-7158-8748-436f550605ea";
 const BLOCK = "block:01a28629-89b5-7245-9b97-881d9a6f44ca";
@@ -56,6 +57,12 @@ const welcome = {
   api_server_revision: 48,
 };
 
+const decodeFrame = Schema.decodeSync(
+  Schema.fromJsonString(
+    Schema.Struct({ type: Schema.String, id: Schema.optionalKey(Schema.String) }),
+  ),
+);
+
 const replay = (
   payloads: ReadonlyArray<unknown>,
 ): Effect.Effect<
@@ -70,7 +77,7 @@ const replay = (
     yield* Effect.forkScoped(
       Stream.runForEach(serverEnd.incoming, (text) =>
         Effect.sync(() => {
-          const frame: { readonly type: string; readonly id?: string } = JSON.parse(text);
+          const frame = decodeFrame(text);
           if (frame.type === "hello") {
             Queue.offerUnsafe(outbox, JSON.stringify(welcome));
             return;

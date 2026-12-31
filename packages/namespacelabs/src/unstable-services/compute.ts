@@ -340,7 +340,7 @@ export interface AWSCredentials {
   assumeRoleArn?: string | undefined;
 }
 export interface ContainerRequestExperimentalFeaturesImagePullCredentials {
-  /** Namespace will federate with AWS to obtain an [ECR authorization token](https://docs.aws.amazon.com/AmazonECR/latest/APIReference/API_GetAuthorizationToken.html). Make sure to grant the required `ecr:*` permissions to the federated IAM role. */
+  /** Unsupported. Configure ecr_token_from_aws_federation in additional_registries instead. */
   awsEcr?: AWSCredentials | undefined;
 }
 export interface ContainerRequestExperimentalFeaturesPushEphemeralDiskAsImage {
@@ -364,7 +364,7 @@ export interface ContainerRequestExperimentalFeatures {
   privileged?: boolean | undefined;
   /** Reach out to the Namespace team to learn more about this capability. */
   exportedUnixSockets?: StringMap | undefined;
-  /** Additional credentials that can be used to pull the image used to back this container. Prefer using `CreateInstanceRequest.additional_registries` to provide persistent pull credentials for the instance. */
+  /** Deprecated: use CreateInstanceRequest.additional_registries instead. */
   imagePullCredentials?: ContainerRequestExperimentalFeaturesImagePullCredentials | undefined;
   /** Store the contents of the run (and only the contents of the ephemeral disk) as a new container image. Can only push to `nscr.io`. */
   pushEphemeralDiskAsImage?:
@@ -396,7 +396,7 @@ export interface VolumeRequest {
   /** A logical identifier for volume reuse across instances. For CACHE volumes, the platform attempts to mount a recently used volume with the same tag. For PERSISTENT volumes, the tag maps to a named durable volume. */
   tag?: string | undefined;
   /** The requested size of the volume in megabytes. */
-  sizeMb?: string | undefined;
+  sizeMb?: bigint | undefined;
   /** The persistency kind of the volume. */
   persistencyKind?: VolumeRequestPersistencyKind | undefined;
   /** If set, initializes the volume from the specified snapshot. Only supported for PERSISTENT volumes. If set on a CACHE volume, the request will fail. For persistent volumes, a new snapshot is created starting from the specified snapshot ID. */
@@ -547,7 +547,7 @@ export interface CreateInstanceRequestExperimentalFeaturesContainerCache {
   /** Which cache volume to use to store container images. */
   cacheVolumeTag?: string | undefined;
   /** If this is a separate volume, the size of the volume is required. Must not be set if this is an existing tag. */
-  sizeMb?: string | undefined;
+  sizeMb?: bigint | undefined;
   /** If this is an existing volume (i.e. for which a volume request exists), the relative path within that volume to use. Optional. */
   relativePath?: string | undefined;
 }
@@ -618,7 +618,7 @@ export interface ContainerCache {
   /** Which cache volume to use to store container images. */
   cacheVolumeTag?: string | undefined;
   /** If this is a separate volume, the size of the volume is required. Must not be set if this is an existing tag. */
-  sizeMb?: string | undefined;
+  sizeMb?: bigint | undefined;
   /** If this is an existing volume (i.e. for which a volume request exists), the relative path within that volume to use. Optional. */
   relativePath?: string | undefined;
 }
@@ -741,7 +741,7 @@ export interface EgressPolicySpec {
   deepPacketInspection?: boolean | undefined;
   /** Rules applied in order to outbound connections. */
   rules?: EgressPolicySpecRuleList | undefined;
-  /** Tags of Namespace-managed egress rulesets appended to rules. */
+  /** Tags or aliases of Namespace-managed egress rulesets appended to rules. */
   additionalRulesets?: StringList | undefined;
   /** Deprecated. Only supported in inline egress policies during instance creation. Use `ALLOW` rules instead. */
   allowedEgressDomains?: StringList | undefined;
@@ -867,7 +867,7 @@ export interface InstanceExtendedMetadataSshMetadata {
   /** The proxy endpoint to connect to for SSH access. */
   sshProxyEndpoint: string;
   /** A short-lived private key that can be used for SSH authentication. Access is restricted to this specific instance. */
-  sshPrivateKey: Uint8Array | Redacted.Redacted<Uint8Array>;
+  sshPrivateKey: Redacted.Redacted<Uint8Array>;
 }
 export interface InstanceExtendedMetadataKubernetesInstanceMetadata {
   /** The Kubernetes API server endpoint address. */
@@ -877,7 +877,7 @@ export interface InstanceExtendedMetadataKubernetesInstanceMetadata {
   /** PEM-encoded client certificate for authenticating to the API server. */
   clientCertificateData: Uint8Array;
   /** PEM-encoded client key for authenticating to the API server. */
-  clientKeyData: Uint8Array | Redacted.Redacted<Uint8Array>;
+  clientKeyData: Redacted.Redacted<Uint8Array>;
   /** The Kubernetes distribution running in the instance, e.g. "k3s". */
   kubernetesDistribution: string;
 }
@@ -1037,6 +1037,16 @@ export interface ExtendInstanceResponse {
   /** The new deadline at which the instance is destroyed. */
   newDeadline?: string | undefined;
 }
+export interface GetInstanceKeyCertificateRequest {
+  /** The signing key ID (kid) from the signed envelope. */
+  keyId?: string | undefined;
+  /** The signing instance's execution ID (instance_id) from the signed envelope. */
+  instanceId?: string | undefined;
+}
+export interface GetInstanceKeyCertificateResponse {
+  /** Base64url-encoded instance key certificate signed by the regional issuer. */
+  certificate: string;
+}
 export type GetInstanceMetricsRequestMetricResource =
   | "METRIC_UNSPECIFIED"
   | "CPU"
@@ -1056,21 +1066,24 @@ export interface GetInstanceMetricsRequest {
   /** Specifies which metrics should be returned. */
   metricResource?: GetInstanceMetricsRequestMetricResourceList | undefined;
 }
+export type LongList = Array<bigint>;
 export type DoubleList = Array<number>;
 export interface TimeSeriesDoubles {
   values: DoubleList;
 }
 export type TimeSeriesDoublesMap = { [key: string]: TimeSeriesDoubles | undefined };
 export interface TimeSeriesIntegers {
-  values: StringList;
+  values: LongList;
 }
 export type TimeSeriesIntegersMap = { [key: string]: TimeSeriesIntegers | undefined };
-export type TimeSeriesStrings = TimeSeriesIntegers;
-export type TimeSeriesStringsMap = { [key: string]: TimeSeriesIntegers | undefined };
+export interface TimeSeriesStrings {
+  values: StringList;
+}
+export type TimeSeriesStringsMap = { [key: string]: TimeSeriesStrings | undefined };
 /** Represents a time series of data, associating multiple string-keyed data points to each timestamp. Each data point N has a timestamp stored in timestamps[N]. Data associated with that timestamp is then stored in: - doubles[key].values[N] if the data is represented as a double - integers[key].values[N] if the data is represented as a int64 - strings[key].values[N] if the data is represented as a string The API that returns a TimeSeries describes which keys will be present. */
 export interface TimeSeries {
   /** timestamps are represented as the number of nanoseconds elapsed since January 1, 1970 UTC. */
-  timestamps: StringList;
+  timestamps: LongList;
   doubles: TimeSeriesDoublesMap;
   integers: TimeSeriesIntegersMap;
   strings: TimeSeriesStringsMap;
@@ -1142,7 +1155,7 @@ export interface GetSSHConfigRequest {
 export type BlobList = Array<Uint8Array>;
 export interface GetSSHConfigResponse {
   /** If set, this private key can be used to establish an SSH session to the instance. Any private key returned here has limited access rights, restricted to a single instance. */
-  sshPrivateKey: Uint8Array | Redacted.Redacted<Uint8Array>;
+  sshPrivateKey: Redacted.Redacted<Uint8Array>;
   /** Which username to use when establishing an SSH session. E.g. You can start a session from a terminal using `ssh <username>@<endpoint>`. */
   username: string;
   /** This SSH endpoint can be used to establish an SSH session with the instance. Make sure to also configure the corresponding username. */
@@ -1177,7 +1190,7 @@ export interface ListInstanceNotificationsRequest {
   /** Optional filter to match instance IDs. If not set, returns events for all instances. */
   instanceIds?: StringMatcher | undefined;
   /** The maximum number of events to return. The list of events returned is always capped to an internal number. */
-  limit?: string | undefined;
+  limit?: bigint | undefined;
   /** If set to true, only pending events that have not yet been delivered are returned. */
   onlyPendingEvents?: boolean | undefined;
 }
@@ -1209,7 +1222,7 @@ export interface ListInstancesRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
   paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return as part of this ListInstances request. A maximum number of entries may also be specified when `pagination_cursor` is set. We won't return more than `max_entries`, but may return fewer. */
-  maxEntries?: string | undefined;
+  maxEntries?: bigint | undefined;
   /** If not set, only returns instances in the PENDING, CREATING or RUNNING states. If set, also includes instances in the DESTROYED and ERROR states. */
   includeCompleteRuns?: boolean | undefined;
   /** Don't return instances that were created before the specified timestamp (in UTC). Note: In JSON format, the Timestamp type is encoded as a string in the [RFC 3339](https://www.ietf.org/rfc/rfc3339.txt) format. */
@@ -1261,6 +1274,17 @@ export interface ReleaseUniqueTagRequest {
 export interface ReleaseUniqueTagResponse {
   /** The ID of the instance that was released from the tag. If no instance was released, this field is not set. */
   instanceId: string;
+}
+export interface SignSSHCertificateRequest {
+  instanceId?: string | undefined;
+  /** Omit for the main guest. The target is signed into the certificate's sole principal. */
+  sidecar?: string | undefined;
+  /** Ephemeral ssh-mldsa44-ed25519 public key in OpenSSH authorized_keys format. */
+  publicKey?: string | undefined;
+}
+export interface SignSSHCertificateResponse {
+  /** OpenSSH user certificate for the supplied public key. */
+  certificate: string;
 }
 export interface StartContainersRequest {
   /** The ID of instance which this call targets. */
@@ -1550,6 +1574,40 @@ export const extendInstance: API.OperationMethod<
   span: "ExtendInstance",
 }));
 
+export type GetInstanceKeyCertificateError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Retrieves a stored signing key certificate while the signing instance can be located, including after it exits. Requires instance:get. Returns NotFound if the key is unknown or the caller cannot access it. */
+export const getInstanceKeyCertificate: API.OperationMethod<
+  GetInstanceKeyCertificateRequest,
+  GetInstanceKeyCertificateResponse,
+  GetInstanceKeyCertificateError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(576, __c18, 0) as any as S.Schema<GetInstanceKeyCertificateRequest>,
+  output: __S(608, __c19, 0) as any as S.Schema<GetInstanceKeyCertificateResponse>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "GetInstanceKeyCertificate",
+}));
+
 export type GetInstanceMetricsError =
   | InvalidArgument
   | FailedPrecondition
@@ -1566,8 +1624,8 @@ export const getInstanceMetrics: API.OperationMethod<
   GetInstanceMetricsError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(576, __c18, 0) as any as S.Schema<GetInstanceMetricsRequest>,
-  output: __S(584, __c18, 8) as any as S.Schema<GetInstanceMetricsResponse>,
+  input: __S(640, __c20, 0) as any as S.Schema<GetInstanceMetricsRequest>,
+  output: __S(651, __c20, 11) as any as S.Schema<GetInstanceMetricsResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1600,8 +1658,8 @@ export const getKubernetesConfig: API.OperationMethod<
   GetKubernetesConfigError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(608, __c19, 0) as any as S.Schema<GetKubernetesConfigRequest>,
-  output: __S(609, __c19, 1) as any as S.Schema<GetKubernetesConfigResponse>,
+  input: __S(672, __c21, 0) as any as S.Schema<GetKubernetesConfigRequest>,
+  output: __S(673, __c21, 1) as any as S.Schema<GetKubernetesConfigResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1634,8 +1692,8 @@ export const getNetworkConfiguration: API.OperationMethod<
   GetNetworkConfigurationError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(640, __c20, 0) as any as S.Schema<GetNetworkConfigurationRequest>,
-  output: __S(644, __c20, 4) as any as S.Schema<GetNetworkConfigurationResponse>,
+  input: __S(704, __c22, 0) as any as S.Schema<GetNetworkConfigurationRequest>,
+  output: __S(708, __c22, 4) as any as S.Schema<GetNetworkConfigurationResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1668,8 +1726,8 @@ export const getRemoteDesktopConfig: API.OperationMethod<
   GetRemoteDesktopConfigError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(672, __c21, 0) as any as S.Schema<GetRemoteDesktopConfigRequest>,
-  output: __S(673, __c21, 1) as any as S.Schema<GetRemoteDesktopConfigResponse>,
+  input: __S(736, __c23, 0) as any as S.Schema<GetRemoteDesktopConfigRequest>,
+  output: __S(737, __c23, 1) as any as S.Schema<GetRemoteDesktopConfigResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1702,8 +1760,8 @@ export const getSSHConfig: API.OperationMethod<
   GetSSHConfigError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(736, __c23, 0) as any as S.Schema<GetSSHConfigRequest>,
-  output: __S(738, __c23, 2) as any as S.Schema<GetSSHConfigResponse>,
+  input: __S(800, __c25, 0) as any as S.Schema<GetSSHConfigRequest>,
+  output: __S(802, __c25, 2) as any as S.Schema<GetSSHConfigResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1736,8 +1794,8 @@ export const getVNCConfig: API.OperationMethod<
   GetVNCConfigError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(768, __c24, 0) as any as S.Schema<GetVNCConfigRequest>,
-  output: __S(704, __c22, 0) as any as S.Schema<GetVNCConfigResponse>,
+  input: __S(832, __c26, 0) as any as S.Schema<GetVNCConfigRequest>,
+  output: __S(768, __c24, 0) as any as S.Schema<GetVNCConfigResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1771,7 +1829,7 @@ export const listIngresses: API.OperationMethod<
   ListIngressesError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(800, __c25, 0) as any as S.Schema<ListIngressesRequest>,
+  input: __S(864, __c27, 0) as any as S.Schema<ListIngressesRequest>,
   output: __S(98, __c3, 2) as any as S.Schema<ListIngressesResponse>,
   errors: [
     InvalidArgument,
@@ -1806,8 +1864,8 @@ export const listInstanceNotifications: API.OperationMethod<
   ListInstanceNotificationsError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(832, __c26, 0) as any as S.Schema<ListInstanceNotificationsRequest>,
-  output: __S(835, __c26, 3) as any as S.Schema<ListInstanceNotificationsResponse>,
+  input: __S(896, __c28, 0) as any as S.Schema<ListInstanceNotificationsRequest>,
+  output: __S(899, __c28, 3) as any as S.Schema<ListInstanceNotificationsResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1842,8 +1900,8 @@ export const listInstances: API.PaginatedOperationMethod<
   InstanceMetadata
 > = /*@__PURE__*/ API.makePaginated(
   () => ({
-    input: __S(896, __c28, 0) as any as S.Schema<ListInstancesRequest>,
-    output: __S(898, __c28, 2) as any as S.Schema<ListInstancesResponse>,
+    input: __S(960, __c30, 0) as any as S.Schema<ListInstancesRequest>,
+    output: __S(962, __c30, 2) as any as S.Schema<ListInstancesResponse>,
     errors: [
       InvalidArgument,
       FailedPrecondition,
@@ -1884,8 +1942,8 @@ export const optimizeImage: API.StreamingOperationMethod<
   OptimizeImageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.makeStreaming(() => ({
-  input: __S(960, __c30, 0) as any as S.Schema<OptimizeImageRequest>,
-  output: __S(994, __c31, 2) as any as S.Schema<OptimizeImageStream>,
+  input: __S(1024, __c32, 0) as any as S.Schema<OptimizeImageRequest>,
+  output: __S(1058, __c33, 2) as any as S.Schema<OptimizeImageStream>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1919,8 +1977,8 @@ export const releaseUniqueTag: API.OperationMethod<
   ReleaseUniqueTagError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1024, __c32, 0) as any as S.Schema<ReleaseUniqueTagRequest>,
-  output: __S(1025, __c32, 1) as any as S.Schema<ReleaseUniqueTagResponse>,
+  input: __S(1088, __c34, 0) as any as S.Schema<ReleaseUniqueTagRequest>,
+  output: __S(1089, __c34, 1) as any as S.Schema<ReleaseUniqueTagResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1935,6 +1993,40 @@ export const releaseUniqueTag: API.OperationMethod<
   retry: Retry.Retry,
   telemetry: TELEMETRY,
   span: "ReleaseUniqueTag",
+}));
+
+export type SignSSHCertificateError =
+  | InvalidArgument
+  | FailedPrecondition
+  | Unauthenticated
+  | PermissionDenied
+  | NotFound
+  | AlreadyExists
+  | ResourceExhausted
+  | NamespaceLabsOpError;
+/** Issues a 60-second SSH user certificate for one target. Expiry limits new logins. Requires instance.ssh for the guest or sidecar.ssh for a named sidecar, scoped to the instance ID. */
+export const signSSHCertificate: API.OperationMethod<
+  SignSSHCertificateRequest,
+  SignSSHCertificateResponse,
+  SignSSHCertificateError,
+  NamespaceLabsOpContext
+> = /*@__PURE__*/ API.make(() => ({
+  input: __S(1120, __c35, 0) as any as S.Schema<SignSSHCertificateRequest>,
+  output: __S(608, __c19, 0) as any as S.Schema<SignSSHCertificateResponse>,
+  errors: [
+    InvalidArgument,
+    FailedPrecondition,
+    Unauthenticated,
+    PermissionDenied,
+    NotFound,
+    AlreadyExists,
+    ResourceExhausted,
+  ],
+  serviceErrors: NamespaceLabsServiceErrors,
+  protocol: NamespaceLabsProtocol,
+  retry: Retry.Retry,
+  telemetry: TELEMETRY,
+  span: "SignSSHCertificate",
 }));
 
 export type StartContainersError =
@@ -1953,8 +2045,8 @@ export const startContainers: API.OperationMethod<
   StartContainersError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1056, __c33, 0) as any as S.Schema<StartContainersRequest>,
-  output: __S(1057, __c33, 1) as any as S.Schema<StartContainersResponse>,
+  input: __S(1152, __c36, 0) as any as S.Schema<StartContainersRequest>,
+  output: __S(1153, __c36, 1) as any as S.Schema<StartContainersResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -1987,8 +2079,8 @@ export const updateInstanceAnnotations: API.OperationMethod<
   UpdateInstanceAnnotationsError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1090, __c34, 2) as any as S.Schema<UpdateInstanceAnnotationsRequest>,
-  output: __S(1091, __c34, 3) as any as S.Schema<UpdateInstanceAnnotationsResponse>,
+  input: __S(1186, __c37, 2) as any as S.Schema<UpdateInstanceAnnotationsRequest>,
+  output: __S(1187, __c37, 3) as any as S.Schema<UpdateInstanceAnnotationsResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2021,8 +2113,8 @@ export const waitInstance: API.StreamingOperationMethod<
   WaitInstanceError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.makeStreaming(() => ({
-  input: __S(1120, __c35, 0) as any as S.Schema<WaitInstanceRequest>,
-  output: __S(1122, __c35, 2) as any as S.Schema<WaitInstanceStream>,
+  input: __S(1216, __c38, 0) as any as S.Schema<WaitInstanceRequest>,
+  output: __S(1218, __c38, 2) as any as S.Schema<WaitInstanceStream>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2056,8 +2148,8 @@ export const waitInstanceSync: API.OperationMethod<
   WaitInstanceSyncError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
-  input: __S(1184, __c37, 0) as any as S.Schema<WaitInstanceSyncRequest>,
-  output: __S(1152, __c36, 0) as any as S.Schema<WaitInstanceSyncResponse>,
+  input: __S(1280, __c40, 0) as any as S.Schema<WaitInstanceSyncRequest>,
+  output: __S(1248, __c39, 0) as any as S.Schema<WaitInstanceSyncResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2090,8 +2182,8 @@ export const waitOptimizeImage: API.StreamingOperationMethod<
   WaitOptimizeImageError,
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.makeStreaming(() => ({
-  input: __S(1216, __c38, 0) as any as S.Schema<WaitOptimizeImageRequest>,
-  output: __S(994, __c31, 2) as any as S.Schema<WaitOptimizeImageStream>,
+  input: __S(1312, __c41, 0) as any as S.Schema<WaitOptimizeImageRequest>,
+  output: __S(1058, __c33, 2) as any as S.Schema<WaitOptimizeImageStream>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -2298,7 +2390,7 @@ function __c4(j: number): any {
       return S.suspend(() =>
         S.Struct({
           cacheVolumeTag: S.optional(S.String),
-          sizeMb: S.optional(S.String),
+          sizeMb: S.optional(S.BigInt.pipe(T.BigIntString())),
           relativePath: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateInstanceRequestExperimentalFeaturesContainerCache" });
@@ -2530,7 +2622,7 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           cacheVolumeTag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          sizeMb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          sizeMb: S.optional(S.BigInt.pipe(T.BigIntString())).pipe(S.withDecodingDefaultKey("0")),
           relativePath: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ContainerCache" });
@@ -2831,7 +2923,7 @@ function __c13(j: number): any {
         S.Struct({
           mountPoint: S.optional(S.String),
           tag: S.optional(S.String),
-          sizeMb: S.optional(S.String),
+          sizeMb: S.optional(S.BigInt.pipe(T.BigIntString())),
           persistencyKind: S.optional(S.String),
           fromSnapshotId: S.optional(S.String),
           filesystem: S.optional(S.String),
@@ -2947,6 +3039,33 @@ function __c18(j: number): any {
     case 0:
       return S.suspend(() =>
         S.Struct({
+          keyId: S.optional(S.String),
+          instanceId: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.compute.v1beta.ComputeService/GetInstanceKeyCertificate",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "GetInstanceKeyCertificateRequest" });
+  }
+}
+function __c19(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          certificate: S.String.pipe(S.withDecodingDefaultKey("")),
+        }),
+      ).annotate({ identifier: "GetInstanceKeyCertificateResponse" });
+  }
+}
+function __c20(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
           instanceId: S.optional(S.String),
           startTimestamp: S.optional(S.String),
           endTimestamp: S.optional(S.String),
@@ -2960,43 +3079,53 @@ function __c18(j: number): any {
         ),
       ).annotate({ identifier: "GetInstanceMetricsRequest" });
     case 1:
-      return S.Array(S.Number);
+      return S.Array(/*@__PURE__*/ S.BigInt.pipe(/*@__PURE__*/ T.BigIntString()));
     case 2:
+      return S.Array(S.Number);
+    case 3:
       return S.suspend(() =>
         S.Struct({
-          values: __S(577, __c18, 1).pipe(S.withDecodingDefaultKey([])),
+          values: __S(642, __c20, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "TimeSeriesDoubles" });
-    case 3:
-      return S.Record(S.String, __S(578, __c18, 2));
     case 4:
+      return S.Record(S.String, __S(643, __c20, 3));
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          values: __S(641, __c20, 1).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "TimeSeriesIntegers" });
+    case 6:
+      return S.Record(S.String, __S(645, __c20, 5));
+    case 7:
       return S.suspend(() =>
         S.Struct({
           values: __S(32, __c1, 0).pipe(S.withDecodingDefaultKey([])),
         }),
-      ).annotate({ identifier: "TimeSeriesIntegers" });
-    case 5:
-      return S.Record(S.String, __S(580, __c18, 4));
-    case 6:
+      ).annotate({ identifier: "TimeSeriesStrings" });
+    case 8:
+      return S.Record(S.String, __S(647, __c20, 7));
+    case 9:
       return S.suspend(() =>
         S.Struct({
-          timestamps: __S(32, __c1, 0).pipe(S.withDecodingDefaultKey([])),
-          doubles: __S(579, __c18, 3).pipe(S.withDecodingDefaultKey({})),
-          integers: __S(581, __c18, 5).pipe(S.withDecodingDefaultKey({})),
-          strings: __S(581, __c18, 5).pipe(S.withDecodingDefaultKey({})),
+          timestamps: __S(641, __c20, 1).pipe(S.withDecodingDefaultKey([])),
+          doubles: __S(644, __c20, 4).pipe(S.withDecodingDefaultKey({})),
+          integers: __S(646, __c20, 6).pipe(S.withDecodingDefaultKey({})),
+          strings: __S(648, __c20, 8).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "TimeSeries" });
-    case 7:
-      return S.Array(__S(582, __c18, 6));
-    case 8:
+    case 10:
+      return S.Array(__S(649, __c20, 9));
+    case 11:
       return S.suspend(() =>
         S.Struct({
-          timeSeries: __S(583, __c18, 7).pipe(S.withDecodingDefaultKey([])),
+          timeSeries: __S(650, __c20, 10).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetInstanceMetricsResponse" });
   }
 }
-function __c19(j: number): any {
+function __c21(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3018,7 +3147,7 @@ function __c19(j: number): any {
       ).annotate({ identifier: "GetKubernetesConfigResponse" });
   }
 }
-function __c20(j: number): any {
+function __c22(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3039,22 +3168,22 @@ function __c20(j: number): any {
         }),
       ).annotate({ identifier: "GetNetworkConfigurationResponseCIDR" });
     case 2:
-      return S.Array(__S(641, __c20, 1));
+      return S.Array(__S(705, __c22, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          egressCidrs: __S(642, __c20, 2).pipe(S.withDecodingDefaultKey([])),
+          egressCidrs: __S(706, __c22, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetNetworkConfigurationResponseEgress" });
     case 4:
       return S.suspend(() =>
         S.Struct({
-          egress: S.optional(__S(643, __c20, 3)),
+          egress: S.optional(__S(707, __c22, 3)),
         }),
       ).annotate({ identifier: "GetNetworkConfigurationResponse" });
   }
 }
-function __c21(j: number): any {
+function __c23(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3071,13 +3200,13 @@ function __c21(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          vnc: S.optional(__S(704, __c22, 0)),
-          rdp: S.optional(__S(704, __c22, 0)),
+          vnc: S.optional(__S(768, __c24, 0)),
+          rdp: S.optional(__S(768, __c24, 0)),
         }),
       ).annotate({ identifier: "GetRemoteDesktopConfigResponse" });
   }
 }
-function __c22(j: number): any {
+function __c24(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3089,7 +3218,7 @@ function __c22(j: number): any {
       ).annotate({ identifier: "GetRemoteDesktopConfigResponseVNCConfig" });
   }
 }
-function __c23(j: number): any {
+function __c25(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3114,12 +3243,12 @@ function __c23(j: number): any {
           ),
           username: S.String.pipe(S.withDecodingDefaultKey("")),
           endpoint: S.String.pipe(S.withDecodingDefaultKey("")),
-          sshHostKeys: __S(737, __c23, 1).pipe(S.withDecodingDefaultKey([])),
+          sshHostKeys: __S(801, __c25, 1).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "GetSSHConfigResponse" });
   }
 }
-function __c24(j: number): any {
+function __c26(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3135,7 +3264,7 @@ function __c24(j: number): any {
       ).annotate({ identifier: "GetVNCConfigRequest" });
   }
 }
-function __c25(j: number): any {
+function __c27(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3151,13 +3280,13 @@ function __c25(j: number): any {
       ).annotate({ identifier: "ListIngressesRequest" });
   }
 }
-function __c26(j: number): any {
+function __c28(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
-          instanceIds: S.optional(__S(864, __c27, 0)),
-          limit: S.optional(S.String),
+          instanceIds: S.optional(__S(928, __c29, 0)),
+          limit: S.optional(S.BigInt.pipe(T.BigIntString())),
           onlyPendingEvents: S.optional(S.Boolean),
         }).pipe(
           T.Http({
@@ -3178,16 +3307,16 @@ function __c26(j: number): any {
         }),
       ).annotate({ identifier: "InstanceEventMetadata" });
     case 2:
-      return S.Array(__S(833, __c26, 1));
+      return S.Array(__S(897, __c28, 1));
     case 3:
       return S.suspend(() =>
         S.Struct({
-          events: __S(834, __c26, 2).pipe(S.withDecodingDefaultKey([])),
+          events: __S(898, __c28, 2).pipe(S.withDecodingDefaultKey([])),
         }),
       ).annotate({ identifier: "ListInstanceNotificationsResponse" });
   }
 }
-function __c27(j: number): any {
+function __c29(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3198,17 +3327,17 @@ function __c27(j: number): any {
       ).annotate({ identifier: "StringMatcher" });
   }
 }
-function __c28(j: number): any {
+function __c30(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           paginationCursor: S.optional(S.Uint8ArrayFromBase64),
-          maxEntries: S.optional(S.String),
+          maxEntries: S.optional(S.BigInt.pipe(T.BigIntString())),
           includeCompleteRuns: S.optional(S.Boolean),
           notOlderThan: S.optional(S.String),
-          labelFilter: S.optional(__S(929, __c29, 1)),
-          annotationFilter: S.optional(__S(929, __c29, 1)),
+          labelFilter: S.optional(__S(993, __c31, 1)),
+          annotationFilter: S.optional(__S(993, __c31, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3222,13 +3351,13 @@ function __c28(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
-          instances: __S(897, __c28, 1).pipe(S.withDecodingDefaultKey([])),
+          instances: __S(961, __c30, 1).pipe(S.withDecodingDefaultKey([])),
           paginationCursor: S.Uint8ArrayFromBase64.pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "ListInstancesResponse" });
   }
 }
-function __c29(j: number): any {
+function __c31(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3239,10 +3368,10 @@ function __c29(j: number): any {
         }),
       ).annotate({ identifier: "LabelFilterEntry" });
     case 1:
-      return S.Array(__S(928, __c29, 0));
+      return S.Array(__S(992, __c31, 0));
   }
 }
-function __c30(j: number): any {
+function __c32(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3260,7 +3389,7 @@ function __c30(j: number): any {
       ).annotate({ identifier: "OptimizeImageRequest" });
   }
 }
-function __c31(j: number): any {
+function __c33(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3272,22 +3401,22 @@ function __c31(j: number): any {
         }),
       ).annotate({ identifier: "OptimizeImageProgress" });
     case 1:
-      return S.Array(__S(992, __c31, 0));
+      return S.Array(__S(1056, __c33, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          items: __S(993, __c31, 1),
+          items: __S(1057, __c33, 1),
         }),
       ).annotate({ identifier: "OptimizeImageStream" });
   }
 }
-function __c32(j: number): any {
+function __c34(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
         S.Struct({
           uniqueTag: S.optional(S.String),
-          ifInstanceId: S.optional(__S(864, __c27, 0)),
+          ifInstanceId: S.optional(__S(928, __c29, 0)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3304,7 +3433,25 @@ function __c32(j: number): any {
       ).annotate({ identifier: "ReleaseUniqueTagResponse" });
   }
 }
-function __c33(j: number): any {
+function __c35(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          instanceId: S.optional(S.String),
+          sidecar: S.optional(S.String),
+          publicKey: S.optional(S.String),
+        }).pipe(
+          T.Http({
+            method: "POST",
+            uri: "/namespace.cloud.compute.v1beta.ComputeService/SignSSHCertificate",
+            code: 200,
+          }),
+        ),
+      ).annotate({ identifier: "SignSSHCertificateRequest" });
+  }
+}
+function __c36(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3327,7 +3474,7 @@ function __c33(j: number): any {
       ).annotate({ identifier: "StartContainersResponse" });
   }
 }
-function __c34(j: number): any {
+function __c37(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3338,13 +3485,13 @@ function __c34(j: number): any {
         }),
       ).annotate({ identifier: "AnnotationOperation" });
     case 1:
-      return S.Array(__S(1088, __c34, 0));
+      return S.Array(__S(1184, __c37, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
           instanceId: S.optional(S.String),
-          operations: S.optional(__S(1089, __c34, 1)),
-          conditions: S.optional(__S(929, __c29, 1)),
+          operations: S.optional(__S(1185, __c37, 1)),
+          conditions: S.optional(__S(993, __c31, 1)),
         }).pipe(
           T.Http({
             method: "POST",
@@ -3361,7 +3508,7 @@ function __c34(j: number): any {
       ).annotate({ identifier: "UpdateInstanceAnnotationsResponse" });
   }
 }
-function __c35(j: number): any {
+function __c38(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3379,16 +3526,16 @@ function __c35(j: number): any {
         ),
       ).annotate({ identifier: "WaitInstanceRequest" });
     case 1:
-      return S.Array(__S(1152, __c36, 0));
+      return S.Array(__S(1248, __c39, 0));
     case 2:
       return S.suspend(() =>
         S.Struct({
-          items: __S(1121, __c35, 1),
+          items: __S(1217, __c38, 1),
         }),
       ).annotate({ identifier: "WaitInstanceStream" });
   }
 }
-function __c36(j: number): any {
+function __c39(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3399,7 +3546,7 @@ function __c36(j: number): any {
       ).annotate({ identifier: "WaitInstanceResponse" });
   }
 }
-function __c37(j: number): any {
+function __c40(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>
@@ -3418,7 +3565,7 @@ function __c37(j: number): any {
       ).annotate({ identifier: "WaitInstanceSyncRequest" });
   }
 }
-function __c38(j: number): any {
+function __c41(j: number): any {
   switch (j) {
     case 0:
       return S.suspend(() =>

@@ -43,7 +43,7 @@ export interface DecryptSymmetricCryptoResponse {
   /** ID of the key version that was used for decryption. */
   versionId: string;
   /** Decrypted plaintext. */
-  plaintext: Uint8Array | Redacted.Redacted<Uint8Array>;
+  plaintext: Redacted.Redacted<Uint8Array>;
 }
 export interface EncryptReRequest {
   /** ID of the new key to be used for encryption. */
@@ -79,7 +79,7 @@ export interface EncryptSymmetricCryptoRequest {
   /** Additional authenticated data (AAD context), optional. If specified, this data will be required for decryption with the [SymmetricDecryptRequest]. Should be encoded with base64. */
   aadContext?: Uint8Array | undefined;
   /** Plaintext to be encrypted. Should be encoded with base64. */
-  plaintext?: Uint8Array | Redacted.Redacted<Uint8Array> | undefined;
+  plaintext?: Redacted.Redacted<Uint8Array> | undefined;
 }
 export interface EncryptSymmetricCryptoResponse {
   /** ID of the symmetric KMS key that was used for encryption. */

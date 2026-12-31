@@ -1,134 +1,181 @@
-import type { ProtocolViolation, TransportClosed } from "@distilled.cloud/core/jsonrpc-peer";
-import { unwrapRedactedDeep } from "@distilled.cloud/core/plain-values";
-import type {
-  CallProtocol,
-  DeclaredError,
-  DeclaredErrorClass,
-  ErrorOf,
-  Operation,
-} from "@distilled.cloud/core/protocol";
-import {
-  type InvalidInput,
-  mapKeys,
-  mapsVerbatim,
-  matchesExpression,
-} from "@distilled.cloud/core/protocol-http";
-import { validateSuccess } from "@distilled.cloud/core/protocol-rest";
-import { SdkError } from "@distilled.cloud/core/sdk-error";
-import { getErrorMatchers } from "@distilled.cloud/core/trait";
+/**
+ * What the generated Rex operations share -- hand-written: the connection's
+ * service, and how a refusal fails.
+ */
+
+import type * as Duplex from "@distilled.cloud/core/duplex";
+import type { InvalidInput } from "@distilled.cloud/core/errors";
+import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
-import type * as AST from "effect/SchemaAST";
-import { recordResponseSeq, RexConnection } from "./connection.ts";
+import type * as Redacted from "effect/Redacted";
+import type * as Scope from "effect/Scope";
+import type * as Stream from "effect/Stream";
 import {
-  RexErrorResponse,
-  RexParseError,
+  type ProtocolViolation,
+  type RexEventDecodeError,
+  type RexEventsDropped,
+  type RexParseError,
   type RexServiceError,
+  RexServiceErrors,
+  Timeout,
+  type TransportClosed,
   UnknownRexError,
 } from "./errors.ts";
 
-export {
-  API_REVISION,
-  check,
-  connect,
-  CONTROL_PATH,
-  CONTROL_SUBPROTOCOL,
-  DEFAULT_MAX_BUFFERED_EVENTS,
-  rawEvents,
-  layer,
-  openWebSocket,
-  RexConnection,
-  withResponseSeq,
-  type Carrier,
-  type ClientInfo,
-  type Config,
-  type ConnectError,
-  type Connection,
-  type ConnectOptions,
-  type EventStreamError,
-  type OpenWebSocketOptions,
-  type RawEvent,
-  type RawResponse,
-  type RequestError,
-  type SocketConfig,
-  type UrlConfig,
-  type Welcome,
-} from "./connection.ts";
+export type { RexEventDecodeError };
 
-const noMethod = /*@__PURE__*/ new SdkError({ message: "a Rex operation without a method" });
+/** Another way to reach the server, as its welcome lists them. */
+export interface Carrier {
+  readonly carrier: string;
+  readonly port: number;
+  readonly alpn: ReadonlyArray<string>;
+}
 
-const STATUS_FALLBACK: ReadonlyMap<number, string> = /*@__PURE__*/ new Map([
-  [400, "bad_request"],
-  [404, "not_found"],
-  [409, "conflict"],
-  [413, "too_large"],
-  [500, "internal"],
-  [504, "timeout"],
-]);
+/** What the server said about itself and this client when the connection opened. */
+export interface Welcome {
+  readonly protocol: string;
+  readonly clientId: string | undefined;
+  readonly reconnectToken: Redacted.Redacted<string> | undefined;
+  readonly resumed: boolean;
+  readonly maxMessageBytes: number;
+  readonly features: ReadonlyArray<string>;
+  readonly carriers: ReadonlyArray<Carrier>;
+  readonly apiRevision: number;
+  readonly apiServerRevision: number;
+  readonly apiMinRevision: number;
+}
 
-const encode = (ast: AST.AST, value: unknown): unknown => {
-  const plain = unwrapRedactedDeep(value);
-  return mapsVerbatim(ast, "encode") ? plain : mapKeys(ast, plain, "encode");
-};
+/** An event as Rex sent it. `seq` orders it among the other events and the replies. */
+export interface RawEvent {
+  readonly seq: number;
+  readonly payload: unknown;
+}
 
-const codeOf = (cls: DeclaredErrorClass): string | undefined => {
-  for (const matcher of getErrorMatchers(cls) ?? []) {
-    const code = matcher.body?.["/code"];
-    if (typeof code === "string") return code;
-  }
-  return undefined;
-};
+/** A refusal, as Rex sends it. */
+export interface WireError {
+  readonly code: string;
+  readonly message: string;
+  readonly status: number;
+}
 
-const matching = (
-  errors: ReadonlyArray<DeclaredErrorClass>,
-  error: RexErrorResponse,
-): DeclaredErrorClass | undefined => {
-  const body = { code: error.code, message: error.message, status: error.status };
-  const matches = errors.filter((cls) =>
-    (getErrorMatchers(cls) ?? []).some((matcher) =>
-      matchesExpression(matcher, undefined, error.status, error.message, { body }),
-    ),
-  );
-  return matches.find((cls) => codeOf(cls) === error.code) ?? matches[0];
-};
+/**
+ * The reply to a raw request. The state it describes includes every event up
+ * to `seq`.
+ */
+export type RawResponse = { readonly seq: number } & (
+  | { readonly _tag: "Success"; readonly value: unknown }
+  | { readonly _tag: "Failure"; readonly error: WireError }
+);
 
-const declared = (
-  operation: Operation,
-  method: string,
-  error: RexErrorResponse,
-): DeclaredError | UnknownRexError => {
-  const fallback = STATUS_FALLBACK.get(error.status);
-  const cls =
-    matching(operation.errors, error) ??
-    (fallback === undefined
-      ? undefined
-      : operation.errors.find((candidate) => codeOf(candidate) === fallback));
-  const fields = { code: error.code, message: error.message, status: error.status };
-  return cls === undefined ? new UnknownRexError({ method, ...fields }) : new cls(fields);
-};
+/** What a raw request fails with. A refusal is a {@link RawResponse}. */
+export type RequestError = ProtocolViolation | TransportClosed | InvalidInput;
 
-const call = (operation: Operation, input: unknown) =>
-  Effect.gen(function* () {
-    const method = operation.config.operationName;
-    if (method === undefined) return yield* noMethod;
-    const connection = yield* Effect.service(RexConnection);
-    const { seq, payload } = yield* Effect.mapError(
-      connection.request(method, encode(operation.inputAst, input)),
-      (error) => (error instanceof RexErrorResponse ? declared(operation, method, error) : error),
-    );
-    yield* recordResponseSeq(seq);
-    return yield* validateSuccess(
-      operation.outputAst,
-      { value: mapKeys(operation.outputAst, payload, "decode"), body: payload, nonJson: false },
-      (info) => new RexParseError(info),
-    );
+/** What ends an event stream. */
+export type EventStreamError = TransportClosed | RexEventsDropped;
+
+/** What every Rex operation fails with. */
+export type RexOpError = RexServiceError | UnknownRexError | RexParseError | RequestError;
+
+/** Every failure of a connection. */
+export type RexConnectionError = RexOpError | RexEventDecodeError | EventStreamError;
+
+export interface Connection extends Duplex.Connection<RexConnectionError> {
+  readonly welcome: Welcome;
+  readonly request: (type: string, payload: unknown) => Effect.Effect<RawResponse, RequestError>;
+  /**
+   * Subscribes to the server's events: all of them, in the server's order,
+   * from here until the scope closes. Each subscriber gets every event.
+   */
+  readonly rawEvents: Effect.Effect<Stream.Stream<RawEvent, EventStreamError>, never, Scope.Scope>;
+  /** Waits for the connection to end, and says why it did. */
+  readonly closed: Effect.Effect<TransportClosed>;
+}
+
+/** A connection to one Rex server; `Rex.layer` opens it. */
+export class RexConnection
+  extends /*@__PURE__*/ Context.Service<RexConnection, Connection>()(
+    "@distilled.cloud/rex/RexConnection",
+  ) {}
+
+interface SeqCell {
+  seq: number;
+}
+
+const ResponseSeq = /*@__PURE__*/ Context.Reference<SeqCell | undefined>(
+  "@distilled.cloud/rex/ResponseSeq",
+  { defaultValue: () => undefined },
+);
+
+export const recordResponseSeq = (seq: number): Effect.Effect<void> =>
+  Effect.map(Effect.service(ResponseSeq), (cell) => {
+    if (cell !== undefined) cell.seq = seq;
   });
 
-export const RexProtocol = { call } satisfies CallProtocol<unknown, unknown>;
+/**
+ * The result of an operation with its reply's `seq`: the result includes
+ * every event up to it, so apply only later events to the result.
+ */
+export const withResponseSeq = <A, E, R>(
+  effect: Effect.Effect<A, E, R>,
+): Effect.Effect<{ readonly result: A; readonly seq: number }, E, R> =>
+  Effect.suspend(() => {
+    const cell: SeqCell = { seq: 0 };
+    return Effect.map(Effect.provideService(effect, ResponseSeq, cell), (result) => ({
+      result,
+      seq: cell.seq,
+    }));
+  });
 
-export type RexProtocolError = ErrorOf<typeof RexProtocol>;
+/** {@link Connection.rawEvents} of the connection in the context. */
+export const rawEvents: Effect.Effect<
+  Stream.Stream<RawEvent, EventStreamError>,
+  never,
+  RexConnection | Scope.Scope
+> = /*@__PURE__*/ Effect.flatMap(
+  Effect.service(RexConnection),
+  (connection) => connection.rawEvents,
+);
 
-export type RexOpError = RexServiceError | RexProtocolError;
+export const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === "object" && value !== null && !Array.isArray(value);
 
-export type RexNotificationError = TransportClosed | InvalidInput | SdkError;
+export const wireErrorOf = (value: unknown): WireError | undefined =>
+  isRecord(value) &&
+  typeof value.code === "string" &&
+  typeof value.message === "string" &&
+  typeof value.status === "number"
+    ? { code: value.code, message: value.message, status: value.status }
+    : undefined;
 
-export type RexHandlerError = RexOpError | RexNotificationError | ProtocolViolation;
+type ServiceErrorClass = (typeof RexServiceErrors)[keyof typeof RexServiceErrors];
+
+const BY_CODE: ReadonlyMap<string, ServiceErrorClass> = /*@__PURE__*/ new Map(
+  /*@__PURE__*/ Object.entries(RexServiceErrors),
+);
+
+/** The class for a code this revision does not have, by the reply's status. */
+const BY_STATUS: ReadonlyMap<number, ServiceErrorClass> = /*@__PURE__*/ new Map<
+  number,
+  ServiceErrorClass
+>([
+  [400, RexServiceErrors.bad_request],
+  [404, RexServiceErrors.not_found],
+  [409, RexServiceErrors.conflict],
+  [413, RexServiceErrors.too_large],
+  [500, RexServiceErrors.internal],
+  [504, RexServiceErrors.timeout],
+]);
+
+// No request timeout: `client.perform` waits for an app to act.
+export const RexProtocol: Duplex.Protocol<RexConnection, RexConnectionError> = {
+  connection: RexConnection,
+  refused: ({ type, message, body }) => {
+    const error = wireErrorOf(body) ?? { code: "", message, status: 0 };
+    const ServiceError = BY_CODE.get(error.code) ?? BY_STATUS.get(error.status);
+    return ServiceError === undefined
+      ? new UnknownRexError({ method: type, ...error })
+      : new ServiceError(error);
+  },
+  timedOut: (type) =>
+    new Timeout({ code: "timeout", message: `Rex did not answer ${type} in time`, status: 504 }),
+};
