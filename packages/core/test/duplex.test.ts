@@ -800,6 +800,101 @@ describe("handlers bound after open", () => {
     ));
 });
 
+describe("problems", () => {
+  const permission = (id: number, tool: string) => ({
+    id,
+    method: "session/request_permission",
+    params: { tool },
+  });
+  const cyclic: Record<string, unknown> = {};
+  cyclic.self = cyclic;
+  const troubled = {
+    skipInvalidEvents: true,
+    handlers: {
+      onRequestPermission: ({ tool }: { tool: string }) => {
+        if (tool === "crash") throw new Error("thrown");
+        return tool === "refuse"
+          ? Effect.fail(new Duplex.AskRefused({ code: 7, message: "no", data: 1n }))
+          : Effect.succeed(cyclic);
+      },
+    },
+    onEvent: { "session/title": () => Effect.fail("refused") },
+  };
+
+  /** Runs into every problem, and returns the errors the peer got. */
+  const cause = Effect.fn(function* (options: Partial<Duplex.OpenOptions<PeerError, never>>) {
+    const { connection, next, say, sayText } = yield* connectPeer(
+      { ...troubled, ...options },
+      { surviveUnreadable: true },
+    );
+    const errors: unknown[] = [];
+    for (const [index, tool] of ["crash", "cyclic", "refuse"].entries()) {
+      yield* say(permission(index, tool));
+      errors.push((yield* next).error);
+    }
+    yield* say({ method: "session/update", params: { text: 1234 } });
+    yield* sayText("token=hunter2");
+    yield* say({ method: "session/title", params: { text: "title" } });
+    yield* say(permission(3, "refuse"));
+    yield* next;
+    yield* connection.drained;
+    return errors;
+  });
+  const internal = { code: -32603, message: "Internal error" };
+  const errors = [internal, internal, { code: 7, message: "no" }];
+
+  test("each goes to the hook in place of the log, and the peer gets the same answers", async () => {
+    const problems: Duplex.Problem<PeerError>[] = [];
+    const logged: unknown[] = [];
+    const logger = Logger.make(({ message }) => logged.push(message));
+    await strict(
+      Effect.gen(function* () {
+        const onProblem = (problem: Duplex.Problem<PeerError>) =>
+          Effect.sync(() => void problems.push(problem));
+        expect(yield* cause({ onProblem })).toEqual(errors);
+      }).pipe(Effect.provide(Logger.layer([logger]))),
+    );
+    const type = "session/request_permission";
+    const refusal = { _tag: "UnsendableRefusalData", type, cause: expect.any(TypeError) };
+    const failed = { _tag: "EventHandlerFailed", type: "session/title", cause: "refused" };
+    expect(problems).toContainEqual(failed);
+    expect(problems.filter(({ _tag }) => _tag !== failed._tag)).toEqual([
+      { _tag: "AskCrashed", type, cause: new Error("thrown") },
+      { _tag: "UnsendableAnswer", type, cause: expect.anything() },
+      refusal,
+      {
+        _tag: "InvalidEvent",
+        type: "session/update",
+        error: new PeerError({ reason: "invalid session/update" }),
+        cause: expect.objectContaining({ path: ["text"], actual: 1234 }),
+      },
+      {
+        _tag: "Unreadable",
+        error: new PeerError({ reason: "unreadable" }),
+        skipped: "not JSON, 13 characters",
+      },
+      refusal,
+    ]);
+    expect(logged).toEqual([]);
+  });
+
+  test("a hook that crashes is logged, and changes nothing else", async () => {
+    const logged: unknown[] = [];
+    const logger = Logger.make(({ message }) => logged.push(message));
+    await strict(
+      Effect.gen(function* () {
+        const onProblem = () => {
+          throw new Error("hook");
+        };
+        expect(yield* cause({ onProblem })).toEqual(errors);
+      }).pipe(Effect.provide(Logger.layer([logger]))),
+    );
+    expect(logged).toEqual(
+      Array.from({ length: 7 }, () => ["`onProblem` crashed", new Error("hook")]),
+    );
+  });
+});
+
 describe("cancellation", () => {
   const cancellation = { method: "$/cancel", idParam: "requestId" };
   const cancelMessage = (requestId: unknown) => ({ method: "$/cancel", params: { requestId } });

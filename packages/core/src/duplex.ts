@@ -132,8 +132,9 @@ export type IncomingMessage<E> =
   | { readonly _tag: "Cancel"; readonly id: MessageId }
   /**
    * A frame that can't be read. It may have been any reply, so it fails every
-   * waiting request, unless `skipped` says why it is only logged. That text
-   * goes to the log, so it holds nothing the peer wrote.
+   * waiting request, unless `skipped` says why it only goes to
+   * {@link OpenOptions.onProblem}. That text is logged, so it holds nothing the
+   * peer wrote.
    */
   | { readonly _tag: "Unreadable"; readonly error: E; readonly skipped?: string };
 
@@ -241,6 +242,53 @@ export interface InvalidMessage {
   readonly cause: unknown;
 }
 
+/** What went wrong on a connection with no caller to fail. `type` names the message. */
+export type Problem<E> =
+  /** The handler of an ask crashed. The peer got an internal error. */
+  | { readonly _tag: "AskCrashed"; readonly type: string; readonly cause: unknown }
+  /** The handler of an ask returned a value that can't be sent. The peer got an internal error. */
+  | { readonly _tag: "UnsendableAnswer"; readonly type: string; readonly cause: unknown }
+  /** An {@link AskRefused} has `data` that is not JSON. The peer got the refusal without it. */
+  | { readonly _tag: "UnsendableRefusalData"; readonly type: string; readonly cause: unknown }
+  /** The handler of an event failed or crashed. */
+  | { readonly _tag: "EventHandlerFailed"; readonly type: string; readonly cause: unknown }
+  /** An event that does not match its schema was skipped. `error` and `cause` hold what it had. */
+  | {
+      readonly _tag: "InvalidEvent";
+      readonly type: string;
+      readonly error: E;
+      readonly cause: SchemaMismatch;
+    }
+  /** A frame that can't be read was skipped, for the reason `skipped`. `error` holds the frame. */
+  | { readonly _tag: "Unreadable"; readonly error: E; readonly skipped: string };
+
+/** Logs a problem, without what the peer sent. */
+const logProblem = <E>(problem: Problem<E>): Effect.Effect<void> => {
+  switch (problem._tag) {
+    case "AskCrashed":
+      return Effect.logError(`The handler of ${problem.type} crashed`, problem.cause);
+    case "UnsendableAnswer":
+      return Effect.logError(
+        `The handler of ${problem.type} returned a value that can't be sent`,
+        problem.cause,
+      );
+    case "UnsendableRefusalData":
+      return Effect.logError(
+        `The handler of ${problem.type} refused with data that can't be sent`,
+        problem.cause,
+      );
+    case "EventHandlerFailed":
+      return Effect.logError(`The handler of ${problem.type} failed`, problem.cause);
+    case "InvalidEvent":
+      return Effect.logWarning(
+        `Skipped a ${problem.type} message that does not match its schema`,
+        withholdActual(problem.cause),
+      );
+    case "Unreadable":
+      return Effect.logWarning(`Skipped an unreadable frame: ${problem.skipped}`);
+  }
+};
+
 /** The messages the peer can send, and what handles them. */
 export interface Bindings<R = never> {
   /** The events the API can send, from its generated module. Any other is skipped. */
@@ -251,8 +299,8 @@ export interface Bindings<R = never> {
   readonly handlers?: Handlers<R>;
   /**
    * Handles events in place of their stream: one at a time, in the order they
-   * arrived, whatever their type. What a handler fails with is logged. An event
-   * that does not match its schema is logged and skipped.
+   * arrived, whatever their type. What a handler fails with, and an event that
+   * does not match its schema, go to {@link OpenOptions.onProblem}.
    */
   readonly onEvent?: EventHandlers<R>;
 }
@@ -281,11 +329,16 @@ export interface OpenOptions<E, R> extends Bindings<R> {
   /** Ends the connection when an event stream overflows. @default false: only that stream fails */
   readonly closeOnOverflow?: boolean;
   /**
-   * An event that does not match its schema is logged, without the value it
-   * had, and skipped.
+   * An event that does not match its schema is skipped, and goes to
+   * {@link onProblem}.
    * @default false: it fails its stream
    */
   readonly skipInvalidEvents?: boolean;
+  /**
+   * Told what no caller can be. The connection waits for it before it goes on,
+   * and logs a crash of it. @default logs the problem, without what the peer sent
+   */
+  readonly onProblem?: (problem: Problem<E>) => Effect.Effect<void, never, R>;
   /** The id of the n-th request, counted from 1. @default n */
   readonly requestId?: (n: number) => MessageId;
 }
@@ -366,7 +419,13 @@ export const open = <E, R = never>(
 ): Effect.Effect<Connection<E>, never, Scope.Scope | R> =>
   Effect.gen(function* () {
     const { transport, wire, onInvalid } = options;
-    const context = yield* Effect.context<Scope.Scope>();
+    const context = yield* Effect.context<Scope.Scope | R>();
+    const { onProblem = logProblem } = options;
+    const report = (problem: Problem<E>): Effect.Effect<void> =>
+      Effect.suspend(() => onProblem(problem)).pipe(
+        Effect.catchCause((cause) => Effect.logError("`onProblem` crashed", Cause.squash(cause))),
+        Effect.provideContext(context),
+      );
     // Handlers of asks end after the connection does, so that they answer nothing.
     const askScope = yield* Scope.fork(yield* Effect.scope);
     const answers = new Map<string, (body: unknown) => Effect.Effect<Answer, never, Scope.Scope>>();
@@ -498,10 +557,10 @@ export const open = <E, R = never>(
       payload: unknown,
     ) => Effect.Effect<unknown, RpcClientError>;
 
-    const crashed = (ask: Ask, why: string) => (cause: unknown) =>
-      Effect.as(Effect.logError(`The handler of ${ask.type} ${why}`, cause), {
-        _tag: "HandlerCrashed",
-      } as Answer);
+    const crashed =
+      ({ type }: Ask, _tag: "AskCrashed" | "UnsendableAnswer") =>
+      (cause: unknown): Effect.Effect<Answer> =>
+        Effect.as(report({ _tag, type, cause }), { _tag: "HandlerCrashed" });
     const refused = (ask: Ask, { code, message, data }: AskRefused): Effect.Effect<Answer> => {
       const failure: Answer = {
         _tag: "Failure",
@@ -515,13 +574,7 @@ export const open = <E, R = never>(
             catch: (cause) => cause,
           }).pipe(
             Effect.catch((cause) =>
-              Effect.as(
-                Effect.logError(
-                  `The handler of ${ask.type} refused with data that can't be sent`,
-                  cause,
-                ),
-                failure,
-              ),
+              Effect.as(report({ _tag: "UnsendableRefusalData", type: ask.type, cause }), failure),
             ),
           );
     };
@@ -543,9 +596,9 @@ export const open = <E, R = never>(
                 Effect.catch((error) =>
                   error instanceof AskRefused
                     ? refused(ask, error)
-                    : crashed(ask, "returned a value that can't be sent")(error),
+                    : crashed(ask, "UnsendableAnswer")(error),
                 ),
-                Effect.catchDefect(crashed(ask, "crashed")),
+                Effect.catchDefect(crashed(ask, "AskCrashed")),
               ),
           },
         );
@@ -582,7 +635,7 @@ export const open = <E, R = never>(
     type Handler = Extract<Reader<E>, { _tag: "Handler" }>;
     const handling = (type: string, { handle }: Handler, value: unknown) =>
       Effect.catchCause(Effect.scoped(Effect.suspend(() => handle(value))), (cause) =>
-        Effect.logError(`The handler of ${type} failed`, Cause.squash(cause)),
+        report({ _tag: "EventHandlerFailed", type, cause: Cause.squash(cause) }),
       );
 
     const onEvent = (method: string, payload: unknown): Effect.Effect<void, E> => {
@@ -593,10 +646,12 @@ export const open = <E, R = never>(
         {
           onFailure: (invalid) =>
             options.skipInvalidEvents === true || event._tag === "Handler"
-              ? Effect.logWarning(
-                  `Skipped a ${method} message that does not match its schema`,
-                  withholdActual(invalid.cause),
-                )
+              ? report({
+                  _tag: "InvalidEvent",
+                  type: method,
+                  error: onInvalid(invalid),
+                  cause: invalid.cause,
+                })
               : Queue.fail(event.queue, onInvalid(invalid)),
           onSuccess: (value): Effect.Effect<unknown, E> => {
             if (event._tag === "Handler") {
@@ -641,7 +696,7 @@ export const open = <E, R = never>(
         case "Unreadable":
           return message.skipped === undefined
             ? deliverReply({ _tag: "ClientProtocolError", error: carried(message.error) })
-            : Effect.logWarning(`Skipped an unreadable frame: ${message.skipped}`);
+            : report({ _tag: "Unreadable", error: message.error, skipped: message.skipped });
       }
     };
 
@@ -933,8 +988,8 @@ export const jsonRpc = <E>(options: {
   /** Cancels requests in both directions. Without it, an interrupted request is only forgotten. */
   readonly cancellation?: JsonRpcCancellation;
   /**
-   * A frame that can't be read, or an error with no id, is logged and skipped,
-   * so a request it was meant for keeps waiting.
+   * A frame that can't be read, or an error with no id, is skipped and goes to
+   * {@link OpenOptions.onProblem}, so a request it was meant for keeps waiting.
    * @default false: it fails the waiting requests
    */
   readonly surviveUnreadable?: boolean;
