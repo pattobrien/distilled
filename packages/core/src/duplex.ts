@@ -64,6 +64,8 @@ export class AskRefused
     message: Lite.String,
     /** Without one, JSON-RPC sends -32603: what -32000 to -32099 mean differs by protocol. */
     code: /*@__PURE__*/ Lite.optional(Lite.Number),
+    /** Details for the peer, as JSON: the `data` of a JSON-RPC error. */
+    data: /*@__PURE__*/ Lite.optional(Lite.Unknown),
   }) {}
 
 /** Answers to what the peer asks, by {@link Ask.key}. */
@@ -80,7 +82,12 @@ export type MessageId = string | number;
 /** Our answer to an ask. The last three say why no handler answered it. */
 export type Answer =
   | { readonly _tag: "Success"; readonly value: unknown }
-  | { readonly _tag: "Failure"; readonly code?: number; readonly message: string }
+  | {
+      readonly _tag: "Failure";
+      readonly code?: number;
+      readonly message: string;
+      readonly data?: unknown;
+    }
   | { readonly _tag: "MethodNotFound" }
   | { readonly _tag: "InvalidPayload"; readonly message: string }
   | { readonly _tag: "HandlerCrashed" };
@@ -387,6 +394,29 @@ export const open = <E, R = never>(
         Effect.as(Effect.logError(`The handler of ${ask.type} ${why}`, cause), {
           _tag: "HandlerCrashed",
         } as Answer);
+      const refused = (ask: Ask, { code, message, data }: AskRefused): Effect.Effect<Answer> => {
+        const failure: Answer = {
+          _tag: "Failure",
+          ...(code === undefined ? {} : { code }),
+          message,
+        };
+        return data === undefined
+          ? Effect.succeed(failure)
+          : Effect.try({
+              try: (): Answer => ({ ...failure, data: JSON.parse(JSON.stringify(data)) }),
+              catch: (cause) => cause,
+            }).pipe(
+              Effect.catch((cause) =>
+                Effect.as(
+                  Effect.logError(
+                    `The handler of ${ask.type} refused with data that can't be sent`,
+                    cause,
+                  ),
+                  failure,
+                ),
+              ),
+            );
+      };
       const answer =
         (ask: Ask) =>
         (body: unknown): Effect.Effect<Answer, never, R> =>
@@ -404,11 +434,7 @@ export const open = <E, R = never>(
                   Effect.map((value): Answer => ({ _tag: "Success", value })),
                   Effect.catch((error) =>
                     error instanceof AskRefused
-                      ? Effect.succeed<Answer>({
-                          _tag: "Failure",
-                          ...(error.code === undefined ? {} : { code: error.code }),
-                          message: error.message,
-                        })
+                      ? refused(ask, error)
                       : crashed(ask, "returned a value that can't be sent")(error),
                   ),
                   Effect.catchDefect(crashed(ask, "crashed")),
@@ -639,7 +665,9 @@ const jsonRpcAnswer = (answer: Answer) => {
     case "Success":
       return { result: answer.value };
     case "Failure":
-      return { error: { code: answer.code ?? -32603, message: answer.message } };
+      return {
+        error: { code: answer.code ?? -32603, message: answer.message, data: answer.data },
+      };
     case "MethodNotFound":
       return { error: { code: -32601, message: "Method not found" } };
     case "InvalidPayload":
