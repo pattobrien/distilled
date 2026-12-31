@@ -162,6 +162,12 @@ export interface MessageEmissionOptions {
    * @default false: with `Duplex.AskRefused` only
    */
   readonly handlersFailLikeOperations?: boolean;
+  /**
+   * Names the handler of an event, from the event's name. With it, a module
+   * has an `EventHandlers` type, and its `EVENTS` say each event's handler.
+   * @default no handlers: an event is only a stream
+   */
+  readonly eventHandler?: (event: string) => string;
   readonly sourceNote?: string;
 }
 
@@ -176,6 +182,7 @@ export const messageEmission = (
   o: MessageEmissionOptions,
 ): Pick<Required<SdkSpec>, "operation" | "header" | "footer" | "postProcess"> => {
   const events: string[] = [];
+  const eventHandlers: string[] = [];
   const asks: Array<{ readonly entry: string; readonly handler: string }> = [];
   const refusal =
     o.handlersFailLikeOperations === true
@@ -208,7 +215,15 @@ export const messageEmission = (
           `{ ${common} }`,
         );
       case "event":
-        events.push(`{ type: ${type}, input: ${ctx.inputName} }`);
+        if (o.eventHandler === undefined) {
+          events.push(`{ type: ${type}, input: ${ctx.inputName} }`);
+        } else {
+          const key = o.eventHandler(ctx.opName);
+          events.push(`{ key: ${JSON.stringify(key)}, type: ${type}, input: ${ctx.inputName} }`);
+          eventHandlers.push(
+            `  ${doc}  readonly ${key}?: (input: ${ctx.inputName}) => Effect.Effect<unknown, unknown, R>;`,
+          );
+        }
         return make(
           "Duplex.events",
           `() => Stream.Stream<${ctx.inputName}, ${o.commonErrorType}, ${o.connection}>`,
@@ -250,7 +265,17 @@ export const messageEmission = (
       ? []
       : [
           `/** Every message the peer sends unasked. */`,
-          `export const EVENTS: () => ReadonlyArray<Duplex.Event> = Duplex.messages(() => [${events.join(", ")}]);\n`,
+          `export const EVENTS: () => ReadonlyArray<${
+            o.eventHandler === undefined
+              ? "Duplex.Event"
+              : "Duplex.Event & { readonly key: string }"
+          }> = Duplex.messages(() => [${events.join(", ")}]);\n`,
+        ]),
+    ...(eventHandlers.length === 0
+      ? []
+      : [
+          `/** What handles an event in place of its stream. */`,
+          `export interface EventHandlers<R = never> {\n${eventHandlers.join("\n")}\n}\n`,
         ]),
     ...(asks.length === 0
       ? []

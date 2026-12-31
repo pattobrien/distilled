@@ -89,6 +89,15 @@ describe("two-way messages", () => {
     );
   });
 
+  test("an event has a handler too, when the SDK names it", () => {
+    const code = generate([], document, { eventHandler: (event) => `on${event}` });
+    expect(code).toContain('{ key: "onUpdates", type: "session/update", input: Update }');
+    expect(code).toContain(
+      "readonly onUpdates?: (input: Update) => Effect.Effect<unknown, unknown, R>;",
+    );
+    expect(generate()).not.toContain("EventHandlers");
+  });
+
   test("a patch adds a message, a typed error and a secret", () => {
     const code = generate([
       {
