@@ -1,13 +1,14 @@
 #!/usr/bin/env -S node --conditions=bun
 /**
- * generate — compile the ACP Smithy model (converted in-process by
+ * generate — compile the ACP Smithy models (converted in-process by
  * scripts/convert.ts) into the ACP Effect SDK.
  *
- * Output: src/services/acp.ts  +  src/services/index.ts
+ * Output: a module for each model in src/services/. `acp.ts` is the v1
+ * client; `v2-client.ts` is the v2 one.
  *
- * Every operation is a JSON-RPC message on the connection `Acp.connect`
- * opens (src/connection.ts). The RFC-6902 patches in patches/*.json apply to
- * the Smithy model via finalizeConvert in scripts/convert.ts — never here.
+ * Every operation is a JSON-RPC message on the connection a `connect` opens
+ * (src/connection.ts). The RFC-6902 patches in patches/ apply to the Smithy
+ * models via finalizeConvert in scripts/convert.ts — never here.
  */
 
 import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
@@ -18,29 +19,42 @@ import { JSON_PRELUDE, TS_JSON_PRELUDE } from "@distilled.cloud/dev/codegen/prel
 
 const SENSITIVE_TRAIT = "smithy.api#sensitive";
 
-const spec: SdkSpec = {
-  nullableTrait: NULLABLE_TRAIT,
-  errorMatchersTrait: ERROR_MATCHERS_TRAIT,
-  prelude: JSON_PRELUDE,
-  tsPrelude: TS_JSON_PRELUDE,
-  unionStyle: "untagged",
-  memberTraitPipes: {
-    [SENSITIVE_TRAIT]: "T.SensitiveValue",
-  },
-  sourceNote: ".generated-specs (specs/spec-mirror-acp/specs/schema.json)",
-  ...messageEmission({
-    protocol: "AcpProtocol",
-    connection: "AcpConnection",
-    commonErrorType: "AcpOpError",
-    from: "../protocol.ts",
-    sourceNote: ".generated-specs (specs/spec-mirror-acp/specs/schema.json)",
-  }),
+const OPEN_TAG_TRAIT = "com.agentclientprotocol#openTag";
+
+const SOURCES: Record<string, string> = {
+  v1: "specs/spec-mirror-acp/specs/schema.json",
+  v2: "specs/v2/schema.json",
+};
+
+const spec = (model: any): SdkSpec => {
+  const { version } = model.metadata.acp;
+  const sourceNote = `.generated-specs (${SOURCES[version]})`;
+  return {
+    nullableTrait: NULLABLE_TRAIT,
+    errorMatchersTrait: ERROR_MATCHERS_TRAIT,
+    prelude: JSON_PRELUDE,
+    tsPrelude: TS_JSON_PRELUDE,
+    unionStyle: "untagged",
+    memberTraitPipes: {
+      [SENSITIVE_TRAIT]: "T.SensitiveValue",
+    },
+    memberTsType: (member) => (OPEN_TAG_TRAIT in member.traits ? "T.OpenTag" : undefined),
+    sourceNote,
+    ...messageEmission({
+      protocol: "AcpProtocol",
+      connection: "AcpConnection",
+      commonErrorType: "AcpOpError",
+      from: "../protocol.ts",
+      sourceNote,
+    }),
+  };
 };
 
 runGeneratorCli({
-  description: "Generate the ACP Effect SDK from the Smithy model",
+  description: "Generate the ACP Effect SDK from the Smithy models",
   convert: () => import("./convert.ts"),
   root: `${import.meta.dirname}/..`,
+  barrelExportName: (resource) => resource.replace(/-(\w)/, (_, letter) => letter.toUpperCase()),
   patchesDir: false,
-  spec: () => spec,
+  spec,
 });
