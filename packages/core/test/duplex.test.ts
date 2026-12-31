@@ -256,6 +256,37 @@ describe("asks", () => {
       }),
     ));
 
+  test("a refusal carries its data, and loses only data that is not JSON", async () => {
+    const logged: unknown[] = [];
+    const logger = Logger.make(({ message }) => logged.push(message));
+    await scoped(
+      Effect.gen(function* () {
+        const { next, say } = yield* connectPeer({
+          handlers: {
+            onRequestPermission: ({ tool }) =>
+              Effect.fail(
+                new Duplex.AskRefused({
+                  code: 7,
+                  message: "denied",
+                  data: tool === "ls" ? { tool, until: undefined } : { size: 1n },
+                }),
+              ),
+          },
+        });
+        yield* say({ id: 1, method: "session/request_permission", params: { tool: "ls" } });
+        expect((yield* next).error).toEqual({ code: 7, message: "denied", data: { tool: "ls" } });
+        yield* say({ id: 2, method: "session/request_permission", params: { tool: "rm" } });
+        expect((yield* next).error).toEqual({ code: 7, message: "denied" });
+      }).pipe(Effect.provide(Logger.layer([logger]))),
+    );
+    expect(logged).toEqual([
+      [
+        "The handler of session/request_permission refused with data that can't be sent",
+        expect.any(TypeError),
+      ],
+    ]);
+  });
+
   test("no handler, a bad payload and a crash each get their JSON-RPC code", async () => {
     const logged: unknown[] = [];
     const logger = Logger.make(({ message }) => logged.push(message));
