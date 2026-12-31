@@ -70,7 +70,10 @@ const connectPeer = Effect.fn(function* (
     readonly eventBuffer?: number;
     readonly closeOnOverflow?: boolean;
   } = {},
-  wire: { readonly cancellation?: Duplex.JsonRpcCancellation } = {},
+  wire: {
+    readonly cancellation?: Duplex.JsonRpcCancellation;
+    readonly surviveUnreadable?: boolean;
+  } = {},
 ) {
   const sent = yield* Queue.unbounded<string>();
   const inbox = yield* Queue.unbounded<string, PeerError | Cause.Done>();
@@ -521,6 +524,27 @@ describe("failures are typed", () => {
         expect(yield* Fiber.join(again)).toEqual({ sessionId: "s" });
       }),
     ));
+
+  test("an unreadable frame is logged and skipped when the wire survives it", async () => {
+    const logged: unknown[] = [];
+    const logger = Logger.make(({ message }) => logged.push(message));
+    await scoped(
+      Effect.gen(function* () {
+        const { on, next, say, sayText } = yield* connectPeer({}, { surviveUnreadable: true });
+        const fiber = yield* Effect.forkChild(on(newSession({ cwd: "/" })));
+        const { id } = yield* next;
+        yield* sayText("token=hunter2");
+        yield* say({ id: null, error: { code: -32700, message: "hunter2" } });
+        yield* sayText(JSON.stringify([7, { jsonrpc: "2.0", id, result: { sessionId: "s" } }]));
+        expect(yield* Fiber.join(fiber)).toEqual({ sessionId: "s" });
+      }).pipe(Effect.provide(Logger.layer([logger]))),
+    );
+    expect(logged).toEqual([
+      ["Skipped an unreadable frame: not JSON, 13 characters"],
+      ["Skipped an unreadable frame: an error without a request id, code -32700"],
+      ["Skipped an unreadable frame: not a JSON-RPC message"],
+    ]);
+  });
 
   test("a dropped connection fails waiting requests, event streams and later calls", () =>
     scoped(
