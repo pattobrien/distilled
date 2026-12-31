@@ -25,7 +25,7 @@ export interface ConnectOptions<R> extends Handlers<R> {
  * closes with the layer's scope. The `on*` handlers answer what the agent
  * asks; an ask with no handler is answered "method not found". Interrupting a
  * call sends the agent `$/cancel_request`, and one from the agent interrupts
- * the handler of its ask.
+ * the handler of its ask. A line that is not JSON-RPC is logged and skipped.
  */
 export const connect = <R = never>({
   socket,
@@ -43,6 +43,7 @@ export const connect = <R = never>({
         wire: Duplex.jsonRpc({
           onUnreadable,
           cancellation: { method: "$/cancel_request", idParam: "requestId" },
+          surviveUnreadable: true,
         }),
         transport: yield* Duplex.lineTransport(socket, {
           onError: (cause) =>
