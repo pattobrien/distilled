@@ -1,5 +1,5 @@
 {
-  "description": "Instance lookups refuse a malformed id with 400, a missing instance with 404, and a malformed label selector with 400, which the spec omits. Observed on 2026-12-04 for every instance kind (android, ios, xcode, gradle, macos): `GET /v1/{kind}_instances/{id}` for a well-formed unknown id answered 404 `{\"message\":\"instance {id} for organization {org} is not found\"}`; `GET`, `PATCH` and `DELETE` on `/v1/{kind}_instances/nope` answered 400 `{\"message\":\"failed to parse id nope: typeid: suffix length must be 26, got 4\"}`; `DELETE` of a well-formed unknown id answered 200 with an empty body, so delete gets no not-found error; `GET /v1/{kind}_instances?labelSelector=alchemy::stack=x` answered 400 `{\"message\":\"invalid label key \\\"alchemy::stack\\\": name part must consist of alphanumeric characters, '-', '_' or '.', and must start and end with an alphanumeric character ...\"}`, `labelSelector=a` 400 `{\"message\":\"invalid label format: a (expected key=value)\"}` and `labelSelector==b` 400 `{\"message\":\"empty label key in: =b\"}`.",
+  "description": "Instance lookups refuse a malformed id with 400, a missing instance with 404, and a malformed label selector with 400; the spec documents only `default`. Observed on 2026-12-31 for every instance kind (android, ios, xcode, gradle, macos, windows, chrome): `GET /v1/{kind}_instances/{id}` for a well-formed unknown id answered 404 `{\"message\":\"instance {id} for organization {org} is not found\"}`; `GET` and `DELETE` on `/v1/{kind}_instances/nope` answered 400 `{\"message\":\"failed to parse id nope: typeid: suffix length must be 26, got 4\"}`; `DELETE` of a well-formed unknown id answered 200 with an empty body, so delete gets no not-found error; `GET /v1/{kind}_instances?labelSelector=a` answered 400 `{\"message\":\"invalid label format: a (expected key=value)\"}`, and on iOS `labelSelector==b` 400 `{\"message\":\"empty label key in: =b\"}`. On 2026-12-04 a key such as `alchemy::stack` answered 400 `{\"message\":\"invalid label key ...\"}`; on 2026-12-31 iOS accepted it. The progress reads (`GET /v1/{ios,macos,windows,chrome,gradle}_instances/{id}/snapshot` and `/v1/xcode_instances/{id}/cache`) answered 404 `{\"message\":\"instance {id} is not found\"}` for an unknown id.",
   "patches": [
     {
       "op": "add",
@@ -66,7 +66,7 @@
           }
         },
         "traits": {
-          "smithy.api#documentation": "`labelSelector` is not a list of `key=value` pairs with valid label keys. Keys may hold only alphanumerics, `-`, `_` and `.`, and start and end with an alphanumeric, although creation accepts other keys such as `alchemy::stack`.",
+          "smithy.api#documentation": "`labelSelector` is not a list of `key=value` pairs.",
           "smithy.api#error": "client",
           "smithy.api#httpError": 400,
           "com.distilled.openapi#errorMatchers": [
@@ -84,8 +84,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#GetV1AndroidInstancesId/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#GetAndroidInstanceV1/errors",
       "value": [
         {
           "target": "com.limrun#InstanceNotFound"
@@ -97,8 +96,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#DeleteV1AndroidInstancesId/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#DeleteAndroidInstanceV1/errors",
       "value": [
         {
           "target": "com.limrun#InvalidInstanceId"
@@ -107,8 +105,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#GetV1AndroidInstances/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#ListAndroidInstancesV1/errors",
       "value": [
         {
           "target": "com.limrun#InvalidLabelSelector"
@@ -117,8 +114,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#GetV1IosInstancesId/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#GetIOSInstance/errors",
       "value": [
         {
           "target": "com.limrun#InstanceNotFound"
@@ -130,8 +126,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#DeleteV1IosInstancesId/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#DeleteIOSInstance/errors",
       "value": [
         {
           "target": "com.limrun#InvalidInstanceId"
@@ -140,8 +135,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#GetV1IosInstances/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#ListIOSInstances/errors",
       "value": [
         {
           "target": "com.limrun#InvalidLabelSelector"
@@ -150,8 +144,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#GetV1XcodeInstancesId/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#GetXcodeInstance/errors",
       "value": [
         {
           "target": "com.limrun#InstanceNotFound"
@@ -163,8 +156,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#DeleteV1XcodeInstancesId/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#DeleteXcodeInstance/errors",
       "value": [
         {
           "target": "com.limrun#InvalidInstanceId"
@@ -173,8 +165,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#GetV1XcodeInstances/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#ListXcodeInstances/errors",
       "value": [
         {
           "target": "com.limrun#InvalidLabelSelector"
@@ -183,8 +174,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#GetV1GradleInstancesId/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#GetGradleInstance/errors",
       "value": [
         {
           "target": "com.limrun#InstanceNotFound"
@@ -196,8 +186,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#DeleteV1GradleInstancesId/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#DeleteGradleInstance/errors",
       "value": [
         {
           "target": "com.limrun#InvalidInstanceId"
@@ -206,8 +195,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#GetV1GradleInstances/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#ListGradleInstances/errors",
       "value": [
         {
           "target": "com.limrun#InvalidLabelSelector"
@@ -216,8 +204,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#GetV1MacosInstancesId/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#GetMacOSInstance/errors",
       "value": [
         {
           "target": "com.limrun#InstanceNotFound"
@@ -229,8 +216,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#DeleteV1MacosInstancesId/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#DeleteMacOSInstance/errors",
       "value": [
         {
           "target": "com.limrun#InvalidInstanceId"
@@ -239,11 +225,124 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#GetV1MacosInstances/errors",
-      "before": "traits",
+      "path": "/shapes/com.limrun#ListMacOSInstances/errors",
       "value": [
         {
           "target": "com.limrun#InvalidLabelSelector"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#GetWindowsInstance/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceNotFound"
+        },
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#DeleteWindowsInstance/errors",
+      "value": [
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#ListWindowsInstances/errors",
+      "value": [
+        {
+          "target": "com.limrun#InvalidLabelSelector"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#GetChromeInstance/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceNotFound"
+        },
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#DeleteChromeInstance/errors",
+      "value": [
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#ListChromeInstances/errors",
+      "value": [
+        {
+          "target": "com.limrun#InvalidLabelSelector"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#GetChromeInstanceSnapshot/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceNotFound"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#GetGradleInstanceSnapshot/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceNotFound"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#GetIOSInstanceSnapshot/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceNotFound"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#GetMacOSInstanceSnapshot/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceNotFound"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#GetWindowsInstanceSnapshot/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceNotFound"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#GetXcodeInstanceCache/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceNotFound"
         }
       ]
     }

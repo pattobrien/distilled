@@ -1,5 +1,5 @@
 {
-  "description": "Mark the bearer URLs the spec leaves plain. `signedStreamUrl` on Android and iOS instances carries the instance token in its fragment (docs.limrun.com/reference/instances#status-fields: \"a console viewer link with the token in the fragment\"). Asset `signedUploadUrl`, `signedDownloadUrl`, `signedIconUrl` and `signedIconUploadUrl` are pre-signed storage URLs that grant access to the object without other credentials (docs.limrun.com/platform/asset-storage: \"Time-limited URLs\"). Instance `token`/`streamToken` and the access token's `token` are already marked by the converter.",
+  "description": "Mark the bearer URLs the spec leaves plain, and unmark two secret IDs. `signedStreamUrl` on Android and iOS instances carries the instance token in its fragment (docs.limrun.com/reference/instances#status-fields: \"a console viewer link with the token in the fragment\"). The signed asset URLs, `AssetUploadUrls.iconUrl` (on 2026-12-31 its query held `X-Amz-Credential` and `X-Amz-Signature`, and it answered 200 `image/png` with no other credential), the multipart upload's part URLs, and the download URLs of session artifacts and build logs are presigned storage URLs that grant access to the object without other credentials (docs.limrun.com/platform/asset-storage: \"Time-limited URLs\"; the spec: \"PUT byte range ... to each part's URL\", \"Short-lived presigned GET URL for the raw artifact\", \"Short-lived presigned URL for fetching the plain-text build log\"). The spec says of an iOS restore's `downloadUrl`: \"This presigned URL is sensitive and must not be logged.\" A proxy's `username` can hold an account key (spec: \"Some providers put an account key in the username, so it is returned only to a caller who may change the proxy\"). A proxy's `usernameSecret` and `passwordSecret` are the ID or name of a secret, never its value (spec: \"The ID of the secret holding the proxy password\"), but the converter marks them by name.",
   "patches": [
     {
       "op": "add",
@@ -17,6 +17,11 @@
     },
     {
       "op": "add",
+      "path": "/shapes/com.limrun#IOSDeviceStateRestoreStatus/members/downloadUrl/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
       "path": "/shapes/com.limrun#Asset/members/signedUploadUrl/traits",
       "value": {
         "smithy.api#sensitive": {}
@@ -31,10 +36,8 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun#Asset/members/signedIconUrl/traits",
-      "value": {
-        "smithy.api#sensitive": {}
-      }
+      "path": "/shapes/com.limrun#Asset/members/signedIconUrl/traits/smithy.api#sensitive",
+      "value": {}
     },
     {
       "op": "add",
@@ -48,6 +51,11 @@
     },
     {
       "op": "add",
+      "path": "/shapes/com.limrun#AssetMultipartUploadPartsItem/members/url/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
       "path": "/shapes/com.limrun#AssetUploadUrls/members/signedUploadUrl/traits/smithy.api#sensitive",
       "value": {}
     },
@@ -55,6 +63,75 @@
       "op": "add",
       "path": "/shapes/com.limrun#AssetUploadUrls/members/signedIconUploadUrl/traits/smithy.api#sensitive",
       "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#AssetUploadUrls/members/iconUrl/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#SessionArtifact/members/downloadUrl/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#GradleBuildLog/members/downloadUrl/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#XcodeBuildLog/members/downloadUrl/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#BazelBuildLog/members/downloadUrl/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#BazelBuildLog/members/metadataDownloadUrl/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#Proxy/members/username/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#CreateOrganizationProxyRequest/members/username/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateOrganizationProxyRequest/members/username/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#Proxy/members/usernameSecret/traits/smithy.api#sensitive"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#Proxy/members/passwordSecret/traits/smithy.api#sensitive"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#CreateOrganizationProxyRequest/members/usernameSecret/traits/smithy.api#sensitive"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#CreateOrganizationProxyRequest/members/passwordSecret/traits/smithy.api#sensitive"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#UpdateOrganizationProxyRequest/members/usernameSecret/traits/smithy.api#sensitive"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#UpdateOrganizationProxyRequest/members/passwordSecret/traits/smithy.api#sensitive"
     }
   ]
 }

@@ -1,0 +1,68 @@
+{
+  "description": "Name the span attribute of a tunnel, proxy or node pool ID after what it identifies. The spec's path label is `id`, so it would be `limrun.id`, the attribute of an instance ID, and a trace filter on one would match the other. `limrun.tunnel_id` is the attribute this SDK's tunnel operations already set.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateOrganizationTunnelRequest/members/id/traits/com.distilled.telemetry#attributes",
+      "value": [
+        {
+          "name": "limrun.tunnel_id"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#DeleteOrganizationTunnelRequest/members/id/traits/com.distilled.telemetry#attributes",
+      "value": [
+        {
+          "name": "limrun.tunnel_id"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#RotateOrganizationTunnelTokenRequest/members/id/traits/com.distilled.telemetry#attributes",
+      "value": [
+        {
+          "name": "limrun.tunnel_id"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateOrganizationProxyRequest/members/id/traits/com.distilled.telemetry#attributes",
+      "value": [
+        {
+          "name": "limrun.proxy_id"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#DeleteOrganizationProxyRequest/members/id/traits/com.distilled.telemetry#attributes",
+      "value": [
+        {
+          "name": "limrun.proxy_id"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateOrganizationNodePoolRequest/members/id/traits/com.distilled.telemetry#attributes",
+      "value": [
+        {
+          "name": "limrun.node_pool_id"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#DeleteOrganizationNodePoolRequest/members/id/traits/com.distilled.telemetry#attributes",
+      "value": [
+        {
+          "name": "limrun.node_pool_id"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,78 @@
+{
+  "description": "Name a macOS instance's size and list the phases of its snapshot save. The spec declares `spec.size` inline, so the enum would be named after the request; `MacOSInstanceSize` is the name this SDK already exports. The spec types `status.snapshot.save.phase` as a plain string and lists its values in prose; the enum is kept for `MacOSSnapshotStatusSavePhase`, a type this SDK already exports. Windows and Chrome also list the values only in prose, and stay strings. For macOS they are: \"One of requested, quiescing, archiving, uploading, published, skipped, failed or timed_out\". `quiescing` was observed on 2026-12-04, in `GET /v1/macos_instances/{id}` right after the instance was deleted.",
+  "patches": [
+    {
+      "op": "move",
+      "from": "/shapes/com.limrun#CreateMacOSInstanceRequestSpecSize",
+      "path": "/shapes/com.limrun#MacOSInstanceSize"
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.limrun#CreateMacOSInstanceRequestSpec/members/size/target",
+      "value": "com.limrun#MacOSInstanceSize"
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#MacOSSnapshotStatusSavePhase",
+      "value": {
+        "type": "enum",
+        "members": {
+          "REQUESTED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "requested"
+            }
+          },
+          "QUIESCING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "quiescing"
+            }
+          },
+          "ARCHIVING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "archiving"
+            }
+          },
+          "UPLOADING": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "uploading"
+            }
+          },
+          "PUBLISHED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "published"
+            }
+          },
+          "SKIPPED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "skipped"
+            }
+          },
+          "FAILED": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "failed"
+            }
+          },
+          "TIMED_OUT": {
+            "target": "smithy.api#Unit",
+            "traits": {
+              "smithy.api#enumValue": "timed_out"
+            }
+          }
+        },
+        "traits": {}
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.limrun#MacOSSnapshotStatusSave/members/phase/target",
+      "value": "com.limrun#MacOSSnapshotStatusSavePhase"
+    }
+  ]
+}
