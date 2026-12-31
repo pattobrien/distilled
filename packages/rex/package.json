@@ -14,12 +14,19 @@
   ],
   "type": "module",
   "sideEffects": false,
+  "module": "src/index.ts",
   "exports": {
     ".": {
       "types": "./lib/index.d.ts",
       "bun": "./src/index.ts",
       "worker": "./src/index.ts",
       "default": "./lib/index.js"
+    },
+    "./Errors": {
+      "types": "./lib/errors.d.ts",
+      "bun": "./src/errors.ts",
+      "worker": "./src/errors.ts",
+      "default": "./lib/errors.js"
     },
     "./UnixSocket": {
       "types": "./lib/unix-socket.d.ts",
@@ -35,8 +42,7 @@
     }
   },
   "scripts": {
-    "convert": "node --conditions=bun scripts/convert.ts",
-    "specs:capture": "node scripts/capture-specs.ts"
+    "convert": "node --conditions=bun scripts/convert.ts"
   },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*"
@@ -58,6 +64,6 @@
     }
   },
   "distilled": {
-    "generatedAt": "2026-12-18"
+    "generatedAt": "2026-12-31"
   }
 }

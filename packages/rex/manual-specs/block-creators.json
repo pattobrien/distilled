@@ -56,10 +56,7 @@
                 "description": "Whether a program on the machine is playing audio into the device right now. Left out when false, and always for a microphone."
               },
               "source": {
-                "type": [
-                  "null",
-                  "object"
-                ],
+                "type": ["null", "object"],
                 "properties": {
                   "client_id": {
                     "type": "string",
@@ -71,17 +68,11 @@
                   }
                 },
                 "description": "The block's owner: whose audio a microphone plays, or who hears a speaker. Left out when the block has no owner.",
-                "required": [
-                  "client_id",
-                  "streaming"
-                ],
+                "required": ["client_id", "streaming"],
                 "additionalProperties": false
               },
               "problems": {
-                "type": [
-                  "null",
-                  "array"
-                ],
+                "type": ["null", "array"],
                 "items": {
                   "type": "object",
                   "properties": {
@@ -94,21 +85,13 @@
                       "description": "A sentence for the person that says how to fix it."
                     }
                   },
-                  "required": [
-                    "code",
-                    "message"
-                  ],
+                  "required": ["code", "message"],
                   "additionalProperties": false
                 },
                 "description": "What keeps ready false. Show the message of a code you don't know."
               }
             },
-            "required": [
-              "flavor",
-              "ready",
-              "backend",
-              "listening"
-            ],
+            "required": ["flavor", "ready", "backend", "listening"],
             "additionalProperties": false
           }
         },
@@ -147,10 +130,7 @@
                   "description": "Whether a program on the machine is playing audio into the device right now. Left out when false, and always for a microphone."
                 },
                 "source": {
-                  "type": [
-                    "null",
-                    "object"
-                  ],
+                  "type": ["null", "object"],
                   "properties": {
                     "client_id": {
                       "type": "string",
@@ -162,17 +142,11 @@
                     }
                   },
                   "description": "The block's owner: whose audio a microphone plays, or who hears a speaker. Left out when the block has no owner.",
-                  "required": [
-                    "client_id",
-                    "streaming"
-                  ],
+                  "required": ["client_id", "streaming"],
                   "additionalProperties": false
                 },
                 "problems": {
-                  "type": [
-                    "null",
-                    "array"
-                  ],
+                  "type": ["null", "array"],
                   "items": {
                     "type": "object",
                     "properties": {
@@ -185,21 +159,13 @@
                         "description": "A sentence for the person that says how to fix it."
                       }
                     },
-                    "required": [
-                      "code",
-                      "message"
-                    ],
+                    "required": ["code", "message"],
                     "additionalProperties": false
                   },
                   "description": "What keeps ready false. Show the message of a code you don't know."
                 }
               },
-              "required": [
-                "flavor",
-                "ready",
-                "backend",
-                "listening"
-              ],
+              "required": ["flavor", "ready", "backend", "listening"],
               "additionalProperties": false
             }
           }
@@ -226,9 +192,7 @@
             },
             "additionalProperties": false
           },
-          "ui": [
-            "terminal"
-          ]
+          "ui": ["terminal"]
         },
         {
           "name": "fs",
@@ -259,10 +223,7 @@
                   "description": "The ref for the download's data stream: download: followed by a UUID the client chooses, in canonical form."
                 },
                 "paths": {
-                  "type": [
-                    "null",
-                    "array"
-                  ],
+                  "type": ["null", "array"],
                   "items": {
                     "type": "string"
                   },
@@ -273,10 +234,7 @@
                   "description": "Send directories, with everything in them. Without it a directory among the matches fails the request."
                 }
               },
-              "required": [
-                "ref",
-                "paths"
-              ],
+              "required": ["ref", "paths"],
               "additionalProperties": false
             },
             "output_schema": {
@@ -305,13 +263,7 @@
                   "description": "How many bytes of file content the tar will hold."
                 }
               },
-              "required": [
-                "ticket",
-                "expires_in_ms",
-                "roots",
-                "entries",
-                "size"
-              ],
+              "required": ["ticket", "expires_in_ms", "roots", "entries", "size"],
               "additionalProperties": false
             }
           },
@@ -341,12 +293,7 @@
                   "description": "How many bytes of file content the tar will hold. The upload is refused if the destination's filesystem has too little room for them."
                 }
               },
-              "required": [
-                "ref",
-                "roots",
-                "entries",
-                "size"
-              ],
+              "required": ["ref", "roots", "entries", "size"],
               "additionalProperties": false
             },
             "output_schema": {
@@ -367,11 +314,7 @@
                   "description": "The absolute path of the destination, for showing to people."
                 }
               },
-              "required": [
-                "ticket",
-                "expires_in_ms",
-                "path"
-              ],
+              "required": ["ticket", "expires_in_ms", "path"],
               "additionalProperties": false
             }
           }
@@ -415,9 +358,7 @@
                 "description": "The new step. Empty means the first step."
               }
             },
-            "required": [
-              "generation"
-            ],
+            "required": ["generation"],
             "additionalProperties": false
           }
         },
@@ -432,9 +373,7 @@
                   "description": "The step to move to. Empty means the first step."
                 }
               },
-              "required": [
-                "step"
-              ],
+              "required": ["step"],
               "additionalProperties": false
             },
             "output_schema": {
@@ -450,9 +389,7 @@
                   "description": "The step the walkthrough is on. Empty means the first step."
                 }
               },
-              "required": [
-                "generation"
-              ],
+              "required": ["generation"],
               "additionalProperties": false
             }
           },
@@ -475,9 +412,7 @@
                   "description": "The step the walkthrough is on. Empty means the first step."
                 }
               },
-              "required": [
-                "generation"
-              ],
+              "required": ["generation"],
               "additionalProperties": false
             }
           }
@@ -502,30 +437,21 @@
                 "description": "The shell to start, or to run command through, such as /bin/zsh or fish. Empty uses the user's default shell. Set it to 'none' to start command directly, with no shell."
               },
               "command": {
-                "type": [
-                  "null",
-                  "array"
-                ],
+                "type": ["null", "array"],
                 "items": {
                   "type": "string"
                 },
                 "description": "A program and its arguments, to run instead of an interactive shell. Unless shell is 'none', the shell reads its startup files first, so the program is found on the PATH they set. The arguments reach the program unchanged."
               },
               "args": {
-                "type": [
-                  "null",
-                  "array"
-                ],
+                "type": ["null", "array"],
                 "items": {
                   "type": "string"
                 },
                 "description": "Deprecated: use command instead. Starts shell directly as the terminal's program, with these arguments. Can't be sent together with command."
               },
               "login": {
-                "type": [
-                  "null",
-                  "boolean"
-                ],
+                "type": ["null", "boolean"],
                 "description": "Whether to start the shell as a login shell, which reads the account's profile. Left out, it is true. On Windows, it is false unless command runs through a shell."
               },
               "interactive": {
@@ -537,10 +463,7 @@
                 "description": "The directory to start in. If it's empty, doesn't exist on the server's machine, isn't a directory, or is a directory the server's user isn't allowed to enter, the terminal starts in the user's home directory."
               },
               "path_prepend": {
-                "type": [
-                  "null",
-                  "array"
-                ],
+                "type": ["null", "array"],
                 "items": {
                   "type": "string"
                 },
@@ -552,11 +475,7 @@
                 "additionalProperties": {
                   "anyOf": [
                     {
-                      "type": [
-                        "string",
-                        "number",
-                        "null"
-                      ]
+                      "type": ["string", "number", "null"]
                     },
                     {
                       "const": false
@@ -565,10 +484,7 @@
                 }
               },
               "size": {
-                "type": [
-                  "null",
-                  "object"
-                ],
+                "type": ["null", "object"],
                 "properties": {
                   "columns": {
                     "type": "integer",
@@ -583,29 +499,20 @@
                     "maximum": 4294967295
                   },
                   "cell_width_px": {
-                    "type": [
-                      "null",
-                      "integer"
-                    ],
+                    "type": ["null", "integer"],
                     "description": "The width of one character cell in pixels, from 1 to 65535. Send it together with cell_height_px, or leave both out to keep the current cell size.",
                     "minimum": 0,
                     "maximum": 4294967295
                   },
                   "cell_height_px": {
-                    "type": [
-                      "null",
-                      "integer"
-                    ],
+                    "type": ["null", "integer"],
                     "description": "The height of one character cell in pixels, from 1 to 65535. Send it together with cell_width_px, or leave both out to keep the current cell size.",
                     "minimum": 0,
                     "maximum": 4294967295
                   }
                 },
                 "description": "The terminal's starting size. Left out, it starts at 80 columns by 24 rows.",
-                "required": [
-                  "columns",
-                  "rows"
-                ],
+                "required": ["columns", "rows"],
                 "additionalProperties": false
               },
               "theme": {
@@ -624,10 +531,7 @@
                     "description": "The cursor color, as hex RRGGBB or #RRGGBB, such as #80a4c2. Empty or left out uses the built-in color."
                   },
                   "palette": {
-                    "type": [
-                      "null",
-                      "array"
-                    ],
+                    "type": ["null", "array"],
                     "items": {
                       "type": "string"
                     },
@@ -646,24 +550,15 @@
                 "description": "Text to type into the terminal once its program starts, sent exactly as given. No newline is added, so end the text with one to run a command."
               },
               "exit": {
-                "type": [
-                  "null",
-                  "object"
-                ],
+                "type": ["null", "object"],
                 "properties": {
                   "on_completion": {
-                    "type": [
-                      "null",
-                      "boolean"
-                    ],
+                    "type": ["null", "boolean"],
                     "description": "Whether to close the terminal when its program exits. A quick failure leaves it open either way. Defaults to true.",
                     "default": true
                   },
                   "quick_exit_threshold_ms": {
-                    "type": [
-                      "null",
-                      "integer"
-                    ],
+                    "type": ["null", "integer"],
                     "description": "The longest run, in milliseconds, that counts as quick. A program that fails within this time leaves the terminal open. Defaults to 250.",
                     "default": 250,
                     "minimum": 0,
@@ -676,9 +571,7 @@
             },
             "additionalProperties": false
           },
-          "ui": [
-            "terminal"
-          ]
+          "ui": ["terminal"]
         }
       ],
       "api": {
@@ -701,9 +594,7 @@
               }
             },
             "description": "Sent when the terminal's program exits, after the events for its last output. If the terminal is set to close when its program exits, it closes after this event.",
-            "required": [
-              "exit_code"
-            ],
+            "required": ["exit_code"],
             "additionalProperties": false
           },
           "clipboard_written": {
@@ -739,10 +630,7 @@
               }
             },
             "description": "Sent when a program in the terminal asks to show a desktop notification, with OSC 9 or OSC 777. The client decides whether and how to show it.",
-            "required": [
-              "title",
-              "body"
-            ],
+            "required": ["title", "body"],
             "additionalProperties": false
           },
           "ports_changed": {
@@ -781,12 +669,7 @@
                       "description": "The ID of the process that holds the socket, or the first started of several that share it. The process is described by the entry in processes with the same pid. Left out when the server can't tell which process holds the socket, such as a server started with sudo, and the reply is then partial."
                     }
                   },
-                  "required": [
-                    "port",
-                    "address",
-                    "protocol",
-                    "first_seen_at"
-                  ],
+                  "required": ["port", "address", "protocol", "first_seen_at"],
                   "additionalProperties": false
                 },
                 "description": "The ports that programs in the terminal listen on, sorted by port and then by address, with one entry for each protocol, address and port. An empty array when nothing is listening."
@@ -833,11 +716,7 @@
                       "description": "The process's working directory, as an absolute path. Left out if it can't be read, as for another user's process."
                     }
                   },
-                  "required": [
-                    "pid",
-                    "user_id",
-                    "name"
-                  ],
+                  "required": ["pid", "user_id", "name"],
                   "additionalProperties": false
                 },
                 "description": "The processes that hold the ports, sorted by pid, with one entry for each, described as the process method describes them. A pid in ports with no entry here is a process the server couldn't describe. Each is described when its first port is found, so fields such as cwd show their value from then."
@@ -853,11 +732,7 @@
               }
             },
             "description": "Sent when the TCP ports that programs in the terminal listen on change, such as when a development server starts or stops. It carries the whole list, the same reply the ports method gives, so replace the list you have. The server looks in the background, so a change can take from a second to a few minutes to arrive, and it sends at most one event a second for each terminal. It is also sent once when the terminal's program exits, if the last event listed ports.",
-            "required": [
-              "status",
-              "ports",
-              "processes"
-            ],
+            "required": ["status", "ports", "processes"],
             "additionalProperties": false
           },
           "process_changed": {
@@ -869,10 +744,7 @@
                 "minimum": 0
               },
               "foreground": {
-                "type": [
-                  "null",
-                  "object"
-                ],
+                "type": ["null", "object"],
                 "properties": {
                   "pid": {
                     "type": "integer",
@@ -912,18 +784,11 @@
                   }
                 },
                 "description": "The foreground process, as described in the result of process. Null when there is none or it can't be read, as after the program exits.",
-                "required": [
-                  "pid",
-                  "user_id",
-                  "name"
-                ],
+                "required": ["pid", "user_id", "name"],
                 "additionalProperties": false
               },
               "ancestors": {
-                "type": [
-                  "null",
-                  "array"
-                ],
+                "type": ["null", "array"],
                 "items": {
                   "type": "object",
                   "properties": {
@@ -964,21 +829,14 @@
                       "description": "The process's working directory, as an absolute path. Left out if it can't be read, as for another user's process."
                     }
                   },
-                  "required": [
-                    "pid",
-                    "user_id",
-                    "name"
-                  ],
+                  "required": ["pid", "user_id", "name"],
                   "additionalProperties": false
                 },
                 "description": "The processes between foreground and the terminal's program, as in the result of process. Left out when foreground is null or is the program itself."
               }
             },
             "description": "Sent when the terminal's foreground process changes, including when that process moves to another directory. It is also sent when the program starts and each time a client starts receiving the terminal's output, even if nothing changed.",
-            "required": [
-              "generation",
-              "foreground"
-            ],
+            "required": ["generation", "foreground"],
             "additionalProperties": false
           },
           "program_resume_changed": {
@@ -1002,10 +860,7 @@
                         }
                       },
                       "description": "The process the record belongs to. name is empty if the process exited before the server read its name.",
-                      "required": [
-                        "pid",
-                        "name"
-                      ],
+                      "required": ["pid", "name"],
                       "additionalProperties": false
                     },
                     "program": {
@@ -1042,11 +897,7 @@
                       "description": "Why Rex doesn't trust the record. 'wrapped': its process runs under a program, such as bwrap, that running the command alone would leave out. 'no_rule': no trust rule names the command. 'program_differs': its process isn't the program the command starts, or the command starts with a path that ends in the program's name but leads to a file other than the one its process runs. 'program_not_found': no absolute entry of the PATH its process was started with holds the command's program, or that PATH couldn't be read and the process the shell started isn't named after the program. 'program_in_dir': every file that PATH finds for the program lies inside the directory the command starts in, and none of them is the running program. 'flag_not_listed': its process was started with a flag the rule doesn't list. 'flag_value': a flag's values don't fit the rule. 'word_excepted': its process was started with a subcommand, such as run in crush run, that the rule lists in except because it means there is no interactive session. 'flags_differ': the command goes on after the part the rule names, and the rule allows nothing there. 'extra_argument': a detected program's command line has an argument that the rule doesn't name. 'dir_not_allowed': the command would start outside the directories the rule allows. 'launch_unreadable': the server couldn't read its process's command line. 'config_incomplete': init.lua failed before it finished loading, so nothing is trusted. Treat a value you don't know as not trusted, for a reason you can't name. Left out when there is no reason to give."
                     }
                   },
-                  "required": [
-                    "owner",
-                    "program",
-                    "reported_at"
-                  ],
+                  "required": ["owner", "program", "reported_at"],
                   "additionalProperties": false
                 },
                 "description": "The terminal's records, newest report first, as program_resume_records lists them but without command. Replace the list you have with this one."
@@ -1057,10 +908,7 @@
               }
             },
             "description": "Sent when the terminal's Program Resume records change, such as when a program reports with OSC 7577 how to start it again. It holds the whole list, so replace the list you have, whatever the reason. It leaves out each record's command and environment variables, which can hold secrets. Call program_resume_records to read them.",
-            "required": [
-              "records",
-              "reason"
-            ],
+            "required": ["records", "reason"],
             "additionalProperties": false
           },
           "program_status_changed": {
@@ -1086,10 +934,7 @@
                     "description": "What a blocked program is waiting for: 'permission', 'question', or 'auth' (a password or other credential). Left out if the program didn't say. Treat a value you don't know as if it were left out."
                   },
                   "progress": {
-                    "type": [
-                      "null",
-                      "integer"
-                    ],
+                    "type": ["null", "integer"],
                     "description": "How far along the program is, as a percentage from 0 to 100. Only working and blocked records have one, and only if the program reported it.",
                     "minimum": 0,
                     "maximum": 255
@@ -1116,10 +961,7 @@
                     "format": "date-time"
                   },
                   "owner": {
-                    "type": [
-                      "null",
-                      "object"
-                    ],
+                    "type": ["null", "object"],
                     "properties": {
                       "pid": {
                         "type": "integer",
@@ -1131,18 +973,12 @@
                       }
                     },
                     "description": "The terminal's foreground process when the report arrived. Left out if the server couldn't tell.",
-                    "required": [
-                      "pid",
-                      "name"
-                    ],
+                    "required": ["pid", "name"],
                     "additionalProperties": false
                   }
                 },
                 "description": "The new record. It replaces the old one completely, so a field that the latest report didn't set is left out.",
-                "required": [
-                  "state",
-                  "updated_at"
-                ],
+                "required": ["state", "updated_at"],
                 "additionalProperties": false
               },
               "reason": {
@@ -1151,11 +987,7 @@
               }
             },
             "description": "Sent when a program in the terminal reports its status with OSC 7501. Each report creates or replaces one record, and the event holds the whole new record. It is sent for every report, even one that changes only updated_at.",
-            "required": [
-              "id",
-              "record",
-              "reason"
-            ],
+            "required": ["id", "record", "reason"],
             "additionalProperties": false
           },
           "program_status_removed": {
@@ -1174,10 +1006,7 @@
               }
             },
             "description": "Sent when program status records are removed. One event lists every record removed at the same time for the same reason.",
-            "required": [
-              "ids",
-              "reason"
-            ],
+            "required": ["ids", "reason"],
             "additionalProperties": false
           },
           "progress_report": {
@@ -1188,19 +1017,14 @@
                 "description": "The kind of report: 'set' (progress is known), 'indeterminate' (busy, but the progress is unknown), 'pause' (the work is paused), 'error' (something went wrong), or 'remove' (stop showing progress)."
               },
               "progress": {
-                "type": [
-                  "null",
-                  "integer"
-                ],
+                "type": ["null", "integer"],
                 "description": "How far along the program is, as a percentage from 0 to 100. Left out if the program didn't say.",
                 "minimum": 0,
                 "maximum": 255
               }
             },
             "description": "Sent when a program in the terminal reports its progress with OSC 9;4, which a client can show as a progress bar. When reports arrive in quick succession, some are skipped, but the newest is always sent.",
-            "required": [
-              "state"
-            ],
+            "required": ["state"],
             "additionalProperties": false
           },
           "pwd_changed": {
@@ -1211,10 +1035,7 @@
                 "description": "The reported directory: a file:// URL when the program used OSC 7, or a plain path when it used OSC 9 or OSC 1337."
               },
               "owner": {
-                "type": [
-                  "null",
-                  "object"
-                ],
+                "type": ["null", "object"],
                 "properties": {
                   "pid": {
                     "type": "integer",
@@ -1226,17 +1047,12 @@
                   }
                 },
                 "description": "The process that reported the directory. Left out if the server couldn't tell.",
-                "required": [
-                  "pid",
-                  "name"
-                ],
+                "required": ["pid", "name"],
                 "additionalProperties": false
               }
             },
             "description": "Sent when a program in the terminal reports a new working directory, as a shell usually does after cd. Rex doesn't check the directory. When it changes many times in quick succession, some changes are skipped, but the newest is always sent.",
-            "required": [
-              "pwd"
-            ],
+            "required": ["pwd"],
             "additionalProperties": false
           },
           "selection_copied": {
@@ -1312,24 +1128,15 @@
                     "description": "The client's network address. Left out when there is none, such as on a Unix socket."
                   },
                   "uid": {
-                    "type": [
-                      "null",
-                      "integer"
-                    ],
+                    "type": ["null", "integer"],
                     "description": "The client's Unix user ID. Only for kind peer."
                   },
                   "gid": {
-                    "type": [
-                      "null",
-                      "integer"
-                    ],
+                    "type": ["null", "integer"],
                     "description": "The client's Unix group ID. Only for kind peer."
                   },
                   "pid": {
-                    "type": [
-                      "null",
-                      "integer"
-                    ],
+                    "type": ["null", "integer"],
                     "description": "The client's process ID when it connected, for kind peer or windows_peer, if known. Process IDs are reused, so use it only for debugging."
                   },
                   "sid": {
@@ -1349,20 +1156,14 @@
                     "description": "The name of the client's Tailscale device. Only for kind tailscale."
                   },
                   "tags": {
-                    "type": [
-                      "null",
-                      "array"
-                    ],
+                    "type": ["null", "array"],
                     "items": {
                       "type": "string"
                     },
                     "description": "The Tailscale tags of the client's device. Any tag means the client is a machine, such as a CI runner, not a person."
                   },
                   "path": {
-                    "type": [
-                      "null",
-                      "array"
-                    ],
+                    "type": ["null", "array"],
                     "items": {
                       "type": "string"
                     },
@@ -1370,22 +1171,12 @@
                   }
                 },
                 "description": "Who called resize, as the server identified them. Left out when no call caused the change, as when a new owner's size is applied.",
-                "required": [
-                  "kind",
-                  "transport",
-                  "display"
-                ],
+                "required": ["kind", "transport", "display"],
                 "additionalProperties": false
               }
             },
             "description": "Sent when the terminal's size changes, either because a client called resize or because a new owner's size was applied.",
-            "required": [
-              "columns",
-              "rows",
-              "cell_width_px",
-              "cell_height_px",
-              "owner"
-            ],
+            "required": ["columns", "rows", "cell_width_px", "cell_height_px", "owner"],
             "additionalProperties": false
           },
           "title_changed": {
@@ -1396,10 +1187,7 @@
                 "description": "The new title."
               },
               "owner": {
-                "type": [
-                  "null",
-                  "object"
-                ],
+                "type": ["null", "object"],
                 "properties": {
                   "pid": {
                     "type": "integer",
@@ -1411,17 +1199,12 @@
                   }
                 },
                 "description": "The process that set the title. Left out if the server couldn't tell.",
-                "required": [
-                  "pid",
-                  "name"
-                ],
+                "required": ["pid", "name"],
                 "additionalProperties": false
               }
             },
             "description": "Sent when a program in the terminal changes the terminal's title. When the title changes many times in quick succession, some changes are skipped, but the newest title is always sent.",
-            "required": [
-              "title"
-            ],
+            "required": ["title"],
             "additionalProperties": false
           },
           "url_clicked": {
@@ -1433,9 +1216,7 @@
               }
             },
             "description": "Sent when the user clicks a link that a program printed in the terminal. The server never opens the link. The client decides what to do with it, such as opening it in a browser.",
-            "required": [
-              "url"
-            ],
+            "required": ["url"],
             "additionalProperties": false
           }
         },
@@ -1482,12 +1263,7 @@
                   "description": "True if data reaches the end of the result."
                 }
               },
-              "required": [
-                "id",
-                "data",
-                "total",
-                "eof"
-              ],
+              "required": ["id", "data", "total", "eof"],
               "additionalProperties": false
             }
           },
@@ -1553,12 +1329,7 @@
                   "description": "True if data reaches the end of the text."
                 }
               },
-              "required": [
-                "id",
-                "data",
-                "total",
-                "eof"
-              ],
+              "required": ["id", "data", "total", "eof"],
               "additionalProperties": false
             }
           },
@@ -1580,10 +1351,7 @@
                   "description": "The version of the copy the client already has, from an earlier result for the same path. If the file still has it, the result has not_modified and no ticket."
                 }
               },
-              "required": [
-                "ref",
-                "path"
-              ],
+              "required": ["ref", "path"],
               "additionalProperties": false
             },
             "output_schema": {
@@ -1624,12 +1392,7 @@
                   "description": "An opaque string that changes whenever the file's contents may have, for caching. The same path with the same version has the same contents. Left out when the file changed within the last second, or when the server can't tell, and then the download must not be cached."
                 }
               },
-              "required": [
-                "path",
-                "name",
-                "size",
-                "modified_at"
-              ],
+              "required": ["path", "name", "size", "modified_at"],
               "additionalProperties": false
             }
           },
@@ -1643,17 +1406,10 @@
                   "description": "The format to return: 'text' for plain text, 'html' for HTML with inline styles, or 'vt' for escape sequences that redraw the screen with its colors and styles. Defaults to 'text'."
                 },
                 "area": {
-                  "type": [
-                    "null",
-                    "object"
-                  ],
+                  "type": ["null", "object"],
                   "properties": {
                     "from": {
-                      "type": [
-                        "null",
-                        "string",
-                        "object"
-                      ],
+                      "type": ["null", "string", "object"],
                       "description": "The first cell, either 'cursor' or a point such as {\"tag\": \"active\", \"x\": 0, \"y\": 0}. If left out, the area starts at the first cell of the scrollback.",
                       "anyOf": [
                         {
@@ -1685,11 +1441,7 @@
                       ]
                     },
                     "to": {
-                      "type": [
-                        "null",
-                        "string",
-                        "object"
-                      ],
+                      "type": ["null", "string", "object"],
                       "description": "The last cell, either 'cursor' or a point such as {\"tag\": \"active\", \"x\": 79, \"y\": 23}. If left out, the area ends at the last cell of the live screen.",
                       "anyOf": [
                         {
@@ -1812,9 +1564,7 @@
                   "description": "True if content is the whole output. Sent only when the request set max_bytes. Older servers never send it, so check id instead to tell whether more output remains."
                 }
               },
-              "required": [
-                "content"
-              ],
+              "required": ["content"],
               "additionalProperties": false
             }
           },
@@ -1824,32 +1574,20 @@
               "type": "object",
               "properties": {
                 "parts": {
-                  "type": [
-                    "null",
-                    "array"
-                  ],
+                  "type": ["null", "array"],
                   "items": {
                     "type": "object",
                     "properties": {
                       "text": {
-                        "type": [
-                          "null",
-                          "string"
-                        ],
+                        "type": ["null", "string"],
                         "description": "Text to send exactly as given, as write sends its data. It may contain escape sequences."
                       },
                       "paste": {
-                        "type": [
-                          "null",
-                          "string"
-                        ],
+                        "type": ["null", "string"],
                         "description": "Text to send as a paste. If the program has turned on bracketed paste, the text is wrapped in paste markers. Otherwise each newline becomes a carriage return. Control characters that could act as commands are replaced with spaces."
                       },
                       "key": {
-                        "type": [
-                          "null",
-                          "string"
-                        ],
+                        "type": ["null", "string"],
                         "description": "A key to press and release, such as enter or ctrl+c, written as in a key binding. It is encoded for the program's keyboard modes and does not trigger key bindings."
                       }
                     },
@@ -1858,9 +1596,7 @@
                   "description": "What to send, in order. Each part has exactly one of text, paste, or key. All parts are sent in one write, so no other input can land between them."
                 }
               },
-              "required": [
-                "parts"
-              ],
+              "required": ["parts"],
               "additionalProperties": false
             },
             "output_schema": {
@@ -1871,9 +1607,7 @@
                   "description": "The number of bytes queued once every part was encoded."
                 }
               },
-              "required": [
-                "bytes_written"
-              ],
+              "required": ["bytes_written"],
               "additionalProperties": false
             }
           },
@@ -1899,11 +1633,7 @@
                   "description": "True if keys such as Ctrl+C and Ctrl+Z send signals to the foreground process instead of reaching it as input."
                 }
               },
-              "required": [
-                "echo",
-                "canonical",
-                "signals"
-              ],
+              "required": ["echo", "canonical", "signals"],
               "additionalProperties": false
             }
           },
@@ -1947,10 +1677,7 @@
                   "description": "Whether the directory could be read: 'ok', 'missing' (it doesn't exist), 'not_dir' (it, or a directory on its path, isn't a directory), or 'denied' (the server isn't allowed to read it)."
                 },
                 "entries": {
-                  "type": [
-                    "null",
-                    "array"
-                  ],
+                  "type": ["null", "array"],
                   "items": {
                     "type": "object",
                     "properties": {
@@ -1967,9 +1694,7 @@
                         "description": "True if the entry isn't a directory, or is a link to something that isn't. Only set when the request sets files."
                       }
                     },
-                    "required": [
-                      "name"
-                    ],
+                    "required": ["name"],
                     "additionalProperties": false
                   },
                   "description": "The matching entries, hidden ones included, in the order the filesystem returns them. Sorting and hiding are up to the client. Empty unless status is 'ok'."
@@ -1979,13 +1704,7 @@
                   "description": "True if some matching entries were left out because the listing reached limit or grew too large for one reply. To see the rest, list again with a prefix."
                 }
               },
-              "required": [
-                "path",
-                "home",
-                "status",
-                "entries",
-                "truncated"
-              ],
+              "required": ["path", "home", "status", "entries", "truncated"],
               "additionalProperties": false
             }
           },
@@ -2003,10 +1722,7 @@
                   "description": "Which screen the terminal shows: 'primary', or 'alternate' while a full-screen program such as an editor has switched to it with mode 47, 1047, or 1049. Treat any other value as 'primary'."
                 },
                 "modes": {
-                  "type": [
-                    "null",
-                    "array"
-                  ],
+                  "type": ["null", "array"],
                   "items": {
                     "type": "object",
                     "properties": {
@@ -2033,20 +1749,13 @@
                         "description": "True if the mode is on in a new terminal and after a reset. Left out if it is off. A mode whose set differs from its default was changed by a program."
                       }
                     },
-                    "required": [
-                      "name",
-                      "number",
-                      "set"
-                    ],
+                    "required": ["name", "number", "set"],
                     "additionalProperties": false
                   },
                   "description": "Every mode the terminal tracks, ANSI modes first, each group by number. Newer servers can add modes, so look modes up by name or number and skip any you don't know."
                 }
               },
-              "required": [
-                "screen",
-                "modes"
-              ],
+              "required": ["screen", "modes"],
               "additionalProperties": false
             }
           },
@@ -2092,12 +1801,7 @@
                         "description": "The ID of the process that holds the socket, or the first started of several that share it. The process is described by the entry in processes with the same pid. Left out when the server can't tell which process holds the socket, such as a server started with sudo, and the reply is then partial."
                       }
                     },
-                    "required": [
-                      "port",
-                      "address",
-                      "protocol",
-                      "first_seen_at"
-                    ],
+                    "required": ["port", "address", "protocol", "first_seen_at"],
                     "additionalProperties": false
                   },
                   "description": "The ports that programs in the terminal listen on, sorted by port and then by address, with one entry for each protocol, address and port. An empty array when nothing is listening."
@@ -2144,11 +1848,7 @@
                         "description": "The process's working directory, as an absolute path. Left out if it can't be read, as for another user's process."
                       }
                     },
-                    "required": [
-                      "pid",
-                      "user_id",
-                      "name"
-                    ],
+                    "required": ["pid", "user_id", "name"],
                     "additionalProperties": false
                   },
                   "description": "The processes that hold the ports, sorted by pid, with one entry for each, described as the process method describes them. A pid in ports with no entry here is a process the server couldn't describe. Each is described when its first port is found, so fields such as cwd show their value from then."
@@ -2163,11 +1863,7 @@
                   "minimum": 0
                 }
               },
-              "required": [
-                "status",
-                "ports",
-                "processes"
-              ],
+              "required": ["status", "ports", "processes"],
               "additionalProperties": false
             }
           },
@@ -2181,10 +1877,7 @@
               "type": "object",
               "properties": {
                 "last_exit": {
-                  "type": [
-                    "null",
-                    "object"
-                  ],
+                  "type": ["null", "object"],
                   "properties": {
                     "exit_code": {
                       "type": "integer",
@@ -2196,16 +1889,11 @@
                     }
                   },
                   "description": "How the terminal's program exited. Null while it is still running, and for a terminal that didn't start a program of its own.",
-                  "required": [
-                    "exit_code"
-                  ],
+                  "required": ["exit_code"],
                   "additionalProperties": false
                 },
                 "child": {
-                  "type": [
-                    "null",
-                    "object"
-                  ],
+                  "type": ["null", "object"],
                   "properties": {
                     "pid": {
                       "type": "integer",
@@ -2245,18 +1933,11 @@
                     }
                   },
                   "description": "The process the terminal started, usually a shell. On macOS a login shell runs under login, and this describes login. Left out if there is no such process or it can't be read.",
-                  "required": [
-                    "pid",
-                    "user_id",
-                    "name"
-                  ],
+                  "required": ["pid", "user_id", "name"],
                   "additionalProperties": false
                 },
                 "foreground": {
-                  "type": [
-                    "null",
-                    "object"
-                  ],
+                  "type": ["null", "object"],
                   "properties": {
                     "pid": {
                       "type": "integer",
@@ -2296,18 +1977,11 @@
                     }
                   },
                   "description": "The process in the foreground, such as the shell at its prompt or the command it is running. For a wrapper such as sudo, git, or cargo, it is the command the wrapper runs. Left out if it can't be found or read.",
-                  "required": [
-                    "pid",
-                    "user_id",
-                    "name"
-                  ],
+                  "required": ["pid", "user_id", "name"],
                   "additionalProperties": false
                 },
                 "ancestors": {
-                  "type": [
-                    "null",
-                    "array"
-                  ],
+                  "type": ["null", "array"],
                   "items": {
                     "type": "object",
                     "properties": {
@@ -2348,11 +2022,7 @@
                         "description": "The process's working directory, as an absolute path. Left out if it can't be read, as for another user's process."
                       }
                     },
-                    "required": [
-                      "pid",
-                      "user_id",
-                      "name"
-                    ],
+                    "required": ["pid", "user_id", "name"],
                     "additionalProperties": false
                   },
                   "description": "The processes between foreground and child, nearest first: the parent of foreground, then its parent, and so on, ending with child. Left out when foreground is child, when there are more than 16, or when one of them has exited."
@@ -2362,9 +2032,7 @@
                   "description": "The home directory that the terminal's program inherited, for showing and expanding ~ in paths."
                 }
               },
-              "required": [
-                "last_exit"
-              ],
+              "required": ["last_exit"],
               "additionalProperties": false
             }
           },
@@ -2395,10 +2063,7 @@
                           }
                         },
                         "description": "The process the record belongs to. name is empty if the process exited before the server read its name.",
-                        "required": [
-                          "pid",
-                          "name"
-                        ],
+                        "required": ["pid", "name"],
                         "additionalProperties": false
                       },
                       "program": {
@@ -2460,20 +2125,13 @@
                         "description": "The absolute path of the file a restart runs for the first element of command, such as /opt/homebrew/bin/codex. Rex either found it in the PATH the process was started with, or took it from the start of the reported command after checking that it leads to the running program. Set only for a trusted record whose command starts with a bare name, and left out otherwise."
                       }
                     },
-                    "required": [
-                      "owner",
-                      "program",
-                      "reported_at",
-                      "command"
-                    ],
+                    "required": ["owner", "program", "reported_at", "command"],
                     "additionalProperties": false
                   },
                   "description": "The terminal's records, newest report first. An empty array when it has none, including when the terminal doesn't support Program Resume."
                 }
               },
-              "required": [
-                "records"
-              ],
+              "required": ["records"],
               "additionalProperties": false
             }
           },
@@ -2504,10 +2162,7 @@
                         "description": "What a blocked program is waiting for: 'permission', 'question', or 'auth' (a password or other credential). Left out if the program didn't say. Treat a value you don't know as if it were left out."
                       },
                       "progress": {
-                        "type": [
-                          "null",
-                          "integer"
-                        ],
+                        "type": ["null", "integer"],
                         "description": "How far along the program is, as a percentage from 0 to 100. Only working and blocked records have one, and only if the program reported it.",
                         "minimum": 0,
                         "maximum": 255
@@ -2534,10 +2189,7 @@
                         "format": "date-time"
                       },
                       "owner": {
-                        "type": [
-                          "null",
-                          "object"
-                        ],
+                        "type": ["null", "object"],
                         "properties": {
                           "pid": {
                             "type": "integer",
@@ -2549,25 +2201,17 @@
                           }
                         },
                         "description": "The terminal's foreground process when the report arrived. Left out if the server couldn't tell.",
-                        "required": [
-                          "pid",
-                          "name"
-                        ],
+                        "required": ["pid", "name"],
                         "additionalProperties": false
                       }
                     },
-                    "required": [
-                      "state",
-                      "updated_at"
-                    ],
+                    "required": ["state", "updated_at"],
                     "additionalProperties": false
                   },
                   "description": "Every record, sorted by id. The root record comes first, and each parent comes before its children. Empty if no program has reported a status."
                 }
               },
-              "required": [
-                "records"
-              ],
+              "required": ["records"],
               "additionalProperties": false
             }
           },
@@ -2585,10 +2229,7 @@
                   "description": "The reported directory: a file:// URL when the program used OSC 7, or a plain path otherwise. Left out if no directory has been reported or a reset cleared it."
                 },
                 "owner": {
-                  "type": [
-                    "null",
-                    "object"
-                  ],
+                  "type": ["null", "object"],
                   "properties": {
                     "pid": {
                       "type": "integer",
@@ -2600,10 +2241,7 @@
                     }
                   },
                   "description": "The process that reported the directory. Left out if pwd is left out or the server couldn't tell.",
-                  "required": [
-                    "pid",
-                    "name"
-                  ],
+                  "required": ["pid", "name"],
                   "additionalProperties": false
                 }
               },
@@ -2648,28 +2286,19 @@
                   "maximum": 4294967295
                 },
                 "cell_width_px": {
-                  "type": [
-                    "null",
-                    "integer"
-                  ],
+                  "type": ["null", "integer"],
                   "description": "The width of one character cell in pixels, from 1 to 65535. Send it together with cell_height_px, or leave both out to keep the current cell size.",
                   "minimum": 0,
                   "maximum": 4294967295
                 },
                 "cell_height_px": {
-                  "type": [
-                    "null",
-                    "integer"
-                  ],
+                  "type": ["null", "integer"],
                   "description": "The height of one character cell in pixels, from 1 to 65535. Send it together with cell_width_px, or leave both out to keep the current cell size.",
                   "minimum": 0,
                   "maximum": 4294967295
                 }
               },
-              "required": [
-                "columns",
-                "rows"
-              ],
+              "required": ["columns", "rows"],
               "additionalProperties": false
             },
             "output_schema": {
@@ -2695,10 +2324,7 @@
                   "description": "The cursor color, as hex RRGGBB or #RRGGBB, such as #80a4c2. Empty or left out uses the built-in color."
                 },
                 "palette": {
-                  "type": [
-                    "null",
-                    "array"
-                  ],
+                  "type": ["null", "array"],
                   "items": {
                     "type": "string"
                   },
@@ -2750,10 +2376,7 @@
                   "maximum": 4294967295
                 },
                 "owner": {
-                  "type": [
-                    "string",
-                    "null"
-                  ],
+                  "type": ["string", "null"],
                   "description": "The client that owns the block, whose size the terminal uses. Null if the block has no owner."
                 },
                 "desired": {
@@ -2762,10 +2385,7 @@
                     "type": "object",
                     "properties": {
                       "client_id": {
-                        "type": [
-                          "string",
-                          "null"
-                        ],
+                        "type": ["string", "null"],
                         "description": "The client that requested this size."
                       },
                       "columns": {
@@ -2786,12 +2406,7 @@
                         "format": "date-time"
                       }
                     },
-                    "required": [
-                      "client_id",
-                      "columns",
-                      "rows",
-                      "updated_at"
-                    ],
+                    "required": ["client_id", "columns", "rows", "updated_at"],
                     "additionalProperties": false
                   },
                   "description": "The last size each client requested, the owner's included, newest first."
@@ -2822,10 +2437,7 @@
                   "description": "The terminal's title, as a program last set it. Empty if no title is set."
                 },
                 "owner": {
-                  "type": [
-                    "null",
-                    "object"
-                  ],
+                  "type": ["null", "object"],
                   "properties": {
                     "pid": {
                       "type": "integer",
@@ -2837,16 +2449,11 @@
                     }
                   },
                   "description": "The process that set the title, as title_changed reported it. Left out if no title is set, a reset cleared it, or the server couldn't tell.",
-                  "required": [
-                    "pid",
-                    "name"
-                  ],
+                  "required": ["pid", "name"],
                   "additionalProperties": false
                 }
               },
-              "required": [
-                "title"
-              ],
+              "required": ["title"],
               "additionalProperties": false
             }
           },
@@ -2880,11 +2487,7 @@
                   "description": "How many files the batch has. Required with batch."
                 }
               },
-              "required": [
-                "ref",
-                "name",
-                "size"
-              ],
+              "required": ["ref", "name", "size"],
               "additionalProperties": false
             },
             "output_schema": {
@@ -2901,10 +2504,7 @@
                   "maximum": 4294967295
                 }
               },
-              "required": [
-                "ticket",
-                "expires_in_ms"
-              ],
+              "required": ["ticket", "expires_in_ms"],
               "additionalProperties": false
             }
           },
@@ -2918,9 +2518,7 @@
                   "description": "The text to type. It can hold escape sequences for keys that aren't text, such as \\u001b[A for the up arrow."
                 }
               },
-              "required": [
-                "data"
-              ],
+              "required": ["data"],
               "additionalProperties": false
             },
             "output_schema": {
@@ -2931,9 +2529,7 @@
                   "description": "The number of bytes queued, which is the length of data in UTF-8 bytes, not characters."
                 }
               },
-              "required": [
-                "bytes_written"
-              ],
+              "required": ["bytes_written"],
               "additionalProperties": false
             }
           }
@@ -3028,11 +2624,7 @@
                 "description": "The client asked to open the stream: the block's owner when the connection arrived. Only that client may open it, so other clients should ignore the event."
               }
             },
-            "required": [
-              "ref",
-              "peer",
-              "client"
-            ],
+            "required": ["ref", "peer", "client"],
             "additionalProperties": false
           }
         },
@@ -3083,10 +2675,7 @@
                   "description": "How many connections the tunnel is relaying now."
                 }
               },
-              "required": [
-                "flavor",
-                "connections"
-              ],
+              "required": ["flavor", "connections"],
               "additionalProperties": false
             }
           }
