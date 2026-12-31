@@ -34,7 +34,7 @@ export interface ReverseResponse {
   block_id?: string | undefined;
 }
 export type ReverseError = RexOpError;
-/** Step back through the focus changes the calling principal made. */
+/** The former name of server.focus_history.reverse, which new code should call instead. Both do the same thing. */
 export const reverse: (
   input?: ReverseRequest,
 ) => Effect.Effect<ReverseResponse, ReverseError, RexConnection> = /*@__PURE__*/ Duplex.request(

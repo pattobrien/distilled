@@ -42,7 +42,8 @@
     }
   },
   "scripts": {
-    "convert": "node --conditions=bun scripts/convert.ts"
+    "convert": "node --conditions=bun scripts/convert.ts",
+    "specs:capture": "node scripts/capture-specs.ts"
   },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*"

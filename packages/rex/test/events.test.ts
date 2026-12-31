@@ -53,8 +53,8 @@ const welcome = {
   limits: { max_message_bytes: 1048576 },
   client: { id: "client:0001", reconnect_token: "token-1" },
   features: ["device_policy"],
-  api_revision: 48,
-  api_server_revision: 48,
+  api_revision: 77,
+  api_server_revision: 77,
 };
 
 const decodeFrame = Schema.decodeSync(

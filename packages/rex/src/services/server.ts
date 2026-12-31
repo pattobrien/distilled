@@ -75,6 +75,371 @@ export interface ConfigReloadResponse {
   /** Problems found in the configuration file, written for people to read. Empty when there are none. */
   diagnostics: ConfigReloadResponseDiagnosticsList | null;
 }
+/** Extra sections to collect: terminals, malloc, sessions, clients, goroutines, runtime_metrics. Unknown names are ignored. */
+export type DiagnosticsRequestIncludeList = Array<string>;
+export interface DiagnosticsRequest {
+  /** Extra sections to collect: terminals, malloc, sessions, clients, goroutines, runtime_metrics. Unknown names are ignored. */
+  include?: DiagnosticsRequestIncludeList | null | undefined;
+  /** The maximum number of entries in each list. 0 means 20, and a value above 100 counts as 100. */
+  top?: number | undefined;
+  /** Collect garbage and release free memory before measuring. */
+  collect?: boolean | undefined;
+}
+/** How many of the blocks each creator made, by the creator's name. */
+export type DiagnosticsResponseCountsBlocksByCreatorMap = { [key: string]: number | undefined };
+/** How many sessions, blocks, clients and other objects the server has. */
+export interface DiagnosticsResponseCounts {
+  /** Live sessions, as in server.status. */
+  sessions: number;
+  /** Destroyed sessions that are kept for a while so that a client can undo it. Left out when it is 0. */
+  sessions_held?: number | undefined;
+  /** Windows in the live sessions. */
+  windows: number;
+  /** Every block that the server has in memory, including the ones that blocks_pending, blocks_closing and blocks_remote count. */
+  blocks: number;
+  /** Restored blocks that have not started yet. Left out when it is 0. */
+  blocks_pending?: number | undefined;
+  /** Blocks that clients no longer see, because they are closing or are kept for a while so that a client can undo the close. Left out when it is 0. */
+  blocks_closing?: number | undefined;
+  /** Blocks that run on another host. Left out when it is 0. */
+  blocks_remote?: number | undefined;
+  /** How many of the blocks each creator made, by the creator's name. */
+  blocks_by_creator?: DiagnosticsResponseCountsBlocksByCreatorMap | undefined;
+  /** Control clients, including the ones that clients_suspended counts. */
+  clients: number;
+  /** Clients that lost their connection and may still reconnect. Left out when it is 0. */
+  clients_suspended?: number | undefined;
+  /** How many times a client is attached to a session, over all clients and sessions. */
+  attachments: number;
+  /** Open data streams, such as terminal output, including the ones that data_streams_detached counts. */
+  data_streams: number;
+  /** Data streams that lost their connection and wait for the client to resume. Left out when it is 0. */
+  data_streams_detached?: number | undefined;
+  /** Block plugin processes that are running. Left out when it is 0. */
+  plugins?: number | undefined;
+}
+/** The limits that the server enforces. A missing member means there is no limit. */
+export interface DiagnosticsResponseLimits {
+  /** The maximum number of sessions. */
+  sessions?: number | undefined;
+  /** The maximum number of blocks in all sessions together. */
+  blocks?: number | undefined;
+  /** The maximum number of windows in one session. */
+  windows_per_session?: number | undefined;
+  /** The maximum number of panes in one window. */
+  panes_per_window?: number | undefined;
+  /** The maximum number of file descriptors that the operating system lets the server open. */
+  open_files?: number | undefined;
+}
+/** What is waiting to be sent or saved. */
+export interface DiagnosticsResponseQueues {
+  /** Events waiting to be sent, over all clients. */
+  client_events: number;
+  /** The size of those events. An event that waits for several clients counts once for each, although they share its memory. */
+  client_event_bytes: number;
+  /** The size of the events waiting for the client that has the most. */
+  client_event_bytes_max: number;
+  /** Data stream output kept for clients that lost their connection. */
+  data_backlog_bytes: number;
+  /** The output kept for the stream that has the most. */
+  data_backlog_bytes_max: number;
+  /** Whether saving sessions works: ok, degraded if saving fails or is stuck, or disabled. Others may be added. Left out if the server does not save sessions. */
+  saver_state?: string | undefined;
+  /** Sessions with changes that are not saved yet. Left out when it is 0. */
+  saver_dirty_sessions?: number | undefined;
+  /** Blocks whose state is being saved or is about to be. Left out when it is 0. */
+  saver_pending_blocks?: number | undefined;
+}
+/** The caches of validators and of schemas as JSON. Left out when neither has been used yet. Older servers never send it. */
+export interface DiagnosticsResponseSchemas {
+  /** Validators in memory, in the whole process. They check requests and answers against a schema, and one schema can have two. */
+  validators: number;
+  /** How many validators were built since the process started. One that is built again counts again. */
+  validators_built: number;
+  /** How many validators were dropped since the process started. */
+  validators_dropped: number;
+  /** Schemas in memory as JSON, for block_creator.list and session.describe_block. */
+  encoded: number;
+  /** The size of that JSON. */
+  encoded_bytes: number;
+  /** How many schemas were encoded since the server started. One that is encoded again counts again. */
+  encoded_built: number;
+  /** How many of those were dropped since the server started. */
+  encoded_dropped: number;
+}
+/** Memory and garbage collection, as the Go runtime reports them. */
+export interface DiagnosticsResponseRuntime {
+  /** The Go version the server was built with. */
+  go_version: string;
+  /** The maximum number of threads that run Go code at the same time. */
+  gomaxprocs: number;
+  /** How many goroutines exist. */
+  goroutines: number;
+  /** Threads that the Go runtime started or manages. */
+  threads: number;
+  /** Calls from Go to C since the server started. */
+  cgo_calls: number;
+  /** The address space that the Go runtime has mapped. It is the sum of the sizes from heap_objects_bytes to other_bytes. It does not include memory that C code allocates. */
+  total_bytes: number;
+  /** Memory of objects that are in use, or that the garbage collector has not freed yet. */
+  heap_objects_bytes: number;
+  /** Memory that is reserved for objects but has none in it. */
+  heap_unused_bytes: number;
+  /** Free memory that the runtime could return to the operating system but has not. */
+  heap_free_bytes: number;
+  /** Free memory that the runtime returned to the operating system. It uses no physical memory. */
+  heap_released_bytes: number;
+  /** Memory of goroutine stacks. */
+  stack_bytes: number;
+  /** Memory of thread stacks that the runtime allocated. Left out when it is 0. */
+  os_stack_bytes?: number | undefined;
+  /** Memory that the runtime uses to manage the heap. */
+  metadata_bytes: number;
+  /** The size of the tables for profiles. Go always reserves about 1.4 MiB of address space for them. If mem_profile_rate is missing, they use almost no physical memory. Left out when it is 0. */
+  profiling_bytes?: number | undefined;
+  /** Everything else the runtime allocated. */
+  other_bytes: number;
+  /** The number of objects that heap_objects_bytes counts. */
+  heap_objects: number;
+  /** Memory of the objects that the last garbage collection found in use. */
+  heap_live_bytes: number;
+  /** The heap size that the garbage collector aims for at the end of the next collection. */
+  heap_goal_bytes: number;
+  /** Garbage collections since the server started. */
+  gc_cycles: number;
+  /** Garbage collections that the server asked for, such as those of collect. Left out when it is 0. */
+  gc_cycles_forced?: number | undefined;
+  /** How much the heap may grow between garbage collections, in percent. This is the GOGC setting. It is -1 when GOGC is off. */
+  gc_percent: number;
+  /** The memory limit of the Go runtime, in bytes. This is the GOMEMLIMIT setting. Left out when there is no limit. */
+  memory_limit?: number | undefined;
+  /** CPU time spent on garbage collection, as the runtime estimates it. */
+  gc_cpu_seconds: number;
+  /** The average number of allocated bytes between two samples for heap profiles. Left out when the server takes no samples. */
+  mem_profile_rate?: number | undefined;
+}
+/** Memory, threads, files and CPU time, as the operating system reports them. */
+export interface DiagnosticsResponseProcess {
+  /** How much memory the server uses, measured as memory_kind says. */
+  memory_bytes?: number | undefined;
+  /** How memory_bytes is measured: phys_footprint on macOS, rss_anon on Linux (the sum of RssAnon, RssShmem and VmSwap), or private_commit on Windows. Others may be added. */
+  memory_kind?: string | undefined;
+  /** The highest value that memory_bytes has had. */
+  peak_memory_bytes?: number | undefined;
+  /** Physical memory in use, including mapped files such as the program itself. */
+  rss_bytes?: number | undefined;
+  /** The highest value that rss_bytes has had. */
+  peak_rss_bytes?: number | undefined;
+  /** The size of the address space. It is usually much larger than the memory in use. */
+  virtual_bytes?: number | undefined;
+  /** Threads, including the ones that C code started. */
+  threads?: number | undefined;
+  /** Open file descriptors, or handles on Windows. */
+  open_files?: number | undefined;
+  /** CPU time that the server spent running its own code, in microseconds. */
+  cpu_user_us: number;
+  /** CPU time that the operating system spent working for the server, in microseconds. */
+  cpu_system_us: number;
+}
+/** The C allocator. Present only when include asks for malloc and the platform can report it. */
+export interface DiagnosticsResponseMalloc {
+  /** Memory that C code allocated and has not freed. On Linux with a glibc older than 2.33, the number can be too low if the allocator has more than 4 GiB. */
+  in_use_bytes: number;
+  /** Address space that the allocator got from the operating system, including in_use_bytes. The part that is not in use may take no physical memory. On Linux with a glibc older than 2.33, the number can be too low if the allocator has more than 4 GiB. */
+  reserved_bytes: number;
+}
+export interface DiagnosticsResponseTerminalsTopItem {
+  /** The session the terminal is in. */
+  session_id: string;
+  /** The terminal's block. */
+  block_id: string;
+  /** The name of the creator that made the block. */
+  creator: string;
+  /** True if the terminal is stored as a snapshot. */
+  suspended?: boolean | undefined;
+  /** Memory allocated for the terminal, counted in the same way as terminals.allocated_bytes. */
+  allocated_bytes: number;
+  /** Pages of screen and scrollback. Left out when it is 0, as for a suspended terminal. */
+  pages?: number | undefined;
+  /** Kitty graphics. Left out when it is 0. */
+  image_bytes?: number | undefined;
+  /** The size of the snapshot, in memory or in a file. Left out when it is 0. */
+  snapshot_bytes?: number | undefined;
+  /** Output waiting for viewers that read slowly. It is not part of allocated_bytes. Left out when it is 0. */
+  viewer_pending_bytes?: number | undefined;
+}
+/** The terminals that use the most memory, largest first. */
+export type DiagnosticsResponseTerminalsTopList = Array<DiagnosticsResponseTerminalsTopItem>;
+/** The memory of the terminal emulators. Present only when include asks for terminals. */
+export interface DiagnosticsResponseTerminals {
+  /** Terminals that are fully in memory. */
+  live: number;
+  /** Terminals that are stored as a snapshot because nothing uses them. */
+  suspended: number;
+  /** Terminals that could not report their memory and are left out of the other numbers, such as one that closed at that moment. Left out when it is 0. */
+  unreported?: number | undefined;
+  /** Memory allocated for all terminals. It is the sum of page_allocated_bytes, image_bytes, snapshot_memory_bytes, output_buffer_bytes and output_cache_bytes. It can be higher than process.memory_bytes, because a page counts in full even if most of it was never written. */
+  allocated_bytes: number;
+  /** Pages of screen and scrollback. */
+  pages: number;
+  /** Memory allocated for those pages. A compressed page counts with its compressed size, and any other page counts in full. */
+  page_allocated_bytes: number;
+  /** Address space that those pages use. */
+  page_virtual_bytes: number;
+  /** Pages that are compressed. Left out when it is 0. */
+  compressed_pages?: number | undefined;
+  /** The size of the compressed pages. Left out when it is 0. */
+  compressed_bytes?: number | undefined;
+  /** Kitty graphics. Left out when it is 0. */
+  image_bytes?: number | undefined;
+  /** The size of the snapshots that are in memory. Left out when it is 0. */
+  snapshot_memory_bytes?: number | undefined;
+  /** The size of the snapshots that are in files. Left out when it is 0. */
+  snapshot_file_bytes?: number | undefined;
+  /** The size of the buffers for output from programs. Left out when it is 0. */
+  output_buffer_bytes?: number | undefined;
+  /** The approximate size of the empty output buffers that terminals keep to use again. Left out when it is 0. */
+  output_cache_bytes?: number | undefined;
+  /** Data streams that show a terminal. Left out when it is 0. */
+  viewers?: number | undefined;
+  /** Output waiting for viewers that read slowly. It is not part of allocated_bytes. Output that waits for several viewers counts once for each, although they share one copy. Left out when it is 0. */
+  viewer_pending_bytes?: number | undefined;
+  /** The terminals that use the most memory, largest first. */
+  top?: DiagnosticsResponseTerminalsTopList | null | undefined;
+}
+export interface DiagnosticsResponseSessionsTopItem {
+  /** The ID of the session. */
+  session_id: string;
+  /** The number of windows in the session. */
+  windows: number;
+  /** The number of blocks in the session, counted in the same way as counts.blocks. */
+  blocks: number;
+  /** The number of clients attached to the session. Left out when it is 0. */
+  clients?: number | undefined;
+}
+/** The sessions with the most blocks, largest first. */
+export type DiagnosticsResponseSessionsTopList = Array<DiagnosticsResponseSessionsTopItem>;
+/** The largest sessions. Present only when include asks for sessions. */
+export interface DiagnosticsResponseSessions {
+  /** The sessions with the most blocks, largest first. */
+  top?: DiagnosticsResponseSessionsTopList | null | undefined;
+  /** Sessions that are not in the list. Left out when it is 0. */
+  omitted?: number | undefined;
+}
+export interface DiagnosticsResponseClientsTopItem {
+  /** The ID of the client. */
+  client_id: string;
+  /** False if the client lost its connection and may still reconnect. */
+  connected: boolean;
+  /** The number of sessions that the client is attached to. Left out when it is 0. */
+  sessions?: number | undefined;
+  /** The size of the events waiting for the client. Left out when it is 0. */
+  event_queue_bytes?: number | undefined;
+  /** The number of events waiting for the client. Left out when it is 0. */
+  events?: number | undefined;
+}
+/** The clients with the largest event queues, largest first. */
+export type DiagnosticsResponseClientsTopList = Array<DiagnosticsResponseClientsTopItem>;
+/** The clients with the most events waiting. Present only when include asks for clients. */
+export interface DiagnosticsResponseClients {
+  /** The clients with the largest event queues, largest first. */
+  top?: DiagnosticsResponseClientsTopList | null | undefined;
+  /** Clients that are not in the list. Left out when it is 0. */
+  omitted?: number | undefined;
+}
+/** The stack, with the innermost call first and at most 32 lines. It is text for people, and its format can change without a new API revision. */
+export type DiagnosticsResponseGoroutinesTopItemStackList = Array<string>;
+export interface DiagnosticsResponseGoroutinesTopItem {
+  /** How many goroutines have this stack. */
+  count: number;
+  /** The stack, with the innermost call first and at most 32 lines. It is text for people, and its format can change without a new API revision. */
+  stack: DiagnosticsResponseGoroutinesTopItemStackList | null;
+}
+/** The groups with the most goroutines, largest first. */
+export type DiagnosticsResponseGoroutinesTopList = Array<DiagnosticsResponseGoroutinesTopItem>;
+/** Goroutines grouped by stack. Present only when include asks for goroutines. */
+export interface DiagnosticsResponseGoroutines {
+  /** How many goroutines exist. */
+  total: number;
+  /** How many groups the goroutines form. Goroutines with the same stack are in one group. */
+  groups: number;
+  /** The groups with the most goroutines, largest first. */
+  top?: DiagnosticsResponseGoroutinesTopList | null | undefined;
+}
+/** Every number the Go runtime publishes, by Go's name for it. The names change with the Go version, without a new API revision. Present only when include asks for runtime_metrics. */
+export type DiagnosticsResponseRuntimeMetricsMap = { [key: string]: number | undefined };
+export interface DiagnosticsResponse {
+  /** The server's process ID. */
+  pid: number;
+  /** A random ID for this run of the server, as in server.status. */
+  instance_id: string;
+  /** When the server started, as an RFC 3339 timestamp. */
+  started_at: string;
+  /** When the server finished collecting this answer, as an RFC 3339 timestamp. */
+  at: string;
+  /** How long the server spent collecting this answer, in microseconds, including the work collect asks for. */
+  took_us: number;
+  /** How many sessions, blocks, clients and other objects the server has. */
+  counts: DiagnosticsResponseCounts;
+  /** The limits that the server enforces. A missing member means there is no limit. */
+  limits?: DiagnosticsResponseLimits | undefined;
+  /** What is waiting to be sent or saved. */
+  queues: DiagnosticsResponseQueues;
+  /** The caches of validators and of schemas as JSON. Left out when neither has been used yet. Older servers never send it. */
+  schemas?: DiagnosticsResponseSchemas | undefined;
+  /** Memory and garbage collection, as the Go runtime reports them. */
+  runtime: DiagnosticsResponseRuntime;
+  /** Memory, threads, files and CPU time, as the operating system reports them. */
+  process?: DiagnosticsResponseProcess | undefined;
+  /** The C allocator. Present only when include asks for malloc and the platform can report it. */
+  malloc?: DiagnosticsResponseMalloc | null | undefined;
+  /** The memory of the terminal emulators. Present only when include asks for terminals. */
+  terminals?: DiagnosticsResponseTerminals | null | undefined;
+  /** The largest sessions. Present only when include asks for sessions. */
+  sessions?: DiagnosticsResponseSessions | null | undefined;
+  /** The clients with the most events waiting. Present only when include asks for clients. */
+  clients?: DiagnosticsResponseClients | null | undefined;
+  /** Goroutines grouped by stack. Present only when include asks for goroutines. */
+  goroutines?: DiagnosticsResponseGoroutines | null | undefined;
+  /** Every number the Go runtime publishes, by Go's name for it. The names change with the Go version, without a new API revision. Present only when include asks for runtime_metrics. */
+  runtime_metrics?: DiagnosticsResponseRuntimeMetricsMap | undefined;
+}
+export interface FocusHistoryReverseRequest {
+  /** Only go back to a block in this session. The client must be attached to it. */
+  session_id?: string | undefined;
+  /** Only go back to a block in another session than this one. */
+  not_session_id?: string | undefined;
+  /** Only go back to a block in this window. */
+  window_id?: string | undefined;
+  /** Only go back to a block in another window than this one. */
+  not_window_id?: string | undefined;
+  /** The cursor from an earlier result, to keep stepping back from where that call stopped. Leave it out to start from where focus is now. */
+  cursor?: number | undefined;
+}
+export interface FocusHistoryReverseResponse {
+  /** Whether the call moved focus. False means no place the request allows was left to go back to, and the other fields are left out. */
+  reversed: boolean;
+  /** Pass this as cursor in the next call to keep stepping back. */
+  cursor?: number | undefined;
+  /** The session that holds the block focus moved to. It may not be the session the client is showing. */
+  session_id?: string | undefined;
+  /** The window that holds the block focus moved to. It is that session's active window. */
+  window_id?: string | undefined;
+  /** The block focus moved to. */
+  block_id?: string | undefined;
+}
+export interface PairingAdmitRequest {
+  /** The public key the device will connect with, such as nodekey:2de6.... Make a new key for each server. */
+  device_id: string;
+  /** With block_id, a block that runs on another server. The call is passed on to that server. Leave both out to admit the device on this server, for the client in the request's forwarded_for. */
+  session_id?: string | undefined;
+  /** The block whose server should admit the device. Set it with session_id. */
+  block_id?: string | undefined;
+}
+export interface PairingAdmitResponse {
+  /** The pairing address of the server that admitted the device. Dial it with the key in device_id. Keep it secret and don't log it. */
+  address: Redacted.Redacted<string>;
+}
 export interface PairingCloseRequest {}
 /** The device that has asked to pair and is waiting for an answer. Left out when no device is waiting. Answer it with server.pairing.confirm or server.pairing.reject. */
 export interface PairingCloseResponsePairingRequest {
@@ -99,9 +464,21 @@ export interface PairingCloseResponsePairingDevicesItem {
 }
 /** The paired devices, oldest first. Left out when there are none. */
 export type PairingCloseResponsePairingDevicesList = Array<PairingCloseResponsePairingDevicesItem>;
+export interface PairingCloseResponsePairingGuestsItem {
+  /** Identifies the device, such as nodekey:7a10.... */
+  id: string;
+  /** The client the guest stands for. It is a client of the server that admitted the guest, not of this one. */
+  client_id: string;
+  /** When the guest was admitted, as an RFC 3339 timestamp. */
+  admitted_at: string;
+  /** True while the guest has a connection to the server open. Left out when it has none. */
+  connected?: boolean | undefined;
+}
+/** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+export type PairingCloseResponsePairingGuestsList = Array<PairingCloseResponsePairingGuestsItem>;
 /** The pairing status after the call. */
 export interface PairingCloseResponsePairing {
-  /** 'off' (no device is paired and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
+  /** 'off' (no device is paired, no guest is admitted, and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
   state: string;
   /** Why pairing couldn't come online, such as no network. Left out when there is no problem. */
   error?: string | undefined;
@@ -111,6 +488,8 @@ export interface PairingCloseResponsePairing {
   request?: PairingCloseResponsePairingRequest | undefined;
   /** The paired devices, oldest first. Left out when there are none. */
   devices?: PairingCloseResponsePairingDevicesList | null | undefined;
+  /** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+  guests?: PairingCloseResponsePairingGuestsList | null | undefined;
 }
 export interface PairingCloseResponse {
   /** The pairing status after the call. */
@@ -126,9 +505,12 @@ export type PairingConfirmResponsePairingDevicesItem = PairingCloseResponsePairi
 /** The paired devices, oldest first. Left out when there are none. */
 export type PairingConfirmResponsePairingDevicesList =
   Array<PairingCloseResponsePairingDevicesItem>;
+export type PairingConfirmResponsePairingGuestsItem = PairingCloseResponsePairingGuestsItem;
+/** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+export type PairingConfirmResponsePairingGuestsList = Array<PairingCloseResponsePairingGuestsItem>;
 /** The pairing status after the call. */
 export interface PairingConfirmResponsePairing {
-  /** 'off' (no device is paired and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
+  /** 'off' (no device is paired, no guest is admitted, and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
   state: string;
   /** Why pairing couldn't come online, such as no network. Left out when there is no problem. */
   error?: string | undefined;
@@ -138,6 +520,8 @@ export interface PairingConfirmResponsePairing {
   request?: PairingCloseResponsePairingRequest | undefined;
   /** The paired devices, oldest first. Left out when there are none. */
   devices?: PairingConfirmResponsePairingDevicesList | null | undefined;
+  /** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+  guests?: PairingConfirmResponsePairingGuestsList | null | undefined;
 }
 export interface PairingConfirmResponse {
   /** The pairing status after the call. */
@@ -152,9 +536,12 @@ export type PairingOpenResponsePairingRequest = PairingCloseResponsePairingReque
 export type PairingOpenResponsePairingDevicesItem = PairingCloseResponsePairingDevicesItem;
 /** The paired devices, oldest first. Left out when there are none. */
 export type PairingOpenResponsePairingDevicesList = Array<PairingCloseResponsePairingDevicesItem>;
+export type PairingOpenResponsePairingGuestsItem = PairingCloseResponsePairingGuestsItem;
+/** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+export type PairingOpenResponsePairingGuestsList = Array<PairingCloseResponsePairingGuestsItem>;
 /** The pairing status after the call. */
 export interface PairingOpenResponsePairing {
-  /** 'off' (no device is paired and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
+  /** 'off' (no device is paired, no guest is admitted, and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
   state: string;
   /** Why pairing couldn't come online, such as no network. Left out when there is no problem. */
   error?: string | undefined;
@@ -164,6 +551,8 @@ export interface PairingOpenResponsePairing {
   request?: PairingCloseResponsePairingRequest | undefined;
   /** The paired devices, oldest first. Left out when there are none. */
   devices?: PairingOpenResponsePairingDevicesList | null | undefined;
+  /** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+  guests?: PairingOpenResponsePairingGuestsList | null | undefined;
 }
 export interface PairingOpenResponse {
   /** The pairing status after the call. */
@@ -180,9 +569,12 @@ export type PairingRejectResponsePairingRequest = PairingCloseResponsePairingReq
 export type PairingRejectResponsePairingDevicesItem = PairingCloseResponsePairingDevicesItem;
 /** The paired devices, oldest first. Left out when there are none. */
 export type PairingRejectResponsePairingDevicesList = Array<PairingCloseResponsePairingDevicesItem>;
+export type PairingRejectResponsePairingGuestsItem = PairingCloseResponsePairingGuestsItem;
+/** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+export type PairingRejectResponsePairingGuestsList = Array<PairingCloseResponsePairingGuestsItem>;
 /** The pairing status after the call. */
 export interface PairingRejectResponsePairing {
-  /** 'off' (no device is paired and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
+  /** 'off' (no device is paired, no guest is admitted, and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
   state: string;
   /** Why pairing couldn't come online, such as no network. Left out when there is no problem. */
   error?: string | undefined;
@@ -192,6 +584,8 @@ export interface PairingRejectResponsePairing {
   request?: PairingCloseResponsePairingRequest | undefined;
   /** The paired devices, oldest first. Left out when there are none. */
   devices?: PairingRejectResponsePairingDevicesList | null | undefined;
+  /** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+  guests?: PairingRejectResponsePairingGuestsList | null | undefined;
 }
 export interface PairingRejectResponse {
   /** The pairing status after the call. */
@@ -206,9 +600,12 @@ export type PairingRemoveResponsePairingRequest = PairingCloseResponsePairingReq
 export type PairingRemoveResponsePairingDevicesItem = PairingCloseResponsePairingDevicesItem;
 /** The paired devices, oldest first. Left out when there are none. */
 export type PairingRemoveResponsePairingDevicesList = Array<PairingCloseResponsePairingDevicesItem>;
+export type PairingRemoveResponsePairingGuestsItem = PairingCloseResponsePairingGuestsItem;
+/** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+export type PairingRemoveResponsePairingGuestsList = Array<PairingCloseResponsePairingGuestsItem>;
 /** The pairing status after the call. */
 export interface PairingRemoveResponsePairing {
-  /** 'off' (no device is paired and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
+  /** 'off' (no device is paired, no guest is admitted, and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
   state: string;
   /** Why pairing couldn't come online, such as no network. Left out when there is no problem. */
   error?: string | undefined;
@@ -218,6 +615,8 @@ export interface PairingRemoveResponsePairing {
   request?: PairingCloseResponsePairingRequest | undefined;
   /** The paired devices, oldest first. Left out when there are none. */
   devices?: PairingRemoveResponsePairingDevicesList | null | undefined;
+  /** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+  guests?: PairingRemoveResponsePairingGuestsList | null | undefined;
 }
 export interface PairingRemoveResponse {
   /** The pairing status after the call. */
@@ -245,7 +644,7 @@ export interface StatusResponseTailscaleHttps {
 }
 /** The status of built-in Tailscale. Present only when the server can run it. */
 export interface StatusResponseTailscale {
-  /** Why built-in Tailscale is off when nobody turned it off: its HTTPS listener failed, or it failed to start with the server. The next enable clears it. */
+  /** A message for a person. While disabled: why Tailscale is off when nobody turned it off, such as a security tool that blocked it. The next enable clears it. While starting: what the start is waiting for, such as someone to approve the program that runs Tailscale. It clears by itself. */
   error?: string | undefined;
   /** 'disabled' (off), 'starting', 'needs_login' (see auth_url), 'needs_machine_approval' (a tailnet admin must approve the device), or 'running' (on the tailnet). Treat a value you don't know as 'starting'. */
   state: string;
@@ -273,9 +672,12 @@ export type StatusResponsePairingRequest = PairingCloseResponsePairingRequest;
 export type StatusResponsePairingDevicesItem = PairingCloseResponsePairingDevicesItem;
 /** The paired devices, oldest first. Left out when there are none. */
 export type StatusResponsePairingDevicesList = Array<PairingCloseResponsePairingDevicesItem>;
+export type StatusResponsePairingGuestsItem = PairingCloseResponsePairingGuestsItem;
+/** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+export type StatusResponsePairingGuestsList = Array<PairingCloseResponsePairingGuestsItem>;
 /** The status of pairing: whether paired devices can reach the server, a device that is asking to pair, and the paired devices. Present only when the server can pair and the caller connected through the server's Unix socket or named pipe, where pairing is managed. */
 export interface StatusResponsePairing {
-  /** 'off' (no device is paired and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
+  /** 'off' (no device is paired, no guest is admitted, and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
   state: string;
   /** Why pairing couldn't come online, such as no network. Left out when there is no problem. */
   error?: string | undefined;
@@ -285,12 +687,14 @@ export interface StatusResponsePairing {
   request?: PairingCloseResponsePairingRequest | undefined;
   /** The paired devices, oldest first. Left out when there are none. */
   devices?: StatusResponsePairingDevicesList | null | undefined;
+  /** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+  guests?: StatusResponsePairingGuestsList | null | undefined;
 }
 /** The configuration file the server loaded most recently. Always present, even when there is no file. */
 export interface StatusResponseConfig {
   /** How many times the server has loaded its configuration file since it started, counting from 1. It goes up on every load, even one that fails. */
   generation: number;
-  /** Identifies the keymap the configuration produced in this load, as a SHA-256 in lowercase hexadecimal. A load that produces the same keymap has the same hash. Empty if there's no file. */
+  /** Identifies the server's part of every client's keymap, as a SHA-256 in lowercase hexadecimal. It covers the configuration file, and the actions and default keys of the server's block types. It matches config.hash in client.keymap. */
   hash: string;
 }
 /** The addresses the listener is bound to, such as a socket path or 127.0.0.1:54321. They show the port that an endpoint like 127.0.0.1:0 got. Left out when the server can't tell. */
@@ -307,9 +711,9 @@ export interface StatusResponseListenersItem {
   /** True for the server's primary endpoint, where commands such as rex server status and rex server stop look for the server. Left out for the other listeners. */
   primary?: boolean | undefined;
 }
-/** Each endpoint the server accepts connections on, primary first. Servers older than API revision 12 leave it out. Doesn't include built-in Tailscale, which the tailscale member describes. */
+/** Each endpoint the server accepts connections on, primary first. Servers older than API revision 12 leave it out. Doesn't include built-in Tailscale, which the tailscale member describes. From API revision 57, the list can shrink while the server runs, when the device policy turns off an extra listener. */
 export type StatusResponseListenersList = Array<StatusResponseListenersItem>;
-/** Whether the policy allows remote access at all. When it doesn't, tailscale, anonymous, and pairing are off too. */
+/** Whether the policy allows remote access at all. When it doesn't, tailscale, anonymous, pairing, and network_plugins are off too. */
 export interface StatusResponseDevicePolicyRemoteAccess {
   /** True if the user may turn the feature on. */
   allowed: boolean;
@@ -328,6 +732,8 @@ export type StatusResponseDevicePolicyTailscale = StatusResponseDevicePolicyRemo
 export type StatusResponseDevicePolicyAnonymous = StatusResponseDevicePolicyRemoteAccess;
 /** Whether the policy allows pairing devices with the server. */
 export type StatusResponseDevicePolicyPairing = StatusResponseDevicePolicyRemoteAccess;
+/** Whether the policy allows network plugins, such as rex-net-foo for foo:// listeners. Servers older than API revision 57 leave it out. Treat a rule with allowed false and no cause as unknown, not off. */
+export type StatusResponseDevicePolicyNetworkPlugins = StatusResponseDevicePolicyRemoteAccess;
 /** The only origin patterns the server may allow. Present, possibly empty, when any is false. An empty list allows none. */
 export type StatusResponseDevicePolicyWebsocketOriginsPatternsList = Array<string>;
 /** Which browser origin patterns the server may allow. */
@@ -375,10 +781,10 @@ export interface StatusResponseDevicePolicyDisabledItem {
   /** A sentence that says why the item is off, to show to a person. */
   reason?: string | undefined;
 }
-/** What the server was asked to serve when it started but didn't, because of the policy, such as a listener or an origin pattern. It doesn't change while the server runs. Left out when there is nothing. */
+/** What the server was asked to serve when it started but didn't, because of the policy, such as a listener or an origin pattern. It doesn't change while the server runs, and what the server turns off later isn't added. Left out when there is nothing. */
 export type StatusResponseDevicePolicyDisabledList = Array<StatusResponseDevicePolicyDisabledItem>;
 export type StatusResponseDevicePolicyRestartRequiredItem = StatusResponseDevicePolicyDisabledItem;
-/** What the server still serves that the policy now turns off. The server turns these off only when it restarts. Left out when no restart is needed. */
+/** What the server still serves that the policy now turns off, such as a listener or an origin pattern. The server turns these off by itself within about a minute of a policy change, so the only item that stays is the primary listener when the policy is untrusted or needs a newer Rex. A server older than API revision 57 turns them off only when it restarts. Left out when there is nothing. */
 export type StatusResponseDevicePolicyRestartRequiredList =
   Array<StatusResponseDevicePolicyDisabledItem>;
 /** The device policy of the server's machine: who manages it, which remote features it turns off and why, and whether the server must restart to apply it. Left out when there is no policy. A server that leaves it out for that reason lists the device_policy feature in its welcome. */
@@ -391,7 +797,7 @@ export interface StatusResponseDevicePolicy {
   minimum_version?: string | undefined;
   /** True if a policy exists that the server can't trust, such as one that other users can write or that isn't valid. Every remote feature is then off. Left out when false. */
   untrusted?: boolean | undefined;
-  /** Whether the policy allows remote access at all. When it doesn't, tailscale, anonymous, and pairing are off too. */
+  /** Whether the policy allows remote access at all. When it doesn't, tailscale, anonymous, pairing, and network_plugins are off too. */
   remote_access: StatusResponseDevicePolicyRemoteAccess;
   /** Whether the policy allows built-in Tailscale and tailnet listeners. */
   tailscale: StatusResponseDevicePolicyRemoteAccess;
@@ -399,15 +805,17 @@ export interface StatusResponseDevicePolicy {
   anonymous: StatusResponseDevicePolicyRemoteAccess;
   /** Whether the policy allows pairing devices with the server. */
   pairing: StatusResponseDevicePolicyRemoteAccess;
+  /** Whether the policy allows network plugins, such as rex-net-foo for foo:// listeners. Servers older than API revision 57 leave it out. Treat a rule with allowed false and no cause as unknown, not off. */
+  network_plugins?: StatusResponseDevicePolicyRemoteAccess | undefined;
   /** Which browser origin patterns the server may allow. */
   websocket_origins: StatusResponseDevicePolicyWebsocketOrigins;
   /** Each place the server looked for a policy, in the order it read them. */
   stores?: StatusResponseDevicePolicyStoresList | null | undefined;
   /** Problems that don't change what the policy allows, such as a key this version of Rex doesn't know. Show them as they are. Left out when there are none. */
   warnings?: StatusResponseDevicePolicyWarningsList | null | undefined;
-  /** What the server was asked to serve when it started but didn't, because of the policy, such as a listener or an origin pattern. It doesn't change while the server runs. Left out when there is nothing. */
+  /** What the server was asked to serve when it started but didn't, because of the policy, such as a listener or an origin pattern. It doesn't change while the server runs, and what the server turns off later isn't added. Left out when there is nothing. */
   disabled?: StatusResponseDevicePolicyDisabledList | null | undefined;
-  /** What the server still serves that the policy now turns off. The server turns these off only when it restarts. Left out when no restart is needed. */
+  /** What the server still serves that the policy now turns off, such as a listener or an origin pattern. The server turns these off by itself within about a minute of a policy change, so the only item that stays is the primary listener when the policy is untrusted or needs a newer Rex. A server older than API revision 57 turns them off only when it restarts. Left out when there is nothing. */
   restart_required?: StatusResponseDevicePolicyRestartRequiredList | null | undefined;
 }
 /** Why the plugin can't run blocks right now, in the same words as its creators' and blocks' availability, such as plugin_crashed with the time of the next start. Left out while the plugin runs. */
@@ -452,6 +860,24 @@ export interface StatusResponsePluginsItem {
 }
 /** Each block plugin the server runs, in the order the configuration file declares them, then each removed plugin that still has blocks. Left out when there are none. */
 export type StatusResponsePluginsList = Array<StatusResponsePluginsItem>;
+/** The plugin's addresses as the user typed them, such as foo://studio. */
+export type StatusResponseNetworkPluginsItemAddressesList = Array<string>;
+export interface StatusResponseNetworkPluginsItem {
+  /** The network's name, which is also the scheme of its addresses, such as foo for foo://studio. */
+  network: string;
+  /** The plugin's addresses as the user typed them, such as foo://studio. */
+  addresses?: StatusResponseNetworkPluginsItemAddressesList | null | undefined;
+  /** 'starting', 'needs_login' (a person must sign in), 'needs_approval' (an administrator of the network must approve this machine), 'running', 'failed' (see error), or 'disabled' (the device policy turned it off, see error). Treat a value you don't know as 'starting'. */
+  state: string;
+  /** Where callers on the network reach this machine, such as its name on the network. Present while running, if the plugin reported it. */
+  address?: string | undefined;
+  /** The link to open to sign in, while state is needs_login. Sent only to callers on the server's Unix socket or named pipe. The network_plugins_changed event never includes it, so call server.status for it. */
+  auth_url?: string | undefined;
+  /** A message for a person. While failed or disabled, why the plugin can't run. In other states, a problem that doesn't stop the plugin, such as a rejected sign-in or an address on the network that the server can't listen on. */
+  error?: string | undefined;
+}
+/** Each network plugin the server was started with, such as rex-net-foo for --extra-listen foo://studio. Only callers on the server's Unix socket or named pipe receive auth_url. Left out when there are none. */
+export type StatusResponseNetworkPluginsList = Array<StatusResponseNetworkPluginsItem>;
 export interface StatusResponse {
   /** The server's process ID. */
   pid: number;
@@ -475,7 +901,7 @@ export interface StatusResponse {
   api_min_revision?: number | undefined;
   /** The configuration file the server loaded most recently. Always present, even when there is no file. */
   config: StatusResponseConfig;
-  /** Each endpoint the server accepts connections on, primary first. Servers older than API revision 12 leave it out. Doesn't include built-in Tailscale, which the tailscale member describes. */
+  /** Each endpoint the server accepts connections on, primary first. Servers older than API revision 12 leave it out. Doesn't include built-in Tailscale, which the tailscale member describes. From API revision 57, the list can shrink while the server runs, when the device policy turns off an extra listener. */
   listeners?: StatusResponseListenersList | null | undefined;
   /** The device policy of the server's machine: who manages it, which remote features it turns off and why, and whether the server must restart to apply it. Left out when there is no policy. A server that leaves it out for that reason lists the device_policy feature in its welcome. */
   device_policy?: StatusResponseDevicePolicy | undefined;
@@ -483,6 +909,8 @@ export interface StatusResponse {
   plugins?: StatusResponsePluginsList | null | undefined;
   /** Identifies this version of plugins. It starts at zero when the server starts and goes up each time plugins changes. If a plugins_changed event carries a higher number, call server.status again. Left out when it is zero. */
   plugins_generation?: number | undefined;
+  /** Each network plugin the server was started with, such as rex-net-foo for --extra-listen foo://studio. Only callers on the server's Unix socket or named pipe receive auth_url. Left out when there are none. */
+  network_plugins?: StatusResponseNetworkPluginsList | null | undefined;
 }
 export interface StopRequest {
   /** Stop only if the server has no sessions and no other client is connected. A server that is in use refuses with conflict and keeps running. */
@@ -498,7 +926,7 @@ export type TailscaleDisableResponseTailscaleTagsList = Array<string>;
 export type TailscaleDisableResponseTailscaleHttps = StatusResponseTailscaleHttps;
 /** The status of built-in Tailscale after the call. */
 export interface TailscaleDisableResponseTailscale {
-  /** Why built-in Tailscale is off when nobody turned it off: its HTTPS listener failed, or it failed to start with the server. The next enable clears it. */
+  /** A message for a person. While disabled: why Tailscale is off when nobody turned it off, such as a security tool that blocked it. The next enable clears it. While starting: what the start is waiting for, such as someone to approve the program that runs Tailscale. It clears by itself. */
   error?: string | undefined;
   /** 'disabled' (off), 'starting', 'needs_login' (see auth_url), 'needs_machine_approval' (a tailnet admin must approve the device), or 'running' (on the tailnet). Treat a value you don't know as 'starting'. */
   state: string;
@@ -549,7 +977,7 @@ export type TailscaleEnableResponseTailscaleTagsList = Array<string>;
 export type TailscaleEnableResponseTailscaleHttps = StatusResponseTailscaleHttps;
 /** The status of built-in Tailscale after the call. */
 export interface TailscaleEnableResponseTailscale {
-  /** Why built-in Tailscale is off when nobody turned it off: its HTTPS listener failed, or it failed to start with the server. The next enable clears it. */
+  /** A message for a person. While disabled: why Tailscale is off when nobody turned it off, such as a security tool that blocked it. The next enable clears it. While starting: what the start is waiting for, such as someone to approve the program that runs Tailscale. It clears by itself. */
   error?: string | undefined;
   /** 'disabled' (off), 'starting', 'needs_login' (see auth_url), 'needs_machine_approval' (a tailnet admin must approve the device), or 'running' (on the tailnet). Treat a value you don't know as 'starting'. */
   state: string;
@@ -585,7 +1013,7 @@ export type TailscaleLoginResponseTailscaleTagsList = Array<string>;
 export type TailscaleLoginResponseTailscaleHttps = StatusResponseTailscaleHttps;
 /** The status of built-in Tailscale after the call. auth_url holds the sign-in link if it is ready. */
 export interface TailscaleLoginResponseTailscale {
-  /** Why built-in Tailscale is off when nobody turned it off: its HTTPS listener failed, or it failed to start with the server. The next enable clears it. */
+  /** A message for a person. While disabled: why Tailscale is off when nobody turned it off, such as a security tool that blocked it. The next enable clears it. While starting: what the start is waiting for, such as someone to approve the program that runs Tailscale. It clears by itself. */
   error?: string | undefined;
   /** 'disabled' (off), 'starting', 'needs_login' (see auth_url), 'needs_machine_approval' (a tailnet admin must approve the device), or 'running' (on the tailnet). Treat a value you don't know as 'starting'. */
   state: string;
@@ -621,7 +1049,7 @@ export type TailscaleLogoutResponseTailscaleTagsList = Array<string>;
 export type TailscaleLogoutResponseTailscaleHttps = StatusResponseTailscaleHttps;
 /** The status of built-in Tailscale after the call. */
 export interface TailscaleLogoutResponseTailscale {
-  /** Why built-in Tailscale is off when nobody turned it off: its HTTPS listener failed, or it failed to start with the server. The next enable clears it. */
+  /** A message for a person. While disabled: why Tailscale is off when nobody turned it off, such as a security tool that blocked it. The next enable clears it. While starting: what the start is waiting for, such as someone to approve the program that runs Tailscale. It clears by itself. */
   error?: string | undefined;
   /** 'disabled' (off), 'starting', 'needs_login' (see auth_url), 'needs_machine_approval' (a tailnet admin must approve the device), or 'running' (on the tailnet). Treat a value you don't know as 'starting'. */
   state: string;
@@ -660,7 +1088,7 @@ export type TailscaleRenameResponseTailscaleTagsList = Array<string>;
 export type TailscaleRenameResponseTailscaleHttps = StatusResponseTailscaleHttps;
 /** The status of built-in Tailscale after the call. dns_name may still show the old name. */
 export interface TailscaleRenameResponseTailscale {
-  /** Why built-in Tailscale is off when nobody turned it off: its HTTPS listener failed, or it failed to start with the server. The next enable clears it. */
+  /** A message for a person. While disabled: why Tailscale is off when nobody turned it off, such as a security tool that blocked it. The next enable clears it. While starting: what the start is waiting for, such as someone to approve the program that runs Tailscale. It clears by itself. */
   error?: string | undefined;
   /** 'disabled' (off), 'starting', 'needs_login' (see auth_url), 'needs_machine_approval' (a tailnet admin must approve the device), or 'running' (on the tailnet). Treat a value you don't know as 'starting'. */
   state: string;
@@ -771,7 +1199,7 @@ export const applePrivacyStatus: (
   }));
 
 export type ConfigReloadError = RexOpError;
-/** Reload the configuration file and tell every client to fetch its keymap again. The server reads the same configuration file it read when it started, usually `init.lua`, along with the modules that file loads with `require`. The next `client.keymap` result reports the same `generation` in `config.generation`, unless the file is reloaded again first. A mistake that stops the file from loading, such as a Lua syntax error, doesn't fail the call. The server keeps the bindings, actions, and hosts from the last load that worked, and `diagnostics` reports the mistake. If the file no longer exists, the reload removes the bindings, actions, and hosts it used to declare. That isn't an error. `diagnostics` lists only problems in the file itself. A problem that depends on a client, such as a binding to an action that client doesn't have, is reported by `client.keymap` instead. After the load, every connected client receives a `keymap_changed` event with the new `generation` and `hash`. A client can keep its keymap if its last `client.keymap` result has the same `hash` and came from the same server process, that is, the same `instance_id`. If the reload changes the host list, such as by adding or removing a `rex.host` declaration, every connected client also receives a `hosts_changed` event. The server accepts this method only over its local Unix socket, or its named pipe on Windows. Over any other connection, such as TCP or Tailscale, the call fails with status 403. */
+/** Reload the configuration file and tell every client to fetch its keymap again. The server reads the same configuration file it read when it started, usually `init.lua`, along with the modules that file loads with `require`. The next `client.keymap` result reports the same `generation` in `config.generation`, unless the file is reloaded again first. A mistake that stops the file from loading, such as a Lua syntax error, doesn't fail the call. The server keeps the bindings, actions, and hosts from the last load that worked, and `diagnostics` reports the mistake. If the file no longer exists, the reload removes the bindings, actions, and hosts it used to declare. That isn't an error. `diagnostics` lists only problems in the file itself. A problem that depends on a client, such as a binding to an action that client doesn't have, is reported by `client.keymap` instead. After the load, every connected client receives a `keymap_changed` event with the new `generation` and `hash`. If the load starts, restarts, or stops any plugins, the event can take a few seconds. A client can keep its keymap if its last `client.keymap` result has the same `hash` and came from the same server process, that is, the same `instance_id`. If the reload changes the host list, such as by adding or removing a `rex.host` declaration, every connected client also receives a `hosts_changed` event. The server accepts this method only over its local Unix socket, or its named pipe on Windows. Over any other connection, such as TCP or Tailscale, the call fails with status 403. */
 export const configReload: (
   input?: ConfigReloadRequest,
 ) => Effect.Effect<ConfigReloadResponse, ConfigReloadError, RexConnection> =
@@ -780,6 +1208,45 @@ export const configReload: (
     type: "server.config_reload",
     input: __S(6, __c0, 6) as any as S.Schema<ConfigReloadRequest>,
     output: __S(12, __c0, 12) as any as S.Schema<ConfigReloadResponse>,
+    errors: [],
+  }));
+
+export type DiagnosticsError = RexOpError;
+/** Report the resources that the server uses, such as memory, and how many sessions, blocks and clients it has. Only a caller that is connected through the server's Unix socket or named pipe and runs as the same user as the server may call it. Every other caller gets an error with status 403. Without arguments, the answer is small and cheap to collect on a server of any size. Each section that `include` lists takes more work. To collect `terminals`, the server pauses the output of each terminal for a moment, one terminal at a time. It does not wake suspended terminals. A missing member is unknown, unless its description says that it is left out when it is 0. A section that you asked for is missing if the server does not know it or cannot supply it. To see how much memory the server uses, read `process.memory_bytes`. Platforms measure it in different ways, so compare two values only if they have the same `memory_kind`. To compare two measurements, set `collect` to true for both. The server then collects garbage and releases free memory first. Otherwise, the numbers include garbage that has not been collected yet. The server accepts this method only over its local Unix socket, or its named pipe on Windows. Over any other connection, such as TCP or Tailscale, the call fails with status 403. */
+export const diagnostics: (
+  input?: DiagnosticsRequest,
+) => Effect.Effect<DiagnosticsResponse, DiagnosticsError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "server.diagnostics",
+    input: __S(14, __c0, 14) as any as S.Schema<DiagnosticsRequest>,
+    output: __S(35, __c1, 3) as any as S.Schema<DiagnosticsResponse>,
+    errors: [],
+  }));
+
+export type FocusHistoryReverseError = RexOpError;
+/** Step back through the focus changes the calling principal made. */
+export const focusHistoryReverse: (
+  input?: FocusHistoryReverseRequest,
+) => Effect.Effect<FocusHistoryReverseResponse, FocusHistoryReverseError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "server.focus_history.reverse",
+    input: __S(36, __c1, 4) as any as S.Schema<FocusHistoryReverseRequest>,
+    output: __S(37, __c1, 5) as any as S.Schema<FocusHistoryReverseResponse>,
+    errors: [],
+  }));
+
+export type PairingAdmitError = RexOpError;
+/** Let a device open a client's data streams straight on the server that runs a block, without pairing it. `device_id` is the public half of a key that the device makes for this purpose. Make a new key for each server you ask through. `session_id` and `block_id` name a block that runs on another server. The call is passed on to that server, which lets the device in and answers with its pairing `address`. The connection must be able to use the session, as for any session method. Keep `address` secret, and don't log it or save it. It holds keys that the other server keeps from strangers, as a pairing link does, though it has no token and can't be used to ask to pair. Dial `address` with the key, as for a server the device is paired with. The guest can open `/api/data` there and nothing else. It can present the tickets that `data.connect` gives the calling client for blocks on that server. A ticket for another client is refused. The other server drops a guest that has had no data stream connected for five minutes. Call again to come back. Calling again is always safe. After a reconnect that gave the client a new `client_id`, call again with the same key. The streams the guest opened under the old ID end at once. If the block runs on the server that was called, the call fails with `not_supported`. Open the block's data streams on the connection you have. Leave out `session_id` and `block_id` only when passing the call on for a client. The server that is called then admits the device itself, for the client in the frame's `forwarded_for`. Without a `forwarded_for` that call fails with `bad_request`. Set both members or neither. If the other server's pairing isn't running, the call starts it. That can take up to 30 seconds. If it can't come online, the call fails with `timeout` after 30 seconds, or sooner with `conflict`. If the key is already paired with the other server, or another caller admitted it, the call fails with `conflict`. Make a new key. If `device_id` is missing or isn't a device ID, the call fails with `bad_request`. If the other server can't pair devices, the call fails with `not_supported`. If its device policy turns pairing off, the call fails with `blocked_by_device_policy`. Whenever the call fails, open the stream on the connection you have, as before. */
+export const pairingAdmit: (
+  input: PairingAdmitRequest,
+) => Effect.Effect<PairingAdmitResponse, PairingAdmitError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "server.pairing.admit",
+    input: __S(38, __c1, 6) as any as S.Schema<PairingAdmitRequest>,
+    output: __S(39, __c1, 7) as any as S.Schema<PairingAdmitResponse>,
     errors: [],
   }));
 
@@ -792,7 +1259,7 @@ export const pairingClose: (
     protocol: RexProtocol,
     type: "server.pairing.close",
     input: __S(6, __c0, 6) as any as S.Schema<PairingCloseRequest>,
-    output: __S(17, __c0, 17) as any as S.Schema<PairingCloseResponse>,
+    output: __S(46, __c1, 14) as any as S.Schema<PairingCloseResponse>,
     errors: [],
   }));
 
@@ -804,8 +1271,8 @@ export const pairingConfirm: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "server.pairing.confirm",
-    input: __S(18, __c0, 18) as any as S.Schema<PairingConfirmRequest>,
-    output: __S(17, __c0, 17) as any as S.Schema<PairingConfirmResponse>,
+    input: __S(47, __c1, 15) as any as S.Schema<PairingConfirmRequest>,
+    output: __S(46, __c1, 14) as any as S.Schema<PairingConfirmResponse>,
     errors: [],
   }));
 
@@ -817,8 +1284,8 @@ export const pairingOpen: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "server.pairing.open",
-    input: __S(19, __c0, 19) as any as S.Schema<PairingOpenRequest>,
-    output: __S(20, __c0, 20) as any as S.Schema<PairingOpenResponse>,
+    input: __S(48, __c1, 16) as any as S.Schema<PairingOpenRequest>,
+    output: __S(49, __c1, 17) as any as S.Schema<PairingOpenResponse>,
     errors: [],
   }));
 
@@ -830,8 +1297,8 @@ export const pairingReject: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "server.pairing.reject",
-    input: __S(18, __c0, 18) as any as S.Schema<PairingRejectRequest>,
-    output: __S(17, __c0, 17) as any as S.Schema<PairingRejectResponse>,
+    input: __S(47, __c1, 15) as any as S.Schema<PairingRejectRequest>,
+    output: __S(46, __c1, 14) as any as S.Schema<PairingRejectResponse>,
     errors: [],
   }));
 
@@ -843,8 +1310,8 @@ export const pairingRemove: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "server.pairing.remove",
-    input: __S(18, __c0, 18) as any as S.Schema<PairingRemoveRequest>,
-    output: __S(17, __c0, 17) as any as S.Schema<PairingRemoveResponse>,
+    input: __S(47, __c1, 15) as any as S.Schema<PairingRemoveRequest>,
+    output: __S(46, __c1, 14) as any as S.Schema<PairingRemoveResponse>,
     errors: [],
   }));
 
@@ -856,13 +1323,13 @@ export const pluginRestart: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "server.plugin_restart",
-    input: __S(21, __c0, 21) as any as S.Schema<PluginRestartRequest>,
+    input: __S(50, __c1, 18) as any as S.Schema<PluginRestartRequest>,
     output: __S(6, __c0, 6) as any as S.Schema<PluginRestartResponse>,
     errors: [],
   }));
 
 export type StatusError = RexOpError;
-/** Get the server's identity, session count, configuration, and Tailscale and pairing status. Two servers report the same `host_id` only when they see the same files, as two servers run by one user on one machine usually do. If the values differ, or either one is missing, assume the servers don't share files. The value means nothing else. `config` describes the last load of the configuration file. Its `generation` and `hash` match the `config` of a `client.keymap` result taken at the same moment. A client that saved a keymap can compare `config.hash` and `instance_id` with the values it saved. If either differs, call `client.keymap` again. Later changes to `tailscale` arrive as `tailscale_status_changed` events, which only connections that called `session.attach_all` or `session.bootstrap` receive. `pairing` appears only for a caller that connected through the server's Unix socket or named pipe, because only those callers may manage pairing. Every other caller, such as one over built-in Tailscale or a paired device, gets no `pairing`, just as on a server that can't pair devices. No event reports changes to it, so call `server.status` again to see them. It never holds the pairing link. */
+/** Get the server's identity, session count, configuration, and Tailscale and pairing status. Two servers report the same `host_id` only when they see the same files, as two servers run by one user on one machine usually do. If the values differ, or either one is missing, assume the servers don't share files. The value means nothing else. `config.generation` counts the loads of the configuration file. `config.hash` covers what the last load produced and the actions and default keys of the server's block types. Both match the `config` of a `client.keymap` result taken at the same moment. A client that saved a keymap can compare `config.hash` and `instance_id` with the values it saved. If either differs, call `client.keymap` again. Later changes to `tailscale` arrive as `tailscale_status_changed` events, which only connections that called `session.attach_all` or `session.bootstrap` receive. `pairing` appears only for a caller that connected through the server's Unix socket or named pipe, because only those callers may manage pairing. Every other caller, such as one over built-in Tailscale or a paired device, gets no `pairing`, just as on a server that can't pair devices. No event reports changes to it, so call `server.status` again to see them. It never holds the pairing link. */
 export const status: (
   input?: StatusRequest,
 ) => Effect.Effect<StatusResponse, StatusError, RexConnection> = /*@__PURE__*/ Duplex.request(
@@ -870,7 +1337,7 @@ export const status: (
     protocol: RexProtocol,
     type: "server.status",
     input: __S(6, __c0, 6) as any as S.Schema<StatusRequest>,
-    output: __S(40, __c1, 8) as any as S.Schema<StatusResponse>,
+    output: __S(70, __c2, 6) as any as S.Schema<StatusResponse>,
     errors: [],
   }),
 );
@@ -881,7 +1348,7 @@ export const stop: (input?: StopRequest) => Effect.Effect<StopResponse, StopErro
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "server.stop",
-    input: __S(41, __c1, 9) as any as S.Schema<StopRequest>,
+    input: __S(71, __c2, 7) as any as S.Schema<StopRequest>,
     output: __S(6, __c0, 6) as any as S.Schema<StopResponse>,
     errors: [],
   }));
@@ -895,7 +1362,7 @@ export const tailscaleDisable: (
     protocol: RexProtocol,
     type: "server.tailscale.disable",
     input: __S(6, __c0, 6) as any as S.Schema<TailscaleDisableRequest>,
-    output: __S(42, __c1, 10) as any as S.Schema<TailscaleDisableResponse>,
+    output: __S(72, __c2, 8) as any as S.Schema<TailscaleDisableResponse>,
     errors: [],
   }));
 
@@ -907,8 +1374,8 @@ export const tailscaleEnable: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "server.tailscale.enable",
-    input: __S(43, __c1, 11) as any as S.Schema<TailscaleEnableRequest>,
-    output: __S(42, __c1, 10) as any as S.Schema<TailscaleEnableResponse>,
+    input: __S(73, __c2, 9) as any as S.Schema<TailscaleEnableRequest>,
+    output: __S(72, __c2, 8) as any as S.Schema<TailscaleEnableResponse>,
     errors: [],
   }));
 
@@ -921,7 +1388,7 @@ export const tailscaleLogin: (
     protocol: RexProtocol,
     type: "server.tailscale.login",
     input: __S(6, __c0, 6) as any as S.Schema<TailscaleLoginRequest>,
-    output: __S(42, __c1, 10) as any as S.Schema<TailscaleLoginResponse>,
+    output: __S(72, __c2, 8) as any as S.Schema<TailscaleLoginResponse>,
     errors: [],
   }));
 
@@ -934,7 +1401,7 @@ export const tailscaleLogout: (
     protocol: RexProtocol,
     type: "server.tailscale.logout",
     input: __S(6, __c0, 6) as any as S.Schema<TailscaleLogoutRequest>,
-    output: __S(42, __c1, 10) as any as S.Schema<TailscaleLogoutResponse>,
+    output: __S(72, __c2, 8) as any as S.Schema<TailscaleLogoutResponse>,
     errors: [],
   }));
 
@@ -946,8 +1413,8 @@ export const tailscaleRename: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "server.tailscale.rename",
-    input: __S(44, __c1, 12) as any as S.Schema<TailscaleRenameRequest>,
-    output: __S(42, __c1, 10) as any as S.Schema<TailscaleRenameResponse>,
+    input: __S(74, __c2, 10) as any as S.Schema<TailscaleRenameRequest>,
+    output: __S(72, __c2, 8) as any as S.Schema<TailscaleRenameResponse>,
     errors: [],
   }));
 
@@ -960,7 +1427,7 @@ export const version: (
     protocol: RexProtocol,
     type: "server.version",
     input: __S(6, __c0, 6) as any as S.Schema<VersionRequest>,
-    output: __S(45, __c1, 13) as any as S.Schema<VersionResponse>,
+    output: __S(75, __c2, 11) as any as S.Schema<VersionResponse>,
     errors: [],
   }),
 );
@@ -974,7 +1441,7 @@ export const whoami: (
     protocol: RexProtocol,
     type: "server.whoami",
     input: __S(6, __c0, 6) as any as S.Schema<WhoamiRequest>,
-    output: __S(47, __c1, 15) as any as S.Schema<WhoamiResponse>,
+    output: __S(77, __c2, 13) as any as S.Schema<WhoamiResponse>,
     errors: [],
   }),
 );
@@ -1052,6 +1519,275 @@ function __c0(j: number): any {
         }),
       ).annotate({ identifier: "ConfigReloadResponse" });
     case 13:
+      return S.Array(S.String);
+    case 14:
+      return S.suspend(() =>
+        S.Struct({
+          include: S.optional(S.NullOr(__S(13, __c0, 13))),
+          top: S.optional(S.Number),
+          collect: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "DiagnosticsRequest" });
+    case 15:
+      return S.Record(S.String, S.Number);
+    case 16:
+      return S.suspend(() =>
+        S.Struct({
+          sessions: S.Number,
+          sessions_held: S.optional(S.Number),
+          windows: S.Number,
+          blocks: S.Number,
+          blocks_pending: S.optional(S.Number),
+          blocks_closing: S.optional(S.Number),
+          blocks_remote: S.optional(S.Number),
+          blocks_by_creator: S.optional(__S(15, __c0, 15)),
+          clients: S.Number,
+          clients_suspended: S.optional(S.Number),
+          attachments: S.Number,
+          data_streams: S.Number,
+          data_streams_detached: S.optional(S.Number),
+          plugins: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseCounts" });
+    case 17:
+      return S.suspend(() =>
+        S.Struct({
+          sessions: S.optional(S.Number),
+          blocks: S.optional(S.Number),
+          windows_per_session: S.optional(S.Number),
+          panes_per_window: S.optional(S.Number),
+          open_files: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseLimits" });
+    case 18:
+      return S.suspend(() =>
+        S.Struct({
+          client_events: S.Number,
+          client_event_bytes: S.Number,
+          client_event_bytes_max: S.Number,
+          data_backlog_bytes: S.Number,
+          data_backlog_bytes_max: S.Number,
+          saver_state: S.optional(S.String),
+          saver_dirty_sessions: S.optional(S.Number),
+          saver_pending_blocks: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseQueues" });
+    case 19:
+      return S.suspend(() =>
+        S.Struct({
+          validators: S.Number,
+          validators_built: S.Number,
+          validators_dropped: S.Number,
+          encoded: S.Number,
+          encoded_bytes: S.Number,
+          encoded_built: S.Number,
+          encoded_dropped: S.Number,
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseSchemas" });
+    case 20:
+      return S.suspend(() =>
+        S.Struct({
+          go_version: S.String,
+          gomaxprocs: S.Number,
+          goroutines: S.Number,
+          threads: S.Number,
+          cgo_calls: S.Number,
+          total_bytes: S.Number,
+          heap_objects_bytes: S.Number,
+          heap_unused_bytes: S.Number,
+          heap_free_bytes: S.Number,
+          heap_released_bytes: S.Number,
+          stack_bytes: S.Number,
+          os_stack_bytes: S.optional(S.Number),
+          metadata_bytes: S.Number,
+          profiling_bytes: S.optional(S.Number),
+          other_bytes: S.Number,
+          heap_objects: S.Number,
+          heap_live_bytes: S.Number,
+          heap_goal_bytes: S.Number,
+          gc_cycles: S.Number,
+          gc_cycles_forced: S.optional(S.Number),
+          gc_percent: S.Number,
+          memory_limit: S.optional(S.Number),
+          gc_cpu_seconds: S.Number,
+          mem_profile_rate: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseRuntime" });
+    case 21:
+      return S.suspend(() =>
+        S.Struct({
+          memory_bytes: S.optional(S.Number),
+          memory_kind: S.optional(S.String),
+          peak_memory_bytes: S.optional(S.Number),
+          rss_bytes: S.optional(S.Number),
+          peak_rss_bytes: S.optional(S.Number),
+          virtual_bytes: S.optional(S.Number),
+          threads: S.optional(S.Number),
+          open_files: S.optional(S.Number),
+          cpu_user_us: S.Number,
+          cpu_system_us: S.Number,
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseProcess" });
+    case 22:
+      return S.suspend(() =>
+        S.Struct({
+          in_use_bytes: S.Number,
+          reserved_bytes: S.Number,
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseMalloc" });
+    case 23:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_id: S.String,
+          creator: S.String,
+          suspended: S.optional(S.Boolean),
+          allocated_bytes: S.Number,
+          pages: S.optional(S.Number),
+          image_bytes: S.optional(S.Number),
+          snapshot_bytes: S.optional(S.Number),
+          viewer_pending_bytes: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseTerminalsTopItem" });
+    case 24:
+      return S.Array(__S(23, __c0, 23));
+    case 25:
+      return S.suspend(() =>
+        S.Struct({
+          live: S.Number,
+          suspended: S.Number,
+          unreported: S.optional(S.Number),
+          allocated_bytes: S.Number,
+          pages: S.Number,
+          page_allocated_bytes: S.Number,
+          page_virtual_bytes: S.Number,
+          compressed_pages: S.optional(S.Number),
+          compressed_bytes: S.optional(S.Number),
+          image_bytes: S.optional(S.Number),
+          snapshot_memory_bytes: S.optional(S.Number),
+          snapshot_file_bytes: S.optional(S.Number),
+          output_buffer_bytes: S.optional(S.Number),
+          output_cache_bytes: S.optional(S.Number),
+          viewers: S.optional(S.Number),
+          viewer_pending_bytes: S.optional(S.Number),
+          top: S.optional(S.NullOr(__S(24, __c0, 24))),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseTerminals" });
+    case 26:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          windows: S.Number,
+          blocks: S.Number,
+          clients: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseSessionsTopItem" });
+    case 27:
+      return S.Array(__S(26, __c0, 26));
+    case 28:
+      return S.suspend(() =>
+        S.Struct({
+          top: S.optional(S.NullOr(__S(27, __c0, 27))),
+          omitted: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseSessions" });
+    case 29:
+      return S.suspend(() =>
+        S.Struct({
+          client_id: S.String,
+          connected: S.Boolean,
+          sessions: S.optional(S.Number),
+          event_queue_bytes: S.optional(S.Number),
+          events: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseClientsTopItem" });
+    case 30:
+      return S.Array(__S(29, __c0, 29));
+    case 31:
+      return S.suspend(() =>
+        S.Struct({
+          top: S.optional(S.NullOr(__S(30, __c0, 30))),
+          omitted: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseClients" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          count: S.Number,
+          stack: S.NullOr(__S(13, __c0, 13)),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseGoroutinesTopItem" });
+    case 1:
+      return S.Array(__S(32, __c1, 0));
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          total: S.Number,
+          groups: S.Number,
+          top: S.optional(S.NullOr(__S(33, __c1, 1))),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponseGoroutines" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          pid: S.Number,
+          instance_id: S.String,
+          started_at: S.String,
+          at: S.String,
+          took_us: S.Number,
+          counts: __S(16, __c0, 16),
+          limits: S.optional(__S(17, __c0, 17)),
+          queues: __S(18, __c0, 18),
+          schemas: S.optional(__S(19, __c0, 19)),
+          runtime: __S(20, __c0, 20),
+          process: S.optional(__S(21, __c0, 21)),
+          malloc: S.optional(S.NullOr(__S(22, __c0, 22))),
+          terminals: S.optional(S.NullOr(__S(25, __c0, 25))),
+          sessions: S.optional(S.NullOr(__S(28, __c0, 28))),
+          clients: S.optional(S.NullOr(__S(31, __c0, 31))),
+          goroutines: S.optional(S.NullOr(__S(34, __c1, 2))),
+          runtime_metrics: S.optional(__S(15, __c0, 15)),
+        }),
+      ).annotate({ identifier: "DiagnosticsResponse" });
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.optional(S.String),
+          not_session_id: S.optional(S.String),
+          window_id: S.optional(S.String),
+          not_window_id: S.optional(S.String),
+          cursor: S.optional(S.Number),
+        }),
+      ).annotate({ identifier: "FocusHistoryReverseRequest" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          reversed: S.Boolean,
+          cursor: S.optional(S.Number),
+          session_id: S.optional(S.String),
+          window_id: S.optional(S.String),
+          block_id: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "FocusHistoryReverseResponse" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          device_id: S.String,
+          session_id: S.optional(S.String),
+          block_id: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "PairingAdmitRequest" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          address: S.String.pipe(T.SensitiveValue({})),
+        }),
+      ).annotate({ identifier: "PairingAdmitResponse" });
+    case 8:
       return S.suspend(() =>
         S.Struct({
           device_id: S.String,
@@ -1060,7 +1796,7 @@ function __c0(j: number): any {
           requested_at: S.String,
         }),
       ).annotate({ identifier: "PairingCloseResponsePairingRequest" });
-    case 14:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
@@ -1069,100 +1805,110 @@ function __c0(j: number): any {
           connected: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "PairingCloseResponsePairingDevicesItem" });
-    case 15:
-      return S.Array(__S(14, __c0, 14));
-    case 16:
+    case 10:
+      return S.Array(__S(41, __c1, 9));
+    case 11:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          client_id: S.String,
+          admitted_at: S.String,
+          connected: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "PairingCloseResponsePairingGuestsItem" });
+    case 12:
+      return S.Array(__S(43, __c1, 11));
+    case 13:
       return S.suspend(() =>
         S.Struct({
           state: S.String,
           error: S.optional(S.String),
           open_until: S.optional(S.String),
-          request: S.optional(__S(13, __c0, 13)),
-          devices: S.optional(S.NullOr(__S(15, __c0, 15))),
+          request: S.optional(__S(40, __c1, 8)),
+          devices: S.optional(S.NullOr(__S(42, __c1, 10))),
+          guests: S.optional(S.NullOr(__S(44, __c1, 12))),
         }),
       ).annotate({ identifier: "PairingCloseResponsePairing" });
-    case 17:
+    case 14:
       return S.suspend(() =>
         S.Struct({
-          pairing: __S(16, __c0, 16),
+          pairing: __S(45, __c1, 13),
         }),
       ).annotate({ identifier: "PairingCloseResponse" });
-    case 18:
+    case 15:
       return S.suspend(() =>
         S.Struct({
           device_id: S.String,
         }),
       ).annotate({ identifier: "PairingConfirmRequest" });
-    case 19:
+    case 16:
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String),
         }),
       ).annotate({ identifier: "PairingOpenRequest" });
-    case 20:
+    case 17:
       return S.suspend(() =>
         S.Struct({
-          pairing: __S(16, __c0, 16),
+          pairing: __S(45, __c1, 13),
           link: S.String.pipe(T.SensitiveValue({})),
         }),
       ).annotate({ identifier: "PairingOpenResponse" });
-    case 21:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
         }),
       ).annotate({ identifier: "PluginRestartRequest" });
-    case 22:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           login_name: S.String,
         }),
       ).annotate({ identifier: "StatusResponseTailscaleAccount" });
-    case 23:
-      return S.Array(S.String);
-    case 24:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           state: S.String,
           url: S.optional(S.String),
         }),
       ).annotate({ identifier: "StatusResponseTailscaleHttps" });
-    case 25:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           error: S.optional(S.String),
           state: S.String,
           dns_name: S.optional(S.String),
           auth_url: S.optional(S.String),
-          account: S.optional(__S(22, __c0, 22)),
+          account: S.optional(__S(51, __c1, 19)),
           tailnet_name: S.optional(S.String),
           allow_tailnet_members: S.Boolean,
-          tags: S.optional(S.NullOr(__S(23, __c0, 23))),
-          https: S.optional(__S(24, __c0, 24)),
+          tags: S.optional(S.NullOr(__S(13, __c0, 13))),
+          https: S.optional(__S(52, __c1, 20)),
           control_url: S.optional(S.String),
           outbound: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "StatusResponseTailscale" });
-    case 26:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           generation: S.Number,
           hash: S.String,
         }),
       ).annotate({ identifier: "StatusResponseConfig" });
-    case 27:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           endpoint: S.String,
-          addresses: S.optional(S.NullOr(__S(23, __c0, 23))),
+          addresses: S.optional(S.NullOr(__S(13, __c0, 13))),
           transport: S.String,
           admission: S.optional(S.String),
           primary: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "StatusResponseListenersItem" });
-    case 28:
-      return S.Array(__S(27, __c0, 27));
-    case 29:
+    case 24:
+      return S.Array(__S(55, __c1, 23));
+    case 25:
       return S.suspend(() =>
         S.Struct({
           allowed: S.Boolean,
@@ -1172,17 +1918,17 @@ function __c0(j: number): any {
           reason: S.optional(S.String),
         }),
       ).annotate({ identifier: "StatusResponseDevicePolicyRemoteAccess" });
-    case 30:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           any: S.Boolean,
-          patterns: S.optional(S.NullOr(__S(23, __c0, 23))),
+          patterns: S.optional(S.NullOr(__S(13, __c0, 13))),
           cause: S.optional(S.String),
           store: S.optional(S.String),
           reason: S.optional(S.String),
         }),
       ).annotate({ identifier: "StatusResponseDevicePolicyWebsocketOrigins" });
-    case 31:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           kind: S.String,
@@ -1192,13 +1938,9 @@ function __c0(j: number): any {
           error: S.optional(S.String),
         }),
       ).annotate({ identifier: "StatusResponseDevicePolicyStoresItem" });
-  }
-}
-function __c1(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Array(__S(31, __c0, 31));
-    case 1:
+    case 28:
+      return S.Array(__S(59, __c1, 27));
+    case 29:
       return S.suspend(() =>
         S.Struct({
           setting: S.String,
@@ -1210,27 +1952,32 @@ function __c1(j: number): any {
           reason: S.optional(S.String),
         }),
       ).annotate({ identifier: "StatusResponseDevicePolicyDisabledItem" });
-    case 2:
-      return S.Array(__S(33, __c1, 1));
-    case 3:
+    case 30:
+      return S.Array(__S(61, __c1, 29));
+    case 31:
       return S.suspend(() =>
         S.Struct({
           managed: S.Boolean,
           managed_by: S.optional(S.String),
           minimum_version: S.optional(S.String),
           untrusted: S.optional(S.Boolean),
-          remote_access: __S(29, __c0, 29),
-          tailscale: __S(29, __c0, 29),
-          anonymous: __S(29, __c0, 29),
-          pairing: __S(29, __c0, 29),
-          websocket_origins: __S(30, __c0, 30),
-          stores: S.optional(S.NullOr(__S(32, __c1, 0))),
-          warnings: S.optional(S.NullOr(__S(23, __c0, 23))),
-          disabled: S.optional(S.NullOr(__S(34, __c1, 2))),
-          restart_required: S.optional(S.NullOr(__S(34, __c1, 2))),
+          remote_access: __S(57, __c1, 25),
+          tailscale: __S(57, __c1, 25),
+          anonymous: __S(57, __c1, 25),
+          pairing: __S(57, __c1, 25),
+          network_plugins: S.optional(__S(57, __c1, 25)),
+          websocket_origins: __S(58, __c1, 26),
+          stores: S.optional(S.NullOr(__S(60, __c1, 28))),
+          warnings: S.optional(S.NullOr(__S(13, __c0, 13))),
+          disabled: S.optional(S.NullOr(__S(62, __c1, 30))),
+          restart_required: S.optional(S.NullOr(__S(62, __c1, 30))),
         }),
       ).annotate({ identifier: "StatusResponseDevicePolicy" });
-    case 4:
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           state: S.String,
@@ -1239,7 +1986,7 @@ function __c1(j: number): any {
           retry_at: S.optional(S.String),
         }),
       ).annotate({ identifier: "StatusResponsePluginsItemAvailability" });
-    case 5:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           message: S.String,
@@ -1247,22 +1994,35 @@ function __c1(j: number): any {
           at: S.optional(S.String),
         }),
       ).annotate({ identifier: "StatusResponsePluginsItemLastError" });
-    case 6:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
-          availability: S.optional(S.NullOr(__S(36, __c1, 4))),
+          availability: S.optional(S.NullOr(__S(64, __c2, 0))),
           pid: S.optional(S.Number),
           version: S.optional(S.String),
           restarts: S.optional(S.Number),
-          last_error: S.optional(S.NullOr(__S(37, __c1, 5))),
-          creators: S.optional(S.NullOr(__S(23, __c0, 23))),
+          last_error: S.optional(S.NullOr(__S(65, __c2, 1))),
+          creators: S.optional(S.NullOr(__S(13, __c0, 13))),
           update_pending: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "StatusResponsePluginsItem" });
-    case 7:
-      return S.Array(__S(38, __c1, 6));
-    case 8:
+    case 3:
+      return S.Array(__S(66, __c2, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          network: S.String,
+          addresses: S.optional(S.NullOr(__S(13, __c0, 13))),
+          state: S.String,
+          address: S.optional(S.String),
+          auth_url: S.optional(S.String),
+          error: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "StatusResponseNetworkPluginsItem" });
+    case 5:
+      return S.Array(__S(68, __c2, 4));
+    case 6:
       return S.suspend(() =>
         S.Struct({
           pid: S.Number,
@@ -1271,47 +2031,48 @@ function __c1(j: number): any {
           started_at: S.String,
           exit_empty: S.Boolean,
           session_count: S.Number,
-          tailscale: S.optional(__S(25, __c0, 25)),
-          pairing: S.optional(__S(16, __c0, 16)),
+          tailscale: S.optional(__S(53, __c1, 21)),
+          pairing: S.optional(__S(45, __c1, 13)),
           api_revision: S.optional(S.Number),
           api_min_revision: S.optional(S.Number),
-          config: __S(26, __c0, 26),
-          listeners: S.optional(S.NullOr(__S(28, __c0, 28))),
-          device_policy: S.optional(__S(35, __c1, 3)),
-          plugins: S.optional(S.NullOr(__S(39, __c1, 7))),
+          config: __S(54, __c1, 22),
+          listeners: S.optional(S.NullOr(__S(56, __c1, 24))),
+          device_policy: S.optional(__S(63, __c1, 31)),
+          plugins: S.optional(S.NullOr(__S(67, __c2, 3))),
           plugins_generation: S.optional(S.Number),
+          network_plugins: S.optional(S.NullOr(__S(69, __c2, 5))),
         }),
       ).annotate({ identifier: "StatusResponse" });
-    case 9:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           if_idle: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "StopRequest" });
-    case 10:
+    case 8:
       return S.suspend(() =>
         S.Struct({
-          tailscale: __S(25, __c0, 25),
+          tailscale: __S(53, __c1, 21),
         }),
       ).annotate({ identifier: "TailscaleDisableResponse" });
-    case 11:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           hostname: S.optional(S.String),
           allow_tailnet_members: S.Boolean,
           auth_key: S.optional(S.String.pipe(T.SensitiveValue({}))),
-          advertise_tags: S.optional(S.NullOr(__S(23, __c0, 23))),
+          advertise_tags: S.optional(S.NullOr(__S(13, __c0, 13))),
           control_url: S.optional(S.String),
           outbound: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "TailscaleEnableRequest" });
-    case 12:
+    case 10:
       return S.suspend(() =>
         S.Struct({
           hostname: S.String,
         }),
       ).annotate({ identifier: "TailscaleRenameRequest" });
-    case 13:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           rex_version: S.String,
@@ -1323,7 +2084,7 @@ function __c1(j: number): any {
           api_min_revision: S.optional(S.Number),
         }),
       ).annotate({ identifier: "VersionResponse" });
-    case 14:
+    case 12:
       return S.suspend(() =>
         S.Struct({
           kind: S.String,
@@ -1337,14 +2098,14 @@ function __c1(j: number): any {
           user_id: S.optional(S.String),
           login_name: S.optional(S.String),
           node: S.optional(S.String),
-          tags: S.optional(S.NullOr(__S(23, __c0, 23))),
-          path: S.optional(S.NullOr(__S(23, __c0, 23))),
+          tags: S.optional(S.NullOr(__S(13, __c0, 13))),
+          path: S.optional(S.NullOr(__S(13, __c0, 13))),
         }),
       ).annotate({ identifier: "WhoamiResponsePrincipal" });
-    case 15:
+    case 13:
       return S.suspend(() =>
         S.Struct({
-          principal: __S(46, __c1, 14),
+          principal: __S(76, __c2, 12),
           account: S.optional(S.String),
         }),
       ).annotate({ identifier: "WhoamiResponse" });

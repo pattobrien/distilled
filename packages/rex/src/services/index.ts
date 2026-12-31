@@ -15,3 +15,4 @@ export * as session from "./session.ts";
 export * as target from "./target.ts";
 export * as terminal from "./terminal.ts";
 export * as tunnel from "./tunnel.ts";
+export * as viewer from "./viewer.ts";

@@ -12,6 +12,21 @@ export type { RexOpError, RexConnection };
 export interface ListRequest {}
 /** The kinds of user interface this flavor's blocks present, as in session.view, in the order they prefer them. 'terminal' means a block serves the terminal data stream and the methods and events a terminal renderer uses. More kinds may come later: skip a kind you don't know. Left out when the blocks present none, and by servers that predate this member. */
 export type ListResponseCreatorsItemFlavorsItemUiList = Array<string>;
+/** What this flavor's blocks accept when items are dropped on them, as in session.view: kinds of item such as file, and media types such as text/plain. Left out when they accept no drops, and by older servers. */
+export type ListResponseCreatorsItemFlavorsItemDropList = Array<string>;
+/** The media types the flavor's blocks open, in lower case. Each is a full type such as text/csv, a type with /* for all of its subtypes such as image/*, or *\/* for everything. A directory is inode/directory. Skip a type you can't read and keep the rest of the claim. */
+export type ListResponseCreatorsItemFlavorsItemOpenItemTypesList = Array<string>;
+export interface ListResponseCreatorsItemFlavorsItemOpenItem {
+  /** The media types the flavor's blocks open, in lower case. Each is a full type such as text/csv, a type with /* for all of its subtypes such as image/*, or *\/* for everything. A directory is inode/directory. Skip a type you can't read and keep the rest of the claim. */
+  types: ListResponseCreatorsItemFlavorsItemOpenItemTypesList | null;
+  /** Decides between claims that are equally specific: default goes before fallback. The more specific type always goes first, so a text/csv claim at fallback goes before a text/plain claim at default. Left out when it is default. Read a rank you don't know as default. */
+  rank?: string | undefined;
+  /** True if the flavor's blocks take several items of these types in one request. Left out when they take one at a time. */
+  many?: boolean | undefined;
+}
+/** The types of item this flavor's blocks can open. The session uses them to choose a flavor when it is asked to open an item without being told which block should show it. Left out when the blocks claim no types, and by older servers. */
+export type ListResponseCreatorsItemFlavorsItemOpenList =
+  Array<ListResponseCreatorsItemFlavorsItemOpenItem>;
 export interface ListResponseCreatorsItemFlavorsItem {
   /** The flavor's short name within its creator, such as shell. */
   name: string;
@@ -25,6 +40,12 @@ export interface ListResponseCreatorsItemFlavorsItem {
   options_schema?: unknown | undefined;
   /** The kinds of user interface this flavor's blocks present, as in session.view, in the order they prefer them. 'terminal' means a block serves the terminal data stream and the methods and events a terminal renderer uses. More kinds may come later: skip a kind you don't know. Left out when the blocks present none, and by servers that predate this member. */
   ui?: ListResponseCreatorsItemFlavorsItemUiList | null | undefined;
+  /** True if items can be dragged out of this flavor's blocks, as in session.view. Left out when they can't, and by older servers. */
+  drag?: boolean | undefined;
+  /** What this flavor's blocks accept when items are dropped on them, as in session.view: kinds of item such as file, and media types such as text/plain. Left out when they accept no drops, and by older servers. */
+  drop?: ListResponseCreatorsItemFlavorsItemDropList | null | undefined;
+  /** The types of item this flavor's blocks can open. The session uses them to choose a flavor when it is asked to open an item without being told which block should show it. Left out when the blocks claim no types, and by older servers. */
+  open?: ListResponseCreatorsItemFlavorsItemOpenList | null | undefined;
 }
 /** The flavors this creator offers. */
 export type ListResponseCreatorsItemFlavorsList = Array<ListResponseCreatorsItemFlavorsItem>;
@@ -41,12 +62,14 @@ export interface ListResponseCreatorsItemApiMethodsValueActionsItem {
   category?: string | undefined;
   /** More words to search for the action by, separated by spaces. */
   keywords?: string | undefined;
-  /** The fixed arguments the method is called with when the action runs. Left out when there are none. */
+  /** The fixed arguments the method is called with when the action runs. A key binding cannot change them. Left out when the action has none of its own. If the method requires some, the block may ask the person for them. */
   args?: unknown | undefined;
   /** True if holding the key down should run the action again, as holding an arrow key does. */
   repeats?: boolean | undefined;
+  /** True if the action is only useful as a key, such as one that scrolls. Leave it out of command palettes and menus. */
+  no_palette?: boolean | undefined;
 }
-/** The actions that call this method, in the order the creator declares them. */
+/** The actions that call this method, in the order the creator declares them. The list includes actions that a command palette should leave out. Left out if the method is meant only for programs. */
 export type ListResponseCreatorsItemApiMethodsValueActionsList =
   Array<ListResponseCreatorsItemApiMethodsValueActionsItem>;
 export interface ListResponseCreatorsItemApiMethodsValue {
@@ -56,19 +79,29 @@ export interface ListResponseCreatorsItemApiMethodsValue {
   input_schema?: unknown | undefined;
   /** A JSON Schema for the method's result. */
   output_schema?: unknown | undefined;
-  /** The actions that call this method, in the order the creator declares them. */
+  /** The actions that call this method, in the order the creator declares them. The list includes actions that a command palette should leave out. Left out if the method is meant only for programs. */
   actions?: ListResponseCreatorsItemApiMethodsValueActionsList | null | undefined;
 }
 /** The block methods, by short name. */
 export type ListResponseCreatorsItemApiMethodsMap = {
   [key: string]: ListResponseCreatorsItemApiMethodsValue | undefined;
 };
+export interface ListResponseCreatorsItemApiKeysItem {
+  /** The key to press. This is the character that the key types, such as r, G or ?, or a name, such as enter, space or pgdown. Modifiers come first, as in ctrl+c or ctrl+alt+x. They are ctrl, alt, shift and super. The case of a letter matters. If you can't read a key, skip the entry and keep the others. */
+  key: string;
+  /** The short name of the action that the key performs. It is the name of an entry in the actions of one of the methods. That entry has the title and the arguments. If no method has the action, skip the entry and keep the others. */
+  action: string;
+}
+/** The default keys of the blocks. The block handles them itself. If several entries have the same key, pressing it performs the first one whose action applies at that moment. Left out when there are none, and by older servers. */
+export type ListResponseCreatorsItemApiKeysList = Array<ListResponseCreatorsItemApiKeysItem>;
 /** The methods and events that this creator's blocks provide. */
 export interface ListResponseCreatorsItemApi {
   /** The block events, by name. Each value is a JSON Schema for the event's fields. */
   events?: ListResponseCreatorsItemApiEventsMap | undefined;
   /** The block methods, by short name. */
   methods?: ListResponseCreatorsItemApiMethodsMap | undefined;
+  /** The default keys of the blocks. The block handles them itself. If several entries have the same key, pressing it performs the first one whose action applies at that moment. Left out when there are none, and by older servers. */
+  keys?: ListResponseCreatorsItemApiKeysList | null | undefined;
 }
 /** Optional features the creator supports. Ignore names you don't know. No names are defined yet. */
 export type ListResponseCreatorsItemFeaturesList = Array<string>;
@@ -103,22 +136,22 @@ export interface ListResponseCreatorsItem {
   /** Why this creator can't make blocks right now, in the same words as a block's availability, such as plugin_crashed with the time of the next retry. Creating a block from it fails with block_unavailable until then. Left out when it can make blocks. */
   availability?: ListResponseCreatorsItemAvailability | null | undefined;
 }
-/** Every creator available, with its flavors and the API its blocks provide. */
+/** Every creator available, with its flavors and the API its blocks provide. If the block plugins describe more than fits in one message, the largest of their creators are left out. */
 export type ListResponseCreatorsList = Array<ListResponseCreatorsItem>;
 export interface ListResponse {
-  /** Every creator available, with its flavors and the API its blocks provide. */
+  /** Every creator available, with its flavors and the API its blocks provide. If the block plugins describe more than fits in one message, the largest of their creators are left out. */
   creators: ListResponseCreatorsList | null;
   /** Identifies this version of the list. It starts at zero when the server starts and goes up each time the list changes. If a block_creators_changed event carries a higher number, call block_creator.list again. Left out when it is zero. */
   generation?: number | undefined;
 }
 export type ListError = RexOpError;
-/** List the creators the server can make blocks with, and their flavors. Creators are sorted by `name`. To create a block, pass a flavor's `flavor` to `session.new_block` or in the `block` of a layout, with `options` that match its `options_schema`. `api.methods` lists the methods that every block from the creator provides. Call one as `<creator>.<method>`, such as `com.superlogical.terminal.title`, with `session_id`, `block_id`, and its arguments under `args`. A method's `actions` are things a person can do with a block, such as choosing an item in Rex.app's command palette or pressing a key. Performing one calls the method with the action's `args`, which are fixed values, not a schema like the `args` that `client.keymap` lists for an action. A creator that a block plugin offers names it in `plugin`. While the plugin is down, the creator stays listed with an `availability` that says why, such as `plugin_crashed`, and creating a block from it fails with `block_unavailable`. A creator built into Rex has neither. The list can change while the server runs. Every connected client then receives a `block_creators_changed` event with the new `generation`. Call this method again when that number is higher than the one you have, and after every reconnect. */
+/** List the creators the server can make blocks with, and their flavors. Creators are sorted by `name`. The list always fits in one message. If the block plugins describe more than that, the server leaves out the largest of their creators and logs a warning for each. A creator that was left out still works, so you can create a block from it if you know the name of its flavor. To create a block, pass a flavor's `flavor` to `session.new_block` or in the `block` of a layout, with `options` that match its `options_schema`. `api.methods` lists the methods that every block from the creator provides. Call one as `<creator>.<method>`, such as `com.superlogical.terminal.title`, with `session_id`, `block_id`, and its arguments under `args`. A method's `actions` are things a person can do with a block, such as choosing an item in Rex.app's command palette or pressing a key. Performing one calls the method with the action's `args`, which are fixed values, not a schema like the `args` that `client.keymap` lists for an action. A creator that a block plugin offers names it in `plugin`. While the plugin is down, the creator stays listed with an `availability` that says why, such as `plugin_crashed`, and creating a block from it fails with `block_unavailable`. A creator built into Rex has neither. The list can change while the server runs. Every connected client then receives a `block_creators_changed` event with the new `generation`. Call this method again when that number is higher than the one you have, and after every reconnect. */
 export const list: (input?: ListRequest) => Effect.Effect<ListResponse, ListError, RexConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "block_creator.list",
     input: __S(0, __c0, 0) as any as S.Schema<ListRequest>,
-    output: __S(13, __c0, 13) as any as S.Schema<ListResponse>,
+    output: __S(17, __c0, 17) as any as S.Schema<ListResponse>,
     errors: [],
   }));
 
@@ -132,19 +165,32 @@ function __c0(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
+          types: S.NullOr(__S(1, __c0, 1)),
+          rank: S.optional(S.String),
+          many: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "ListResponseCreatorsItemFlavorsItemOpenItem" });
+    case 3:
+      return S.Array(__S(2, __c0, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
           name: S.String,
           flavor: S.String,
           title: S.String,
           description: S.String,
           options_schema: S.optional(S.Unknown),
           ui: S.optional(S.NullOr(__S(1, __c0, 1))),
+          drag: S.optional(S.Boolean),
+          drop: S.optional(S.NullOr(__S(1, __c0, 1))),
+          open: S.optional(S.NullOr(__S(3, __c0, 3))),
         }),
       ).annotate({ identifier: "ListResponseCreatorsItemFlavorsItem" });
-    case 3:
-      return S.Array(__S(2, __c0, 2));
-    case 4:
-      return S.Record(S.String, S.Unknown);
     case 5:
+      return S.Array(__S(4, __c0, 4));
+    case 6:
+      return S.Record(S.String, S.Unknown);
+    case 7:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
@@ -154,29 +200,40 @@ function __c0(j: number): any {
           keywords: S.optional(S.String),
           args: S.optional(S.Unknown),
           repeats: S.optional(S.Boolean),
+          no_palette: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ListResponseCreatorsItemApiMethodsValueActionsItem" });
-    case 6:
-      return S.Array(__S(5, __c0, 5));
-    case 7:
+    case 8:
+      return S.Array(__S(7, __c0, 7));
+    case 9:
       return S.suspend(() =>
         S.Struct({
           description: S.optional(S.String),
           input_schema: S.optional(S.Unknown),
           output_schema: S.optional(S.Unknown),
-          actions: S.optional(S.NullOr(__S(6, __c0, 6))),
+          actions: S.optional(S.NullOr(__S(8, __c0, 8))),
         }),
       ).annotate({ identifier: "ListResponseCreatorsItemApiMethodsValue" });
-    case 8:
-      return S.Record(S.String, __S(7, __c0, 7));
-    case 9:
+    case 10:
+      return S.Record(S.String, __S(9, __c0, 9));
+    case 11:
       return S.suspend(() =>
         S.Struct({
-          events: S.optional(__S(4, __c0, 4)),
-          methods: S.optional(__S(8, __c0, 8)),
+          key: S.String,
+          action: S.String,
+        }),
+      ).annotate({ identifier: "ListResponseCreatorsItemApiKeysItem" });
+    case 12:
+      return S.Array(__S(11, __c0, 11));
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
+          events: S.optional(__S(6, __c0, 6)),
+          methods: S.optional(__S(10, __c0, 10)),
+          keys: S.optional(S.NullOr(__S(12, __c0, 12))),
         }),
       ).annotate({ identifier: "ListResponseCreatorsItemApi" });
-    case 10:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           state: S.String,
@@ -185,26 +242,26 @@ function __c0(j: number): any {
           retry_at: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListResponseCreatorsItemAvailability" });
-    case 11:
+    case 15:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           title: S.String,
           description: S.String,
           host_id: S.optional(S.String),
-          flavors: S.NullOr(__S(3, __c0, 3)),
-          api: __S(9, __c0, 9),
+          flavors: S.NullOr(__S(5, __c0, 5)),
+          api: __S(13, __c0, 13),
           features: S.optional(S.NullOr(__S(1, __c0, 1))),
           plugin: S.optional(S.String),
-          availability: S.optional(S.NullOr(__S(10, __c0, 10))),
+          availability: S.optional(S.NullOr(__S(14, __c0, 14))),
         }),
       ).annotate({ identifier: "ListResponseCreatorsItem" });
-    case 12:
-      return S.Array(__S(11, __c0, 11));
-    case 13:
+    case 16:
+      return S.Array(__S(15, __c0, 15));
+    case 17:
       return S.suspend(() =>
         S.Struct({
-          creators: S.NullOr(__S(12, __c0, 12)),
+          creators: S.NullOr(__S(16, __c0, 16)),
           generation: S.optional(S.Number),
         }),
       ).annotate({ identifier: "ListResponse" });

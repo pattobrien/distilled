@@ -56,6 +56,8 @@ export interface AttachResponseViewWindowsItemLayersItemBlocksItemAvailability {
 }
 /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
 export type AttachResponseViewWindowsItemLayersItemBlocksItemUiList = Array<string>;
+/** What the block accepts when items are dropped on it with its drop method. An entry without a slash is a kind of item, such as file or directory. An entry with a slash is a media type, such as text/plain. Skip entries you don't recognize. Left out when the block accepts no drops, and by older servers. Read it again after block_availability_changed. */
+export type AttachResponseViewWindowsItemLayersItemBlocksItemDropList = Array<string>;
 export interface AttachResponseViewWindowsItemLayersItemBlocksItem {
   /** The block's ID. */
   block_id: string | null;
@@ -75,6 +77,10 @@ export interface AttachResponseViewWindowsItemLayersItemBlocksItem {
   availability?: AttachResponseViewWindowsItemLayersItemBlocksItemAvailability | null | undefined;
   /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
   ui?: AttachResponseViewWindowsItemLayersItemBlocksItemUiList | null | undefined;
+  /** True if items can be dragged out of the block. Call its drag method at the cell where a drag starts. Left out when they can't, and by older servers. Read it again after block_availability_changed. */
+  drag?: boolean | undefined;
+  /** What the block accepts when items are dropped on it with its drop method. An entry without a slash is a kind of item, such as file or directory. An entry with a slash is a media type, such as text/plain. Skip entries you don't recognize. Left out when the block accepts no drops, and by older servers. Read it again after block_availability_changed. */
+  drop?: AttachResponseViewWindowsItemLayersItemBlocksItemDropList | null | undefined;
 }
 /** The blocks in the layer, in layout order. The layout field says where each one sits. */
 export type AttachResponseViewWindowsItemLayersItemBlocksList =
@@ -184,7 +190,7 @@ export interface BootstrapResponseServerStatusTailscaleHttps {
 }
 /** The status of built-in Tailscale. Present only when the server can run it. */
 export interface BootstrapResponseServerStatusTailscale {
-  /** Why built-in Tailscale is off when nobody turned it off: its HTTPS listener failed, or it failed to start with the server. The next enable clears it. */
+  /** A message for a person. While disabled: why Tailscale is off when nobody turned it off, such as a security tool that blocked it. The next enable clears it. While starting: what the start is waiting for, such as someone to approve the program that runs Tailscale. It clears by itself. */
   error?: string | undefined;
   /** 'disabled' (off), 'starting', 'needs_login' (see auth_url), 'needs_machine_approval' (a tailnet admin must approve the device), or 'running' (on the tailnet). Treat a value you don't know as 'starting'. */
   state: string;
@@ -231,9 +237,22 @@ export interface BootstrapResponseServerStatusPairingDevicesItem {
 /** The paired devices, oldest first. Left out when there are none. */
 export type BootstrapResponseServerStatusPairingDevicesList =
   Array<BootstrapResponseServerStatusPairingDevicesItem>;
+export interface BootstrapResponseServerStatusPairingGuestsItem {
+  /** Identifies the device, such as nodekey:7a10.... */
+  id: string;
+  /** The client the guest stands for. It is a client of the server that admitted the guest, not of this one. */
+  client_id: string;
+  /** When the guest was admitted, as an RFC 3339 timestamp. */
+  admitted_at: string;
+  /** True while the guest has a connection to the server open. Left out when it has none. */
+  connected?: boolean | undefined;
+}
+/** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+export type BootstrapResponseServerStatusPairingGuestsList =
+  Array<BootstrapResponseServerStatusPairingGuestsItem>;
 /** The status of pairing: whether paired devices can reach the server, a device that is asking to pair, and the paired devices. Present only when the server can pair and the caller connected through the server's Unix socket or named pipe, where pairing is managed. */
 export interface BootstrapResponseServerStatusPairing {
-  /** 'off' (no device is paired and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
+  /** 'off' (no device is paired, no guest is admitted, and no pairing window is open), 'starting' (coming online), or 'on' (paired devices can connect). Treat a value you don't know as 'starting'. */
   state: string;
   /** Why pairing couldn't come online, such as no network. Left out when there is no problem. */
   error?: string | undefined;
@@ -243,12 +262,14 @@ export interface BootstrapResponseServerStatusPairing {
   request?: BootstrapResponseServerStatusPairingRequest | undefined;
   /** The paired devices, oldest first. Left out when there are none. */
   devices?: BootstrapResponseServerStatusPairingDevicesList | null | undefined;
+  /** The devices that server.pairing.admit let in without pairing, oldest first. Left out when there are none. */
+  guests?: BootstrapResponseServerStatusPairingGuestsList | null | undefined;
 }
 /** The configuration file the server loaded most recently. Always present, even when there is no file. */
 export interface BootstrapResponseServerStatusConfig {
   /** How many times the server has loaded its configuration file since it started, counting from 1. It goes up on every load, even one that fails. */
   generation: number;
-  /** Identifies the keymap the configuration produced in this load, as a SHA-256 in lowercase hexadecimal. A load that produces the same keymap has the same hash. Empty if there's no file. */
+  /** Identifies the server's part of every client's keymap, as a SHA-256 in lowercase hexadecimal. It covers the configuration file, and the actions and default keys of the server's block types. It matches config.hash in client.keymap. */
   hash: string;
 }
 /** The addresses the listener is bound to, such as a socket path or 127.0.0.1:54321. They show the port that an endpoint like 127.0.0.1:0 got. Left out when the server can't tell. */
@@ -265,10 +286,10 @@ export interface BootstrapResponseServerStatusListenersItem {
   /** True for the server's primary endpoint, where commands such as rex server status and rex server stop look for the server. Left out for the other listeners. */
   primary?: boolean | undefined;
 }
-/** Each endpoint the server accepts connections on, primary first. Servers older than API revision 12 leave it out. Doesn't include built-in Tailscale, which the tailscale member describes. */
+/** Each endpoint the server accepts connections on, primary first. Servers older than API revision 12 leave it out. Doesn't include built-in Tailscale, which the tailscale member describes. From API revision 57, the list can shrink while the server runs, when the device policy turns off an extra listener. */
 export type BootstrapResponseServerStatusListenersList =
   Array<BootstrapResponseServerStatusListenersItem>;
-/** Whether the policy allows remote access at all. When it doesn't, tailscale, anonymous, and pairing are off too. */
+/** Whether the policy allows remote access at all. When it doesn't, tailscale, anonymous, pairing, and network_plugins are off too. */
 export interface BootstrapResponseServerStatusDevicePolicyRemoteAccess {
   /** True if the user may turn the feature on. */
   allowed: boolean;
@@ -289,6 +310,9 @@ export type BootstrapResponseServerStatusDevicePolicyAnonymous =
   BootstrapResponseServerStatusDevicePolicyRemoteAccess;
 /** Whether the policy allows pairing devices with the server. */
 export type BootstrapResponseServerStatusDevicePolicyPairing =
+  BootstrapResponseServerStatusDevicePolicyRemoteAccess;
+/** Whether the policy allows network plugins, such as rex-net-foo for foo:// listeners. Servers older than API revision 57 leave it out. Treat a rule with allowed false and no cause as unknown, not off. */
+export type BootstrapResponseServerStatusDevicePolicyNetworkPlugins =
   BootstrapResponseServerStatusDevicePolicyRemoteAccess;
 /** The only origin patterns the server may allow. Present, possibly empty, when any is false. An empty list allows none. */
 export type BootstrapResponseServerStatusDevicePolicyWebsocketOriginsPatternsList = Array<string>;
@@ -341,12 +365,12 @@ export interface BootstrapResponseServerStatusDevicePolicyDisabledItem {
   /** A sentence that says why the item is off, to show to a person. */
   reason?: string | undefined;
 }
-/** What the server was asked to serve when it started but didn't, because of the policy, such as a listener or an origin pattern. It doesn't change while the server runs. Left out when there is nothing. */
+/** What the server was asked to serve when it started but didn't, because of the policy, such as a listener or an origin pattern. It doesn't change while the server runs, and what the server turns off later isn't added. Left out when there is nothing. */
 export type BootstrapResponseServerStatusDevicePolicyDisabledList =
   Array<BootstrapResponseServerStatusDevicePolicyDisabledItem>;
 export type BootstrapResponseServerStatusDevicePolicyRestartRequiredItem =
   BootstrapResponseServerStatusDevicePolicyDisabledItem;
-/** What the server still serves that the policy now turns off. The server turns these off only when it restarts. Left out when no restart is needed. */
+/** What the server still serves that the policy now turns off, such as a listener or an origin pattern. The server turns these off by itself within about a minute of a policy change, so the only item that stays is the primary listener when the policy is untrusted or needs a newer Rex. A server older than API revision 57 turns them off only when it restarts. Left out when there is nothing. */
 export type BootstrapResponseServerStatusDevicePolicyRestartRequiredList =
   Array<BootstrapResponseServerStatusDevicePolicyDisabledItem>;
 /** The device policy of the server's machine: who manages it, which remote features it turns off and why, and whether the server must restart to apply it. Left out when there is no policy. A server that leaves it out for that reason lists the device_policy feature in its welcome. */
@@ -359,7 +383,7 @@ export interface BootstrapResponseServerStatusDevicePolicy {
   minimum_version?: string | undefined;
   /** True if a policy exists that the server can't trust, such as one that other users can write or that isn't valid. Every remote feature is then off. Left out when false. */
   untrusted?: boolean | undefined;
-  /** Whether the policy allows remote access at all. When it doesn't, tailscale, anonymous, and pairing are off too. */
+  /** Whether the policy allows remote access at all. When it doesn't, tailscale, anonymous, pairing, and network_plugins are off too. */
   remote_access: BootstrapResponseServerStatusDevicePolicyRemoteAccess;
   /** Whether the policy allows built-in Tailscale and tailnet listeners. */
   tailscale: BootstrapResponseServerStatusDevicePolicyRemoteAccess;
@@ -367,15 +391,17 @@ export interface BootstrapResponseServerStatusDevicePolicy {
   anonymous: BootstrapResponseServerStatusDevicePolicyRemoteAccess;
   /** Whether the policy allows pairing devices with the server. */
   pairing: BootstrapResponseServerStatusDevicePolicyRemoteAccess;
+  /** Whether the policy allows network plugins, such as rex-net-foo for foo:// listeners. Servers older than API revision 57 leave it out. Treat a rule with allowed false and no cause as unknown, not off. */
+  network_plugins?: BootstrapResponseServerStatusDevicePolicyRemoteAccess | undefined;
   /** Which browser origin patterns the server may allow. */
   websocket_origins: BootstrapResponseServerStatusDevicePolicyWebsocketOrigins;
   /** Each place the server looked for a policy, in the order it read them. */
   stores?: BootstrapResponseServerStatusDevicePolicyStoresList | null | undefined;
   /** Problems that don't change what the policy allows, such as a key this version of Rex doesn't know. Show them as they are. Left out when there are none. */
   warnings?: BootstrapResponseServerStatusDevicePolicyWarningsList | null | undefined;
-  /** What the server was asked to serve when it started but didn't, because of the policy, such as a listener or an origin pattern. It doesn't change while the server runs. Left out when there is nothing. */
+  /** What the server was asked to serve when it started but didn't, because of the policy, such as a listener or an origin pattern. It doesn't change while the server runs, and what the server turns off later isn't added. Left out when there is nothing. */
   disabled?: BootstrapResponseServerStatusDevicePolicyDisabledList | null | undefined;
-  /** What the server still serves that the policy now turns off. The server turns these off only when it restarts. Left out when no restart is needed. */
+  /** What the server still serves that the policy now turns off, such as a listener or an origin pattern. The server turns these off by itself within about a minute of a policy change, so the only item that stays is the primary listener when the policy is untrusted or needs a newer Rex. A server older than API revision 57 turns them off only when it restarts. Left out when there is nothing. */
   restart_required?:
     | BootstrapResponseServerStatusDevicePolicyRestartRequiredList
     | null
@@ -416,6 +442,25 @@ export interface BootstrapResponseServerStatusPluginsItem {
 /** Each block plugin the server runs, in the order the configuration file declares them, then each removed plugin that still has blocks. Left out when there are none. */
 export type BootstrapResponseServerStatusPluginsList =
   Array<BootstrapResponseServerStatusPluginsItem>;
+/** The plugin's addresses as the user typed them, such as foo://studio. */
+export type BootstrapResponseServerStatusNetworkPluginsItemAddressesList = Array<string>;
+export interface BootstrapResponseServerStatusNetworkPluginsItem {
+  /** The network's name, which is also the scheme of its addresses, such as foo for foo://studio. */
+  network: string;
+  /** The plugin's addresses as the user typed them, such as foo://studio. */
+  addresses?: BootstrapResponseServerStatusNetworkPluginsItemAddressesList | null | undefined;
+  /** 'starting', 'needs_login' (a person must sign in), 'needs_approval' (an administrator of the network must approve this machine), 'running', 'failed' (see error), or 'disabled' (the device policy turned it off, see error). Treat a value you don't know as 'starting'. */
+  state: string;
+  /** Where callers on the network reach this machine, such as its name on the network. Present while running, if the plugin reported it. */
+  address?: string | undefined;
+  /** The link to open to sign in, while state is needs_login. Sent only to callers on the server's Unix socket or named pipe. The network_plugins_changed event never includes it, so call server.status for it. */
+  auth_url?: string | undefined;
+  /** A message for a person. While failed or disabled, why the plugin can't run. In other states, a problem that doesn't stop the plugin, such as a rejected sign-in or an address on the network that the server can't listen on. */
+  error?: string | undefined;
+}
+/** Each network plugin the server was started with, such as rex-net-foo for --extra-listen foo://studio. Only callers on the server's Unix socket or named pipe receive auth_url. Left out when there are none. */
+export type BootstrapResponseServerStatusNetworkPluginsList =
+  Array<BootstrapResponseServerStatusNetworkPluginsItem>;
 /** The server's status, as server.status returns it. */
 export interface BootstrapResponseServerStatus {
   /** The server's process ID. */
@@ -440,7 +485,7 @@ export interface BootstrapResponseServerStatus {
   api_min_revision?: number | undefined;
   /** The configuration file the server loaded most recently. Always present, even when there is no file. */
   config: BootstrapResponseServerStatusConfig;
-  /** Each endpoint the server accepts connections on, primary first. Servers older than API revision 12 leave it out. Doesn't include built-in Tailscale, which the tailscale member describes. */
+  /** Each endpoint the server accepts connections on, primary first. Servers older than API revision 12 leave it out. Doesn't include built-in Tailscale, which the tailscale member describes. From API revision 57, the list can shrink while the server runs, when the device policy turns off an extra listener. */
   listeners?: BootstrapResponseServerStatusListenersList | null | undefined;
   /** The device policy of the server's machine: who manages it, which remote features it turns off and why, and whether the server must restart to apply it. Left out when there is no policy. A server that leaves it out for that reason lists the device_policy feature in its welcome. */
   device_policy?: BootstrapResponseServerStatusDevicePolicy | undefined;
@@ -448,6 +493,8 @@ export interface BootstrapResponseServerStatus {
   plugins?: BootstrapResponseServerStatusPluginsList | null | undefined;
   /** Identifies this version of plugins. It starts at zero when the server starts and goes up each time plugins changes. If a plugins_changed event carries a higher number, call server.status again. Left out when it is zero. */
   plugins_generation?: number | undefined;
+  /** Each network plugin the server was started with, such as rex-net-foo for --extra-listen foo://studio. Only callers on the server's Unix socket or named pipe receive auth_url. Left out when there are none. */
+  network_plugins?: BootstrapResponseServerStatusNetworkPluginsList | null | undefined;
 }
 export type BootstrapResponseAttachAllSessionsItem = AttachAllResponseSessionsItem;
 /** Every session on the server when this connection started receiving events. */
@@ -466,6 +513,9 @@ export type BootstrapResponseSelectedSessionViewWindowsItemLayersItemBlocksItemA
   AttachResponseViewWindowsItemLayersItemBlocksItemAvailability;
 /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
 export type BootstrapResponseSelectedSessionViewWindowsItemLayersItemBlocksItemUiList =
+  Array<string>;
+/** What the block accepts when items are dropped on it with its drop method. An entry without a slash is a kind of item, such as file or directory. An entry with a slash is a media type, such as text/plain. Skip entries you don't recognize. Left out when the block accepts no drops, and by older servers. Read it again after block_availability_changed. */
+export type BootstrapResponseSelectedSessionViewWindowsItemLayersItemBlocksItemDropList =
   Array<string>;
 export interface BootstrapResponseSelectedSessionViewWindowsItemLayersItemBlocksItem {
   /** The block's ID. */
@@ -486,6 +536,13 @@ export interface BootstrapResponseSelectedSessionViewWindowsItemLayersItemBlocks
   availability?: AttachResponseViewWindowsItemLayersItemBlocksItemAvailability | null | undefined;
   /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
   ui?: BootstrapResponseSelectedSessionViewWindowsItemLayersItemBlocksItemUiList | null | undefined;
+  /** True if items can be dragged out of the block. Call its drag method at the cell where a drag starts. Left out when they can't, and by older servers. Read it again after block_availability_changed. */
+  drag?: boolean | undefined;
+  /** What the block accepts when items are dropped on it with its drop method. An entry without a slash is a kind of item, such as file or directory. An entry with a slash is a media type, such as text/plain. Skip entries you don't recognize. Left out when the block accepts no drops, and by older servers. Read it again after block_availability_changed. */
+  drop?:
+    | BootstrapResponseSelectedSessionViewWindowsItemLayersItemBlocksItemDropList
+    | null
+    | undefined;
 }
 /** The blocks in the layer, in layout order. The layout field says where each one sits. */
 export type BootstrapResponseSelectedSessionViewWindowsItemLayersItemBlocksList =
@@ -554,6 +611,9 @@ export type BootstrapResponseAttachedSessionsItemViewWindowsItemLayersItemBlocks
 /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
 export type BootstrapResponseAttachedSessionsItemViewWindowsItemLayersItemBlocksItemUiList =
   Array<string>;
+/** What the block accepts when items are dropped on it with its drop method. An entry without a slash is a kind of item, such as file or directory. An entry with a slash is a media type, such as text/plain. Skip entries you don't recognize. Left out when the block accepts no drops, and by older servers. Read it again after block_availability_changed. */
+export type BootstrapResponseAttachedSessionsItemViewWindowsItemLayersItemBlocksItemDropList =
+  Array<string>;
 export interface BootstrapResponseAttachedSessionsItemViewWindowsItemLayersItemBlocksItem {
   /** The block's ID. */
   block_id: string | null;
@@ -574,6 +634,13 @@ export interface BootstrapResponseAttachedSessionsItemViewWindowsItemLayersItemB
   /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
   ui?:
     | BootstrapResponseAttachedSessionsItemViewWindowsItemLayersItemBlocksItemUiList
+    | null
+    | undefined;
+  /** True if items can be dragged out of the block. Call its drag method at the cell where a drag starts. Left out when they can't, and by older servers. Read it again after block_availability_changed. */
+  drag?: boolean | undefined;
+  /** What the block accepts when items are dropped on it with its drop method. An entry without a slash is a kind of item, such as file or directory. An entry with a slash is a media type, such as text/plain. Skip entries you don't recognize. Left out when the block accepts no drops, and by older servers. Read it again after block_availability_changed. */
+  drop?:
+    | BootstrapResponseAttachedSessionsItemViewWindowsItemLayersItemBlocksItemDropList
     | null
     | undefined;
 }
@@ -664,6 +731,11 @@ export interface BootstrapResponse {
   /** A data ticket for each visible block in the returned views that matches an entry of the request's data_tickets. Call data.connect for a block that has none. */
   data_tickets?: BootstrapResponseDataTicketsList | null | undefined;
 }
+export interface CancelPromptRequest {
+  /** The session to act on. */
+  session_id: string;
+}
+export interface CancelPromptResponse {}
 export interface CloseLayerRequest {
   /** The session to act on. */
   session_id: string;
@@ -733,6 +805,8 @@ export type DescribeBlockResponseBlockAvailability =
   AttachResponseViewWindowsItemLayersItemBlocksItemAvailability;
 /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
 export type DescribeBlockResponseBlockUiList = Array<string>;
+/** What the block accepts when items are dropped on it, as in session.view. */
+export type DescribeBlockResponseBlockDropList = Array<string>;
 /** The block, described as in session.list_blocks. */
 export interface DescribeBlockResponseBlock {
   /** The block's ID. */
@@ -759,6 +833,10 @@ export interface DescribeBlockResponseBlock {
   availability?: AttachResponseViewWindowsItemLayersItemBlocksItemAvailability | null | undefined;
   /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
   ui?: DescribeBlockResponseBlockUiList | null | undefined;
+  /** True if items can be dragged out of the block, as in session.view. */
+  drag?: boolean | undefined;
+  /** What the block accepts when items are dropped on it, as in session.view. */
+  drop?: DescribeBlockResponseBlockDropList | null | undefined;
 }
 /** The block events, by name. Each value is a JSON Schema for the event's fields. */
 export type DescribeBlockResponseApiEventsMap = { [key: string]: unknown | undefined };
@@ -773,12 +851,14 @@ export interface DescribeBlockResponseApiMethodsValueActionsItem {
   category?: string | undefined;
   /** More words to search for the action by, separated by spaces. */
   keywords?: string | undefined;
-  /** The fixed arguments the method is called with when the action runs. Left out when there are none. */
+  /** The fixed arguments the method is called with when the action runs. A key binding cannot change them. Left out when the action has none of its own. If the method requires some, the block may ask the person for them. */
   args?: unknown | undefined;
   /** True if holding the key down should run the action again, as holding an arrow key does. */
   repeats?: boolean | undefined;
+  /** True if the action is only useful as a key, such as one that scrolls. Leave it out of command palettes and menus. */
+  no_palette?: boolean | undefined;
 }
-/** The actions that call this method, in the order the creator declares them. */
+/** The actions that call this method, in the order the creator declares them. The list includes actions that a command palette should leave out. Left out if the method is meant only for programs. */
 export type DescribeBlockResponseApiMethodsValueActionsList =
   Array<DescribeBlockResponseApiMethodsValueActionsItem>;
 export interface DescribeBlockResponseApiMethodsValue {
@@ -788,19 +868,29 @@ export interface DescribeBlockResponseApiMethodsValue {
   input_schema?: unknown | undefined;
   /** A JSON Schema for the method's result. */
   output_schema?: unknown | undefined;
-  /** The actions that call this method, in the order the creator declares them. */
+  /** The actions that call this method, in the order the creator declares them. The list includes actions that a command palette should leave out. Left out if the method is meant only for programs. */
   actions?: DescribeBlockResponseApiMethodsValueActionsList | null | undefined;
 }
 /** The block methods, by short name. */
 export type DescribeBlockResponseApiMethodsMap = {
   [key: string]: DescribeBlockResponseApiMethodsValue | undefined;
 };
+export interface DescribeBlockResponseApiKeysItem {
+  /** The key to press. This is the character that the key types, such as r, G or ?, or a name, such as enter, space or pgdown. Modifiers come first, as in ctrl+c or ctrl+alt+x. They are ctrl, alt, shift and super. The case of a letter matters. If you can't read a key, skip the entry and keep the others. */
+  key: string;
+  /** The short name of the action that the key performs. It is the name of an entry in the actions of one of the methods. That entry has the title and the arguments. If no method has the action, skip the entry and keep the others. */
+  action: string;
+}
+/** The default keys of the blocks. The block handles them itself. If several entries have the same key, pressing it performs the first one whose action applies at that moment. Left out when there are none, and by older servers. */
+export type DescribeBlockResponseApiKeysList = Array<DescribeBlockResponseApiKeysItem>;
 /** The methods and events the block provides. */
 export interface DescribeBlockResponseApi {
   /** The block events, by name. Each value is a JSON Schema for the event's fields. */
   events?: DescribeBlockResponseApiEventsMap | undefined;
   /** The block methods, by short name. */
   methods?: DescribeBlockResponseApiMethodsMap | undefined;
+  /** The default keys of the blocks. The block handles them itself. If several entries have the same key, pressing it performs the first one whose action applies at that moment. Left out when there are none, and by older servers. */
+  keys?: DescribeBlockResponseApiKeysList | null | undefined;
 }
 export interface DescribeBlockResponse {
   /** The block, described as in session.list_blocks. */
@@ -976,6 +1066,8 @@ export type ListBlocksResponseBlocksItemAvailability =
   AttachResponseViewWindowsItemLayersItemBlocksItemAvailability;
 /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
 export type ListBlocksResponseBlocksItemUiList = Array<string>;
+/** What the block accepts when items are dropped on it, as in session.view. */
+export type ListBlocksResponseBlocksItemDropList = Array<string>;
 export interface ListBlocksResponseBlocksItem {
   /** The block's ID. */
   block_id: string | null;
@@ -1001,6 +1093,10 @@ export interface ListBlocksResponseBlocksItem {
   availability?: AttachResponseViewWindowsItemLayersItemBlocksItemAvailability | null | undefined;
   /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
   ui?: ListBlocksResponseBlocksItemUiList | null | undefined;
+  /** True if items can be dragged out of the block, as in session.view. */
+  drag?: boolean | undefined;
+  /** What the block accepts when items are dropped on it, as in session.view. */
+  drop?: ListBlocksResponseBlocksItemDropList | null | undefined;
 }
 /** Every block in the session, including detached blocks. */
 export type ListBlocksResponseBlocksList = Array<ListBlocksResponseBlocksItem>;
@@ -1251,6 +1347,50 @@ export interface NewWindowResponse {
   /** The session's revision after the window was created. */
   revision: number;
 }
+export interface OpenItemsRequestItemsItem {
+  /** What the item is: file or directory. */
+  kind: string;
+  /** The item's file name, such as report.csv, never a path. The server uses its extension to find the type. Defaults to the last part of path. */
+  name?: string | undefined;
+  /** The media type the caller believes the item has, such as text/csv. It is only a hint. The server finds the type itself. */
+  mime?: string | undefined;
+  /** The size in bytes. Leave it out if it is not known, as for a directory. */
+  size?: number | null | undefined;
+  /** The item's absolute path on the machine that holds it. Required for the item at index. */
+  path?: string | undefined;
+  /** The machine that holds the item, as a host_id from block_creator.list. Leave it out for an item on the server's own machine. The server can't open items on another machine yet. */
+  host_id?: string | undefined;
+}
+/** The items to show, in order, from 1 to 4096 of them. A block that shows one item at a time gets only the one at index. */
+export type OpenItemsRequestItemsList = Array<OpenItemsRequestItemsItem>;
+/** How to divide the opener's pane: 'horizontal' puts the new block on the right, and 'vertical' puts it below. Leave it out to divide the longer side of the pane, measured in pixels. */
+export type OpenItemsRequestDirection = "horizontal" | "vertical";
+export interface OpenItemsRequest {
+  /** The session to act on. */
+  session_id: string;
+  /** The items to show, in order, from 1 to 4096 of them. A block that shows one item at a time gets only the one at index. */
+  items: OpenItemsRequestItemsList | null;
+  /** The position in items of the item to show first, counting from 0. Defaults to 0. Its type decides which block opens the items. */
+  index?: number | undefined;
+  /** The block whose pane is split to make room for the new block. It must be in a window. Defaults to the focused block in the active window. A block that makes the call is always the opener, so it leaves this out. */
+  opener?: string | null | undefined;
+  /** The flavor to open the items with, such as com.example.table.grid. Only this flavor is tried, even if it does not claim the type. It must list open in block_creator.list. Leave it out to let the server choose. */
+  with?: string | undefined;
+  /** How to divide the opener's pane: 'horizontal' puts the new block on the right, and 'vertical' puts it below. Leave it out to divide the longer side of the pane, measured in pixels. */
+  direction?: OpenItemsRequestDirection | null | undefined;
+  /** A key of up to 128 bytes, chosen by the caller, that makes the call safe to retry. A call that repeats the key of an earlier successful call to the same method by the same principal, a short time later, creates nothing and returns the earlier response. */
+  idempotency_key?: string | undefined;
+}
+export interface OpenItemsResponse {
+  /** The new block that shows the items. */
+  block_id: string | null;
+  /** The flavor of the new block, such as com.example.table.grid. */
+  flavor: string;
+  /** The media type the server found for the item at index, such as text/csv, or inode/directory for a directory. */
+  mime: string;
+  /** The session's revision after this call. */
+  revision: number;
+}
 /** The blocks to claim. Leave it out or empty to claim every block in the session. */
 export type OwnBlockRequestBlockIdsList = Array<string | null>;
 export interface OwnBlockRequest {
@@ -1267,6 +1407,65 @@ export type OwnBlockResponseBlocksList = Array<DisownBlockResponseBlocksItem>;
 export interface OwnBlockResponse {
   /** Each claimed block and its owner after this call. */
   blocks: OwnBlockResponseBlocksList | null;
+}
+export interface PromptRequestPromptItemsItem {
+  /** Identifies the item in the answer. Unique within the prompt. */
+  id: string;
+  /** The item's main text. */
+  title: string;
+  /** A second, quieter line of text. */
+  subtitle?: string | undefined;
+  /** A picture for the item, by name: document, folder, branch, terminal, code, server, database, package, globe, link, person, tag, clock, star, gear or plus. Show a generic picture for a name you don't know. */
+  icon?: string | undefined;
+  /** Short text for the far end of the row, such as a file's status. */
+  detail?: string | undefined;
+  /** True when the item starts out chosen. Only with multiple. */
+  selected?: boolean | undefined;
+}
+/** The choices, in the order to show them. Only for pick. */
+export type PromptRequestPromptItemsList = Array<PromptRequestPromptItemsItem>;
+/** The question to ask. It can list at most 2000 items and be at most 512 KiB as JSON. */
+export interface PromptRequestPrompt {
+  /** What the prompt asks for: input for a line of text, or pick for a choice from items. Answer not_supported for a kind you don't know. */
+  kind: string;
+  /** A short name for the question, such as Branch name. Show it where the person can see what is being asked. */
+  title: string;
+  /** The hint to show in the text field while it is empty. */
+  placeholder?: string | undefined;
+  /** The text the field starts with, for the person to edit. */
+  value?: string | undefined;
+  /** The label of the control that submits the answer, such as Stage. Left out when the client should choose one. */
+  confirm?: string | undefined;
+  /** True when the person may choose any number of items, including none. Only for pick. */
+  multiple?: boolean | undefined;
+  /** True when the person may answer with typed text instead of an item. Only for pick without multiple. */
+  allow_other?: boolean | undefined;
+  /** The choices, in the order to show them. Only for pick. */
+  items?: PromptRequestPromptItemsList | null | undefined;
+}
+export interface PromptRequest {
+  /** The session to act on. */
+  session_id: string;
+  /** The client to ask. It must be an app that is attached to the session and that sent an event or a method call to this block. */
+  client_id: string | null;
+  /** The short name of the block's action that asks, such as rename. The client receives the full name. Leave it out if the question does not come from an action. A name that the block's type does not have fails with bad_request. */
+  action?: string | undefined;
+  /** How long to wait for the answer, in milliseconds. Defaults to 300000, which is 5 minutes. A longer time than 3600000, which is one hour, is lowered to one hour. */
+  timeout_ms?: number | undefined;
+  /** The question to ask. It can list at most 2000 items and be at most 512 KiB as JSON. */
+  prompt: PromptRequestPrompt;
+}
+/** The IDs of the items the person chose, in the order the prompt listed them. Empty if they chose none, which only a prompt with multiple allows. */
+export type PromptResponseIdsList = Array<string>;
+export interface PromptResponse {
+  /** What the person typed. May be empty. */
+  text?: string | null | undefined;
+  /** The IDs of the items the person chose, in the order the prompt listed them. Empty if they chose none, which only a prompt with multiple allows. */
+  ids?: PromptResponseIdsList | null | undefined;
+  /** Why there is no answer: cancelled, timeout, no_client, unsupported, busy or failed. Treat a reason you don't know as failed. */
+  reason?: string | undefined;
+  /** A sentence that says what went wrong. Only with the reason failed. */
+  detail?: string | undefined;
 }
 export interface RaiseLayerRequest {
   /** The session to act on. */
@@ -1407,6 +1606,8 @@ export type ViewResponseWindowsItemLayersItemBlocksItemAvailability =
   AttachResponseViewWindowsItemLayersItemBlocksItemAvailability;
 /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
 export type ViewResponseWindowsItemLayersItemBlocksItemUiList = Array<string>;
+/** What the block accepts when items are dropped on it with its drop method. An entry without a slash is a kind of item, such as file or directory. An entry with a slash is a media type, such as text/plain. Skip entries you don't recognize. Left out when the block accepts no drops, and by older servers. Read it again after block_availability_changed. */
+export type ViewResponseWindowsItemLayersItemBlocksItemDropList = Array<string>;
 export interface ViewResponseWindowsItemLayersItemBlocksItem {
   /** The block's ID. */
   block_id: string | null;
@@ -1426,6 +1627,10 @@ export interface ViewResponseWindowsItemLayersItemBlocksItem {
   availability?: AttachResponseViewWindowsItemLayersItemBlocksItemAvailability | null | undefined;
   /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. A block may list different kinds after block_availability_changed says it is available again, so read it again then. */
   ui?: ViewResponseWindowsItemLayersItemBlocksItemUiList | null | undefined;
+  /** True if items can be dragged out of the block. Call its drag method at the cell where a drag starts. Left out when they can't, and by older servers. Read it again after block_availability_changed. */
+  drag?: boolean | undefined;
+  /** What the block accepts when items are dropped on it with its drop method. An entry without a slash is a kind of item, such as file or directory. An entry with a slash is a media type, such as text/plain. Skip entries you don't recognize. Left out when the block accepts no drops, and by older servers. Read it again after block_availability_changed. */
+  drop?: ViewResponseWindowsItemLayersItemBlocksItemDropList | null | undefined;
 }
 /** The blocks in the layer, in layout order. The layout field says where each one sits. */
 export type ViewResponseWindowsItemLayersItemBlocksList =
@@ -1528,10 +1733,23 @@ export const bootstrap: (
     protocol: RexProtocol,
     type: "session.bootstrap",
     input: __S(20, __c0, 20) as any as S.Schema<BootstrapRequest>,
-    output: __S(46, __c1, 14) as any as S.Schema<BootstrapResponse>,
+    output: __S(50, __c1, 18) as any as S.Schema<BootstrapResponse>,
     errors: [],
   }),
 );
+
+export type CancelPromptError = RexOpError;
+/** Only for blocks: close the prompt that the calling block has open. Only a block can call this method, through its own session. A call from a client fails with `bad_request`. A block can leave out `session_id`. The client receives a `client_prompt_ended` event, and the block's `session.prompt` call returns the reason `cancelled`. The call returns once the prompt has ended. If the block has no prompt open, the call does nothing. */
+export const cancelPrompt: (
+  input: CancelPromptRequest,
+) => Effect.Effect<CancelPromptResponse, CancelPromptError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "session.cancel_prompt",
+    input: __S(0, __c0, 0) as any as S.Schema<CancelPromptRequest>,
+    output: __S(51, __c1, 19) as any as S.Schema<CancelPromptResponse>,
+    errors: [],
+  }));
 
 export type CloseLayerError = RexOpError;
 /** Close a floating layer and every block in it. `layer_id` must name a floating layer. Naming the window's layout, the layer of kind `tiled` in `session.view`, fails the call with `bad_request`. Close the window with `session.close_window` instead. The server closes every block in the layer, which ends the programs running in them. The call returns once the blocks have closed. If the layer had focus, focus returns to the layer that had it before, at the block last focused there. Otherwise focus doesn't change. If the layer held the window's last blocks, the server closes the window too. If the session doesn't exist, the call fails with `session_not_found`. If `layer_id` names no layer in the session, it fails with `not_found`. */
@@ -1541,8 +1759,8 @@ export const closeLayer: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.close_layer",
-    input: __S(47, __c1, 15) as any as S.Schema<CloseLayerRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<CloseLayerResponse>,
+    input: __S(52, __c1, 20) as any as S.Schema<CloseLayerRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<CloseLayerResponse>,
     errors: [],
   }));
 
@@ -1554,8 +1772,8 @@ export const closeWindow: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.close_window",
-    input: __S(49, __c1, 17) as any as S.Schema<CloseWindowRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<CloseWindowResponse>,
+    input: __S(54, __c1, 22) as any as S.Schema<CloseWindowRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<CloseWindowResponse>,
     errors: [],
   }));
 
@@ -1567,8 +1785,8 @@ export const create: (
   () => ({
     protocol: RexProtocol,
     type: "session.create",
-    input: __S(53, __c1, 21) as any as S.Schema<CreateRequest>,
-    output: __S(56, __c1, 24) as any as S.Schema<CreateResponse>,
+    input: __S(58, __c1, 26) as any as S.Schema<CreateRequest>,
+    output: __S(61, __c1, 29) as any as S.Schema<CreateResponse>,
     errors: [],
   }),
 );
@@ -1581,8 +1799,8 @@ export const describeBlock: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.describe_block",
-    input: __S(57, __c1, 25) as any as S.Schema<DescribeBlockRequest>,
-    output: __S(64, __c2, 0) as any as S.Schema<DescribeBlockResponse>,
+    input: __S(62, __c1, 30) as any as S.Schema<DescribeBlockRequest>,
+    output: __S(71, __c2, 7) as any as S.Schema<DescribeBlockResponse>,
     errors: [],
   }));
 
@@ -1594,8 +1812,8 @@ export const destroy: (
   () => ({
     protocol: RexProtocol,
     type: "session.destroy",
-    input: __S(65, __c2, 1) as any as S.Schema<DestroyRequest>,
-    output: __S(66, __c2, 2) as any as S.Schema<DestroyResponse>,
+    input: __S(72, __c2, 8) as any as S.Schema<DestroyRequest>,
+    output: __S(51, __c1, 19) as any as S.Schema<DestroyResponse>,
     errors: [],
   }),
 );
@@ -1609,7 +1827,7 @@ export const detach: (
     protocol: RexProtocol,
     type: "session.detach",
     input: __S(0, __c0, 0) as any as S.Schema<DetachRequest>,
-    output: __S(66, __c2, 2) as any as S.Schema<DetachResponse>,
+    output: __S(51, __c1, 19) as any as S.Schema<DetachResponse>,
     errors: [],
   }),
 );
@@ -1622,8 +1840,8 @@ export const detachBlock: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.detach_block",
-    input: __S(57, __c1, 25) as any as S.Schema<DetachBlockRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<DetachBlockResponse>,
+    input: __S(62, __c1, 30) as any as S.Schema<DetachBlockRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<DetachBlockResponse>,
     errors: [],
   }));
 
@@ -1635,8 +1853,8 @@ export const disownBlock: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.disown_block",
-    input: __S(68, __c2, 4) as any as S.Schema<DisownBlockRequest>,
-    output: __S(71, __c2, 7) as any as S.Schema<DisownBlockResponse>,
+    input: __S(74, __c2, 10) as any as S.Schema<DisownBlockRequest>,
+    output: __S(77, __c2, 13) as any as S.Schema<DisownBlockResponse>,
     errors: [],
   }));
 
@@ -1648,8 +1866,8 @@ export const floatBlock: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.float_block",
-    input: __S(74, __c2, 10) as any as S.Schema<FloatBlockRequest>,
-    output: __S(75, __c2, 11) as any as S.Schema<FloatBlockResponse>,
+    input: __S(80, __c2, 16) as any as S.Schema<FloatBlockRequest>,
+    output: __S(81, __c2, 17) as any as S.Schema<FloatBlockResponse>,
     errors: [],
   }));
 
@@ -1661,8 +1879,8 @@ export const focusBlock: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.focus_block",
-    input: __S(57, __c1, 25) as any as S.Schema<FocusBlockRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<FocusBlockResponse>,
+    input: __S(62, __c1, 30) as any as S.Schema<FocusBlockRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<FocusBlockResponse>,
     errors: [],
   }));
 
@@ -1674,8 +1892,8 @@ export const focusDirection: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.focus_direction",
-    input: __S(76, __c2, 12) as any as S.Schema<FocusDirectionRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<FocusDirectionResponse>,
+    input: __S(82, __c2, 18) as any as S.Schema<FocusDirectionRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<FocusDirectionResponse>,
     errors: [],
   }));
 
@@ -1687,8 +1905,8 @@ export const focusNextPane: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.focus_next_pane",
-    input: __S(77, __c2, 13) as any as S.Schema<FocusNextPaneRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<FocusNextPaneResponse>,
+    input: __S(83, __c2, 19) as any as S.Schema<FocusNextPaneRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<FocusNextPaneResponse>,
     errors: [],
   }));
 
@@ -1700,8 +1918,8 @@ export const focusNextWindow: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.focus_next_window",
-    input: __S(77, __c2, 13) as any as S.Schema<FocusNextWindowRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<FocusNextWindowResponse>,
+    input: __S(83, __c2, 19) as any as S.Schema<FocusNextWindowRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<FocusNextWindowResponse>,
     errors: [],
   }));
 
@@ -1713,8 +1931,8 @@ export const focusPreviousPane: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.focus_previous_pane",
-    input: __S(77, __c2, 13) as any as S.Schema<FocusPreviousPaneRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<FocusPreviousPaneResponse>,
+    input: __S(83, __c2, 19) as any as S.Schema<FocusPreviousPaneRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<FocusPreviousPaneResponse>,
     errors: [],
   }));
 
@@ -1726,8 +1944,8 @@ export const focusPreviousWindow: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.focus_previous_window",
-    input: __S(77, __c2, 13) as any as S.Schema<FocusPreviousWindowRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<FocusPreviousWindowResponse>,
+    input: __S(83, __c2, 19) as any as S.Schema<FocusPreviousWindowRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<FocusPreviousWindowResponse>,
     errors: [],
   }));
 
@@ -1739,8 +1957,8 @@ export const focusWindow: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.focus_window",
-    input: __S(78, __c2, 14) as any as S.Schema<FocusWindowRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<FocusWindowResponse>,
+    input: __S(84, __c2, 20) as any as S.Schema<FocusWindowRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<FocusWindowResponse>,
     errors: [],
   }));
 
@@ -1761,7 +1979,7 @@ export const list: (input?: ListRequest) => Effect.Effect<ListResponse, ListErro
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.list",
-    input: __S(66, __c2, 2) as any as S.Schema<ListRequest>,
+    input: __S(51, __c1, 19) as any as S.Schema<ListRequest>,
     output: __S(17, __c0, 17) as any as S.Schema<ListResponse>,
     errors: [],
   }));
@@ -1775,7 +1993,7 @@ export const listBlocks: (
     protocol: RexProtocol,
     type: "session.list_blocks",
     input: __S(0, __c0, 0) as any as S.Schema<ListBlocksRequest>,
-    output: __S(80, __c2, 16) as any as S.Schema<ListBlocksResponse>,
+    output: __S(86, __c2, 22) as any as S.Schema<ListBlocksResponse>,
     errors: [],
   }));
 
@@ -1788,7 +2006,7 @@ export const listClients: (
     protocol: RexProtocol,
     type: "session.list_clients",
     input: __S(0, __c0, 0) as any as S.Schema<ListClientsRequest>,
-    output: __S(85, __c2, 21) as any as S.Schema<ListClientsResponse>,
+    output: __S(91, __c2, 27) as any as S.Schema<ListClientsResponse>,
     errors: [],
   }));
 
@@ -1800,8 +2018,8 @@ export const lowerLayer: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.lower_layer",
-    input: __S(86, __c2, 22) as any as S.Schema<LowerLayerRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<LowerLayerResponse>,
+    input: __S(92, __c2, 28) as any as S.Schema<LowerLayerRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<LowerLayerResponse>,
     errors: [],
   }));
 
@@ -1811,8 +2029,8 @@ export const move: (input: MoveRequest) => Effect.Effect<MoveResponse, MoveError
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.move",
-    input: __S(87, __c2, 23) as any as S.Schema<MoveRequest>,
-    output: __S(66, __c2, 2) as any as S.Schema<MoveResponse>,
+    input: __S(93, __c2, 29) as any as S.Schema<MoveRequest>,
+    output: __S(51, __c1, 19) as any as S.Schema<MoveResponse>,
     errors: [],
   }));
 
@@ -1824,8 +2042,8 @@ export const moveBlock: (
   () => ({
     protocol: RexProtocol,
     type: "session.move_block",
-    input: __S(88, __c2, 24) as any as S.Schema<MoveBlockRequest>,
-    output: __S(89, __c2, 25) as any as S.Schema<MoveBlockResponse>,
+    input: __S(94, __c2, 30) as any as S.Schema<MoveBlockRequest>,
+    output: __S(95, __c2, 31) as any as S.Schema<MoveBlockResponse>,
     errors: [],
   }),
 );
@@ -1838,8 +2056,8 @@ export const moveWindow: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.move_window",
-    input: __S(90, __c2, 26) as any as S.Schema<MoveWindowRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<MoveWindowResponse>,
+    input: __S(96, __c3, 0) as any as S.Schema<MoveWindowRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<MoveWindowResponse>,
     errors: [],
   }));
 
@@ -1851,8 +2069,8 @@ export const newBlock: (
   () => ({
     protocol: RexProtocol,
     type: "session.new_block",
-    input: __S(91, __c2, 27) as any as S.Schema<NewBlockRequest>,
-    output: __S(92, __c2, 28) as any as S.Schema<NewBlockResponse>,
+    input: __S(97, __c3, 1) as any as S.Schema<NewBlockRequest>,
+    output: __S(98, __c3, 2) as any as S.Schema<NewBlockResponse>,
     errors: [],
   }),
 );
@@ -1865,8 +2083,8 @@ export const newLayer: (
   () => ({
     protocol: RexProtocol,
     type: "session.new_layer",
-    input: __S(93, __c2, 29) as any as S.Schema<NewLayerRequest>,
-    output: __S(94, __c2, 30) as any as S.Schema<NewLayerResponse>,
+    input: __S(99, __c3, 3) as any as S.Schema<NewLayerRequest>,
+    output: __S(100, __c3, 4) as any as S.Schema<NewLayerResponse>,
     errors: [],
   }),
 );
@@ -1879,8 +2097,8 @@ export const newSplit: (
   () => ({
     protocol: RexProtocol,
     type: "session.new_split",
-    input: __S(95, __c2, 31) as any as S.Schema<NewSplitRequest>,
-    output: __S(96, __c3, 0) as any as S.Schema<NewSplitResponse>,
+    input: __S(101, __c3, 5) as any as S.Schema<NewSplitRequest>,
+    output: __S(102, __c3, 6) as any as S.Schema<NewSplitResponse>,
     errors: [],
   }),
 );
@@ -1893,8 +2111,22 @@ export const newWindow: (
   () => ({
     protocol: RexProtocol,
     type: "session.new_window",
-    input: __S(97, __c3, 1) as any as S.Schema<NewWindowRequest>,
-    output: __S(98, __c3, 2) as any as S.Schema<NewWindowResponse>,
+    input: __S(103, __c3, 7) as any as S.Schema<NewWindowRequest>,
+    output: __S(104, __c3, 8) as any as S.Schema<NewWindowResponse>,
+    errors: [],
+  }),
+);
+
+export type OpenItemsError = RexOpError;
+/** Open files or directories in a new block beside another. The server chooses the block by their type. The server finds the type of the item at `index` from its name and content. It then tries the flavors whose `open` in block_creator.list matches that type, with the closest match first, until a block accepts the items. The new block goes on the right of the opener if the opener's pane is wider than it is tall in pixels, and below it otherwise. Each block gets half of the pane, and the new block gets focus. Set `direction` to choose the side. The server closes a block that doesn't accept the items. Until then, the block appears in session.list_blocks, but never in a window. Clients receive block_created and block_closed events for it. The call can take several seconds, and later requests on the same connection don't wait for it. Wait for the response before you use the new block. If the client disconnects before the new block is in a window, the server closes the block. A block can call this method for its own session. It leaves out `session_id`, `opener`, and `host_id`. The block is always the opener, so naming another block fails with `bad_request`. If the calling client is attached to the session, it owns the new block. If a block makes the call, the new block starts with the calling block's owner. If the session doesn't exist, the call fails with `session_not_found`. If `items` is empty or too long, `index` is outside it, or the item at `index` isn't a file or directory with an absolute path, it fails with `bad_request`. If the item at `index` doesn't exist, the opener isn't in any window, or no creator offers the flavor in `with`, it fails with `not_found`. If the item can't be read, or the session has no windows, it fails with `conflict`. If nothing opens the item's type, the flavor in `with` opens nothing, or an item is on another machine, it fails with `not_supported`. If no block accepts the items and at least one refuses them, the call fails with `refused` and the first refusal's message. If none refuses them but one fails or takes too long, the call fails with `conflict`. */
+export const openItems: (
+  input: OpenItemsRequest,
+) => Effect.Effect<OpenItemsResponse, OpenItemsError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "session.open_items",
+    input: __S(107, __c3, 11) as any as S.Schema<OpenItemsRequest>,
+    output: __S(108, __c3, 12) as any as S.Schema<OpenItemsResponse>,
     errors: [],
   }),
 );
@@ -1907,8 +2139,22 @@ export const ownBlock: (
   () => ({
     protocol: RexProtocol,
     type: "session.own_block",
-    input: __S(99, __c3, 3) as any as S.Schema<OwnBlockRequest>,
-    output: __S(71, __c2, 7) as any as S.Schema<OwnBlockResponse>,
+    input: __S(109, __c3, 13) as any as S.Schema<OwnBlockRequest>,
+    output: __S(77, __c2, 13) as any as S.Schema<OwnBlockResponse>,
+    errors: [],
+  }),
+);
+
+export type PromptError = RexOpError;
+/** Only for blocks: ask the person using one client a question in their app, and wait for the answer. Only a block can call this method, through its own session. A call from a client fails with `bad_request`. A block can leave out `session_id`. Only the client that `client_id` names is asked. It receives a `client_prompt_requested` event with the block's `session_id` and `block_id`. The result has `text` for typed text, `ids` for chosen items, or `reason` if there is no answer. The reasons are `cancelled`, `timeout`, `no_client`, `unsupported`, `busy` and `failed`. With `failed`, `detail` says what went wrong. The client must be connected and attached to the session, and must have sent this block an event or a method call. Otherwise the reason is `no_client`. If the client isn't an app, or is too old to show prompts, the reason is `unsupported`. `busy` means that the client is already showing another prompt. The server doesn't ask again, but the block can. `action` is the short name of one of the block's actions. The client receives the full name, as `client.keymap` lists it. A name that the block's type doesn't have fails with `bad_request`. The call returns when the person answers, which can take minutes. `timeout_ms` defaults to 300000, which is 5 minutes. A longer timeout than one hour is lowered to one hour. A block can have one prompt open at a time. A second call fails with `conflict`, and the open prompt stays open. The prompt ends if the block closes, its window moves to another session, or the client detaches from the session. */
+export const prompt: (
+  input: PromptRequest,
+) => Effect.Effect<PromptResponse, PromptError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "session.prompt",
+    input: __S(113, __c3, 17) as any as S.Schema<PromptRequest>,
+    output: __S(114, __c3, 18) as any as S.Schema<PromptResponse>,
     errors: [],
   }),
 );
@@ -1921,8 +2167,8 @@ export const raiseLayer: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.raise_layer",
-    input: __S(86, __c2, 22) as any as S.Schema<RaiseLayerRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<RaiseLayerResponse>,
+    input: __S(92, __c2, 28) as any as S.Schema<RaiseLayerRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<RaiseLayerResponse>,
     errors: [],
   }));
 
@@ -1934,8 +2180,8 @@ export const resizeLayer: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.resize_layer",
-    input: __S(100, __c3, 4) as any as S.Schema<ResizeLayerRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<ResizeLayerResponse>,
+    input: __S(115, __c3, 19) as any as S.Schema<ResizeLayerRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<ResizeLayerResponse>,
     errors: [],
   }));
 
@@ -1947,8 +2193,8 @@ export const resizePane: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.resize_pane",
-    input: __S(101, __c3, 5) as any as S.Schema<ResizePaneRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<ResizePaneResponse>,
+    input: __S(116, __c3, 20) as any as S.Schema<ResizePaneRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<ResizePaneResponse>,
     errors: [],
   }));
 
@@ -1960,8 +2206,8 @@ export const setBlockLabel: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.set_block_label",
-    input: __S(102, __c3, 6) as any as S.Schema<SetBlockLabelRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<SetBlockLabelResponse>,
+    input: __S(117, __c3, 21) as any as S.Schema<SetBlockLabelRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<SetBlockLabelResponse>,
     errors: [],
   }));
 
@@ -1973,8 +2219,8 @@ export const setLabel: (
   () => ({
     protocol: RexProtocol,
     type: "session.set_label",
-    input: __S(103, __c3, 7) as any as S.Schema<SetLabelRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<SetLabelResponse>,
+    input: __S(118, __c3, 22) as any as S.Schema<SetLabelRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<SetLabelResponse>,
     errors: [],
   }),
 );
@@ -1987,8 +2233,8 @@ export const setLayerState: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.set_layer_state",
-    input: __S(104, __c3, 8) as any as S.Schema<SetLayerStateRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<SetLayerStateResponse>,
+    input: __S(119, __c3, 23) as any as S.Schema<SetLayerStateRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<SetLayerStateResponse>,
     errors: [],
   }));
 
@@ -2000,8 +2246,8 @@ export const setWindowLabel: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.set_window_label",
-    input: __S(105, __c3, 9) as any as S.Schema<SetWindowLabelRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<SetWindowLabelResponse>,
+    input: __S(120, __c3, 24) as any as S.Schema<SetWindowLabelRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<SetWindowLabelResponse>,
     errors: [],
   }));
 
@@ -2013,21 +2259,21 @@ export const swapBlocks: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.swap_blocks",
-    input: __S(106, __c3, 10) as any as S.Schema<SwapBlocksRequest>,
-    output: __S(48, __c1, 16) as any as S.Schema<SwapBlocksResponse>,
+    input: __S(121, __c3, 25) as any as S.Schema<SwapBlocksRequest>,
+    output: __S(53, __c1, 21) as any as S.Schema<SwapBlocksResponse>,
     errors: [],
   }));
 
 export type TransferWindowError = RexOpError;
-/** Move a window, with its blocks still running, to another session. The window keeps its ID, label, layout, focused block and zoom, and its blocks keep their IDs and go on running. A terminal keeps its program and its scrollback. The session the window leaves sends `window_closed` and a `block_closed` for each block, with `reason` set to `request`, as if the window had closed. The destination sends a `block_created` for each block and then `window_created`. A client that is attached to both sees the same IDs close in one and open in the other. Streams opened on the window's blocks through the session it left end. Open them again through the destination session. The calling client becomes the owner of the blocks if it is attached to the destination session. Otherwise they have no owner until a client claims them. A program already running in a terminal keeps the `REX_SESSION` value it started with, which names the session the window left. If the window's session has no other window, it is left with none, as after `session.close_window`. To reorder windows within one session, use `session.move_window`. If `to_session_id` equals `session_id`, the call fails with `bad_request`. If the destination already has its maximum number of windows, or a block of the window is still starting or is being moved by another call, the call fails with `conflict` and the window stays where it is. If either session doesn't exist, the call fails with `session_not_found`, and the message says which one. If `window_id` isn't in the session, or `before_window_id` isn't in the destination, it fails with `not_found`. */
+/** Move a window, with its blocks still running, to another session. The window keeps its ID, label, layout, focused block and zoom, and its blocks keep their IDs and go on running. A terminal keeps its program and its scrollback. The session the window leaves sends `window_closed` and a `block_closed` for each block, with `reason` set to `request`, as if the window had closed. The destination sends a `block_created` for each block and then `window_created`. A client that is attached to both sees the same IDs close in one and open in the other. Streams opened on the window's blocks through the session it left end. Open them again through the destination session. The calling client becomes the owner of the blocks if it is attached to the destination session, which sends a `block_owner_changed` with `reason` set to `move` for each. Otherwise they have no owner until a client claims them. A program already running in a terminal keeps the `REX_SESSION` value it started with, which names the session the window left. If the window's session has no other window, it is left with none, as after `session.close_window`. To reorder windows within one session, use `session.move_window`. If `to_session_id` equals `session_id`, the call fails with `bad_request`. If the destination already has its maximum number of windows, or a block of the window is still starting or is being moved by another call, the call fails with `conflict` and the window stays where it is. If either session doesn't exist, the call fails with `session_not_found`, and the message says which one. If `window_id` isn't in the session, or `before_window_id` isn't in the destination, it fails with `not_found`. */
 export const transferWindow: (
   input: TransferWindowRequest,
 ) => Effect.Effect<TransferWindowResponse, TransferWindowError, RexConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "session.transfer_window",
-    input: __S(107, __c3, 11) as any as S.Schema<TransferWindowRequest>,
-    output: __S(108, __c3, 12) as any as S.Schema<TransferWindowResponse>,
+    input: __S(122, __c3, 26) as any as S.Schema<TransferWindowRequest>,
+    output: __S(123, __c3, 27) as any as S.Schema<TransferWindowResponse>,
     errors: [],
   }));
 
@@ -2050,8 +2296,8 @@ export const zoomBlock: (
   () => ({
     protocol: RexProtocol,
     type: "session.zoom_block",
-    input: __S(109, __c3, 13) as any as S.Schema<ZoomBlockRequest>,
-    output: __S(110, __c3, 14) as any as S.Schema<ZoomBlockResponse>,
+    input: __S(124, __c3, 28) as any as S.Schema<ZoomBlockRequest>,
+    output: __S(125, __c3, 29) as any as S.Schema<ZoomBlockResponse>,
     errors: [],
   }),
 );
@@ -2108,6 +2354,8 @@ function __c0(j: number): any {
           owner: S.optional(S.NullOr(S.String)),
           availability: S.optional(S.NullOr(__S(4, __c0, 4))),
           ui: S.optional(S.NullOr(__S(5, __c0, 5))),
+          drag: S.optional(S.Boolean),
+          drop: S.optional(S.NullOr(__S(5, __c0, 5))),
         }),
       ).annotate({ identifier: "AttachResponseViewWindowsItemLayersItemBlocksItem" });
     case 7:
@@ -2247,21 +2495,33 @@ function __c0(j: number): any {
     case 27:
       return S.suspend(() =>
         S.Struct({
+          id: S.String,
+          client_id: S.String,
+          admitted_at: S.String,
+          connected: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "BootstrapResponseServerStatusPairingGuestsItem" });
+    case 28:
+      return S.Array(__S(27, __c0, 27));
+    case 29:
+      return S.suspend(() =>
+        S.Struct({
           state: S.String,
           error: S.optional(S.String),
           open_until: S.optional(S.String),
           request: S.optional(__S(24, __c0, 24)),
           devices: S.optional(S.NullOr(__S(26, __c0, 26))),
+          guests: S.optional(S.NullOr(__S(28, __c0, 28))),
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatusPairing" });
-    case 28:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           generation: S.Number,
           hash: S.String,
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatusConfig" });
-    case 29:
+    case 31:
       return S.suspend(() =>
         S.Struct({
           endpoint: S.String,
@@ -2271,9 +2531,13 @@ function __c0(j: number): any {
           primary: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatusListenersItem" });
-    case 30:
-      return S.Array(__S(29, __c0, 29));
-    case 31:
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Array(__S(31, __c0, 31));
+    case 1:
       return S.suspend(() =>
         S.Struct({
           allowed: S.Boolean,
@@ -2283,11 +2547,7 @@ function __c0(j: number): any {
           reason: S.optional(S.String),
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatusDevicePolicyRemoteAccess" });
-  }
-}
-function __c1(j: number): any {
-  switch (j) {
-    case 0:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           any: S.Boolean,
@@ -2297,7 +2557,7 @@ function __c1(j: number): any {
           reason: S.optional(S.String),
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatusDevicePolicyWebsocketOrigins" });
-    case 1:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           kind: S.String,
@@ -2307,9 +2567,9 @@ function __c1(j: number): any {
           error: S.optional(S.String),
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatusDevicePolicyStoresItem" });
-    case 2:
-      return S.Array(__S(33, __c1, 1));
-    case 3:
+    case 4:
+      return S.Array(__S(35, __c1, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
           setting: S.String,
@@ -2321,27 +2581,28 @@ function __c1(j: number): any {
           reason: S.optional(S.String),
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatusDevicePolicyDisabledItem" });
-    case 4:
-      return S.Array(__S(35, __c1, 3));
-    case 5:
+    case 6:
+      return S.Array(__S(37, __c1, 5));
+    case 7:
       return S.suspend(() =>
         S.Struct({
           managed: S.Boolean,
           managed_by: S.optional(S.String),
           minimum_version: S.optional(S.String),
           untrusted: S.optional(S.Boolean),
-          remote_access: __S(31, __c0, 31),
-          tailscale: __S(31, __c0, 31),
-          anonymous: __S(31, __c0, 31),
-          pairing: __S(31, __c0, 31),
-          websocket_origins: __S(32, __c1, 0),
-          stores: S.optional(S.NullOr(__S(34, __c1, 2))),
+          remote_access: __S(33, __c1, 1),
+          tailscale: __S(33, __c1, 1),
+          anonymous: __S(33, __c1, 1),
+          pairing: __S(33, __c1, 1),
+          network_plugins: S.optional(__S(33, __c1, 1)),
+          websocket_origins: __S(34, __c1, 2),
+          stores: S.optional(S.NullOr(__S(36, __c1, 4))),
           warnings: S.optional(S.NullOr(__S(5, __c0, 5))),
-          disabled: S.optional(S.NullOr(__S(36, __c1, 4))),
-          restart_required: S.optional(S.NullOr(__S(36, __c1, 4))),
+          disabled: S.optional(S.NullOr(__S(38, __c1, 6))),
+          restart_required: S.optional(S.NullOr(__S(38, __c1, 6))),
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatusDevicePolicy" });
-    case 6:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           message: S.String,
@@ -2349,7 +2610,7 @@ function __c1(j: number): any {
           at: S.optional(S.String),
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatusPluginsItemLastError" });
-    case 7:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
@@ -2357,14 +2618,27 @@ function __c1(j: number): any {
           pid: S.optional(S.Number),
           version: S.optional(S.String),
           restarts: S.optional(S.Number),
-          last_error: S.optional(S.NullOr(__S(38, __c1, 6))),
+          last_error: S.optional(S.NullOr(__S(40, __c1, 8))),
           creators: S.optional(S.NullOr(__S(5, __c0, 5))),
           update_pending: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatusPluginsItem" });
-    case 8:
-      return S.Array(__S(39, __c1, 7));
-    case 9:
+    case 10:
+      return S.Array(__S(41, __c1, 9));
+    case 11:
+      return S.suspend(() =>
+        S.Struct({
+          network: S.String,
+          addresses: S.optional(S.NullOr(__S(5, __c0, 5))),
+          state: S.String,
+          address: S.optional(S.String),
+          auth_url: S.optional(S.String),
+          error: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "BootstrapResponseServerStatusNetworkPluginsItem" });
+    case 12:
+      return S.Array(__S(43, __c1, 11));
+    case 13:
       return S.suspend(() =>
         S.Struct({
           pid: S.Number,
@@ -2374,26 +2648,27 @@ function __c1(j: number): any {
           exit_empty: S.Boolean,
           session_count: S.Number,
           tailscale: S.optional(__S(23, __c0, 23)),
-          pairing: S.optional(__S(27, __c0, 27)),
+          pairing: S.optional(__S(29, __c0, 29)),
           api_revision: S.optional(S.Number),
           api_min_revision: S.optional(S.Number),
-          config: __S(28, __c0, 28),
-          listeners: S.optional(S.NullOr(__S(30, __c0, 30))),
-          device_policy: S.optional(__S(37, __c1, 5)),
-          plugins: S.optional(S.NullOr(__S(40, __c1, 8))),
+          config: __S(30, __c0, 30),
+          listeners: S.optional(S.NullOr(__S(32, __c1, 0))),
+          device_policy: S.optional(__S(39, __c1, 7)),
+          plugins: S.optional(S.NullOr(__S(42, __c1, 10))),
           plugins_generation: S.optional(S.Number),
+          network_plugins: S.optional(S.NullOr(__S(44, __c1, 12))),
         }),
       ).annotate({ identifier: "BootstrapResponseServerStatus" });
-    case 10:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           session: __S(15, __c0, 15),
           view: __S(12, __c0, 12),
         }),
       ).annotate({ identifier: "BootstrapResponseSelectedSession" });
-    case 11:
-      return S.Array(__S(42, __c1, 10));
-    case 12:
+    case 15:
+      return S.Array(__S(46, __c1, 14));
+    case 16:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2404,33 +2679,35 @@ function __c1(j: number): any {
           expires_in_ms: S.Number,
         }),
       ).annotate({ identifier: "BootstrapResponseDataTicketsItem" });
-    case 13:
-      return S.Array(__S(44, __c1, 12));
-    case 14:
+    case 17:
+      return S.Array(__S(48, __c1, 16));
+    case 18:
       return S.suspend(() =>
         S.Struct({
           client_id: S.String,
-          server_status: __S(41, __c1, 9),
+          server_status: __S(45, __c1, 13),
           attach_all: __S(17, __c0, 17),
-          selected_session: S.NullOr(__S(42, __c1, 10)),
-          attached_sessions: S.optional(S.NullOr(__S(43, __c1, 11))),
-          data_tickets: S.optional(S.NullOr(__S(45, __c1, 13))),
+          selected_session: S.NullOr(__S(46, __c1, 14)),
+          attached_sessions: S.optional(S.NullOr(__S(47, __c1, 15))),
+          data_tickets: S.optional(S.NullOr(__S(49, __c1, 17))),
         }),
       ).annotate({ identifier: "BootstrapResponse" });
-    case 15:
+    case 19:
+      return S.suspend(() => S.Struct({})).annotate({ identifier: "CancelPromptResponse" });
+    case 20:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           layer_id: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "CloseLayerRequest" });
-    case 16:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           revision: S.Number,
         }),
       ).annotate({ identifier: "CloseLayerResponse" });
-    case 17:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2438,26 +2715,26 @@ function __c1(j: number): any {
           undoable_for_secs: S.optional(S.Number),
         }),
       ).annotate({ identifier: "CloseWindowRequest" });
-    case 18:
+    case 23:
       return S.Record(S.String, S.Unknown);
-    case 19:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           window_label: S.optional(S.String),
-          layout: S.optional(S.NullOr(__S(50, __c1, 18))),
+          layout: S.optional(S.NullOr(__S(55, __c1, 23))),
         }),
       ).annotate({ identifier: "CreateRequestInitialWindowsItem" });
-    case 20:
-      return S.Array(__S(51, __c1, 19));
-    case 21:
+    case 25:
+      return S.Array(__S(56, __c1, 24));
+    case 26:
       return S.suspend(() =>
         S.Struct({
           label: S.optional(S.String),
-          initial_windows: S.optional(S.NullOr(__S(52, __c1, 20))),
+          initial_windows: S.optional(S.NullOr(__S(57, __c1, 25))),
           idempotency_key: S.optional(S.String),
         }),
       ).annotate({ identifier: "CreateRequest" });
-    case 22:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           window_id: S.String,
@@ -2465,23 +2742,23 @@ function __c1(j: number): any {
           revision: S.Number,
         }),
       ).annotate({ identifier: "CreateResponseInitialWindowsItem" });
-    case 23:
-      return S.Array(__S(54, __c1, 22));
-    case 24:
+    case 28:
+      return S.Array(__S(59, __c1, 27));
+    case 29:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
-          initial_windows: S.optional(S.NullOr(__S(55, __c1, 23))),
+          initial_windows: S.optional(S.NullOr(__S(60, __c1, 28))),
         }),
       ).annotate({ identifier: "CreateResponse" });
-    case 25:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "DescribeBlockRequest" });
-    case 26:
+    case 31:
       return S.suspend(() =>
         S.Struct({
           block_id: S.NullOr(S.String),
@@ -2496,9 +2773,15 @@ function __c1(j: number): any {
           owner: S.optional(S.NullOr(S.String)),
           availability: S.optional(S.NullOr(__S(4, __c0, 4))),
           ui: S.optional(S.NullOr(__S(5, __c0, 5))),
+          drag: S.optional(S.Boolean),
+          drop: S.optional(S.NullOr(__S(5, __c0, 5))),
         }),
       ).annotate({ identifier: "DescribeBlockResponseBlock" });
-    case 27:
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
@@ -2508,73 +2791,78 @@ function __c1(j: number): any {
           keywords: S.optional(S.String),
           args: S.optional(S.Unknown),
           repeats: S.optional(S.Boolean),
+          no_palette: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "DescribeBlockResponseApiMethodsValueActionsItem" });
-    case 28:
-      return S.Array(__S(59, __c1, 27));
-    case 29:
+    case 1:
+      return S.Array(__S(64, __c2, 0));
+    case 2:
       return S.suspend(() =>
         S.Struct({
           description: S.optional(S.String),
           input_schema: S.optional(S.Unknown),
           output_schema: S.optional(S.Unknown),
-          actions: S.optional(S.NullOr(__S(60, __c1, 28))),
+          actions: S.optional(S.NullOr(__S(65, __c2, 1))),
         }),
       ).annotate({ identifier: "DescribeBlockResponseApiMethodsValue" });
-    case 30:
-      return S.Record(S.String, __S(61, __c1, 29));
-    case 31:
+    case 3:
+      return S.Record(S.String, __S(66, __c2, 2));
+    case 4:
       return S.suspend(() =>
         S.Struct({
-          events: S.optional(__S(50, __c1, 18)),
-          methods: S.optional(__S(62, __c1, 30)),
+          key: S.String,
+          action: S.String,
+        }),
+      ).annotate({ identifier: "DescribeBlockResponseApiKeysItem" });
+    case 5:
+      return S.Array(__S(68, __c2, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          events: S.optional(__S(55, __c1, 23)),
+          methods: S.optional(__S(67, __c2, 3)),
+          keys: S.optional(S.NullOr(__S(69, __c2, 5))),
         }),
       ).annotate({ identifier: "DescribeBlockResponseApi" });
-  }
-}
-function __c2(j: number): any {
-  switch (j) {
-    case 0:
+    case 7:
       return S.suspend(() =>
         S.Struct({
-          block: __S(58, __c1, 26),
-          api: S.optional(__S(63, __c1, 31)),
+          block: __S(63, __c1, 31),
+          api: S.optional(__S(70, __c2, 6)),
         }),
       ).annotate({ identifier: "DescribeBlockResponse" });
-    case 1:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           undoable_for_secs: S.optional(S.Number),
         }),
       ).annotate({ identifier: "DestroyRequest" });
-    case 2:
-      return S.suspend(() => S.Struct({})).annotate({ identifier: "DestroyResponse" });
-    case 3:
+    case 9:
       return S.Array(/*@__PURE__*/ S.NullOr(S.String));
-    case 4:
+    case 10:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
-          block_ids: S.optional(S.NullOr(__S(67, __c2, 3))),
+          block_ids: S.optional(S.NullOr(__S(73, __c2, 9))),
         }),
       ).annotate({ identifier: "DisownBlockRequest" });
-    case 5:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           block_id: S.NullOr(S.String),
           owner: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "DisownBlockResponseBlocksItem" });
-    case 6:
-      return S.Array(__S(69, __c2, 5));
-    case 7:
+    case 12:
+      return S.Array(__S(75, __c2, 11));
+    case 13:
       return S.suspend(() =>
         S.Struct({
-          blocks: S.NullOr(__S(70, __c2, 6)),
+          blocks: S.NullOr(__S(76, __c2, 12)),
         }),
       ).annotate({ identifier: "DisownBlockResponse" });
-    case 8:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           x: S.Number,
@@ -2583,24 +2871,24 @@ function __c2(j: number): any {
           h: S.Number,
         }),
       ).annotate({ identifier: "FloatBlockRequestBoundsCase1" });
-    case 9:
-      return S.Union([__S(1, __c0, 1), __S(72, __c2, 8)]);
-    case 10:
+    case 15:
+      return S.Union([__S(1, __c0, 1), __S(78, __c2, 14)]);
+    case 16:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.NullOr(S.String),
-          bounds: __S(73, __c2, 9),
+          bounds: __S(79, __c2, 15),
         }),
       ).annotate({ identifier: "FloatBlockRequest" });
-    case 11:
+    case 17:
       return S.suspend(() =>
         S.Struct({
           layer_id: S.NullOr(S.String),
           revision: S.Number,
         }),
       ).annotate({ identifier: "FloatBlockResponse" });
-    case 12:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2608,29 +2896,29 @@ function __c2(j: number): any {
           wrap: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "FocusDirectionRequest" });
-    case 13:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           wrap: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "FocusNextPaneRequest" });
-    case 14:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           window_id: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "FocusWindowRequest" });
-    case 15:
-      return S.Array(__S(58, __c1, 26));
-    case 16:
+    case 21:
+      return S.Array(__S(63, __c1, 31));
+    case 22:
       return S.suspend(() =>
         S.Struct({
-          blocks: S.NullOr(__S(79, __c2, 15)),
+          blocks: S.NullOr(__S(85, __c2, 21)),
         }),
       ).annotate({ identifier: "ListBlocksResponse" });
-    case 17:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           kind: S.String,
@@ -2648,7 +2936,7 @@ function __c2(j: number): any {
           path: S.optional(S.NullOr(__S(5, __c0, 5))),
         }),
       ).annotate({ identifier: "ListClientsResponseClientsItemPrincipal" });
-    case 18:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           kind: S.optional(S.String),
@@ -2658,26 +2946,26 @@ function __c2(j: number): any {
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "ListClientsResponseClientsItemInfo" });
-    case 19:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           client_id: S.NullOr(S.String),
-          principal: __S(81, __c2, 17),
-          info: S.optional(__S(82, __c2, 18)),
+          principal: __S(87, __c2, 23),
+          info: S.optional(__S(88, __c2, 24)),
           connected_at: S.String,
           connection_state: S.optional(S.String),
           connection_lost_at: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "ListClientsResponseClientsItem" });
-    case 20:
-      return S.Array(__S(83, __c2, 19));
-    case 21:
+    case 26:
+      return S.Array(__S(89, __c2, 25));
+    case 27:
       return S.suspend(() =>
         S.Struct({
-          clients: S.NullOr(__S(84, __c2, 20)),
+          clients: S.NullOr(__S(90, __c2, 26)),
         }),
       ).annotate({ identifier: "ListClientsResponse" });
-    case 22:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2685,14 +2973,14 @@ function __c2(j: number): any {
           relative_layer_id: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "LowerLayerRequest" });
-    case 23:
+    case 29:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           before_session_id: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "MoveRequest" });
-    case 24:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2703,7 +2991,7 @@ function __c2(j: number): any {
           ratio: S.optional(S.Number),
         }),
       ).annotate({ identifier: "MoveBlockRequest" });
-    case 25:
+    case 31:
       return S.suspend(() =>
         S.Struct({
           created_split_id: S.NullOr(S.String),
@@ -2711,7 +2999,11 @@ function __c2(j: number): any {
           revision: S.Number,
         }),
       ).annotate({ identifier: "MoveBlockResponse" });
-    case 26:
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2719,7 +3011,7 @@ function __c2(j: number): any {
           before_window_id: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "MoveWindowRequest" });
-    case 27:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2730,33 +3022,33 @@ function __c2(j: number): any {
           idempotency_key: S.optional(S.String),
         }),
       ).annotate({ identifier: "NewBlockRequest" });
-    case 28:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           block_id: S.NullOr(S.String),
           revision: S.Number,
         }),
       ).annotate({ identifier: "NewBlockResponse" });
-    case 29:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           window_id: S.optional(S.NullOr(S.String)),
-          bounds: __S(73, __c2, 9),
-          layout: S.NullOr(__S(50, __c1, 18)),
+          bounds: __S(79, __c2, 15),
+          layout: S.NullOr(__S(55, __c1, 23)),
           focus: S.optional(S.Boolean),
           idempotency_key: S.optional(S.String),
         }),
       ).annotate({ identifier: "NewLayerRequest" });
-    case 30:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           layer_id: S.NullOr(S.String),
-          block_ids: S.NullOr(__S(67, __c2, 3)),
+          block_ids: S.NullOr(__S(73, __c2, 9)),
           revision: S.Number,
         }),
       ).annotate({ identifier: "NewLayerResponse" });
-    case 31:
+    case 5:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2765,59 +3057,134 @@ function __c2(j: number): any {
           direction: S.String,
           side: S.String,
           ratio: S.optional(S.Number),
-          layout: S.NullOr(__S(50, __c1, 18)),
+          layout: S.NullOr(__S(55, __c1, 23)),
           focus: S.optional(S.Boolean),
           idempotency_key: S.optional(S.String),
         }),
       ).annotate({ identifier: "NewSplitRequest" });
-  }
-}
-function __c3(j: number): any {
-  switch (j) {
-    case 0:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           anchor_id: S.NullOr(S.String),
-          block_ids: S.NullOr(__S(67, __c2, 3)),
-          split_ids: S.NullOr(__S(67, __c2, 3)),
+          block_ids: S.NullOr(__S(73, __c2, 9)),
+          split_ids: S.NullOr(__S(73, __c2, 9)),
           revision: S.Number,
         }),
       ).annotate({ identifier: "NewSplitResponse" });
-    case 1:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           window_label: S.optional(S.String),
-          layout: S.optional(S.NullOr(__S(50, __c1, 18))),
+          layout: S.optional(S.NullOr(__S(55, __c1, 23))),
           focus: S.optional(S.NullOr(S.Boolean)),
           idempotency_key: S.optional(S.String),
         }),
       ).annotate({ identifier: "NewWindowRequest" });
-    case 2:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           window_id: S.NullOr(S.String),
-          block_ids: S.NullOr(__S(67, __c2, 3)),
+          block_ids: S.NullOr(__S(73, __c2, 9)),
           revision: S.Number,
         }),
       ).annotate({ identifier: "NewWindowResponse" });
-    case 3:
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          name: S.optional(S.String),
+          mime: S.optional(S.String),
+          size: S.optional(S.NullOr(S.Number)),
+          path: S.optional(S.String),
+          host_id: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "OpenItemsRequestItemsItem" });
+    case 10:
+      return S.Array(__S(105, __c3, 9));
+    case 11:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
-          block_ids: S.optional(S.NullOr(__S(67, __c2, 3))),
+          items: S.NullOr(__S(106, __c3, 10)),
+          index: S.optional(S.Number),
+          opener: S.optional(S.NullOr(S.String)),
+          with: S.optional(S.String),
+          direction: S.optional(S.NullOr(S.String)),
+          idempotency_key: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "OpenItemsRequest" });
+    case 12:
+      return S.suspend(() =>
+        S.Struct({
+          block_id: S.NullOr(S.String),
+          flavor: S.String,
+          mime: S.String,
+          revision: S.Number,
+        }),
+      ).annotate({ identifier: "OpenItemsResponse" });
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_ids: S.optional(S.NullOr(__S(73, __c2, 9))),
           mode: S.optional(S.String),
         }),
       ).annotate({ identifier: "OwnBlockRequest" });
-    case 4:
+    case 14:
+      return S.suspend(() =>
+        S.Struct({
+          id: S.String,
+          title: S.String,
+          subtitle: S.optional(S.String),
+          icon: S.optional(S.String),
+          detail: S.optional(S.String),
+          selected: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "PromptRequestPromptItemsItem" });
+    case 15:
+      return S.Array(__S(110, __c3, 14));
+    case 16:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          title: S.String,
+          placeholder: S.optional(S.String),
+          value: S.optional(S.String),
+          confirm: S.optional(S.String),
+          multiple: S.optional(S.Boolean),
+          allow_other: S.optional(S.Boolean),
+          items: S.optional(S.NullOr(__S(111, __c3, 15))),
+        }),
+      ).annotate({ identifier: "PromptRequestPrompt" });
+    case 17:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          client_id: S.NullOr(S.String),
+          action: S.optional(S.String),
+          timeout_ms: S.optional(S.Number),
+          prompt: __S(112, __c3, 16),
+        }),
+      ).annotate({ identifier: "PromptRequest" });
+    case 18:
+      return S.suspend(() =>
+        S.Struct({
+          text: S.optional(S.NullOr(S.String)),
+          ids: S.optional(S.NullOr(__S(5, __c0, 5))),
+          reason: S.optional(S.String),
+          detail: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "PromptResponse" });
+    case 19:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           layer_id: S.NullOr(S.String),
-          bounds: __S(73, __c2, 9),
+          bounds: __S(79, __c2, 15),
         }),
       ).annotate({ identifier: "ResizeLayerRequest" });
-    case 5:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2827,7 +3194,7 @@ function __c3(j: number): any {
           ratio: S.Number,
         }),
       ).annotate({ identifier: "ResizePaneRequest" });
-    case 6:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2835,14 +3202,14 @@ function __c3(j: number): any {
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "SetBlockLabelRequest" });
-    case 7:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "SetLabelRequest" });
-    case 8:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2851,7 +3218,7 @@ function __c3(j: number): any {
           focus: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "SetLayerStateRequest" });
-    case 9:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2859,7 +3226,7 @@ function __c3(j: number): any {
           label: S.optional(S.String),
         }),
       ).annotate({ identifier: "SetWindowLabelRequest" });
-    case 10:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2867,7 +3234,7 @@ function __c3(j: number): any {
           other_block_id: S.NullOr(S.String),
         }),
       ).annotate({ identifier: "SwapBlocksRequest" });
-    case 11:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2877,14 +3244,14 @@ function __c3(j: number): any {
           focus: S.optional(S.NullOr(S.Boolean)),
         }),
       ).annotate({ identifier: "TransferWindowRequest" });
-    case 12:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           revision: S.Number,
           to_revision: S.Number,
         }),
       ).annotate({ identifier: "TransferWindowResponse" });
-    case 13:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
@@ -2893,7 +3260,7 @@ function __c3(j: number): any {
           zoom: S.optional(S.NullOr(S.Boolean)),
         }),
       ).annotate({ identifier: "ZoomBlockRequest" });
-    case 14:
+    case 29:
       return S.suspend(() =>
         S.Struct({
           block_id: S.NullOr(S.String),

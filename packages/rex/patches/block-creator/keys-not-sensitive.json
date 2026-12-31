@@ -1,0 +1,9 @@
+{
+  "description": "The converter marks every string member named key as a secret. block_creator.list lists a block's default keyboard keys in api.keys, and help.json describes key as \"The key to press. This is the character that the key types, such as r, G or ?, or a name, such as enter, space or pgdown.\" It is not a secret, so it is not redacted.",
+  "patches": [
+    {
+      "op": "remove",
+      "path": "/shapes/com.superlogical.rex.block_creator#ListResponseCreatorsItemApiKeysItem/members/key/traits/smithy.api#sensitive"
+    }
+  ]
+}
