@@ -239,6 +239,7 @@ export const GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
       "acp",
       "codex",
       "rex",
+      "herdr",
       "executor",
       "radar",
     ],
@@ -265,6 +266,7 @@ export const GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
 /** Extra words the catalogue filter matches on, keyed by `packages/<dir>`. */
 export const SEARCH_HINTS: Record<string, string> = {
   rex: "superlogical terminal multiplexer sessions tabs panes agents websocket events",
+  herdr: "terminal multiplexer coding agents workspaces tabs panes unix socket",
   codex: "openai codex app-server coding agent json-rpc threads turns approvals",
   acp: "agent client protocol json-rpc coding agents editors claude codex gemini zed",
   ticketco: "ticketing events tickets reservations bookings box office season passes",

@@ -37,11 +37,11 @@ describe("dedupeSchemas", () => {
     expect(run(code)).toBe(code);
   });
 
-  test("keeps operation input schemas as their own objects", () => {
+  test.each(["make", "makeCall"])("keeps %s input schemas as their own objects", (make) => {
     const code = [
       `export const A = S.Struct({ x: S.String }).annotate({ identifier: "A" });`,
       `export const B = S.Struct({ x: S.String }).annotate({ identifier: "B" });`,
-      `export const op = API.make(() => ({ input: B, output: A }));`,
+      `export const op = API.${make}(() => ({ input: B, output: A }));`,
     ].join("\n");
     expect(run(code)).toBe(code);
   });

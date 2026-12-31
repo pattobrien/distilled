@@ -1,0 +1,1428 @@
+{
+  "description": "The API schema types every error code as a string. These are the codes each method answers with in herdr v0.9.5 (https://github.com/herdrdev/herdr, 2ecf19a92fc3), by where src/ writes them. plugin.link: duplicate_plugin_action_id app/api/plugins/manifest.rs:327, duplicate_plugin_link_handler_id app/api/plugins/manifest.rs:364, duplicate_plugin_pane_id app/api/plugins/manifest.rs:349, invalid_plugin_action_id app/api/plugins/manifest.rs:394, invalid_plugin_action_title app/api/plugins/manifest.rs:397, invalid_plugin_command app/api/plugins/manifest.rs:571, invalid_plugin_event app/api/plugins/manifest.rs:455, invalid_plugin_id app/api/plugins/manifest.rs:143, invalid_plugin_link_handler_action app/api/plugins/manifest.rs:488, invalid_plugin_link_handler_id app/api/plugins/manifest.rs:470, invalid_plugin_link_handler_pattern app/api/plugins/manifest.rs:485, invalid_plugin_link_handler_title app/api/plugins/manifest.rs:476, invalid_plugin_manifest_path app/api/plugins/manifest.rs:134, invalid_plugin_min_herdr_version app/api/plugins/manifest.rs:241, invalid_plugin_name app/api/plugins/manifest.rs:144, invalid_plugin_pane_id app/api/plugins/manifest.rs:420, invalid_plugin_pane_size app/api/plugins/manifest.rs:436, invalid_plugin_pane_title app/api/plugins/manifest.rs:423, invalid_plugin_platform app/api/plugins/manifest.rs:508, invalid_plugin_source app/api/plugins/manifest.rs:313, invalid_plugin_version app/api/plugins/manifest.rs:147, plugin_manifest_not_found app/api/plugins/manifest.rs:130, plugin_manifest_parse_failed app/api/plugins/manifest.rs:141, plugin_manifest_read_failed app/api/plugins/manifest.rs:139, plugin_registry_save_failed app/api/plugins/mod.rs:85, plugin_requires_newer_herdr app/api/plugins/manifest.rs:251, plugin_user_dir_create_failed app/api/plugins/mod.rs:80; plugin.list: invalid_plugin_id app/api/plugins/mod.rs:750, plugin_registry_load_failed app/api/plugins/mod.rs:96; plugin.unlink: invalid_plugin_id app/api/plugins/mod.rs:750, plugin_registry_save_failed app/api/plugins/mod.rs:125; plugin.enable: invalid_plugin_id app/api/plugins/mod.rs:750, plugin_not_found app/api/plugins/mod.rs:734, plugin_registry_save_failed app/api/plugins/mod.rs:727; plugin.disable: invalid_plugin_id app/api/plugins/mod.rs:750, plugin_not_found app/api/plugins/mod.rs:734, plugin_registry_save_failed app/api/plugins/mod.rs:727; plugin.action.list: invalid_plugin_id app/api/plugins/mod.rs:750, plugin_registry_load_failed app/api/plugins/mod.rs:164; plugin.action.invoke: ambiguous_plugin_action app/api/plugins/mod.rs:659, invalid_plugin_action_id app/api/plugins/mod.rs:613, invalid_plugin_command app/api/plugins/runtime.rs:27, invalid_plugin_context app/api/plugins/runtime.rs:33, invalid_plugin_id app/api/plugins/mod.rs:611, platform_unsupported app/api/plugins/manifest.rs:549, plugin_action_not_found app/api/plugins/mod.rs:655, plugin_command_limit_reached app/api/plugins/runtime.rs:101, plugin_disabled app/api/plugins/mod.rs:193, plugin_manifest_unavailable app/api/plugins/mod.rs:622, plugin_not_found app/api/plugins/mod.rs:651, plugin_registry_load_failed app/api/plugins/mod.rs:183, plugin_user_dir_create_failed app/api/plugins/runtime.rs:35; plugin.log.list: invalid_plugin_id app/api/plugins/mod.rs:750; plugin.pane.open: invalid_env app/api/env.rs:25, invalid_params app/api/plugins/mod.rs:530, invalid_plugin_context app/api/plugins/panes.rs:257, invalid_plugin_entrypoint app/api/plugins/mod.rs:465, invalid_plugin_id app/api/plugins/mod.rs:750, no_active_pane app/api/plugins/panes.rs:95, no_active_workspace app/api/plugins/panes.rs:198, pane_not_found app/api/plugins/panes.rs:152, platform_unsupported app/api/plugins/manifest.rs:549, plugin_disabled app/api/plugins/mod.rs:460, plugin_manifest_unavailable app/api/plugins/mod.rs:453, plugin_not_found app/api/plugins/mod.rs:448, plugin_pane_not_found app/api/plugins/mod.rs:475, plugin_pane_open_failed app/api/plugins/panes.rs:65, plugin_registry_load_failed app/api/plugins/mod.rs:442, plugin_user_dir_create_failed app/api/plugins/panes.rs:259, ui_busy app/api/plugins/mod.rs:502, workspace_not_found app/api/plugins/panes.rs:131; plugin.pane.focus: plugin_pane_not_found app/api/plugins/mod.rs:566; plugin.pane.close: confirmation_required app/api/panes.rs:1984, pane_not_found app/api/panes.rs:2090, plugin_pane_not_found app/api/plugins/mod.rs:589, worktree_operation_in_progress app/api/worktrees.rs:286.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AmbiguousPluginAction",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "ambiguous_plugin_action"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#DuplicatePluginActionId",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["AlreadyExistsError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "duplicate_plugin_action_id"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#DuplicatePluginLinkHandlerId",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["AlreadyExistsError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "duplicate_plugin_link_handler_id"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#DuplicatePluginPaneId",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["AlreadyExistsError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "duplicate_plugin_pane_id"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidParams",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_params"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginActionId",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_action_id"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginActionTitle",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_action_title"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginCommand",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_command"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginContext",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_context"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginEntrypoint",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_entrypoint"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginEvent",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_event"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginId",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_id"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginLinkHandlerAction",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_link_handler_action"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginLinkHandlerId",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_link_handler_id"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginLinkHandlerPattern",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_link_handler_pattern"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginLinkHandlerTitle",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_link_handler_title"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginManifestPath",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_manifest_path"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginMinHerdrVersion",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_min_herdr_version"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginName",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_name"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginPaneId",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_pane_id"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginPaneSize",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_pane_size"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginPaneTitle",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_pane_title"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginPlatform",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_platform"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginSource",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_source"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidPluginVersion",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_plugin_version"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#NoActivePane",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "no_active_pane"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#NoActiveWorkspace",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "no_active_workspace"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PlatformUnsupported",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "platform_unsupported"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginActionNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_action_not_found"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginCommandLimitReached",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["QuotaError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_command_limit_reached"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginDisabled",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_disabled"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginManifestNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_manifest_not_found"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginManifestParseFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_manifest_parse_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginManifestReadFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_manifest_read_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginManifestUnavailable",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_manifest_unavailable"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_not_found"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginPaneNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_pane_not_found"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginPaneOpenFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_pane_open_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginRegistryLoadFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_registry_load_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginRegistrySaveFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_registry_save_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginRequiresNewerHerdr",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_requires_newer_herdr"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginUserDirCreateFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "plugin_user_dir_create_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#UiBusy",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "ui_busy"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginLink/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#DuplicatePluginActionId"
+        },
+        {
+          "target": "dev.herdr#DuplicatePluginLinkHandlerId"
+        },
+        {
+          "target": "dev.herdr#DuplicatePluginPaneId"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginActionId"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginActionTitle"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginCommand"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginEvent"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginId"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginLinkHandlerAction"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginLinkHandlerId"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginLinkHandlerPattern"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginLinkHandlerTitle"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginManifestPath"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginMinHerdrVersion"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginName"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginPaneId"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginPaneSize"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginPaneTitle"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginPlatform"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginSource"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginVersion"
+        },
+        {
+          "target": "dev.herdr#PluginManifestNotFound"
+        },
+        {
+          "target": "dev.herdr#PluginManifestParseFailed"
+        },
+        {
+          "target": "dev.herdr#PluginManifestReadFailed"
+        },
+        {
+          "target": "dev.herdr#PluginRegistrySaveFailed"
+        },
+        {
+          "target": "dev.herdr#PluginRequiresNewerHerdr"
+        },
+        {
+          "target": "dev.herdr#PluginUserDirCreateFailed"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginList/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidPluginId"
+        },
+        {
+          "target": "dev.herdr#PluginRegistryLoadFailed"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginUnlink/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidPluginId"
+        },
+        {
+          "target": "dev.herdr#PluginRegistrySaveFailed"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginEnable/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidPluginId"
+        },
+        {
+          "target": "dev.herdr#PluginNotFound"
+        },
+        {
+          "target": "dev.herdr#PluginRegistrySaveFailed"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginDisable/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidPluginId"
+        },
+        {
+          "target": "dev.herdr#PluginNotFound"
+        },
+        {
+          "target": "dev.herdr#PluginRegistrySaveFailed"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginActionList/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidPluginId"
+        },
+        {
+          "target": "dev.herdr#PluginRegistryLoadFailed"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginActionInvoke/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AmbiguousPluginAction"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginActionId"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginCommand"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginContext"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginId"
+        },
+        {
+          "target": "dev.herdr#PlatformUnsupported"
+        },
+        {
+          "target": "dev.herdr#PluginActionNotFound"
+        },
+        {
+          "target": "dev.herdr#PluginCommandLimitReached"
+        },
+        {
+          "target": "dev.herdr#PluginDisabled"
+        },
+        {
+          "target": "dev.herdr#PluginManifestUnavailable"
+        },
+        {
+          "target": "dev.herdr#PluginNotFound"
+        },
+        {
+          "target": "dev.herdr#PluginRegistryLoadFailed"
+        },
+        {
+          "target": "dev.herdr#PluginUserDirCreateFailed"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginLogList/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidPluginId"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginPaneOpen/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidEnv"
+        },
+        {
+          "target": "dev.herdr#InvalidParams"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginContext"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginEntrypoint"
+        },
+        {
+          "target": "dev.herdr#InvalidPluginId"
+        },
+        {
+          "target": "dev.herdr#NoActivePane"
+        },
+        {
+          "target": "dev.herdr#NoActiveWorkspace"
+        },
+        {
+          "target": "dev.herdr#PaneNotFound"
+        },
+        {
+          "target": "dev.herdr#PlatformUnsupported"
+        },
+        {
+          "target": "dev.herdr#PluginDisabled"
+        },
+        {
+          "target": "dev.herdr#PluginManifestUnavailable"
+        },
+        {
+          "target": "dev.herdr#PluginNotFound"
+        },
+        {
+          "target": "dev.herdr#PluginPaneNotFound"
+        },
+        {
+          "target": "dev.herdr#PluginPaneOpenFailed"
+        },
+        {
+          "target": "dev.herdr#PluginRegistryLoadFailed"
+        },
+        {
+          "target": "dev.herdr#PluginUserDirCreateFailed"
+        },
+        {
+          "target": "dev.herdr#UiBusy"
+        },
+        {
+          "target": "dev.herdr#WorkspaceNotFound"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginPaneFocus/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#PluginPaneNotFound"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PluginPaneClose/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#ConfirmationRequired"
+        },
+        {
+          "target": "dev.herdr#PaneNotFound"
+        },
+        {
+          "target": "dev.herdr#PluginPaneNotFound"
+        },
+        {
+          "target": "dev.herdr#WorktreeOperationInProgress"
+        }
+      ]
+    }
+  ]
+}

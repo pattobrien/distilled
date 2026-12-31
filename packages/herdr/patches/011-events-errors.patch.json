@@ -1,0 +1,89 @@
+{
+  "description": "The API schema types every error code as a string. These are the codes each method answers with in herdr v0.9.5 (https://github.com/herdrdev/herdr, 2ecf19a92fc3), by where src/ writes them. events.subscribe: events_lost api/subscriptions.rs:332, invalid_regex api/subscriptions.rs:176, pane_not_found app/api/panes.rs:2090; events.wait: pane_not_found api/wait.rs:733, timeout api/wait.rs:747, unsupported_event_wait_match api/wait.rs:774.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#EventsLost",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "events_lost"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#UnsupportedEventWaitMatch",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "unsupported_event_wait_match"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#EventsSubscribe/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#EventsLost"
+        },
+        {
+          "target": "dev.herdr#InvalidRegex"
+        },
+        {
+          "target": "dev.herdr#PaneNotFound"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#EventsWait/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#PaneNotFound"
+        },
+        {
+          "target": "dev.herdr#Timeout"
+        },
+        {
+          "target": "dev.herdr#UnsupportedEventWaitMatch"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,490 @@
+{
+  "description": "The API schema types every error code as a string. These are the codes each method answers with in herdr v0.9.5 (https://github.com/herdrdev/herdr, 2ecf19a92fc3), by where src/ writes them. server.live_handoff: handoff_failed server/headless.rs:2942; server.reload_config: serialization_error server/client_commands.rs:95; server.ssh_agent.register: connection_local_only app/api.rs:952, invalid_ssh_agent api/server.rs:398, ssh_agent_unavailable api/server.rs:400; notification.show: invalid_params server/headless/notifications.rs:233; product_announcement.dismiss: stale_announcement app/api.rs:1042; release_notes.dismiss: stale_release_notes app/api.rs:1023; command.invoke: command_failed app/custom_commands.rs:130, command_not_found app/custom_commands.rs:88, command_target_mismatch app/custom_commands.rs:102, pane_not_found app/custom_commands.rs:146, selection_unavailable app/api/panes.rs:265, stale_content app/api/panes.rs:270, tab_not_found app/custom_commands.rs:155, workspace_not_found app/custom_commands.rs:165; client.window_title.set: invalid_params server/headless.rs:1531; client_shell.surface.set: connection_local_only api/server.rs:577; popup.close: popup_not_open app/api.rs:1213; integration.install: integration_install_failed app/api/integrations.rs:40; integration.uninstall: integration_uninstall_failed app/api/integrations.rs:61.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#CommandFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "command_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#CommandNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "command_not_found"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#CommandTargetMismatch",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "command_target_mismatch"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#ConnectionLocalOnly",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "connection_local_only"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#HandoffFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "handoff_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#IntegrationInstallFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "integration_install_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#IntegrationUninstallFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "integration_uninstall_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidSshAgent",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_ssh_agent"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PopupNotOpen",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "popup_not_open"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#SerializationError",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "serialization_error"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#SshAgentUnavailable",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "ssh_agent_unavailable"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#StaleAnnouncement",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "stale_announcement"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#StaleReleaseNotes",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "stale_release_notes"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#ServerLiveHandoff/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#HandoffFailed"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#ServerReloadConfig/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#SerializationError"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#ServerSshAgentRegister/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#ConnectionLocalOnly"
+        },
+        {
+          "target": "dev.herdr#InvalidSshAgent"
+        },
+        {
+          "target": "dev.herdr#SshAgentUnavailable"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#NotificationShow/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidParams"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#ProductAnnouncementDismiss/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#StaleAnnouncement"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#ReleaseNotesDismiss/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#StaleReleaseNotes"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#CommandInvoke/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#CommandFailed"
+        },
+        {
+          "target": "dev.herdr#CommandNotFound"
+        },
+        {
+          "target": "dev.herdr#CommandTargetMismatch"
+        },
+        {
+          "target": "dev.herdr#PaneNotFound"
+        },
+        {
+          "target": "dev.herdr#SelectionUnavailable"
+        },
+        {
+          "target": "dev.herdr#StaleContent"
+        },
+        {
+          "target": "dev.herdr#TabNotFound"
+        },
+        {
+          "target": "dev.herdr#WorkspaceNotFound"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#ClientWindowTitleSet/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidParams"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#ClientShellSurfaceSet/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#ConnectionLocalOnly"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#PopupClose/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#PopupNotOpen"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#IntegrationInstall/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#IntegrationInstallFailed"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#IntegrationUninstall/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#IntegrationUninstallFailed"
+        }
+      ]
+    }
+  ]
+}

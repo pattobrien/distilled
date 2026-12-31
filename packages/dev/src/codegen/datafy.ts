@@ -555,6 +555,7 @@ export const datafyOperations = (
         init.callee.type === "MemberExpression" &&
         init.callee.object.name === "API" &&
         (init.callee.property.name === "make" ||
+          init.callee.property.name === "makeCall" ||
           init.callee.property.name === "makePaginated" ||
           init.callee.property.name === "makeStreaming" ||
           init.callee.property.name === "makeStreamable")

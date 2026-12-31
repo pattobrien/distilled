@@ -217,6 +217,12 @@ describe("datafyOperations", () => {
   });
 });
 
+test("a call operation becomes the data operation of a plain one", () => {
+  const called = tabled.replace("API.make(() => ({", "API.makeCall(() => ({");
+  expect(called).not.toBe(tabled);
+  expect(datafyOperations(called)).toEqual(datafyOperations(tabled));
+});
+
 describe("server-streaming operations", () => {
   const streaming = tabled.replace(
     "export const getThing: API.OperationMethod<any, any, any, any> = /*@__PURE__*/ API.make(() => ({",
