@@ -1,4 +1,5 @@
-import * as JsonRpc from "@distilled.cloud/core/jsonrpc";
+import * as Duplex from "@distilled.cloud/core/duplex";
+import * as MaxMessageBytes from "@distilled.cloud/core/max-message-bytes";
 import { SensitiveValue } from "@distilled.cloud/core/protocol-rest";
 import * as ResponseValidation from "@distilled.cloud/core/response-validation";
 import * as S from "@distilled.cloud/core/schema-lite";
@@ -10,7 +11,7 @@ import * as Fiber from "effect/Fiber";
 import * as Queue from "effect/Queue";
 import * as Redacted from "effect/Redacted";
 import * as Result from "effect/Result";
-import type { Codec } from "effect/Schema";
+import * as Schema from "effect/Schema";
 import * as Scope from "effect/Scope";
 import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
@@ -21,23 +22,27 @@ import {
   Conflict,
   connect,
   InternalError,
-  memoryPair,
   ProtocolViolation,
   RexConnection,
   RexHandshakeFailed,
   RexEventsDropped,
   RexParseError,
   RexProtocol,
-  RexServiceErrors,
   TransportClosed,
   events,
   UnknownRexError,
   withResponseSeq,
   type Connection,
+  type RexOpError,
   type Transport,
 } from "../src/index.ts";
+import { memoryPair, type ServerEnd } from "./memory-pair.ts";
 
 type Frame = Record<string, unknown>;
+
+const decodeFrame = Schema.decodeSync(
+  Schema.fromJsonString(Schema.Record(Schema.String, Schema.Unknown)),
+);
 
 const run = <A, E>(effect: Effect.Effect<A, E, Scope.Scope>): Promise<A> =>
   Effect.runPromise(Effect.scoped(effect));
@@ -47,27 +52,30 @@ const on =
   <A, E, R>(effect: Effect.Effect<A, E, R>): Effect.Effect<A, E, Exclude<R, RexConnection>> =>
     Effect.provideService(effect, RexConnection, connection);
 
-const version = JsonRpc.request(() => ({
-  method: "server.version",
+type Call<Input, Output> = (input: Input) => Effect.Effect<Output, RexOpError, RexConnection>;
+
+const version: Call<{}, { readonly rex_version: string }> = Duplex.request(() => ({
+  type: "server.version",
   input: S.Struct({}),
   output: S.Struct({ rex_version: S.String }),
-  serviceErrors: RexServiceErrors,
+  errors: [],
   protocol: RexProtocol,
 }));
 
-const createSession = JsonRpc.request(() => ({
-  method: "session.create",
-  input: S.Struct({ label: S.String }),
-  output: S.Struct({ session_id: S.String }),
-  serviceErrors: RexServiceErrors,
-  protocol: RexProtocol,
-}));
+const createSession: Call<{ readonly label: string }, { readonly session_id: string }> =
+  Duplex.request(() => ({
+    type: "session.create",
+    input: S.Struct({ label: S.String }),
+    output: S.Struct({ session_id: S.String }),
+    errors: [],
+    protocol: RexProtocol,
+  }));
 
 interface DataConnectRequest {
   readonly session_id: string;
   readonly channel_secret: string | Redacted.Redacted<string>;
 }
-const DataConnectRequest: Codec<DataConnectRequest> = S.Struct({
+const DataConnectRequest: Schema.Codec<DataConnectRequest> = S.Struct({
   session_id: S.String,
   channel_secret: S.Union([S.String, S.Redacted(S.String, { disallowJsonEncode: true })]).pipe(
     SensitiveValue(),
@@ -78,18 +86,18 @@ interface DataConnectResponse {
   readonly ticket: string | Redacted.Redacted<string>;
   readonly expires_in_ms: number;
 }
-const DataConnectResponse: Codec<DataConnectResponse> = S.Struct({
+const DataConnectResponse: Schema.Codec<DataConnectResponse> = S.Struct({
   ticket: S.Union([S.String, S.Redacted(S.String, { disallowJsonEncode: true })]).pipe(
     SensitiveValue(),
   ),
   expires_in_ms: S.Number,
 });
 
-const connectData = JsonRpc.request(() => ({
-  method: "data.connect",
+const connectData: Call<DataConnectRequest, DataConnectResponse> = Duplex.request(() => ({
+  type: "data.connect",
   input: DataConnectRequest,
   output: DataConnectResponse,
-  serviceErrors: RexServiceErrors,
+  errors: [],
   protocol: RexProtocol,
 }));
 
@@ -111,7 +119,7 @@ interface FakeServer {
 }
 
 const fakeServer = (
-  end: Transport,
+  end: ServerEnd,
   onFrame: (frame: Frame, server: FakeServer) => void,
 ): Effect.Effect<FakeServer, never, Scope.Scope> =>
   Effect.gen(function* () {
@@ -127,7 +135,7 @@ const fakeServer = (
     yield* Effect.forkScoped(
       Stream.runForEach(end.incoming, (text) =>
         Effect.sync(() => {
-          const frame: Frame = JSON.parse(text);
+          const frame = decodeFrame(text);
           server.received.push(frame);
           onFrame(frame, server);
         }),
@@ -156,18 +164,18 @@ const labelOf = (frame: Frame): string => {
 const respond = (server: FakeServer, request: Frame, rest: Frame): void =>
   server.send({ type: "response", id: request.id, seq: 0, ...rest });
 
+/** Ends with a close frame where `transport` ends cleanly. */
 const closedWith = (transport: Transport, code: number, closeReason: string): Transport => ({
-  send: transport.send,
-  incoming: Stream.concat(
-    transport.incoming,
-    Stream.fail(
+  ...transport,
+  pull: Effect.mapError(
+    transport.pull,
+    () =>
       new TransportClosed({
         message: "the socket closed",
         cause: new Socket.SocketError({
           reason: new Socket.SocketCloseError({ code, closeReason }),
         }),
       }),
-    ),
   ),
 });
 
@@ -288,7 +296,7 @@ describe("handshake", () => {
         yield* fakeServer(silentServer, () => {});
         const silent = yield* Effect.flip(connect(silentClient, { handshakeTimeout: "20 millis" }));
 
-        const [, unused] = yield* memoryPair;
+        const [unused] = yield* memoryPair;
         const misconfigured = yield* Effect.flip(
           connect(unused, { apiRevision: 40, apiMinRevision: 48 }),
         );
@@ -485,7 +493,7 @@ describe("closing", () => {
           const asked = yield* Deferred.make<void>();
           const server = yield* fakeServer(
             serverEnd,
-            welcoming((request, self) => {
+            welcoming((_request, self) => {
               self.send({
                 type: "event",
                 seq: 1,
@@ -582,7 +590,7 @@ describe("closing", () => {
     expect(result.kept.map((event) => event.seq)).toEqual([1, 2]);
     expect(result.dropped).toBeInstanceOf(RexEventsDropped);
     expect(result.dropped).toMatchObject({ seq: 3, capacity: 2 });
-    expect(result.answered.payload).toEqual({});
+    expect(result.answered).toMatchObject({ _tag: "Success", value: {} });
     expect(result.after.map((event) => event.seq)).toEqual([6]);
   });
 
@@ -616,7 +624,67 @@ describe("closing", () => {
   });
 });
 
+describe("limits", () => {
+  test("a message over the MaxMessageBytes limit closes the connection, and the request waiting for it fails", async () => {
+    const failure = await run(
+      Effect.gen(function* () {
+        const [clientEnd, serverEnd] = yield* memoryPair;
+        yield* fakeServer(
+          serverEnd,
+          welcoming((request, self) =>
+            respond(self, request, { payload: { rex_version: "x".repeat(1000) } }),
+          ),
+        );
+        const connection = yield* connect(clientEnd);
+        return yield* Effect.flip(on(connection)(version({})));
+      }).pipe(Effect.provide(MaxMessageBytes.of(1000))),
+    );
+    expect(failure).toBeInstanceOf(TransportClosed);
+    expect(failure.message).toBe("the peer sent a message larger than 1000 bytes");
+  });
+
+  test("an input that JSON cannot carry fails its own call, and the connection keeps going", async () => {
+    const result = await run(
+      Effect.gen(function* () {
+        const [clientEnd, serverEnd] = yield* memoryPair;
+        yield* fakeServer(
+          serverEnd,
+          welcoming((request, self) => respond(self, request, { payload: {} })),
+        );
+        const connection = yield* connect(clientEnd);
+        const refused = yield* Effect.flip(connection.request("echo", { size: 1n }));
+        const after = yield* connection.request("echo", {});
+        return { refused, after };
+      }),
+    );
+    expect(result.refused).toMatchObject({ _tag: "InvalidInput", member: "input" });
+    expect(result.refused.message).toContain("The input cannot be sent");
+    expect(result.after._tag).toBe("Success");
+  });
+});
+
 describe("secrets", () => {
+  test("a reply that holds a secret and does not match its schema keeps the secret out of its RexParseError", async () => {
+    const failure = await run(
+      Effect.gen(function* () {
+        const [clientEnd, serverEnd] = yield* memoryPair;
+        yield* fakeServer(
+          serverEnd,
+          welcoming((request, self) =>
+            respond(self, request, { payload: { ticket: "kwoqCwFZ", expires_in_ms: "secret" } }),
+          ),
+        );
+        const connection = yield* connect(clientEnd);
+        return yield* on(connection)(
+          connectData({ session_id: "session:x", channel_secret: "secret123" }),
+        ).pipe(Effect.flip, Effect.provide(ResponseValidation.strict));
+      }),
+    );
+    expect(failure).toMatchObject({ _tag: "RexParseError", body: "[REDACTED]" });
+    expect(String(failure instanceof RexParseError && failure.cause)).toContain("expires_in_ms");
+    expect(String(failure instanceof RexParseError && failure.cause)).not.toContain("secret");
+  });
+
   test("a Redacted input is sent plain, and a sensitive result comes back Redacted", async () => {
     const { sent, result } = await run(
       Effect.gen(function* () {

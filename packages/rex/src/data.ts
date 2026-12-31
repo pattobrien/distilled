@@ -1,3 +1,13 @@
+/**
+ * Data connections -- hand-written: the bytes of a block, such as a terminal's
+ * output, on a WebSocket of their own.
+ *
+ * `connect` opens one with the ticket `data.connect` returns, over a socket
+ * from `openWebSocket` at `/api/data`. The handshake is one binary frame each
+ * way (HELLO or RESUME, then WELCOME or REJECT), and the block's bytes follow.
+ * `resume` continues a dropped stream from the bytes already received.
+ */
+
 import { fromBase64Url } from "@distilled.cloud/core/base64";
 import * as Category from "@distilled.cloud/core/category";
 import { hex } from "@distilled.cloud/core/crypto";

@@ -405,6 +405,7 @@
     {
       "path": "./packages/rex/tsconfig.json"
     },
+    { "path": "./packages/rex/tsconfig.test.json" },
     {
       "path": "./packages/rex/tsconfig.scripts.json"
     },

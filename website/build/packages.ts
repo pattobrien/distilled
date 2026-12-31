@@ -238,9 +238,9 @@ export const GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
       "opencode",
       "acp",
       "codex",
+      "rex",
       "executor",
       "radar",
-      "rex",
     ],
   ],
   [
@@ -264,6 +264,7 @@ export const GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
 
 /** Extra words the catalogue filter matches on, keyed by `packages/<dir>`. */
 export const SEARCH_HINTS: Record<string, string> = {
+  rex: "superlogical terminal multiplexer sessions tabs panes agents websocket events",
   codex: "openai codex app-server coding agent json-rpc threads turns approvals",
   acp: "agent client protocol json-rpc coding agents editors claude codex gemini zed",
   ticketco: "ticketing events tickets reservations bookings box office season passes",
@@ -340,7 +341,6 @@ export const SEARCH_HINTS: Record<string, string> = {
   confluence: "wiki pages spaces docs atlassian",
   forgejo: "git gitea",
   executor: "mcp agents apps tools self-hosted",
-  rex: "superlogical terminal multiplexer sessions windows panes blocks websocket",
   npm: "registry packages publish javascript node trusted publishing",
   linear: "issues project management",
   shopify: "ecommerce store admin graphql webhooks metafields metaobjects",

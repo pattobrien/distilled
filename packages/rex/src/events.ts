@@ -1,32 +1,44 @@
+/**
+ * The server's events, decoded -- hand-written. Rex numbers its events in one
+ * sequence with its replies, so they stay one stream, whatever their type.
+ */
+
+import { getProps } from "@distilled.cloud/core/annotations";
 import { mapKeys } from "@distilled.cloud/core/protocol-http";
 import { type Mode, ResponseValidation } from "@distilled.cloud/core/response-validation";
 import { decoderFor, withholdActual } from "@distilled.cloud/core/response-validation-strict";
 import { holdsSensitive, REDACTED } from "@distilled.cloud/core/sensitive";
 import * as Effect from "effect/Effect";
 import * as Result from "effect/Result";
+import type * as AST from "effect/SchemaAST";
 import type * as Scope from "effect/Scope";
 import * as Stream from "effect/Stream";
-import {
-  type EventStreamError,
-  rawEvents,
-  type RawEvent,
-  type RexConnection,
-} from "./connection.ts";
 import { RexEventDecodeError } from "./errors.ts";
-import { RexEvent } from "./services/events.ts";
+import { type EventStreamError, rawEvents, type RawEvent, type RexConnection } from "./protocol.ts";
+import { EVENTS, type RexEvent } from "./services/events.ts";
 
 export interface DecodedEvent {
   readonly seq: number;
   readonly event: RexEvent;
 }
 
+/** An event, or why it could not be read. */
 export type EventFrame = Result.Result<DecodedEvent, RexEventDecodeError>;
 
+let eventAst: AST.AST | undefined;
+const rexEventAst = (): AST.AST => {
+  if (eventAst === undefined) {
+    const [event] = getProps(EVENTS()[0].input.ast).filter(({ name }) => name === "event");
+    eventAst = event.type;
+  }
+  return eventAst;
+};
+
 const isRexEvent = (value: unknown, exact: boolean): value is RexEvent =>
-  decoderFor(RexEvent.ast, exact)(value) === undefined;
+  decoderFor(rexEventAst(), exact)(value) === undefined;
 
 const decodeWith = (mode: Mode, raw: RawEvent): EventFrame => {
-  const ast = RexEvent.ast;
+  const ast = rexEventAst();
   const exact = mode === "strict";
   const value = mapKeys(ast, raw.payload, "decode");
   if (isRexEvent(value, exact)) return Result.succeed({ seq: raw.seq, event: value });
@@ -42,6 +54,10 @@ const decodeWith = (mode: Mode, raw: RawEvent): EventFrame => {
   );
 };
 
+/**
+ * Decodes an event. It is checked even under `ResponseValidation.lenient`,
+ * which lets unknown members through; `strict` does not.
+ */
 export const decodeEvent = (raw: RawEvent): Effect.Effect<EventFrame> =>
   Effect.map(ResponseValidation, (mode) => decodeWith(mode, raw));
 
@@ -49,6 +65,11 @@ export const decodeEvents = <E, R>(
   raw: Stream.Stream<RawEvent, E, R>,
 ): Stream.Stream<EventFrame, E, R> => Stream.mapEffect(raw, decodeEvent);
 
+/**
+ * Subscribes to the server's events, in order, from here until the scope
+ * closes. Subscribe before the request whose result you keep current, and
+ * skip the events up to its `seq` (`withResponseSeq`).
+ */
 export const events: Effect.Effect<
   Stream.Stream<EventFrame, EventStreamError>,
   never,
