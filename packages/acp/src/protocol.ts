@@ -1,34 +1,60 @@
 /**
  * What the generated ACP operations share -- hand-written: the two sides'
- * connection services, and how a refusal fails.
+ * connection services, and how a refusal fails under each schema.
  */
 
 import type * as Duplex from "@distilled.cloud/core/duplex";
+import { matchTypedError } from "@distilled.cloud/core/protocol-http";
 import * as Context from "effect/Context";
-import { AcpRequestFailed, type AcpConnectionError, type AcpParseError } from "./errors.ts";
+import {
+  AcpRequestFailed,
+  AcpServiceErrors,
+  AcpUnstableServiceErrors,
+  AcpV2ServiceErrors,
+  AcpV2UnstableServiceErrors,
+  type AcpConnectionError,
+  type AcpParseError,
+  type AcpServiceError,
+  type AcpUnstableServiceError,
+  type AcpV2ServiceError,
+  type AcpV2UnstableServiceError,
+} from "./errors.ts";
 
-/** What every ACP operation fails with besides its own errors. */
-export type AcpOpError = AcpRequestFailed | AcpConnectionError | AcpParseError;
+/** What a connection itself fails with. */
+export type AcpWireError = AcpConnectionError | AcpParseError;
+/** What any operation can fail with, whatever its schema. */
+export type AcpCommonError = AcpRequestFailed | AcpWireError;
+
+/** What every operation of the stable v1 schema fails with. */
+export type AcpOpError = AcpServiceError | AcpCommonError;
+/** What every operation of the unstable v1 schema fails with. */
+export type AcpUnstableOpError = AcpUnstableServiceError | AcpCommonError;
+/** What every operation of the stable v2 schema fails with. */
+export type AcpV2OpError = AcpV2ServiceError | AcpCommonError;
+/** What every operation of the unstable v2 schema fails with. */
+export type AcpV2UnstableOpError = AcpV2UnstableServiceError | AcpCommonError;
 
 /** A client's connection to one agent, for every version; a client module's `connect` opens it. */
 export class AcpConnection
-  extends /*@__PURE__*/ Context.Service<AcpConnection, Duplex.Connection<AcpOpError>>()(
+  extends /*@__PURE__*/ Context.Service<AcpConnection, Duplex.Connection<AcpWireError>>()(
     "@distilled.cloud/acp/AcpConnection",
   ) {}
 
 /** An agent's connection to one client, for every version; an agent module's `connect` opens it. */
 export class AcpAgentConnection
-  extends /*@__PURE__*/ Context.Service<AcpAgentConnection, Duplex.Connection<AcpOpError>>()(
+  extends /*@__PURE__*/ Context.Service<AcpAgentConnection, Duplex.Connection<AcpWireError>>()(
     "@distilled.cloud/acp/AcpAgentConnection",
   ) {}
 
 // No request timeout: a prompt turn runs as long as the agent works on it.
-const protocol = <Id>(
-  connection: Context.Key<Id, Duplex.Connection<AcpOpError>>,
+const protocol = <Id, E>(
+  connection: Context.Key<Id, Duplex.Connection<AcpWireError>>,
   peer: "agent" | "client",
-): Duplex.Protocol<Id, AcpOpError> => ({
+  errors: ReadonlyArray<new (...args: any[]) => E>,
+): Duplex.Protocol<Id, E | AcpCommonError> => ({
   connection,
   refused: ({ type, code, message, body }) =>
+    matchTypedError(errors, 0, [{ code, message }], { body }) ??
     new AcpRequestFailed({ method: type, code, message, body }),
   timedOut: (type) =>
     new AcpRequestFailed({
@@ -38,5 +64,40 @@ const protocol = <Id>(
     }),
 });
 
-export const AcpProtocol = /*@__PURE__*/ protocol(AcpConnection, "agent");
-export const AcpAgentProtocol = /*@__PURE__*/ protocol(AcpAgentConnection, "client");
+export const AcpProtocol = /*@__PURE__*/ protocol<AcpConnection, AcpServiceError>(
+  AcpConnection,
+  "agent",
+  AcpServiceErrors,
+);
+export const AcpUnstableProtocol = /*@__PURE__*/ protocol<AcpConnection, AcpUnstableServiceError>(
+  AcpConnection,
+  "agent",
+  AcpUnstableServiceErrors,
+);
+export const AcpV2Protocol = /*@__PURE__*/ protocol<AcpConnection, AcpV2ServiceError>(
+  AcpConnection,
+  "agent",
+  AcpV2ServiceErrors,
+);
+export const AcpV2UnstableProtocol = /*@__PURE__*/ protocol<
+  AcpConnection,
+  AcpV2UnstableServiceError
+>(AcpConnection, "agent", AcpV2UnstableServiceErrors);
+export const AcpAgentProtocol = /*@__PURE__*/ protocol<AcpAgentConnection, AcpServiceError>(
+  AcpAgentConnection,
+  "client",
+  AcpServiceErrors,
+);
+export const AcpAgentUnstableProtocol = /*@__PURE__*/ protocol<
+  AcpAgentConnection,
+  AcpUnstableServiceError
+>(AcpAgentConnection, "client", AcpUnstableServiceErrors);
+export const AcpAgentV2Protocol = /*@__PURE__*/ protocol<AcpAgentConnection, AcpV2ServiceError>(
+  AcpAgentConnection,
+  "client",
+  AcpV2ServiceErrors,
+);
+export const AcpAgentV2UnstableProtocol = /*@__PURE__*/ protocol<
+  AcpAgentConnection,
+  AcpV2UnstableServiceError
+>(AcpAgentConnection, "client", AcpV2UnstableServiceErrors);

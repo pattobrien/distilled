@@ -33,6 +33,7 @@ const SOURCES: Record<string, string> = {
 const spec = (model: any): SdkSpec => {
   const { version, role } = model.metadata.acp;
   const unstable = isUnstable(model);
+  const variant = `${version === "v1" ? "" : version.toUpperCase()}${unstable ? "Unstable" : ""}`;
   const agent = role === "agent" ? "Agent" : "";
   const sourceNote = `.generated-specs (${SOURCES[unstable ? `${version} unstable` : version]})`;
   return {
@@ -47,9 +48,9 @@ const spec = (model: any): SdkSpec => {
     memberTsType: (member) => (OPEN_TAG_TRAIT in member.traits ? "T.OpenTag" : undefined),
     sourceNote,
     ...messageEmission({
-      protocol: `Acp${agent}Protocol`,
+      protocol: `Acp${agent}${variant}Protocol`,
       connection: `Acp${agent}Connection`,
-      commonErrorType: "AcpOpError",
+      commonErrorType: `Acp${variant}OpError`,
       from: "../protocol.ts",
       handlersFailLikeOperations: true,
       sourceNote,

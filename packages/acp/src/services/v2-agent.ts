@@ -5,12 +5,12 @@ import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Effect from "effect/Effect";
 import type * as Redacted from "effect/Redacted";
 import type * as Stream from "effect/Stream";
-import { AcpAgentProtocol, type AcpOpError, type AcpAgentConnection } from "../protocol.ts";
+import { AcpAgentV2Protocol, type AcpV2OpError, type AcpAgentConnection } from "../protocol.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
 const __s: any[] = [];
 
-export type { AcpOpError, AcpAgentConnection };
+export type { AcpV2OpError, AcpAgentConnection };
 
 /** The _meta property is reserved by ACP to allow Clients and Agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility) */
 export type AuthStatusRequestMetaMap = { [key: string]: unknown | undefined };
@@ -2629,8 +2629,8 @@ export interface UpdateSessionResponse {}
 /** Notification the Agent sends when its authentication status changes. Each notification has the same fields as an `auth/status` result. It is a complete snapshot that replaces the status the Client holds for the whole connection. Agents that advertise `auth.status` MAY send `auth/status_update` at any time after `initialize`. After the first snapshot, the Agent SHOULD send an update only if the new snapshot differs from the previous one. The previous snapshot is the `auth/status` result or `auth/status_update` notification the Agent sent most recently on the same connection. See protocol docs: [Status updates](https://agentclientprotocol.com/protocol/v2/authentication#status-updates) */
 export const authStatusUpdate: (
   input: AuthStatusUpdateRequest,
-) => Effect.Effect<void, AcpOpError, AcpAgentConnection> = /*@__PURE__*/ Duplex.notify(() => ({
-  protocol: AcpAgentProtocol,
+) => Effect.Effect<void, AcpV2OpError, AcpAgentConnection> = /*@__PURE__*/ Duplex.notify(() => ({
+  protocol: AcpAgentV2Protocol,
   type: "auth/status_update",
   input: __S(4, __c0, 4) as any as S.Schema<AuthStatusUpdateRequest>,
 }));
@@ -2638,8 +2638,8 @@ export const authStatusUpdate: (
 /** Notification to cancel an ongoing request. See protocol docs: [Request Cancellation](https://agentclientprotocol.com/protocol/v2/cancellation) */
 export const cancelRequest: (
   input: CancelRequestRequest,
-) => Effect.Effect<void, AcpOpError, AcpAgentConnection> = /*@__PURE__*/ Duplex.notify(() => ({
-  protocol: AcpAgentProtocol,
+) => Effect.Effect<void, AcpV2OpError, AcpAgentConnection> = /*@__PURE__*/ Duplex.notify(() => ({
+  protocol: AcpAgentV2Protocol,
   type: "$/cancel_request",
   input: __S(6, __c0, 6) as any as S.Schema<CancelRequestRequest>,
 }));
@@ -2647,32 +2647,32 @@ export const cancelRequest: (
 /** Notification sent by the Agent when a URL-based elicitation is complete. This notification is not a foreground state update. */
 export const completeElicitation: (
   input: CompleteElicitationRequest,
-) => Effect.Effect<void, AcpOpError, AcpAgentConnection> = /*@__PURE__*/ Duplex.notify(() => ({
-  protocol: AcpAgentProtocol,
+) => Effect.Effect<void, AcpV2OpError, AcpAgentConnection> = /*@__PURE__*/ Duplex.notify(() => ({
+  protocol: AcpAgentV2Protocol,
   type: "elicitation/complete",
   input: __S(10, __c0, 10) as any as S.Schema<CompleteElicitationRequest>,
 }));
 
-export type CreateElicitationError = AcpOpError;
+export type CreateElicitationError = AcpV2OpError;
 /** Request from the Agent to elicit structured user input. The Agent sends this to the Client to request information from the user, either via a form or by directing them to a URL. Elicitations are tied to a session (optionally a tool call) or a request. A session-scoped request follows the aggregate foreground-state contract: Agents SHOULD report `requires_action` when the whole foreground workflow is blocked on user action. Once reported, they MUST report `running` when progress resumes, or `idle` if work ends without resuming. Independent background requests and request-scoped elicitations do not themselves change session state. Accepting a URL does not mean the external interaction completed. When an Agent stops waiting for an elicitation because its work was cancelled, it MUST cancel the request with `$/cancel_request`. The request's scope alone does not establish that dependency. See protocol docs: [Elicitation](https://agentclientprotocol.com/protocol/v2/elicitation) */
 export const createElicitation: (
   input: CreateElicitationRequest,
 ) => Effect.Effect<CreateElicitationResponse, CreateElicitationError, AcpAgentConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpAgentProtocol,
+    protocol: AcpAgentV2Protocol,
     type: "elicitation/create",
     input: __S(30, __c0, 30) as any as S.Schema<CreateElicitationRequest>,
     output: __S(36, __c1, 4) as any as S.Schema<CreateElicitationResponse>,
     errors: [],
   }));
 
-export type RequestPermissionError = AcpOpError;
+export type RequestPermissionError = AcpV2OpError;
 /** Request for user permission to proceed with an operation. Sent when the Agent needs authorization before performing a sensitive operation. See protocol docs: [Requesting Permission](https://agentclientprotocol.com/protocol/v2/tool-calls#requesting-permission) */
 export const requestPermission: (
   input: RequestPermissionRequest,
 ) => Effect.Effect<RequestPermissionResponse, RequestPermissionError, AcpAgentConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpAgentProtocol,
+    protocol: AcpAgentV2Protocol,
     type: "session/request_permission",
     input: __S(127, __c3, 31) as any as S.Schema<RequestPermissionRequest>,
     output: __S(132, __c4, 4) as any as S.Schema<RequestPermissionResponse>,
@@ -2682,10 +2682,10 @@ export const requestPermission: (
 /** Cancels the named session's active foreground work and earlier prompts not yet inserted. It does not cancel later submissions or work in the session's latest `background` list. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle#cancellation) */
 export const sessionCancels: () => Stream.Stream<
   SessionCancelsRequest,
-  AcpOpError,
+  AcpV2OpError,
   AcpAgentConnection
 > = /*@__PURE__*/ Duplex.events(() => ({
-  protocol: AcpAgentProtocol,
+  protocol: AcpAgentV2Protocol,
   type: "session/cancel",
   input: __S(9, __c0, 9) as any as S.Schema<SessionCancelsRequest>,
 }));
@@ -2693,8 +2693,8 @@ export const sessionCancels: () => Stream.Stream<
 /** Notification containing a session update from the Agent. Agents can send session updates at any point while the session exists. See protocol docs: [Agent Reports Output](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle#3-agent-reports-output) */
 export const updateSession: (
   input: UpdateSessionRequest,
-) => Effect.Effect<void, AcpOpError, AcpAgentConnection> = /*@__PURE__*/ Duplex.notify(() => ({
-  protocol: AcpAgentProtocol,
+) => Effect.Effect<void, AcpV2OpError, AcpAgentConnection> = /*@__PURE__*/ Duplex.notify(() => ({
+  protocol: AcpAgentV2Protocol,
   type: "session/update",
   input: __S(187, __c5, 27) as any as S.Schema<UpdateSessionRequest>,
 }));
@@ -2803,63 +2803,63 @@ export interface Handlers<R = never> {
   /** Request parameters for the `auth/status` method. Asks the Agent for its current authentication status. The request has no parameters of its own. Clients MUST NOT call this method unless the Agent advertises the `auth.status` capability. Agents MUST NOT change any state when they handle it, and MUST NOT reject it with `-32000` (Authentication required), because Clients call it to learn whether authentication is required. See protocol docs: [Querying the status](https://agentclientprotocol.com/protocol/v2/authentication#querying-the-status) */
   readonly onAuthStatus?: (
     input: AuthStatusRequest,
-  ) => Effect.Effect<AuthStatusResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<AuthStatusResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for cancelling one terminal. The Client MUST NOT send `terminal/cancel` unless the terminal currently advertises `capabilities.cancel`. An empty result means the Agent accepted the request. The process can still be running. The Agent confirms that it has stopped by setting `exitStatus` in a `terminal_update`. An Agent that implements `terminal/cancel` MUST respond with `-32602` (Invalid params) if the terminal is unknown, has exited, or cannot be cancelled. This includes a terminal that does not advertise `capabilities.cancel`. Cancelling a terminal does not release it, change the status of a tool call that references it, or change the foreground state by itself. See protocol docs: [Cancelling terminals](https://agentclientprotocol.com/protocol/v2/tool-calls#cancelling-terminals) */
   readonly onCancelTerminal?: (
     input: CancelTerminalRequest,
-  ) => Effect.Effect<CancelTerminalResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<CancelTerminalResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for cancelling one tool call. The Client MUST NOT send `tool_call/cancel` unless the tool call currently advertises `capabilities.cancel`. An empty result means the Agent accepted the request. The tool call can still be running. A `tool_call_update` reports the final status, usually `cancelled`. If the work finished first, the Agent MAY report `completed` or `failed`. An Agent that implements `tool_call/cancel` MUST respond with `-32602` (Invalid params) if the tool call is unknown, has a final status, or cannot be cancelled. This includes a tool call that does not advertise `capabilities.cancel`. Cancelling a tool call does not change the foreground state by itself. See protocol docs: [Cancelling tool calls](https://agentclientprotocol.com/protocol/v2/tool-calls#cancelling-tool-calls) */
   readonly onCancelToolCall?: (
     input: CancelToolCallRequest,
-  ) => Effect.Effect<CancelToolCallResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<CancelToolCallResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for closing an active session. The Agent MUST cancel any ongoing work related to the session as if `session/cancel` was called, then free the resources associated with the session. Unlike `session/cancel`, closing also stops the session's background work. After the close response, the Agent sends no notifications or requests for the session on that connection. It still answers `session/prompt` requests that were pending. Closing a session that does not exist or is not active SHOULD succeed, and Clients SHOULD treat a `-32002` response as a successful close. When closing cancels active foreground work, the Agent MUST send the final updates for that work and the idle `state_update` with `stopReason: "cancelled"` before responding successfully to `session/close`. Closing an idle session does not itself require another idle update. Closing also cancels pending `session/prompt` requests whose messages have not been inserted, including held prompts. If closing prevents a prompt's user message from being inserted, the Agent MUST answer that request with `-32800` (Request cancelled). If the message has already been inserted, the Agent MUST respond successfully with its `messageId`. Prompt responses need not precede the close response. */
   readonly onCloseSession?: (
     input: CloseSessionRequest,
-  ) => Effect.Effect<CloseSessionResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<CloseSessionResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for deleting an existing session from `session/list`. Only available if the Agent supports the `session.delete` capability. */
   readonly onDeleteSession?: (
     input: DeleteSessionRequest,
-  ) => Effect.Effect<DeleteSessionResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<DeleteSessionResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for the initialize method. Sent by the Client to establish connection and negotiate capabilities. See protocol docs: [Initialization](https://agentclientprotocol.com/protocol/v2/initialization) */
   readonly onInitialize?: (
     input: InitializeRequest,
-  ) => Effect.Effect<InitializeResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<InitializeResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for listing existing sessions. `session/list` is read-only. It does not resume or modify any session. */
   readonly onListSessions?: (
     input: ListSessionsRequest,
-  ) => Effect.Effect<ListSessionsResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<ListSessionsResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for the `auth/login` method. Specifies which authentication method to use. Agents MUST support this method when their `initialize` response included a non-empty `authMethods` list. Clients MUST NOT call this method when `authMethods` was omitted or empty. */
   readonly onLoginAuth?: (
     input: LoginAuthRequest,
-  ) => Effect.Effect<LoginAuthResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<LoginAuthResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for the `auth/logout` method. Terminates the current authenticated session. Agents MUST support this method when their `initialize` response included a non-empty `authMethods` list. Clients MUST NOT call this method when `authMethods` was omitted or empty. */
   readonly onLogoutAuth?: (
     input: LogoutAuthRequest,
-  ) => Effect.Effect<LogoutAuthResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<LogoutAuthResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for creating a new session. See protocol docs: [Creating a Session](https://agentclientprotocol.com/protocol/v2/session-setup#creating-a-session) */
   readonly onNewSession?: (
     input: NewSessionRequest,
-  ) => Effect.Effect<NewSessionResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<NewSessionResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for sending a user prompt to the Agent. Contains the user's message and any additional context. See protocol docs: [User Message](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle#1-user-message) */
   readonly onPrompt?: (
     input: PromptRequest,
-  ) => Effect.Effect<PromptResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<PromptResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for resuming an existing session. Resumes an existing session and optionally replays retained conversation history according to `replayFrom`. */
   readonly onResumeSession?: (
     input: ResumeSessionRequest,
-  ) => Effect.Effect<ResumeSessionResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<ResumeSessionResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for `session/options`, which returns the config options a session would start with, without creating or resuming it. Only available if the Agent supports the `session.options` capability. When it answers `session/options`, the Agent MUST NOT create or resume a session, send `session/update` notifications, add an entry to `session/list`, or change an existing session. It SHOULD NOT connect to MCP servers. It MAY start a process to learn its options, and the same rules apply to that process. See protocol docs: [Querying options](https://agentclientprotocol.com/protocol/v2/session-config-options#querying-options) */
   readonly onSessionOptions?: (
     input: SessionOptionsRequest,
-  ) => Effect.Effect<SessionOptionsResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<SessionOptionsResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Parameters for `session/set_config_option`. The Agent MUST support this method when it advertises config options for a session the Client created or resumed. Config options for child sessions are read-only. No child session capability currently permits this method. The Agent MUST NOT reject the request solely because foreground work is active. The Agent decides whether the change applies to work in progress or only to future work. If the `configId` is unknown or the value is invalid, the Agent MUST return `-32602` (Invalid params) and leave the configuration unchanged. See protocol docs: [Session Config Options](https://agentclientprotocol.com/protocol/v2/session-config-options#setting-a-config-option) */
   readonly onSetSessionConfigOption?: (
     input: SetSessionConfigOptionRequest,
-  ) => Effect.Effect<SetSessionConfigOptionResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<SetSessionConfigOptionResponse, Duplex.AskRefused | AcpV2OpError, R>;
   /** Request parameters for setting the title of a session. Only available if the Agent supports the `session.title` capability. The Agent MUST NOT reject the request solely because the session isn't active on this connection. If the session does not exist, the Agent MUST respond with `-32002` (Resource not found) and copy `params.sessionId` to `data.sessionId`. The Agent MUST store the title before returning success. If it cannot store the title, it returns an error. The Agent SHOULD NOT replace the stored title with one it generates. See protocol docs: [Setting a title](https://agentclientprotocol.com/protocol/v2/session-titles#setting-a-title) */
   readonly onSetSessionTitle?: (
     input: SetSessionTitleRequest,
-  ) => Effect.Effect<SetSessionTitleResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<SetSessionTitleResponse, Duplex.AskRefused | AcpV2OpError, R>;
 }
 
 // Schema builders: each runs one schema initializer, on that schema's first use.

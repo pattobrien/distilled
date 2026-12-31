@@ -36,6 +36,10 @@ export const connect = <R = never>({
   );
 
 export * from "../../errors.ts";
-export { AcpAgentConnection, AcpAgentProtocol, type AcpOpError } from "../../protocol.ts";
+export {
+  AcpAgentConnection,
+  AcpAgentV2UnstableProtocol,
+  type AcpV2UnstableOpError,
+} from "../../protocol.ts";
 export type { OpenTag } from "../../traits.ts";
 export * from "../../unstable-services/v2-agent.ts";

@@ -14,12 +14,12 @@ import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type * as Socket from "effect/socket/Socket";
 import { AcpConnectionError, AcpParseError } from "./errors.ts";
-import type { AcpOpError } from "./protocol.ts";
+import type { AcpV2UnstableOpError } from "./protocol.ts";
 
 /** One side of a connection: what its generated module says it can get. */
 export interface Side<Id> {
   /** The service its operations use. */
-  readonly connection: Context.Key<Id, Duplex.Connection<AcpOpError>>;
+  readonly connection: Context.Key<Id, Duplex.Connection<AcpConnectionError | AcpParseError>>;
   readonly peer: "agent" | "client";
   readonly events: ReadonlyArray<Duplex.Event>;
   readonly asks: ReadonlyArray<Duplex.Ask>;
@@ -28,12 +28,13 @@ export interface Side<Id> {
 type Handlers<R> = Readonly<
   Record<
     string,
-    ((input: any) => Effect.Effect<unknown, Duplex.AskRefused | AcpOpError, R>) | undefined
+    | ((input: any) => Effect.Effect<unknown, Duplex.AskRefused | AcpV2UnstableOpError, R>)
+    | undefined
   >
 >;
 
 /** A handler's failure as the peer gets it: with its code, when it has one. */
-const refusal = (error: Duplex.AskRefused | AcpOpError): Duplex.AskRefused => {
+const refusal = (error: Duplex.AskRefused | AcpV2UnstableOpError): Duplex.AskRefused => {
   switch (error._tag) {
     case "AskRefused":
       return error;
@@ -61,7 +62,7 @@ export const connectSide = <Id, R>(
   Layer.effect(
     side.connection,
     Effect.gen(function* () {
-      const opened = yield* Deferred.make<Duplex.Connection<AcpOpError>>();
+      const opened = yield* Deferred.make<Duplex.Connection<AcpConnectionError | AcpParseError>>();
       const answering = (handler: NonNullable<Handlers<R>[string]>) => (input: unknown) =>
         Effect.flatMap(Deferred.await(opened), (connection) =>
           handler(input).pipe(

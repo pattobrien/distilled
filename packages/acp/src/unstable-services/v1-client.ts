@@ -5,12 +5,12 @@ import * as __L from "@distilled.cloud/core/schema-lite";
 import type * as Effect from "effect/Effect";
 import type * as Redacted from "effect/Redacted";
 import type * as Stream from "effect/Stream";
-import { AcpProtocol, type AcpOpError, type AcpConnection } from "../protocol.ts";
+import { AcpUnstableProtocol, type AcpUnstableOpError, type AcpConnection } from "../protocol.ts";
 import * as T from "../traits.ts";
 // Schema table, filled on first reach (see __S at the end).
 const __s: any[] = [];
 
-export type { AcpOpError, AcpConnection };
+export type { AcpUnstableOpError, AcpConnection };
 
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ArchiveSessionRequestMetaMap = { [key: string]: unknown | undefined };
@@ -3095,39 +3095,39 @@ export interface WriteTextFileResponse {
   /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
   _meta?: WriteTextFileResponseMetaMap | null | undefined;
 }
-export type ArchiveSessionError = AcpOpError;
+export type ArchiveSessionError = AcpUnstableOpError;
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for archiving a session. Only available if the Agent supports the `sessionCapabilities.archive` capability. Archiving hides the session from default `session/list` results. It keeps the session ID and saved history. If the session is active, the Agent MUST cancel any ongoing work and free the session's resources as if `session/close` had been called, then archive it. Archiving an archived session succeeds. A session that does not exist gets `-32002`. */
 export const archiveSession: (
   input: ArchiveSessionRequest,
 ) => Effect.Effect<ArchiveSessionResponse, ArchiveSessionError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/archive",
     input: __S(1, __c0, 1) as any as S.Schema<ArchiveSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<ArchiveSessionResponse>,
     errors: [],
   }));
 
-export type AuthenticateError = AcpOpError;
+export type AuthenticateError = AcpUnstableOpError;
 /** Request parameters for the authenticate method. Specifies which authentication method to use. */
 export const authenticate: (
   input: AuthenticateRequest,
 ) => Effect.Effect<AuthenticateResponse, AuthenticateError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "authenticate",
     input: __S(3, __c0, 3) as any as S.Schema<AuthenticateRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<AuthenticateResponse>,
     errors: [],
   }));
 
-export type AuthStatusError = AcpOpError;
+export type AuthStatusError = AcpUnstableOpError;
 /** Request parameters for the `auth/status` method. Asks the Agent for its current authentication status. The request has no parameters of its own. Clients MUST NOT call this method unless the Agent advertises the `auth.status` capability. Agents MUST NOT change any state when they handle it, and MUST NOT reject it with `-32000` (Authentication required), because Clients call it to learn whether authentication is required. See protocol docs: [Querying the status](https://agentclientprotocol.com/protocol/v1/draft/authentication#querying-the-status) */
 export const authStatus: (
   input?: AuthStatusRequest,
 ) => Effect.Effect<AuthStatusResponse, AuthStatusError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "auth/status",
     input: __S(2, __c0, 2) as any as S.Schema<AuthStatusRequest>,
     output: __S(6, __c0, 6) as any as S.Schema<AuthStatusResponse>,
@@ -3137,10 +3137,10 @@ export const authStatus: (
 /** Notification the Agent sends when its authentication status changes. Each notification has the same fields as an `auth/status` result. It is a complete snapshot that replaces the status the Client holds for the whole connection. Agents that advertise `auth.status` MAY send `auth/status_update` at any time after `initialize`. After the first snapshot, the Agent SHOULD send an update only if the new snapshot differs from the previous one. The previous snapshot is the `auth/status` result or `auth/status_update` notification the Agent sent most recently on the same connection. See protocol docs: [Status updates](https://agentclientprotocol.com/protocol/v1/draft/authentication#status-updates) */
 export const authStatusUpdates: () => Stream.Stream<
   AuthStatusUpdatesRequest,
-  AcpOpError,
+  AcpUnstableOpError,
   AcpConnection
 > = /*@__PURE__*/ Duplex.events(() => ({
-  protocol: AcpProtocol,
+  protocol: AcpUnstableProtocol,
   type: "auth/status_update",
   input: __S(6, __c0, 6) as any as S.Schema<AuthStatusUpdatesRequest>,
 }));
@@ -3148,8 +3148,8 @@ export const authStatusUpdates: () => Stream.Stream<
 /** Notification to cancel an ongoing request. See protocol docs: [Request Cancellation](https://agentclientprotocol.com/protocol/v1/draft/cancellation) */
 export const cancelRequest: (
   input: CancelRequestRequest,
-) => Effect.Effect<void, AcpOpError, AcpConnection> = /*@__PURE__*/ Duplex.notify(() => ({
-  protocol: AcpProtocol,
+) => Effect.Effect<void, AcpUnstableOpError, AcpConnection> = /*@__PURE__*/ Duplex.notify(() => ({
+  protocol: AcpUnstableProtocol,
   type: "$/cancel_request",
   input: __S(8, __c0, 8) as any as S.Schema<CancelRequestRequest>,
 }));
@@ -3157,45 +3157,45 @@ export const cancelRequest: (
 /** Notification to cancel ongoing operations for a session. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#cancellation) */
 export const cancelSession: (
   input: CancelSessionRequest,
-) => Effect.Effect<void, AcpOpError, AcpConnection> = /*@__PURE__*/ Duplex.notify(() => ({
-  protocol: AcpProtocol,
+) => Effect.Effect<void, AcpUnstableOpError, AcpConnection> = /*@__PURE__*/ Duplex.notify(() => ({
+  protocol: AcpUnstableProtocol,
   type: "session/cancel",
   input: __S(1, __c0, 1) as any as S.Schema<CancelSessionRequest>,
 }));
 
-export type CloseSessionError = AcpOpError;
+export type CloseSessionError = AcpUnstableOpError;
 /** Request parameters for closing an active session. If supported, the agent **must** cancel any ongoing work related to the session (treat it as if `session/cancel` was called) and then free up any resources associated with the session. Only available if the Agent supports the `sessionCapabilities.close` capability. */
 export const closeSession: (
   input: CloseSessionRequest,
 ) => Effect.Effect<CloseSessionResponse, CloseSessionError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/close",
     input: __S(1, __c0, 1) as any as S.Schema<CloseSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<CloseSessionResponse>,
     errors: [],
   }));
 
-export type DeleteSessionError = AcpOpError;
+export type DeleteSessionError = AcpUnstableOpError;
 /** Request parameters for deleting an existing session from `session/list`. Only available if the Agent supports the `sessionCapabilities.delete` capability. */
 export const deleteSession: (
   input: DeleteSessionRequest,
 ) => Effect.Effect<DeleteSessionResponse, DeleteSessionError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/delete",
     input: __S(1, __c0, 1) as any as S.Schema<DeleteSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<DeleteSessionResponse>,
     errors: [],
   }));
 
-export type DisableProviderError = AcpOpError;
+export type DisableProviderError = AcpUnstableOpError;
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for `providers/disable`. */
 export const disableProvider: (
   input: DisableProviderRequest,
 ) => Effect.Effect<DisableProviderResponse, DisableProviderError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "providers/disable",
     input: __S(40, __c1, 8) as any as S.Schema<DisableProviderRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<DisableProviderResponse>,
@@ -3205,99 +3205,99 @@ export const disableProvider: (
 /** Notification sent by the agent when a URL-based elicitation is complete. */
 export const elicitationCompletes: () => Stream.Stream<
   ElicitationCompletesRequest,
-  AcpOpError,
+  AcpUnstableOpError,
   AcpConnection
 > = /*@__PURE__*/ Duplex.events(() => ({
-  protocol: AcpProtocol,
+  protocol: AcpUnstableProtocol,
   type: "elicitation/complete",
   input: __S(41, __c1, 9) as any as S.Schema<ElicitationCompletesRequest>,
 }));
 
-export type ForkSessionError = AcpOpError;
+export type ForkSessionError = AcpUnstableOpError;
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Parameters for [forking a session](https://agentclientprotocol.com/protocol/v1/draft/session-fork) with an Agent that advertises `sessionCapabilities.fork`. The new session starts with all of the source session's history before the fork point and nothing after it. Forking leaves the source session and its cursors unchanged. The new session does not inherit those cursors. If the same `cursorId` appears in both sessions, it identifies a separate cursor in each. */
 export const forkSession: (
   input: ForkSessionRequest,
 ) => Effect.Effect<ForkSessionResponse, ForkSessionError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/fork",
     input: __S(65, __c2, 1) as any as S.Schema<ForkSessionRequest>,
     output: __S(78, __c2, 14) as any as S.Schema<ForkSessionResponse>,
     errors: [],
   }));
 
-export type GetSessionStatusError = AcpOpError;
+export type GetSessionStatusError = AcpUnstableOpError;
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for checking the status of a session. Only available if the Agent supports the `sessionCapabilities.status` capability. `session/status` MUST NOT have side effects. The Agent does not load, resume, create, close, or change the session, and does not attach the requesting connection to it. A session the Agent does not know gets `-32002` with the requested `sessionId` in `data`. */
 export const getSessionStatus: (
   input: GetSessionStatusRequest,
 ) => Effect.Effect<SessionStatusResponse, GetSessionStatusError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/status",
     input: __S(1, __c0, 1) as any as S.Schema<GetSessionStatusRequest>,
     output: __S(79, __c2, 15) as any as S.Schema<SessionStatusResponse>,
     errors: [],
   }));
 
-export type InitializeError = AcpOpError;
+export type InitializeError = AcpUnstableOpError;
 /** Request parameters for the initialize method. Sent by the client to establish connection and negotiate capabilities. See protocol docs: [Initialization](https://agentclientprotocol.com/protocol/v1/draft/initialization) */
 export const initialize: (
   input: InitializeRequest,
 ) => Effect.Effect<InitializeResponse, InitializeError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "initialize",
     input: __S(88, __c2, 24) as any as S.Schema<InitializeRequest>,
     output: __S(100, __c3, 4) as any as S.Schema<InitializeResponse>,
     errors: [],
   }));
 
-export type ListProvidersError = AcpOpError;
+export type ListProvidersError = AcpUnstableOpError;
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for `providers/list`. */
 export const listProviders: (
   input?: ListProvidersRequest,
 ) => Effect.Effect<ListProvidersResponse, ListProvidersError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "providers/list",
     input: __S(2, __c0, 2) as any as S.Schema<ListProvidersRequest>,
     output: __S(106, __c3, 10) as any as S.Schema<ListProvidersResponse>,
     errors: [],
   }));
 
-export type ListSessionsError = AcpOpError;
+export type ListSessionsError = AcpUnstableOpError;
 /** Request parameters for listing existing sessions. Only available if the Agent supports the `sessionCapabilities.list` capability. */
 export const listSessions: (
   input?: ListSessionsRequest,
 ) => Effect.Effect<ListSessionsResponse, ListSessionsError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/list",
     input: __S(107, __c3, 11) as any as S.Schema<ListSessionsRequest>,
     output: __S(110, __c3, 14) as any as S.Schema<ListSessionsResponse>,
     errors: [],
   }));
 
-export type LoadSessionError = AcpOpError;
+export type LoadSessionError = AcpUnstableOpError;
 /** Request parameters for loading an existing session. Only available if the Agent supports the `loadSession` capability. See protocol docs: [Loading Sessions](https://agentclientprotocol.com/protocol/v1/draft/session-setup#loading-sessions) */
 export const loadSession: (
   input: LoadSessionRequest,
 ) => Effect.Effect<LoadSessionResponse, LoadSessionError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/load",
     input: __S(111, __c3, 15) as any as S.Schema<LoadSessionRequest>,
     output: __S(112, __c3, 16) as any as S.Schema<LoadSessionResponse>,
     errors: [],
   }));
 
-export type LogoutError = AcpOpError;
+export type LogoutError = AcpUnstableOpError;
 /** Request parameters for the logout method. Terminates the current authenticated session. */
 export const logout: (
   input?: LogoutRequest,
 ) => Effect.Effect<LogoutResponse, LogoutError, AcpConnection> = /*@__PURE__*/ Duplex.request(
   () => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "logout",
     input: __S(2, __c0, 2) as any as S.Schema<LogoutRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<LogoutResponse>,
@@ -3305,13 +3305,13 @@ export const logout: (
   }),
 );
 
-export type NewSessionError = AcpOpError;
+export type NewSessionError = AcpUnstableOpError;
 /** Request parameters for creating a new session. See protocol docs: [Creating a Session](https://agentclientprotocol.com/protocol/v1/draft/session-setup#creating-a-session) */
 export const newSession: (
   input: NewSessionRequest,
 ) => Effect.Effect<NewSessionResponse, NewSessionError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/new",
     input: __S(118, __c3, 22) as any as S.Schema<NewSessionRequest>,
     output: __S(78, __c2, 14) as any as S.Schema<NewSessionResponse>,
@@ -3321,19 +3321,19 @@ export const newSession: (
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification parameters for `mcp/message`. Sent by the provider to the consumer for an active request (including subscription acknowledgements and updates). The outer envelope has no `id`. */
 export const notifyMcpMessage: (
   input: NotifyMcpMessageRequest,
-) => Effect.Effect<void, AcpOpError, AcpConnection> = /*@__PURE__*/ Duplex.notify(() => ({
-  protocol: AcpProtocol,
+) => Effect.Effect<void, AcpUnstableOpError, AcpConnection> = /*@__PURE__*/ Duplex.notify(() => ({
+  protocol: AcpUnstableProtocol,
   type: "mcp/message",
   input: __S(119, __c3, 23) as any as S.Schema<NotifyMcpMessageRequest>,
 }));
 
-export type PromptError = AcpOpError;
+export type PromptError = AcpUnstableOpError;
 /** Request parameters for sending a user prompt to the agent. Contains the user's message and any additional context. See protocol docs: [User Message](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#1-user-message) */
 export const prompt: (
   input: PromptRequest,
 ) => Effect.Effect<PromptResponse, PromptError, AcpConnection> = /*@__PURE__*/ Duplex.request(
   () => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/prompt",
     input: __S(120, __c3, 24) as any as S.Schema<PromptRequest>,
     output: __S(122, __c3, 26) as any as S.Schema<PromptResponse>,
@@ -3341,13 +3341,13 @@ export const prompt: (
   }),
 );
 
-export type QuotaStatusError = AcpOpError;
+export type QuotaStatusError = AcpUnstableOpError;
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for the `quota/status` method. Asks the Agent for a snapshot of every quota pool it knows about for the accounts it uses. The request names no session, so Clients can send it at any time after `initialize`. */
 export const quotaStatus: (
   input?: QuotaStatusRequest,
 ) => Effect.Effect<QuotaStatusResponse, QuotaStatusError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "quota/status",
     input: __S(2, __c0, 2) as any as S.Schema<QuotaStatusRequest>,
     output: __S(127, __c3, 31) as any as S.Schema<QuotaStatusResponse>,
@@ -3357,34 +3357,34 @@ export const quotaStatus: (
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification the Agent sends when its quota data changes. Each notification has the same fields as a `quota/status` result. It is a complete snapshot that replaces the quota data the Client holds for the whole connection. Agents that advertise `quota` MAY send `quota/status_update` at any time after `initialize`. The Agent SHOULD NOT send `quota/status_update` if it would repeat the previous quota snapshot. The previous snapshot is the `quota/status` result or `quota/status_update` notification the Agent sent most recently on the same connection. */
 export const quotaStatusUpdates: () => Stream.Stream<
   QuotaStatusUpdatesRequest,
-  AcpOpError,
+  AcpUnstableOpError,
   AcpConnection
 > = /*@__PURE__*/ Duplex.events(() => ({
-  protocol: AcpProtocol,
+  protocol: AcpUnstableProtocol,
   type: "quota/status_update",
   input: __S(127, __c3, 31) as any as S.Schema<QuotaStatusUpdatesRequest>,
 }));
 
-export type ResumeSessionError = AcpOpError;
+export type ResumeSessionError = AcpUnstableOpError;
 /** Request parameters for resuming an existing session. Resumes an existing session without returning previous messages (unlike `session/load`). This is useful for agents that can resume sessions but don't implement full session loading. Only available if the Agent supports the `sessionCapabilities.resume` capability. */
 export const resumeSession: (
   input: ResumeSessionRequest,
 ) => Effect.Effect<ResumeSessionResponse, ResumeSessionError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/resume",
     input: __S(147, __c4, 19) as any as S.Schema<ResumeSessionRequest>,
     output: __S(112, __c3, 16) as any as S.Schema<ResumeSessionResponse>,
     errors: [],
   }));
 
-export type SessionOptionsError = AcpOpError;
+export type SessionOptionsError = AcpUnstableOpError;
 /** Request parameters for `session/options`, which returns the config options a session would start with, without creating or resuming it. Only available if the Agent supports the `sessionCapabilities.options` capability. When it answers `session/options`, the Agent MUST NOT create or resume a session, send `session/update` notifications, add an entry to `session/list`, or change an existing session. It SHOULD NOT connect to MCP servers. It MAY start a process to learn its options, and the same rules apply to that process. See protocol docs: [Querying options](https://agentclientprotocol.com/protocol/v1/draft/session-config-options#querying-options) */
 export const sessionOptions: (
   input: SessionOptionsRequest,
 ) => Effect.Effect<SessionOptionsResponse, SessionOptionsError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/options",
     input: __S(148, __c4, 20) as any as S.Schema<SessionOptionsRequest>,
     output: __S(112, __c3, 16) as any as S.Schema<SessionOptionsResponse>,
@@ -3392,72 +3392,75 @@ export const sessionOptions: (
   }));
 
 /** Notification containing a session update from the agent. Used to stream real-time progress and results during prompt processing. See protocol docs: [Agent Reports Output](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#3-agent-reports-output) */
-export const sessionUpdates: () => Stream.Stream<SessionUpdatesRequest, AcpOpError, AcpConnection> =
-  /*@__PURE__*/ Duplex.events(() => ({
-    protocol: AcpProtocol,
-    type: "session/update",
-    input: __S(197, __c6, 5) as any as S.Schema<SessionUpdatesRequest>,
-  }));
+export const sessionUpdates: () => Stream.Stream<
+  SessionUpdatesRequest,
+  AcpUnstableOpError,
+  AcpConnection
+> = /*@__PURE__*/ Duplex.events(() => ({
+  protocol: AcpUnstableProtocol,
+  type: "session/update",
+  input: __S(197, __c6, 5) as any as S.Schema<SessionUpdatesRequest>,
+}));
 
-export type SetProviderError = AcpOpError;
+export type SetProviderError = AcpUnstableOpError;
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for `providers/set`. Replaces the full configuration for one provider ID. */
 export const setProvider: (
   input: SetProviderRequest,
 ) => Effect.Effect<SetProviderResponse, SetProviderError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "providers/set",
     input: __S(199, __c6, 7) as any as S.Schema<SetProviderRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<SetProviderResponse>,
     errors: [],
   }));
 
-export type SetSessionConfigOptionError = AcpOpError;
+export type SetSessionConfigOptionError = AcpUnstableOpError;
 /** Request parameters for setting a session configuration option. */
 export const setSessionConfigOption: (
   input: SetSessionConfigOptionRequest,
 ) => Effect.Effect<SetSessionConfigOptionResponse, SetSessionConfigOptionError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/set_config_option",
     input: __S(202, __c6, 10) as any as S.Schema<SetSessionConfigOptionRequest>,
     output: __S(203, __c6, 11) as any as S.Schema<SetSessionConfigOptionResponse>,
     errors: [],
   }));
 
-export type SetSessionModeError = AcpOpError;
+export type SetSessionModeError = AcpUnstableOpError;
 /** Request parameters for setting a session mode. */
 export const setSessionMode: (
   input: SetSessionModeRequest,
 ) => Effect.Effect<SetSessionModeResponse, SetSessionModeError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/set_mode",
     input: __S(204, __c6, 12) as any as S.Schema<SetSessionModeRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<SetSessionModeResponse>,
     errors: [],
   }));
 
-export type SetSessionTitleError = AcpOpError;
+export type SetSessionTitleError = AcpUnstableOpError;
 /** Request parameters for setting the title of a session. Only available if the Agent supports the `sessionCapabilities.title` capability. The Agent doesn't require the session to be active on this connection. If the session does not exist, the [recommended response](https://agentclientprotocol.com/protocol/v1/draft/error#unknown-sessions) is `-32002` (Resource not found) with `data.sessionId` set to `params.sessionId`. The Agent returns success only after storing the title. It SHOULD NOT replace the stored title with one it generates. See protocol docs: [Setting a title](https://agentclientprotocol.com/protocol/v1/draft/session-titles#setting-a-title) */
 export const setSessionTitle: (
   input: SetSessionTitleRequest,
 ) => Effect.Effect<SetSessionTitleResponse, SetSessionTitleError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/set_title",
     input: __S(205, __c6, 13) as any as S.Schema<SetSessionTitleRequest>,
     output: __S(206, __c6, 14) as any as S.Schema<SetSessionTitleResponse>,
     errors: [],
   }));
 
-export type UnarchiveSessionError = AcpOpError;
+export type UnarchiveSessionError = AcpUnstableOpError;
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for unarchiving a session. Only available if the Agent supports the `sessionCapabilities.archive` capability. Unarchiving returns the session to default `session/list` results with the same ID and saved history. It never loads or resumes the session. Clients that want to continue an archived session SHOULD unarchive it before calling `session/load` or `session/resume`. Unarchiving a session that is not archived succeeds. A session that does not exist gets `-32002`. */
 export const unarchiveSession: (
   input: UnarchiveSessionRequest,
 ) => Effect.Effect<UnarchiveSessionResponse, UnarchiveSessionError, AcpConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
-    protocol: AcpProtocol,
+    protocol: AcpUnstableProtocol,
     type: "session/unarchive",
     input: __S(1, __c0, 1) as any as S.Schema<UnarchiveSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<UnarchiveSessionResponse>,
@@ -3550,43 +3553,43 @@ export interface Handlers<R = never> {
   /** Request from the agent to elicit structured user input. The agent sends this to the client to request information from the user, either via a form or by directing them to a URL. Elicitations are tied to a session (optionally a tool call) or a request. */
   readonly onCreateElicitation?: (
     input: CreateElicitationRequest,
-  ) => Effect.Effect<CreateElicitationResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<CreateElicitationResponse, Duplex.AskRefused | AcpUnstableOpError, R>;
   /** Request to create a new terminal and execute a command. */
   readonly onCreateTerminal?: (
     input: CreateTerminalRequest,
-  ) => Effect.Effect<CreateTerminalResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<CreateTerminalResponse, Duplex.AskRefused | AcpUnstableOpError, R>;
   /** Request to kill a terminal without releasing it. */
   readonly onKillTerminal?: (
     input: KillTerminalRequest,
-  ) => Effect.Effect<KillTerminalResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<KillTerminalResponse, Duplex.AskRefused | AcpUnstableOpError, R>;
   /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Request parameters for `mcp/message`. `sessionId` and `toolCallId` name the session and tool call the request was sent for. Both are optional. The provider can use `sessionId` to choose which session the request runs for, and `toolCallId` to show the request with the tool call that the Agent reports. Neither field grants permission to run the request. See RFD: [MCP-over-ACP](https://agentclientprotocol.com/rfds/mcp-over-acp#session-and-tool-call-attribution) */
   readonly onMessageMcp?: (
     input: MessageMcpRequest,
-  ) => Effect.Effect<MessageMcpResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<MessageMcpResponse, Duplex.AskRefused | AcpUnstableOpError, R>;
   /** Request to read content from a text file. Only available if the client supports the `fs.readTextFile` capability. */
   readonly onReadTextFile?: (
     input: ReadTextFileRequest,
-  ) => Effect.Effect<ReadTextFileResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<ReadTextFileResponse, Duplex.AskRefused | AcpUnstableOpError, R>;
   /** Request to release a terminal and free its resources. */
   readonly onReleaseTerminal?: (
     input: ReleaseTerminalRequest,
-  ) => Effect.Effect<ReleaseTerminalResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<ReleaseTerminalResponse, Duplex.AskRefused | AcpUnstableOpError, R>;
   /** Request for user permission to execute a tool call. Sent when the agent needs authorization before performing a sensitive operation. See protocol docs: [Requesting Permission](https://agentclientprotocol.com/protocol/v1/draft/tool-calls#requesting-permission) */
   readonly onRequestPermission?: (
     input: RequestPermissionRequest,
-  ) => Effect.Effect<RequestPermissionResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<RequestPermissionResponse, Duplex.AskRefused | AcpUnstableOpError, R>;
   /** Request to get the current output and status of a terminal. */
   readonly onTerminalOutput?: (
     input: TerminalOutputRequest,
-  ) => Effect.Effect<TerminalOutputResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<TerminalOutputResponse, Duplex.AskRefused | AcpUnstableOpError, R>;
   /** Request to wait for a terminal command to exit. */
   readonly onWaitForTerminalExit?: (
     input: WaitForTerminalExitRequest,
-  ) => Effect.Effect<WaitForTerminalExitResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<WaitForTerminalExitResponse, Duplex.AskRefused | AcpUnstableOpError, R>;
   /** Request to write content to a text file. Only available if the client supports the `fs.writeTextFile` capability. */
   readonly onWriteTextFile?: (
     input: WriteTextFileRequest,
-  ) => Effect.Effect<WriteTextFileResponse, Duplex.AskRefused | AcpOpError, R>;
+  ) => Effect.Effect<WriteTextFileResponse, Duplex.AskRefused | AcpUnstableOpError, R>;
 }
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
