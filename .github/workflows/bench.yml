@@ -1,7 +1,8 @@
 name: Benchmarks
 
 # Benchmarks a PR against main. bench-comment.yml then posts the comparison on
-# the PR; this job runs the PR's code and has no secrets, so fork PRs work too.
+# the PR; this job runs the PR's code and has no secrets but the task cache's,
+# which a fork PR runs without.
 #
 # `benches/sdks/ci.ts` measures a fixed panel of SDKs (benches/sdks/ci.json)
 # plus the SDKs the PR changes: 1-auth + 1-operation bundle size for every
@@ -40,6 +41,13 @@ concurrency:
 
 permissions:
   contents: read
+  id-token: write
+
+env:
+  VP_REMOTE_CACHE_URL: https://vp-cache.finedesigns.io/projects/distilled
+  VP_REMOTE_CACHE: ${{ github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name != github.repository && 'off' || 'read-write' }}
+  VP_REMOTE_CACHE_HEADER_CF_ACCESS_CLIENT_ID: ${{ secrets.VP_CACHE_ACCESS_CLIENT_ID }}
+  VP_REMOTE_CACHE_HEADER_CF_ACCESS_CLIENT_SECRET: ${{ secrets.VP_CACHE_ACCESS_CLIENT_SECRET }}
 
 jobs:
   bench:
@@ -47,6 +55,7 @@ jobs:
     runs-on: ${{ github.event_name == 'merge_group' && 'ubuntu-latest' || 'namespace-profile-linux-default;overrides.cache-tag=distilled' }}
     permissions:
       contents: read
+      id-token: write
     steps:
       - name: Skipped (runs on PRs and on main)
         if: github.event_name == 'merge_group'
@@ -158,7 +167,8 @@ jobs:
           cat .bench-ci/comment.md >> "$GITHUB_STEP_SUMMARY"
 
       # bench-comment.yml reads this, runs with secrets, and comments on the PR.
-      # This job runs the PR's code, so it gets no secrets, even from a fork.
+      # This job runs the PR's code, so it gets no secrets but the task
+      # cache's, and none at all from a fork.
       - name: Record the PR
         if: github.event_name == 'pull_request'
         env:
