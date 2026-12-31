@@ -38,7 +38,8 @@
   },
   "scripts": {
     "convert": "node --conditions=bun scripts/convert.ts",
-    "specs:capture": "node scripts/capture-specs.ts"
+    "specs:capture": "node scripts/capture-specs.ts",
+    "test:live": "vitest run --config vitest.live.config.ts"
   },
   "dependencies": {
     "@distilled.cloud/core": "workspace:*"

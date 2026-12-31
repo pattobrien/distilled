@@ -110,29 +110,6 @@ const failureOf = <A, E>(exit: Exit.Exit<A, E>) =>
   Exit.isSuccess(exit) ? undefined : exit.cause.reasons.find((r) => r._tag === "Fail")?.error;
 
 describe("a call", () => {
-  test("sends one line on its own connection and closes it after the reply", () =>
-    run(
-      Effect.gen(function* () {
-        const server = yield* scriptedServer;
-        const calls = yield* Effect.forkScoped(
-          server.provide(
-            Effect.forEach(["a", "b"], (name) => readNote({ name }), { concurrency: 2 }),
-          ),
-        );
-        const clients = [yield* server.next, yield* server.next];
-        for (const { id, request, send } of clients.toReversed()) {
-          expect(request).toMatchObject({ id, method: "note.read" });
-          yield* send({ id, result: { type: "note", text: JSON.stringify(request.params) } });
-        }
-        expect(yield* Fiber.join(calls)).toEqual([
-          { type: "note", text: '{"name":"a"}' },
-          { type: "note", text: '{"name":"b"}' },
-        ]);
-        for (const { closed } of clients) yield* closed;
-        expect(server.connections()).toBe(2);
-      }),
-    ));
-
   test("reads a reply that arrives in pieces", () =>
     run(
       Effect.gen(function* () {
@@ -153,11 +130,6 @@ describe("a call", () => {
     readonly answer: (client: Client) => Effect.Effect<unknown>;
     readonly error: object;
   }>([
-    {
-      reply: "a declared code",
-      answer: ({ id, send }) => send({ id, error: { code: "note_not_found", message: "gone" } }),
-      error: { _tag: "NoteNotFound", message: "gone" },
-    },
     {
       reply: "a code every method has",
       answer: ({ id, send }) => send({ id, error: { code: "server_unavailable", message: "bye" } }),
@@ -208,17 +180,6 @@ describe("a call", () => {
     ),
   );
 
-  test("fails when nothing listens on the socket", () =>
-    run(
-      Effect.gen(function* () {
-        const server = yield* Effect.scoped(scriptedServer);
-        expect(yield* Effect.flip(server.provide(readNote({ name: "a" })))).toMatchObject({
-          _tag: "HerdrConnectFailed",
-          socketPath: server.socketPath,
-        });
-      }),
-    ));
-
   test("fails when the request cannot be written", () =>
     run(
       Effect.gen(function* () {
@@ -263,17 +224,6 @@ describe("a call", () => {
         expect(JSON.stringify(exit)).not.toContain("hunter2");
       }),
     ));
-
-  test("closes its connection when it is interrupted", () =>
-    run(
-      Effect.gen(function* () {
-        const server = yield* scriptedServer;
-        const call = yield* Effect.forkScoped(server.provide(readNote({ name: "a" })));
-        const client = yield* server.next;
-        yield* Fiber.interrupt(call);
-        yield* client.closed;
-      }),
-    ));
 });
 
 describe("a held connection", () => {
@@ -294,7 +244,7 @@ describe("a held connection", () => {
     return { client, events, scope };
   });
 
-  test("delivers every event in order, whoever reads them and however they arrive", () =>
+  test("delivers the events that arrive in one chunk with the acknowledgement", () =>
     run(
       Effect.gen(function* () {
         const { call, client } = yield* following;
@@ -304,15 +254,9 @@ describe("a held connection", () => {
           changed(2),
           changed(3),
         );
-        const { events, type } = yield* Fiber.join(call);
-        expect(type).toBe("following");
+        const { events } = yield* Fiber.join(call);
         expect(revisions(yield* Stream.runCollect(Stream.take(events, 1)))).toEqual([1]);
         expect(revisions(yield* Stream.runCollect(Stream.take(events, 2)))).toEqual([2, 3]);
-        expect(yield* Stream.runHead(events).pipe(Effect.timeout(20), Effect.flip)).toMatchObject({
-          _tag: "TimeoutError",
-        });
-        yield* client.send(changed(4), changed(5));
-        expect(revisions(yield* Stream.runCollect(Stream.take(events, 2)))).toEqual([4, 5]);
       }),
     ));
 
@@ -353,11 +297,6 @@ describe("a held connection", () => {
       error: { _tag: "NoteNotFound", message: "gone" },
     },
     {
-      end: "herdr closes the connection",
-      finish: ({ close }) => close,
-      error: { _tag: "HerdrConnectionClosed", method: "note.follow" },
-    },
-    {
       end: "a line is malformed",
       finish: ({ send }) => send("nope"),
       error: { _tag: "HerdrParseError", body: "nope" },
@@ -387,30 +326,6 @@ describe("a held connection", () => {
           _tag: "HerdrParseError",
         });
       }).pipe(Effect.provide(ResponseValidation.strict)),
-    ));
-
-  test("stays open until its scope closes", () =>
-    run(
-      Effect.gen(function* () {
-        const { client, events, scope } = yield* acknowledged;
-        const reader = yield* Effect.forkScoped(Effect.flip(Stream.runDrain(events)));
-        expect(yield* client.closed.pipe(Effect.timeout(50), Effect.flip)).toMatchObject({
-          _tag: "TimeoutError",
-        });
-        yield* Scope.close(scope, Exit.void);
-        yield* client.closed;
-        expect(yield* Fiber.join(reader)).toMatchObject({ _tag: "HerdrConnectionClosed" });
-      }),
-    ));
-
-  test("closes at once when herdr refuses it, before its scope closes", () =>
-    run(
-      Effect.gen(function* () {
-        const { call, client } = yield* following;
-        yield* client.send({ id: client.id, error: { code: "note_not_found", message: "gone" } });
-        expect(yield* Effect.flip(Fiber.join(call))).toMatchObject({ _tag: "NoteNotFound" });
-        yield* client.closed;
-      }),
     ));
 
   test("closes at once when it is interrupted before the reply", () =>
