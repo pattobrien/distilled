@@ -390,3 +390,44 @@ test("a message over `maxMessageBytes`, or the layer's limit, ends the connectio
       });
     }),
   ));
+
+test("extension methods go both ways, through the raw connection and its handlers", () =>
+  run(
+    Effect.gen(function* () {
+      const socket = yield* socketPair;
+      const notes: unknown[] = [];
+      const agent = V1Agent.connect({
+        socket: socket.agent,
+        onExtensionMethod: ({ method, params }) =>
+          method === "_acme/fail"
+            ? Effect.fail(new V1Agent.AuthenticationRequired({ code: -32000, message: "log in" }))
+            : Effect.gen(function* () {
+                const client = yield* V1Agent.AcpAgentConnection;
+                yield* client.notify("_acme/progress", { done: 1 });
+                return { method, params, client: yield* client.request("_acme/window", null) };
+              }),
+      });
+      const client = V1Client.connect({
+        socket: socket.client,
+        onExtensionMethod: ({ method }) => Effect.succeed(`${method} open`),
+        onExtensionNotification: (note) => Effect.sync(() => notes.push(note)),
+      });
+      yield* Effect.gen(function* () {
+        const connection = yield* V1Client.AcpConnection;
+        expect(yield* connection.request("_acme/index", { path: "/repo" })).toEqual({
+          _tag: "Success",
+          value: {
+            method: "_acme/index",
+            params: { path: "/repo" },
+            client: { _tag: "Success", value: "_acme/window open" },
+          },
+        });
+        yield* V1Client.drained;
+        expect(notes).toEqual([{ method: "_acme/progress", params: { done: 1 } }]);
+        expect(yield* connection.request("_acme/fail", null)).toMatchObject({
+          _tag: "Failure",
+          error: { code: -32000, message: "log in" },
+        });
+      }).pipe(Effect.provide(Layer.mergeAll(agent, client)));
+    }),
+  ));

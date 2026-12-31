@@ -48,6 +48,34 @@ export interface OpenOptions {
   readonly maxMessageBytes?: number;
 }
 
+/**
+ * A message of a method the schema does not have: an extension, whose name
+ * starts with `_`, or one of a newer schema.
+ */
+export interface ExtensionMessage {
+  readonly method: string;
+  /** As the peer sent them, unchecked and with their secrets; `null` without any. */
+  readonly params: unknown;
+}
+
+/** To send one, use `request` and `notify` of the connection (`AcpConnection`, `AcpAgentConnection`). */
+export interface ExtensionHandlers<R = never> {
+  /**
+   * Answers a request of a method the schema does not have, with a JSON value.
+   * @default it is answered "method not found"
+   */
+  readonly onExtensionMethod?: (
+    input: ExtensionMessage,
+  ) => Effect.Effect<unknown, Duplex.AskRefused | AcpV2UnstableOpError, R>;
+  /**
+   * Handles a notification of a method the schema does not have, in turn with
+   * the other events that have a handler. @default it is skipped
+   */
+  readonly onExtensionNotification?: (
+    input: ExtensionMessage,
+  ) => Effect.Effect<unknown, unknown, R>;
+}
+
 /** By the `key` of an ask or an event. The generated `Handlers` and `EventHandlers` type them. */
 export type AnyHandlers<R> = Readonly<
   Record<string, ((input: any) => Effect.Effect<unknown, any, R>) | undefined>
@@ -79,38 +107,36 @@ export const bindingsOf = <Id, R>(
   side: Side<Id>,
   handlers: AnyHandlers<R>,
   connection: Duplex.Connection<AcpWireError>,
-): Duplex.Bindings<Exclude<R, Id>> => ({
-  events: side.events,
-  asks: side.asks,
-  handlers: Object.fromEntries(
-    side.asks.map(({ key }) => {
-      const handler = handlers[key];
-      return [
-        key,
-        handler &&
-          ((input: unknown) =>
-            handler(input).pipe(
-              Effect.provideService(side.connection, connection),
-              Effect.mapError(refusal),
-            )),
-      ];
-    }),
-  ),
-  onEvent: Object.fromEntries(
-    side.events.map(({ key, type }) => {
-      const handler = handlers[key];
-      return [
-        type,
-        handler &&
-          ((input: unknown) =>
-            Effect.provideService(handler(input), side.connection, {
-              ...connection,
-              drained: Effect.void,
-            })),
-      ];
-    }),
-  ),
-});
+): Duplex.Bindings<Exclude<R, Id>> => {
+  const answering = (handler: AnyHandlers<R>[string]) =>
+    handler &&
+    ((input: unknown) =>
+      handler(input).pipe(
+        Effect.provideService(side.connection, connection),
+        Effect.mapError(refusal),
+      ));
+  const handling = (handler: AnyHandlers<R>[string]) =>
+    handler &&
+    ((input: unknown) =>
+      Effect.provideService(handler(input), side.connection, {
+        ...connection,
+        drained: Effect.void,
+      }));
+  const onUnknownAsk = answering(handlers.onExtensionMethod);
+  const onUnknownEvent = handling(handlers.onExtensionNotification);
+  return {
+    events: side.events,
+    asks: side.asks,
+    handlers: Object.fromEntries(side.asks.map(({ key }) => [key, answering(handlers[key])])),
+    onEvent: Object.fromEntries(
+      side.events.map(({ key, type }) => [type, handling(handlers[key])]),
+    ),
+    onUnknownAsk:
+      onUnknownAsk && (({ type, payload }) => onUnknownAsk({ method: type, params: payload })),
+    onUnknownEvent:
+      onUnknownEvent && (({ type, payload }) => onUnknownEvent({ method: type, params: payload })),
+  };
+};
 
 /**
  * A connection to `peer` in the ambient scope. It holds what the peer sends

@@ -4,7 +4,12 @@
  */
 
 import type * as Layer from "effect/Layer";
-import { connectSide, type OpenOptions, type Side } from "../../connection.ts";
+import {
+  connectSide,
+  type ExtensionHandlers,
+  type OpenOptions,
+  type Side,
+} from "../../connection.ts";
 import type { AcpConnectionError } from "../../errors.ts";
 import { type Agreed, type Version, versionOf } from "../../negotiate.ts";
 import { AcpConnection } from "../../protocol.ts";
@@ -26,7 +31,8 @@ const side = (): Side<AcpConnection> => ({
   asks: ASKS(),
 });
 
-export interface ConnectOptions<R> extends OpenOptions, Handlers<R>, EventHandlers<R> {}
+export interface ConnectOptions<R>
+  extends OpenOptions, Handlers<R>, EventHandlers<R>, ExtensionHandlers<R> {}
 
 /**
  * A connection to the agent on `socket`. It opens when the layer is built and
@@ -45,7 +51,7 @@ export const connect = <R = never>({
 }: ConnectOptions<R>): Layer.Layer<AcpConnection, AcpConnectionError, Exclude<R, AcpConnection>> =>
   connectSide(side(), { socket, onProblem, eventBuffer, maxMessageBytes }, handlers);
 
-export interface VersionOptions<R> extends Handlers<R>, EventHandlers<R> {
+export interface VersionOptions<R> extends Handlers<R>, EventHandlers<R>, ExtensionHandlers<R> {
   /** What `initialize` tells the agent, without the version. */
   readonly initialize: Omit<InitializeRequest, "protocolVersion">;
 }
@@ -60,6 +66,7 @@ export const version = <R = never>({
   Exclude<NoInfer<R>, AcpConnection>
 > => versionOf(2, side(), initialize({ ...params, protocolVersion: 2 }), handlers);
 
+export type { ExtensionHandlers, ExtensionMessage } from "../../connection.ts";
 export * from "../../errors.ts";
 export {
   drained,

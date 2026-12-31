@@ -199,4 +199,27 @@ describe("a client that speaks v1 and v2", () => {
       }),
     ),
   );
+
+  test("gives the agreed version's handlers what the agent asked of an extension before", () =>
+    run(
+      Effect.gen(function* () {
+        const socket = yield* socketPair;
+        const agent = yield* scriptedAgent(
+          socket.agent,
+          { jsonrpc: "2.0", id: "x", method: "_acme/ask" },
+          answers({ protocolVersion: 1 }),
+        );
+        yield* negotiate({
+          socket: socket.client,
+          versions: [
+            V1Client.version({
+              initialize: {},
+              onExtensionMethod: ({ method }) => Effect.succeed(method),
+            }),
+          ],
+        });
+        yield* Effect.sleep(20);
+        expect(agent.read[1]).toEqual({ jsonrpc: "2.0", id: "x", result: "_acme/ask" });
+      }),
+    ));
 });

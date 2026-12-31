@@ -535,6 +535,105 @@ describe("event handlers", () => {
     ));
 });
 
+describe("messages in no list", () => {
+  const cancellation = { method: "$/cancel", idParam: "requestId" };
+
+  test("an ask goes to `onUnknownAsk`, unless it is listed without a handler", async () => {
+    const problems: string[] = [];
+    await scoped(
+      Effect.gen(function* () {
+        const { next, say } = yield* connectPeer({
+          onUnknownAsk: ({ type, payload }) =>
+            type === "_acme/refuse"
+              ? Effect.fail(new Duplex.AskRefused({ code: 7, message: "denied" }))
+              : Effect.succeed(
+                  type === "_acme/bigint" ? 1n : type === "_acme/nothing" ? undefined : { payload },
+                ),
+          onProblem: ({ _tag }) => Effect.sync(() => void problems.push(_tag)),
+        });
+        const ask = Effect.fnUntraced(function* (method: string, params?: object) {
+          yield* say({ id: method, method, params });
+          const { id, ...answer } = yield* next;
+          expect(id).toBe(method);
+          return answer;
+        });
+        const jsonrpc = "2.0";
+        expect(yield* ask("_acme/echo", { a_b: [1] })).toEqual({
+          jsonrpc,
+          result: { payload: { a_b: [1] } },
+        });
+        expect(yield* ask("_acme/bare")).toEqual({ jsonrpc, result: { payload: null } });
+        expect(yield* ask("_acme/nothing")).toEqual({ jsonrpc, result: null });
+        expect(yield* ask("_acme/refuse")).toEqual({
+          jsonrpc,
+          error: { code: 7, message: "denied" },
+        });
+        expect((yield* ask("_acme/bigint")).error.code).toBe(-32603);
+        expect((yield* ask("fs/read", { path: "/a" })).error.code).toBe(-32601);
+      }),
+    );
+    expect(problems).toEqual(["UnsendableAnswer"]);
+  });
+
+  test("the peer can cancel an unknown ask", () =>
+    scoped(
+      Effect.gen(function* () {
+        const { next, say } = yield* connectPeer(
+          { onUnknownAsk: () => Effect.never },
+          { cancellation },
+        );
+        yield* say({ id: 1, method: "_acme/wait" });
+        yield* say({ method: "$/cancel", params: { requestId: 1 } });
+        expect((yield* next).error.code).toBe(-32800);
+      }),
+    ));
+
+  test("an event goes to `onUnknownEvent`, in turn with the others", () =>
+    scoped(
+      Effect.gen(function* () {
+        const seen: unknown[] = [];
+        const { connection, say } = yield* connectPeer({
+          onEvent: {
+            "session/update": ({ text }) =>
+              Effect.andThen(
+                Effect.sleep(10),
+                Effect.sync(() => seen.push(text)),
+              ),
+          },
+          onUnknownEvent: (message) => Effect.sync(() => seen.push(message)),
+        });
+        yield* say({ method: "session/update", params: { text: "one" } });
+        yield* say({ method: "_acme/note", params: { n: 1 } });
+        yield* say({ method: "_acme/bare" });
+        yield* Effect.sleep(1);
+        yield* connection.drained;
+        expect(seen).toEqual([
+          "one",
+          { type: "_acme/note", payload: { n: 1 } },
+          { type: "_acme/bare", payload: null },
+        ]);
+      }),
+    ));
+
+  test("one that arrives before `handle` waits for it", () =>
+    scoped(
+      Effect.gen(function* () {
+        const seen: string[] = [];
+        const { connection, next, say } = yield* connectPeer({ holdUntilHandled: true });
+        yield* say({ method: "_acme/note" });
+        yield* say({ id: 1, method: "_acme/ask" });
+        yield* Effect.sleep(10);
+        yield* connection.handle({
+          onUnknownAsk: ({ type }) => Effect.succeed(type),
+          onUnknownEvent: ({ type }) => Effect.sync(() => seen.push(type)),
+        });
+        expect(yield* next).toEqual({ jsonrpc: "2.0", id: 1, result: "_acme/ask" });
+        yield* connection.drained;
+        expect(seen).toEqual(["_acme/note"]);
+      }),
+    ));
+});
+
 describe("handlers bound after open", () => {
   const update = (text: unknown) => ({ method: "session/update", params: { text } });
   const late = { events: [], asks: [], holdUntilHandled: true };

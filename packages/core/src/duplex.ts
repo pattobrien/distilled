@@ -433,9 +433,16 @@ const logProblem = <E>(problem: Problem<E>): Effect.Effect<void> => {
   }
 };
 
+/** A message of a type that no list has. */
+export interface UnknownMessage {
+  readonly type: string;
+  /** As the wire has it, unchecked and with its secrets. `null` for a message without one. */
+  readonly payload: unknown;
+}
+
 /** The messages the peer can send, and what handles them. */
 export interface Bindings<R = never> {
-  /** The events the API can send, from its generated module. Any other is skipped. */
+  /** The events the API can send, from its generated module. */
   readonly events?: ReadonlyArray<Event>;
   /** What the peer can ask, from its generated module. */
   readonly asks?: ReadonlyArray<Ask>;
@@ -447,6 +454,16 @@ export interface Bindings<R = never> {
    * does not match its schema, go to {@link OpenOptions.onProblem}.
    */
   readonly onEvent?: EventHandlers<R>;
+  /**
+   * Answers an ask that is in no {@link asks}, such as a protocol's extension,
+   * with a JSON value. @default such an ask is answered "method not found"
+   */
+  readonly onUnknownAsk?: (message: UnknownMessage) => Effect.Effect<unknown, AskRefused, R>;
+  /**
+   * Handles an event that is in no {@link events}, in turn with those of
+   * {@link onEvent}. @default such an event is skipped
+   */
+  readonly onUnknownEvent?: (message: UnknownMessage) => Effect.Effect<unknown, unknown, R>;
 }
 
 export interface OpenOptions<E, R> extends Bindings<R> {
@@ -521,6 +538,9 @@ const decode = <E>(
 const passThrough = (tag: string) =>
   Rpc.make(tag, { payload: Schema.Unknown, success: Schema.Unknown, error: Schema.Unknown });
 
+const jsonOf = (value: unknown): Effect.Effect<unknown, unknown> =>
+  Effect.try({ try: () => JSON.parse(JSON.stringify(value)), catch: (cause) => cause });
+
 /** Who reads the events of one type. */
 type Reader<E> =
   | {
@@ -572,13 +592,22 @@ export const open = <E, R = never>(
       );
     // Handlers of asks end after the connection does, so that they answer nothing.
     const askScope = yield* Scope.fork(yield* Effect.scope);
-    const answers = new Map<string, (body: unknown) => Effect.Effect<Answer, never, Scope.Scope>>();
+    type Answering = (body: unknown) => Effect.Effect<Answer, never, Scope.Scope>;
+    const answers = new Map<string, Answering>();
+    /** The type of every ask in a list, with a handler or not. */
+    const listed = new Set<string>();
+    let answerUnknown: ((type: string) => Answering) | undefined;
+    const answering = (type: string): Answering | undefined =>
+      answers.get(type) ?? (listed.has(type) ? undefined : answerUnknown?.(type));
     const held: Array<IncomingMessage<E>> = [];
     let holding = false;
     let flushing = false;
 
     const eventBuffer = options.eventBuffer ?? 1024;
     const events = new Map<string, Reader<E>>();
+    let handleUnknown:
+      | ((message: UnknownMessage) => Effect.Effect<unknown, unknown, Scope.Scope>)
+      | undefined;
 
     /** What the event handlers have left to do, in order. */
     const inbox = yield* Queue.unbounded<Effect.Effect<unknown>>();
@@ -702,10 +731,13 @@ export const open = <E, R = never>(
     ) => Effect.Effect<unknown, RpcClientError>;
 
     const crashed =
-      ({ type }: Ask, _tag: "AskCrashed" | "UnsendableAnswer") =>
+      ({ type }: Omit<Ask, "key">, _tag: "AskCrashed" | "UnsendableAnswer") =>
       (cause: unknown): Effect.Effect<Answer> =>
         Effect.as(report({ _tag, type, cause }), { _tag: "HandlerCrashed" });
-    const refused = (ask: Ask, { code, message, data }: AskRefused): Effect.Effect<Answer> => {
+    const refused = (
+      ask: Omit<Ask, "key">,
+      { code, message, data }: AskRefused,
+    ): Effect.Effect<Answer> => {
       const failure: Answer = {
         _tag: "Failure",
         ...(code === undefined ? {} : { code }),
@@ -713,17 +745,15 @@ export const open = <E, R = never>(
       };
       return data === undefined
         ? Effect.succeed(failure)
-        : Effect.try({
-            try: (): Answer => ({ ...failure, data: JSON.parse(JSON.stringify(data)) }),
-            catch: (cause) => cause,
-          }).pipe(
+        : jsonOf(data).pipe(
+            Effect.map((data): Answer => ({ ...failure, data })),
             Effect.catch((cause) =>
               Effect.as(report({ _tag: "UnsendableRefusalData", type: ask.type, cause }), failure),
             ),
           );
     };
     const answer =
-      <R>(ask: Ask, handler: (input: any) => Effect.Effect<unknown, AskRefused, R>) =>
+      <R>(ask: Omit<Ask, "key">, handler: (input: any) => Effect.Effect<unknown, unknown, R>) =>
       (body: unknown): Effect.Effect<Answer, never, R> =>
         Effect.matchEffect(
           decode(ask.input, ask.type, body, ({ cause }) => String(cause)),
@@ -756,13 +786,13 @@ export const open = <E, R = never>(
       );
     let serving = false;
     const serve = Effect.gen(function* () {
-      if (serving || answers.size === 0) return;
+      if (serving || (answers.size === 0 && answerUnknown === undefined)) return;
       serving = true;
       const group = RpcGroup.make(passThrough(ASK));
       const handlers = yield* group.toHandlers({
         [ASK]: ({ method, payload }: { readonly method: string; readonly payload: unknown }) =>
           cancellable(
-            answers.get(method)?.(payload) ?? Effect.succeed<Answer>({ _tag: "MethodNotFound" }),
+            answering(method)?.(payload) ?? Effect.succeed<Answer>({ _tag: "MethodNotFound" }),
           ),
       } as never);
       yield* RpcServer.make(group, {
@@ -777,14 +807,22 @@ export const open = <E, R = never>(
     }).pipe(Effect.provideContext(context));
 
     type Handler = Extract<Reader<E>, { _tag: "Handler" }>;
-    const handling = (type: string, { handle }: Handler, value: unknown) =>
+    const handling = (type: string, handle: Handler["handle"], value: unknown) =>
       Effect.catchCause(Effect.scoped(Effect.suspend(() => handle(value))), (cause) =>
         report({ _tag: "EventHandlerFailed", type, cause: Cause.squash(cause) }),
       );
+    const enqueue = (type: string, handle: Handler["handle"], value: unknown) =>
+      Queue.sizeUnsafe(inbox) < eventBuffer
+        ? Effect.asVoid(Queue.offer(inbox, handling(type, handle, value)))
+        : Effect.fail(options.onOverflow(type));
 
     const onEvent = (method: string, payload: unknown): Effect.Effect<void, E> => {
       const event = events.get(method);
-      if (event === undefined) return Effect.void;
+      if (event === undefined) {
+        return handleUnknown === undefined
+          ? Effect.void
+          : enqueue(method, handleUnknown, { type: method, payload: payload ?? null });
+      }
       return Effect.matchEffect(
         decode(event.input, method, payload, (invalid) => invalid),
         {
@@ -798,11 +836,7 @@ export const open = <E, R = never>(
                 })
               : Queue.fail(event.queue, onInvalid(invalid)),
           onSuccess: (value): Effect.Effect<unknown, E> => {
-            if (event._tag === "Handler") {
-              return Queue.sizeUnsafe(inbox) < eventBuffer
-                ? Queue.offer(inbox, handling(method, event, value))
-                : Effect.fail(options.onOverflow(method));
-            }
+            if (event._tag === "Handler") return enqueue(method, event.handle, value);
             if (!Queue.isFullUnsafe(event.queue)) return Queue.offer(event.queue, value);
             const error = options.onOverflow(method);
             return options.closeOnOverflow === true
@@ -822,7 +856,7 @@ export const open = <E, R = never>(
             exit: { _tag: "Success", value: message.reply },
           });
         case "Request":
-          return answers.has(message.method)
+          return answering(message.method) !== undefined
             ? deliverAsk(PEER, {
                 _tag: "Request",
                 id: message.id,
@@ -834,9 +868,9 @@ export const open = <E, R = never>(
         case "Notification":
           return onEvent(message.method, message.payload);
         case "Cancel":
-          return answers.size === 0
-            ? Effect.void
-            : deliverAsk(PEER, { _tag: "Interrupt", requestId: message.id });
+          return serving
+            ? deliverAsk(PEER, { _tag: "Interrupt", requestId: message.id })
+            : Effect.void;
         case "Unreadable":
           return message.skipped === undefined
             ? deliverReply({ _tag: "ClientProtocolError", error: carried(message.error) })
@@ -854,8 +888,11 @@ export const open = <E, R = never>(
         return reply(message.id, { _tag: "Cancelled" });
       }
       if (message._tag !== "Request" && message._tag !== "Notification") return dispatch(message);
-      const bound = message._tag === "Request" ? answers : events;
-      if (bound.has(message.method) && !flushing) return dispatch(message);
+      const bound =
+        message._tag === "Request"
+          ? answering(message.method) !== undefined
+          : events.has(message.method) || handleUnknown !== undefined;
+      if (bound && !flushing) return dispatch(message);
       if (held.length >= eventBuffer) return Effect.fail(options.onOverflow(message.method));
       held.push(message);
       return Effect.void;
@@ -885,7 +922,7 @@ export const open = <E, R = never>(
           if (before?._tag !== "Stream") return;
           let waiting = Queue.takeUnsafe(before.queue);
           while (waiting !== undefined && Exit.isSuccess(waiting)) {
-            Queue.offerUnsafe(inbox, handling(type, reader, waiting.value));
+            Queue.offerUnsafe(inbox, handling(type, handle, waiting.value));
             waiting = Queue.takeUnsafe(before.queue);
           }
           Queue.endUnsafe(before.queue);
@@ -901,7 +938,20 @@ export const open = <E, R = never>(
             const handler = bindings.onEvent?.[event.type];
             yield* bindEvent(event, handler && ((input) => inContext(handler(input), bound)));
           }
+          const { onUnknownAsk, onUnknownEvent } = bindings;
+          if (onUnknownEvent !== undefined) {
+            handleUnknown = (message) => inContext(onUnknownEvent(message), bound);
+          }
+          if (onUnknownAsk !== undefined) {
+            answerUnknown = (type) =>
+              answer({ type, input: Lite.Unknown, output: Lite.Unknown }, (payload) =>
+                inContext(onUnknownAsk({ type, payload }), bound).pipe(
+                  Effect.flatMap((value) => jsonOf(value ?? null)),
+                ),
+              );
+          }
           for (const ask of bindings.asks ?? []) {
+            listed.add(ask.type);
             const handler = bindings.handlers?.[ask.key];
             if (handler === undefined) continue;
             answers.set(

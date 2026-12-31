@@ -4,12 +4,13 @@
  */
 
 import type * as Layer from "effect/Layer";
-import { connectSide, type OpenOptions } from "../connection.ts";
+import { connectSide, type ExtensionHandlers, type OpenOptions } from "../connection.ts";
 import type { AcpConnectionError } from "../errors.ts";
 import { AcpAgentConnection } from "../protocol.ts";
 import { ASKS, EVENTS, type EventHandlers, type Handlers } from "../services/v2-agent.ts";
 
-export interface ConnectOptions<R> extends OpenOptions, Handlers<R>, EventHandlers<R> {}
+export interface ConnectOptions<R>
+  extends OpenOptions, Handlers<R>, EventHandlers<R>, ExtensionHandlers<R> {}
 
 /**
  * A connection to the client on `socket`. It opens when the layer is built and
@@ -36,6 +37,7 @@ export const connect = <R = never>({
     handlers,
   );
 
+export type { ExtensionHandlers, ExtensionMessage } from "../connection.ts";
 export * from "../errors.ts";
 export {
   agentDrained as drained,
