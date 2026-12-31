@@ -67,6 +67,7 @@ const updates = Duplex.events(() => ({ protocol, type: "session/update", input: 
 const connectPeer = Effect.fn(function* (
   options: {
     readonly handlers?: Duplex.Handlers;
+    readonly onEvent?: Duplex.EventHandlers;
     readonly eventBuffer?: number;
     readonly closeOnOverflow?: boolean;
     readonly skipInvalidEvents?: boolean;
@@ -80,7 +81,10 @@ const connectPeer = Effect.fn(function* (
   const inbox = yield* Queue.unbounded<string, PeerError | Cause.Done>();
   let closes = 0;
   const connection = yield* Duplex.open({
-    events: [{ type: "session/update", input: Update }],
+    events: [
+      { type: "session/update", input: Update },
+      { type: "session/title", input: Update },
+    ],
     asks: [
       {
         key: "onRequestPermission",
@@ -114,6 +118,7 @@ const connectPeer = Effect.fn(function* (
   const on = <A, E>(call: Effect.Effect<A, E, Peer>) =>
     Effect.provideService(call, Peer, connection);
   return {
+    connection,
     on,
     sent,
     /** The next message we sent. */
@@ -362,6 +367,176 @@ describe("asks", () => {
         yield* Deferred.await(started);
         yield* hangUp;
         yield* Deferred.await(stopped);
+      }),
+    ));
+});
+
+describe("event handlers", () => {
+  const update = (text: unknown) => ({ method: "session/update", params: { text } });
+  const title = (text: unknown) => ({ method: "session/title", params: { text } });
+
+  test("after a reply, drained waits for every event that came before it", () =>
+    scoped(
+      Effect.gen(function* () {
+        const seen: string[] = [];
+        const slowly = ({ text }: { text: string }) =>
+          Effect.andThen(
+            Effect.sleep(5),
+            Effect.sync(() => seen.push(text)),
+          );
+        const { connection, on, next, say } = yield* connectPeer({
+          onEvent: { "session/update": slowly, "session/title": slowly },
+        });
+        const fiber = yield* Effect.forkChild(on(newSession({ cwd: "/" })));
+        const { id } = yield* next;
+        yield* say(update("one"));
+        yield* say(title("two"));
+        yield* say(update("three"));
+        yield* say({ id, result: { sessionId: "s" } });
+        yield* Fiber.join(fiber);
+        expect(seen).toEqual([]);
+        yield* connection.drained;
+        expect(seen).toEqual(["one", "two", "three"]);
+        yield* connection.drained;
+      }),
+    ));
+
+  test("a handler that fails, crashes or interrupts itself is logged, and the next event is handled", async () => {
+    const logged: unknown[] = [];
+    const logger = Logger.make(({ message }) => logged.push(message));
+    await strict(
+      Effect.gen(function* () {
+        const seen: string[] = [];
+        const { connection, on, next, say } = yield* connectPeer({
+          onEvent: {
+            "session/update": ({ text }) => {
+              if (text === "throw") throw new Error("thrown");
+              if (text === "fail") return Effect.fail("refused");
+              if (text === "interrupt") return Effect.interrupt;
+              return Effect.sync(() => seen.push(text));
+            },
+          },
+        });
+        const fiber = yield* Effect.forkChild(on(newSession({ cwd: "/" })));
+        const { id } = yield* next;
+        for (const text of ["throw", "fail", "interrupt", 7, "last"]) yield* say(update(text));
+        yield* say({ id, result: { sessionId: "s" } });
+        yield* Fiber.join(fiber);
+        yield* connection.drained;
+        expect(seen).toEqual(["last"]);
+      }).pipe(Effect.provide(Logger.layer([logger]))),
+    );
+    const failed = "The handler of session/update failed";
+    expect(logged).toEqual([
+      ["Skipped a session/update message that does not match its schema", expect.any(Error)],
+      [failed, new Error("thrown")],
+      [failed, "refused"],
+      [failed, expect.anything()],
+    ]);
+  });
+
+  test("events that arrived before the connection ended are still handled", () =>
+    scoped(
+      Effect.gen(function* () {
+        for (const end of ["hangUp", "drop"] as const) {
+          const seen: string[] = [];
+          const gate = yield* Deferred.make<void>();
+          const peer = yield* connectPeer({
+            onEvent: {
+              "session/update": ({ text }) =>
+                Effect.andThen(
+                  Deferred.await(gate),
+                  Effect.sync(() => seen.push(text)),
+                ),
+            },
+          });
+          const fiber = yield* Effect.forkChild(Effect.exit(peer.on(newSession({ cwd: "/" }))));
+          yield* peer.next;
+          yield* peer.say(update("one"));
+          yield* peer.say(update("two"));
+          yield* end === "hangUp" ? peer.hangUp : peer.drop("network");
+          yield* Fiber.join(fiber);
+          const waiting = yield* Effect.forkChild(peer.connection.drained);
+          yield* Effect.sleep(5);
+          expect(waiting.pollUnsafe()).toBeUndefined();
+          yield* Deferred.succeed(gate, undefined);
+          yield* Fiber.join(waiting);
+          expect(seen).toEqual(["one", "two"]);
+        }
+      }),
+    ));
+
+  test("closing the scope interrupts a handler and frees whoever waits for it", async () => {
+    const logged: unknown[] = [];
+    const logger = Logger.make(({ message }) => logged.push(message));
+    await run(
+      Effect.gen(function* () {
+        const started = yield* Deferred.make<void>();
+        const stopped = yield* Deferred.make<void>();
+        const { connection, waiting } = yield* Effect.scoped(
+          Effect.gen(function* () {
+            const { connection, say } = yield* connectPeer({
+              onEvent: {
+                "session/update": () =>
+                  Deferred.succeed(started, undefined).pipe(
+                    Effect.andThen(Effect.never),
+                    Effect.onInterrupt(() => Deferred.succeed(stopped, undefined)),
+                  ),
+              },
+            });
+            yield* say(update("one"));
+            yield* Deferred.await(started);
+            const waiting = yield* Effect.forkDetach(connection.drained);
+            yield* Effect.sleep(5);
+            expect(waiting.pollUnsafe()).toBeUndefined();
+            return { connection, waiting };
+          }),
+        );
+        yield* Deferred.await(stopped);
+        yield* Fiber.join(waiting);
+        yield* connection.drained;
+      }).pipe(Effect.provide(Logger.layer([logger]))) as Effect.Effect<void>,
+    );
+    expect(logged).toEqual([]);
+  });
+
+  test("an event no handler reads does not hold up drained, and keeps its stream", () =>
+    scoped(
+      Effect.gen(function* () {
+        const seen: string[] = [];
+        const { connection, on, next, say, hangUp } = yield* connectPeer({
+          onEvent: { "session/title": ({ text }) => Effect.sync(() => seen.push(text)) },
+        });
+        const fiber = yield* Effect.forkChild(on(newSession({ cwd: "/" })));
+        const { id } = yield* next;
+        yield* say(update("unread"));
+        yield* say({ method: "not/ours", params: {} });
+        yield* say(title("read"));
+        yield* say({ id, result: { sessionId: "s" } });
+        yield* Fiber.join(fiber);
+        yield* connection.drained;
+        expect(seen).toEqual(["read"]);
+        yield* hangUp;
+        expect(yield* on(Stream.runCollect(updates()))).toEqual([{ text: "unread" }]);
+        expect(yield* Effect.flip(Stream.runDrain(connection.events("session/title")))).toEqual(
+          new PeerError({ reason: "invalid session/title" }),
+        );
+      }),
+    ));
+
+  test("a handler too far behind ends the connection", () =>
+    scoped(
+      Effect.gen(function* () {
+        const { on, next, say } = yield* connectPeer({
+          eventBuffer: 2,
+          onEvent: { "session/update": () => Effect.never },
+        });
+        const fiber = yield* Effect.forkChild(Effect.flip(on(newSession({ cwd: "/" }))));
+        yield* next;
+        for (const text of ["running", "1", "2", "3"]) yield* say(update(text));
+        expect(yield* Fiber.join(fiber)).toEqual(
+          new PeerError({ reason: "overflow session/update" }),
+        );
       }),
     ));
 });
