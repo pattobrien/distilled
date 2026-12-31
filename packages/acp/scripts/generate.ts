@@ -5,7 +5,7 @@
  *
  * Output: a module for each model, in src/unstable-services/ for one of an
  * unstable schema and in src/services/ for the rest. `acp.ts` is the stable
- * v1 client; the others are `<version>-client.ts`.
+ * v1 client; the others are `<version>-<role>.ts`.
  *
  * Every operation is a JSON-RPC message on the connection a `connect` opens
  * (src/connection.ts). The RFC-6902 patches in patches/ apply to the Smithy
@@ -31,8 +31,9 @@ const SOURCES: Record<string, string> = {
 };
 
 const spec = (model: any): SdkSpec => {
-  const { version } = model.metadata.acp;
+  const { version, role } = model.metadata.acp;
   const unstable = isUnstable(model);
+  const agent = role === "agent" ? "Agent" : "";
   const sourceNote = `.generated-specs (${SOURCES[unstable ? `${version} unstable` : version]})`;
   return {
     nullableTrait: NULLABLE_TRAIT,
@@ -46,10 +47,11 @@ const spec = (model: any): SdkSpec => {
     memberTsType: (member) => (OPEN_TAG_TRAIT in member.traits ? "T.OpenTag" : undefined),
     sourceNote,
     ...messageEmission({
-      protocol: "AcpProtocol",
-      connection: "AcpConnection",
+      protocol: `Acp${agent}Protocol`,
+      connection: `Acp${agent}Connection`,
       commonErrorType: "AcpOpError",
       from: "../protocol.ts",
+      handlersFailLikeOperations: true,
       sourceNote,
     }),
   };

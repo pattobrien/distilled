@@ -9,6 +9,7 @@
 
 import * as Duplex from "@distilled.cloud/core/duplex";
 import type * as Context from "effect/Context";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import type * as Socket from "effect/socket/Socket";
@@ -25,27 +26,58 @@ export interface Side<Id> {
 }
 
 type Handlers<R> = Readonly<
-  Record<string, ((input: any) => Effect.Effect<unknown, Duplex.AskRefused, R>) | undefined>
+  Record<
+    string,
+    ((input: any) => Effect.Effect<unknown, Duplex.AskRefused | AcpOpError, R>) | undefined
+  >
 >;
+
+/** A handler's failure as the peer gets it: with its code, when it has one. */
+const refusal = (error: Duplex.AskRefused | AcpOpError): Duplex.AskRefused => {
+  switch (error._tag) {
+    case "AskRefused":
+      return error;
+    case "AcpParseError":
+      return new Duplex.AskRefused({ code: -32603, message: "Internal error" });
+    case "AcpConnectionError":
+      return new Duplex.AskRefused({ code: -32603, message: error.message });
+    default:
+      return new Duplex.AskRefused({ code: error.code ?? -32603, message: error.message });
+  }
+};
 
 /**
  * One side's connection on `socket`. It opens when the layer is built and
- * closes with the layer's scope.
+ * closes with the layer's scope. A handler can call the side's own operations:
+ * they go over the connection its ask came from.
  */
 export const connectSide = <Id, R>(
   side: Side<Id>,
   socket: Socket.Socket,
   handlers: Handlers<R>,
-): Layer.Layer<Id, AcpConnectionError, R> =>
+): Layer.Layer<Id, AcpConnectionError, Exclude<R, Id>> =>
   Layer.effect(
     side.connection,
     Effect.gen(function* () {
+      const opened = yield* Deferred.make<Duplex.Connection<AcpOpError>>();
+      const answering = (handler: NonNullable<Handlers<R>[string]>) => (input: unknown) =>
+        Effect.flatMap(Deferred.await(opened), (connection) =>
+          handler(input).pipe(
+            Effect.provideService(side.connection, connection),
+            Effect.mapError(refusal),
+          ),
+        );
       const onUnreadable = ({ body, cause }: { body: unknown; cause: unknown }) =>
         new AcpParseError({ body, cause });
-      return yield* Duplex.open<AcpConnectionError | AcpParseError, R>({
+      const connection = yield* Duplex.open<AcpConnectionError | AcpParseError, Exclude<R, Id>>({
         events: side.events,
         asks: side.asks,
-        handlers,
+        handlers: Object.fromEntries(
+          Object.entries(handlers).map(([key, handler]) => [
+            key,
+            handler === undefined ? undefined : answering(handler),
+          ]),
+        ),
         wire: Duplex.jsonRpc({ onUnreadable }),
         transport: yield* Duplex.lineTransport(socket, {
           onError: (cause) =>
@@ -60,5 +92,7 @@ export const connectSide = <Id, R>(
         onOverflow: (type) =>
           new AcpConnectionError({ message: `${type} messages were not read fast enough` }),
       });
+      yield* Deferred.succeed(opened, connection);
+      return connection;
     }),
   );

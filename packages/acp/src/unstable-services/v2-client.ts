@@ -3849,15 +3849,15 @@ export interface Handlers<R = never> {
   /** Request from the Agent to elicit structured user input. The Agent sends this to the Client to request information from the user, either via a form or by directing them to a URL. Elicitations are tied to a session (optionally a tool call) or a request. A session-scoped request follows the aggregate foreground-state contract: Agents SHOULD report `requires_action` when the whole foreground workflow is blocked on user action. Once reported, they MUST report `running` when progress resumes, or `idle` if work ends without resuming. Independent background requests and request-scoped elicitations do not themselves change session state. Accepting a URL does not mean the external interaction completed. When an Agent stops waiting for an elicitation because its work was cancelled, it MUST cancel the request with `$/cancel_request`. The request's scope alone does not establish that dependency. See protocol docs: [Elicitation](https://agentclientprotocol.com/protocol/v2/draft/elicitation) */
   readonly onCreateElicitation?: (
     input: CreateElicitationRequest,
-  ) => Effect.Effect<CreateElicitationResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<CreateElicitationResponse, Duplex.AskRefused | AcpOpError, R>;
   /** **UNSTABLE** Request parameters for `mcp/message`, sent from consumer to provider. `sessionId` and `toolCallId` name the session and tool call the request was sent for. Both are optional. The provider can use `sessionId` to choose which session the request runs for, and `toolCallId` to show the request with the tool call that the Agent reports. Neither field grants permission to run the request. See RFD: [MCP-over-ACP](https://agentclientprotocol.com/rfds/mcp-over-acp#session-and-tool-call-attribution) */
   readonly onMessageMcp?: (
     input: MessageMcpRequest,
-  ) => Effect.Effect<MessageMcpResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<MessageMcpResponse, Duplex.AskRefused | AcpOpError, R>;
   /** Request for user permission to proceed with an operation. Sent when the Agent needs authorization before performing a sensitive operation. See protocol docs: [Requesting Permission](https://agentclientprotocol.com/protocol/v2/draft/tool-calls#requesting-permission) */
   readonly onRequestPermission?: (
     input: RequestPermissionRequest,
-  ) => Effect.Effect<RequestPermissionResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<RequestPermissionResponse, Duplex.AskRefused | AcpOpError, R>;
 }
 
 // Schema builders: each runs one schema initializer, on that schema's first use.

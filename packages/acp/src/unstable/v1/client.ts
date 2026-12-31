@@ -23,7 +23,7 @@ export interface ConnectOptions<R> extends Handlers<R> {
 export const connect = <R = never>({
   socket,
   ...handlers
-}: ConnectOptions<R>): Layer.Layer<AcpConnection, AcpConnectionError, R> =>
+}: ConnectOptions<R>): Layer.Layer<AcpConnection, AcpConnectionError, Exclude<R, AcpConnection>> =>
   connectSide(
     { connection: AcpConnection, peer: "agent", events: EVENTS(), asks: ASKS() },
     socket,

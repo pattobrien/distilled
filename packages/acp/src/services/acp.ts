@@ -2765,39 +2765,39 @@ export interface Handlers<R = never> {
   /** Request from the agent to elicit structured user input. The agent sends this to the client to request information from the user, either via a form or by directing them to a URL. Elicitations are tied to a session (optionally a tool call) or a request. */
   readonly onCreateElicitation?: (
     input: CreateElicitationRequest,
-  ) => Effect.Effect<CreateElicitationResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<CreateElicitationResponse, Duplex.AskRefused | AcpOpError, R>;
   /** Request to create a new terminal and execute a command. */
   readonly onCreateTerminal?: (
     input: CreateTerminalRequest,
-  ) => Effect.Effect<CreateTerminalResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<CreateTerminalResponse, Duplex.AskRefused | AcpOpError, R>;
   /** Request to kill a terminal without releasing it. */
   readonly onKillTerminal?: (
     input: KillTerminalRequest,
-  ) => Effect.Effect<KillTerminalResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<KillTerminalResponse, Duplex.AskRefused | AcpOpError, R>;
   /** Request to read content from a text file. Only available if the client supports the `fs.readTextFile` capability. */
   readonly onReadTextFile?: (
     input: ReadTextFileRequest,
-  ) => Effect.Effect<ReadTextFileResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<ReadTextFileResponse, Duplex.AskRefused | AcpOpError, R>;
   /** Request to release a terminal and free its resources. */
   readonly onReleaseTerminal?: (
     input: ReleaseTerminalRequest,
-  ) => Effect.Effect<ReleaseTerminalResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<ReleaseTerminalResponse, Duplex.AskRefused | AcpOpError, R>;
   /** Request for user permission to execute a tool call. Sent when the agent needs authorization before performing a sensitive operation. See protocol docs: [Requesting Permission](https://agentclientprotocol.com/protocol/v1/tool-calls#requesting-permission) */
   readonly onRequestPermission?: (
     input: RequestPermissionRequest,
-  ) => Effect.Effect<RequestPermissionResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<RequestPermissionResponse, Duplex.AskRefused | AcpOpError, R>;
   /** Request to get the current output and status of a terminal. */
   readonly onTerminalOutput?: (
     input: TerminalOutputRequest,
-  ) => Effect.Effect<TerminalOutputResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<TerminalOutputResponse, Duplex.AskRefused | AcpOpError, R>;
   /** Request to wait for a terminal command to exit. */
   readonly onWaitForTerminalExit?: (
     input: WaitForTerminalExitRequest,
-  ) => Effect.Effect<WaitForTerminalExitResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<WaitForTerminalExitResponse, Duplex.AskRefused | AcpOpError, R>;
   /** Request to write content to a text file. Only available if the client supports the `fs.writeTextFile` capability. */
   readonly onWriteTextFile?: (
     input: WriteTextFileRequest,
-  ) => Effect.Effect<WriteTextFileResponse, Duplex.AskRefused, R>;
+  ) => Effect.Effect<WriteTextFileResponse, Duplex.AskRefused | AcpOpError, R>;
 }
 
 // Schema builders: each runs one schema initializer, on that schema's first use.
