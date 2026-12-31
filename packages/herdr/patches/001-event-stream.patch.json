@@ -1,0 +1,21 @@
+{
+  "description": "events.subscribe keeps its connection open: after the subscription_started reply, herdr writes one line for each event until the client closes the connection or the server stops (herdr v0.9.5 (https://github.com/herdrdev/herdr, 2ecf19a92fc3), src/api/server.rs:948-984). The API schema has that line as its own documents, event and subscription_event, and does not tie them to the method. The output gets the events as a required stream member.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#HerdrEvent/traits/smithy.api#streaming",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#SubscriptionStartedResponse/members/events",
+      "value": {
+        "target": "dev.herdr#HerdrEvent",
+        "traits": {
+          "smithy.api#required": {},
+          "smithy.api#documentation": "The events herdr sends on this connection. It fails when the connection ends."
+        }
+      }
+    }
+  ]
+}

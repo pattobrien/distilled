@@ -1,0 +1,44 @@
+{
+  "description": "server.ssh_agent.register keeps its connection open: herdr uses the agent socket only while the connection that registered it stays open, and sends nothing on it after the ok reply (herdr v0.9.5 (https://github.com/herdrdev/herdr, 2ecf19a92fc3), src/api/server.rs:384-425). The method gets its own output, the ok result with a stream that has no events and fails when herdr closes the connection, so a caller can see that the registration ended.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#SshAgentLeaseEvent",
+      "value": {
+        "type": "union",
+        "members": {},
+        "traits": {
+          "smithy.api#streaming": {}
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#ServerSshAgentRegisterResponse",
+      "value": {
+        "type": "structure",
+        "members": {
+          "type": {
+            "target": "dev.herdr#OkResponseType",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          },
+          "closed": {
+            "target": "dev.herdr#SshAgentLeaseEvent",
+            "traits": {
+              "smithy.api#required": {},
+              "smithy.api#documentation": "It has no elements, and fails when herdr closes the connection and drops the registration."
+            }
+          }
+        },
+        "traits": {}
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/dev.herdr#ServerSshAgentRegister/output/target",
+      "value": "dev.herdr#ServerSshAgentRegisterResponse"
+    }
+  ]
+}

@@ -1,0 +1,844 @@
+{
+  "description": "The API schema types every error code as a string. These are the codes each method answers with in herdr v0.9.5 (https://github.com/herdrdev/herdr, 2ecf19a92fc3), by where src/ writes them. agent.get: agent_not_found app/agents.rs:303, agent_target_ambiguous app/agents.rs:308; agent.read: agent_not_found app/agents.rs:303, agent_not_idle server/headless.rs:2724, agent_target_ambiguous app/agents.rs:308; agent.explain: agent_explain_unavailable app/api/agents.rs:359, agent_not_found app/agents.rs:303, agent_target_ambiguous app/agents.rs:308; agent.send_keys: agent_not_found app/agents.rs:303, agent_not_ready app/api/agents.rs:440, agent_send_keys_failed app/api/agents.rs:422, agent_target_ambiguous app/agents.rs:308, invalid_key app/api/agents.rs:417; agent.rename: agent_launch_pending app/agents.rs:345, agent_name_taken app/agents.rs:349, agent_not_found app/agents.rs:341, agent_target_ambiguous app/agents.rs:308, invalid_agent_name app/agents.rs:337; agent.view.set: invalid_agent_view app/api/agent_view.rs:19, plugin_disabled app/api/agent_view.rs:27, plugin_not_found app/api/agent_view.rs:24; agent.view.clear: invalid_agent_view app/api/agent_view.rs:51; agent.focus: agent_not_found app/agents.rs:303, agent_target_ambiguous app/agents.rs:308; agent.start: agent_name_taken app/agents.rs:276, agent_pane_busy app/agents.rs:264, agent_pane_not_found app/agents.rs:260, agent_pane_unavailable app/agents.rs:268, agent_start_input_failed app/agents.rs:272, invalid_agent_argument app/agents.rs:252, invalid_agent_name app/agents.rs:244, invalid_agent_timeout app/agents.rs:256, unsupported_agent_kind app/agents.rs:248; agent.prompt: agent_blocked app/api/agents.rs:171, agent_not_found app/agents.rs:303, agent_not_ready app/api/agents.rs:190, agent_not_running api/wait.rs:683, agent_prompt_failed app/api/agents.rs:123, agent_prompt_stalled api/wait.rs:662, agent_target_ambiguous app/agents.rs:308, empty_agent_prompt app/api/agents.rs:148, timeout api/wait.rs:657; agent.wait: agent_not_found app/agents.rs:303, agent_not_running api/wait.rs:683, agent_target_ambiguous app/agents.rs:308, timeout api/wait.rs:657.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentBlocked",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_blocked"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentExplainUnavailable",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_explain_unavailable"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentLaunchPending",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_launch_pending"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentNameTaken",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["AlreadyExistsError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_name_taken"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_not_found"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentNotIdle",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_not_idle"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentNotReady",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_not_ready"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentNotRunning",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_not_running"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentPaneBusy",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_pane_busy"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentPaneNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_pane_not_found"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentPaneUnavailable",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_pane_unavailable"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentPromptFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_prompt_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentPromptStalled",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["TimeoutError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_prompt_stalled"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentSendKeysFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_send_keys_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentStartInputFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_start_input_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentTargetAmbiguous",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "agent_target_ambiguous"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#EmptyAgentPrompt",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "empty_agent_prompt"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidAgentArgument",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_agent_argument"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidAgentName",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_agent_name"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidAgentTimeout",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_agent_timeout"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidAgentView",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_agent_view"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#InvalidKey",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "invalid_key"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#Timeout",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["TimeoutError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "timeout"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#UnsupportedAgentKind",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["BadRequestError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "unsupported_agent_kind"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentGet/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AgentNotFound"
+        },
+        {
+          "target": "dev.herdr#AgentTargetAmbiguous"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentRead/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AgentNotFound"
+        },
+        {
+          "target": "dev.herdr#AgentNotIdle"
+        },
+        {
+          "target": "dev.herdr#AgentTargetAmbiguous"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentExplain/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AgentExplainUnavailable"
+        },
+        {
+          "target": "dev.herdr#AgentNotFound"
+        },
+        {
+          "target": "dev.herdr#AgentTargetAmbiguous"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentSendKeys/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AgentNotFound"
+        },
+        {
+          "target": "dev.herdr#AgentNotReady"
+        },
+        {
+          "target": "dev.herdr#AgentSendKeysFailed"
+        },
+        {
+          "target": "dev.herdr#AgentTargetAmbiguous"
+        },
+        {
+          "target": "dev.herdr#InvalidKey"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentRename/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AgentLaunchPending"
+        },
+        {
+          "target": "dev.herdr#AgentNameTaken"
+        },
+        {
+          "target": "dev.herdr#AgentNotFound"
+        },
+        {
+          "target": "dev.herdr#AgentTargetAmbiguous"
+        },
+        {
+          "target": "dev.herdr#InvalidAgentName"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentViewSet/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidAgentView"
+        },
+        {
+          "target": "dev.herdr#PluginDisabled"
+        },
+        {
+          "target": "dev.herdr#PluginNotFound"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentViewClear/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#InvalidAgentView"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentFocus/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AgentNotFound"
+        },
+        {
+          "target": "dev.herdr#AgentTargetAmbiguous"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentStart/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AgentNameTaken"
+        },
+        {
+          "target": "dev.herdr#AgentPaneBusy"
+        },
+        {
+          "target": "dev.herdr#AgentPaneNotFound"
+        },
+        {
+          "target": "dev.herdr#AgentPaneUnavailable"
+        },
+        {
+          "target": "dev.herdr#AgentStartInputFailed"
+        },
+        {
+          "target": "dev.herdr#InvalidAgentArgument"
+        },
+        {
+          "target": "dev.herdr#InvalidAgentName"
+        },
+        {
+          "target": "dev.herdr#InvalidAgentTimeout"
+        },
+        {
+          "target": "dev.herdr#UnsupportedAgentKind"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentPrompt/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AgentBlocked"
+        },
+        {
+          "target": "dev.herdr#AgentNotFound"
+        },
+        {
+          "target": "dev.herdr#AgentNotReady"
+        },
+        {
+          "target": "dev.herdr#AgentNotRunning"
+        },
+        {
+          "target": "dev.herdr#AgentPromptFailed"
+        },
+        {
+          "target": "dev.herdr#AgentPromptStalled"
+        },
+        {
+          "target": "dev.herdr#AgentTargetAmbiguous"
+        },
+        {
+          "target": "dev.herdr#EmptyAgentPrompt"
+        },
+        {
+          "target": "dev.herdr#Timeout"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AgentWait/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AgentNotFound"
+        },
+        {
+          "target": "dev.herdr#AgentNotRunning"
+        },
+        {
+          "target": "dev.herdr#AgentTargetAmbiguous"
+        },
+        {
+          "target": "dev.herdr#Timeout"
+        }
+      ]
+    }
+  ]
+}

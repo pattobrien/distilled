@@ -1,0 +1,452 @@
+{
+  "description": "The API schema types every error code as a string. These are the codes each method answers with in herdr v0.9.5 (https://github.com/herdrdev/herdr, 2ecf19a92fc3), by where src/ writes them. worktree.list: not_git_worktree app/api/worktrees/reads.rs:53, workspace_not_found app/api/worktrees/reads.rs:103, worktree_busy app/api/worktrees/reads.rs:178, worktree_list_failed app/api/worktrees/reads.rs:231, worktree_operation_in_progress app/api/worktrees.rs:286; worktree.create: linked_worktree_source app/api/worktrees.rs:199, not_git_worktree app/api/worktrees.rs:193, stale_worktree_operation app/api/worktrees/deferred.rs:423, workspace_not_found app/api/worktrees.rs:182, worktree_create_failed app/api/worktrees/deferred.rs:434, worktree_open_failed app/api/worktrees/deferred.rs:496, worktree_operation_in_progress app/api/worktrees/deferred.rs:158; worktree.open: ambiguous_worktree_branch app/api/worktrees.rs:560, linked_worktree_source app/api/worktrees/reads.rs:75, not_git_worktree app/api/worktrees/reads.rs:53, workspace_not_found app/api/worktrees/reads.rs:103, worktree_busy app/api/worktrees/reads.rs:178, worktree_list_failed app/api/worktrees/reads.rs:231, worktree_not_found app/api/worktrees.rs:555, worktree_open_failed app/api/worktrees.rs:117, worktree_operation_in_progress app/api/worktrees.rs:286; worktree.remove: dirty_worktree_requires_force app/api/worktrees/deferred.rs:307, not_linked_worktree app/api/worktrees/deferred.rs:287, stale_worktree_operation app/api/worktrees/deferred.rs:540, workspace_not_found app/api/worktrees/deferred.rs:256, worktree_operation_in_progress app/api/worktrees/deferred.rs:339, worktree_remove_failed app/api/worktrees/deferred.rs:617.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#AmbiguousWorktreeBranch",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "ambiguous_worktree_branch"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#DirtyWorktreeRequiresForce",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "dirty_worktree_requires_force"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#LinkedWorktreeSource",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "linked_worktree_source"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#NotGitWorktree",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "not_git_worktree"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#NotLinkedWorktree",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "not_linked_worktree"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#StaleWorktreeOperation",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "stale_worktree_operation"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeBusy",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "worktree_busy"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeCreateFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "worktree_create_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeListFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "worktree_list_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeNotFound",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["NotFoundError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "worktree_not_found"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeOpenFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "worktree_open_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeOperationInProgress",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "distilled.errors#categories": ["ConflictError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "worktree_operation_in_progress"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeRemoveFailed",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String",
+            "traits": {
+              "smithy.api#required": {}
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#error": "server",
+          "distilled.errors#categories": ["ServerError"],
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "body": {
+                "/code": "worktree_remove_failed"
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeList/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#NotGitWorktree"
+        },
+        {
+          "target": "dev.herdr#WorkspaceNotFound"
+        },
+        {
+          "target": "dev.herdr#WorktreeBusy"
+        },
+        {
+          "target": "dev.herdr#WorktreeListFailed"
+        },
+        {
+          "target": "dev.herdr#WorktreeOperationInProgress"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeCreate/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#LinkedWorktreeSource"
+        },
+        {
+          "target": "dev.herdr#NotGitWorktree"
+        },
+        {
+          "target": "dev.herdr#StaleWorktreeOperation"
+        },
+        {
+          "target": "dev.herdr#WorkspaceNotFound"
+        },
+        {
+          "target": "dev.herdr#WorktreeCreateFailed"
+        },
+        {
+          "target": "dev.herdr#WorktreeOpenFailed"
+        },
+        {
+          "target": "dev.herdr#WorktreeOperationInProgress"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeOpen/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#AmbiguousWorktreeBranch"
+        },
+        {
+          "target": "dev.herdr#LinkedWorktreeSource"
+        },
+        {
+          "target": "dev.herdr#NotGitWorktree"
+        },
+        {
+          "target": "dev.herdr#WorkspaceNotFound"
+        },
+        {
+          "target": "dev.herdr#WorktreeBusy"
+        },
+        {
+          "target": "dev.herdr#WorktreeListFailed"
+        },
+        {
+          "target": "dev.herdr#WorktreeNotFound"
+        },
+        {
+          "target": "dev.herdr#WorktreeOpenFailed"
+        },
+        {
+          "target": "dev.herdr#WorktreeOperationInProgress"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/dev.herdr#WorktreeRemove/errors",
+      "before": "traits",
+      "value": [
+        {
+          "target": "dev.herdr#DirtyWorktreeRequiresForce"
+        },
+        {
+          "target": "dev.herdr#NotLinkedWorktree"
+        },
+        {
+          "target": "dev.herdr#StaleWorktreeOperation"
+        },
+        {
+          "target": "dev.herdr#WorkspaceNotFound"
+        },
+        {
+          "target": "dev.herdr#WorktreeOperationInProgress"
+        },
+        {
+          "target": "dev.herdr#WorktreeRemoveFailed"
+        }
+      ]
+    }
+  ]
+}
