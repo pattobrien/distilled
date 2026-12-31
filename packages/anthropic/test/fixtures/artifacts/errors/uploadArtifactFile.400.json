@@ -1,0 +1,9 @@
+{
+  "method": "PUT",
+  "route": "/api/artifacts/mcp/upload/{upload_id}",
+  "body": "not the bytes promised!",
+  "status": 400,
+  "response": {
+    "error": "hash_mismatch"
+  }
+}

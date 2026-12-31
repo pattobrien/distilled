@@ -1,0 +1,10 @@
+{
+  "method": "PUT",
+  "route": "/api/artifacts/mcp/upload/{upload_id}",
+  "body": "recorded for a fixture\n",
+  "status": 200,
+  "response": {
+    "sha256": "ba036e932dc7e23a38ba7a8b1a1bd9db6689c379264def9689bc7a1170ec1f25",
+    "size": 23
+  }
+}

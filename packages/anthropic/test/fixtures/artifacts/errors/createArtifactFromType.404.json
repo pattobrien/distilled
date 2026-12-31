@@ -1,0 +1,25 @@
+{
+  "method": "POST",
+  "route": "/api/artifacts/mcp/tools/create_from_type",
+  "body": {
+    "slug": "00000000-0000-4000-8000-000000000008",
+    "title": "a"
+  },
+  "status": 200,
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "_meta": {
+        "anthropic/frameStatus": 404
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "not found"
+        }
+      ],
+      "isError": true
+    }
+  }
+}

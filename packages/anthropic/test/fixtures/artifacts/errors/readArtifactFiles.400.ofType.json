@@ -1,0 +1,22 @@
+{
+  "method": "POST",
+  "route": "/api/artifacts/mcp/tools/read_file",
+  "body": {
+    "slug": "00000000-0000-4000-8000-000000000001",
+    "paths": ["index.html"]
+  },
+  "status": 200,
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "\"index.html\": this file came with the artifact's type, so paths does not return it. If it is text, read it with path. If not, leave it in place. This call returned no file: give paths again without this one"
+        }
+      ],
+      "isError": true
+    }
+  }
+}

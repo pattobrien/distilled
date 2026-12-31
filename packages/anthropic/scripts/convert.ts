@@ -30,7 +30,8 @@
  * operation at `POST /api/artifacts/mcp/tools/<name>`, which ArtifactsProtocol
  * sends as a `tools/call`. Its input is the tool's `inputSchema` in the
  * server's `tools/list` (`specs/artifacts-tools.json`). The server declares no
- * results, so those are hand-written from live answers (`specs/artifacts.json`).
+ * results, so those are hand-written from live answers (`specs/artifacts.json`),
+ * with the same `x-unverified` marks.
  *
  * Header parameters are modeled (`headerParams`): `anthropic-beta` (an array,
  * sent comma-separated), `anthropic-workspace-id`, `anthropic-user-profile-id`
@@ -164,7 +165,7 @@ function documentUnverified(node: any): any {
 
 const fullSpec = readSpec("spec-mirror-anthropic/specs/openapi.json");
 const codeSpec = documentUnverified(readSpec("code.json"));
-const artifactsSpec = readSpec("artifacts.json");
+const artifactsSpec = documentUnverified(readSpec("artifacts.json"));
 
 /** Resolve `$ref`s against the components of `spec`. */
 function deref(spec: any, node: any): any {

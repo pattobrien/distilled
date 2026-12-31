@@ -80,7 +80,7 @@
     "/api/artifacts/mcp/upload/{upload_id}": {
       "put": {
         "operationId": "uploadArtifactFile",
-        "description": "Upload the bytes of one file that `authorizeArtifactUpload` gave an upload for. An upload can be used once: a second one is a `Conflict` with the code `already_used`.",
+        "description": "Upload the bytes of one file that `authorizeArtifactUpload` gave an upload for. An upload can be used once: after its bytes are stored, a second one fails with `UploadAlreadyUsed`. One that was refused can be used again.",
         "parameters": [
           {
             "name": "upload_id",
@@ -171,10 +171,12 @@
           },
           "ref": {
             "type": "string",
-            "description": "The reference to another artifact's file."
+            "description": "The reference to another artifact's file.",
+            "x-unverified": true
           },
           "resolved_ref": {
-            "type": "string"
+            "type": "string",
+            "x-unverified": true
           }
         }
       },
@@ -217,14 +219,16 @@
             "type": "string"
           },
           "blank": {
-            "type": "boolean"
+            "type": "boolean",
+            "x-unverified": true
           },
           "content": {
             "type": "object",
             "required": [],
             "properties": {
               "index": {
-                "type": "string"
+                "type": "string",
+                "x-unverified": true
               },
               "kept_in": {
                 "type": "string"
@@ -290,7 +294,8 @@
             "description": "The file's bytes in base64."
           },
           "text": {
-            "type": "string"
+            "type": "string",
+            "x-unverified": true
           }
         }
       },
@@ -375,6 +380,20 @@
               "type": "string"
             }
           },
+          "content": {
+            "type": "object",
+            "required": [],
+            "properties": {
+              "index": {
+                "type": "string",
+                "x-unverified": true
+              },
+              "kept_in": {
+                "type": "string",
+                "description": "Where the type keeps its content; `database` was seen live."
+              }
+            }
+          },
           "instructions_truncated": {
             "type": "boolean"
           },
@@ -385,6 +404,12 @@
             "type": "string"
           },
           "tool_spelling": {
+            "type": "string"
+          },
+          "embeds_note": {
+            "type": "string"
+          },
+          "viewer_note": {
             "type": "string"
           },
           "authorship_notice": {
@@ -547,10 +572,12 @@
             "type": "string"
           },
           "files_downloads": {
-            "type": "string"
+            "type": "string",
+            "x-unverified": true
           },
           "files_kept": {
-            "type": "string"
+            "type": "string",
+            "x-unverified": true
           },
           "wake": {
             "type": "object",

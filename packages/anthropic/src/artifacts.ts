@@ -1,9 +1,11 @@
 import { fromBase64 } from "@distilled.cloud/core/base64";
 import { Crypto, type CryptoError, hex } from "@distilled.cloud/core/crypto";
 import * as Effect from "effect/Effect";
+import * as Redacted from "effect/Redacted";
 import { AnthropicParseError, NotFound } from "./errors.ts";
 import type { AnthropicOpContext, AnthropicOpError } from "./protocol.ts";
 import {
+  type ArtifactUploadTarget,
   authorizeArtifactUpload,
   publishArtifactUploads,
   readArtifactFiles,
@@ -32,7 +34,10 @@ export interface PublishArtifactFilesInput {
   readonly baseVersion: string;
   readonly files: ReadonlyArray<PublishArtifactFile>;
   readonly remove?: ReadonlyArray<string> | undefined;
+  /** Not seen live. */
   readonly sharedLive?: string | undefined;
+  /** The artifact's current title. Needed when `sharedLive` is `public`. Not seen live. */
+  readonly artifactTitle?: string | undefined;
 }
 
 export interface PublishedArtifactFiles {
@@ -43,23 +48,61 @@ const UPLOAD_CONCURRENCY = 8;
 
 const unreadable = (cause: string) => new AnthropicParseError({ body: "[REDACTED]", cause });
 
+const isObject = (value: unknown): value is object => typeof value === "object" && value !== null;
+
+const isListOfObjects = (value: unknown): boolean => Array.isArray(value) && value.every(isObject);
+
+const filesOf = <File>({
+  files,
+}: {
+  readonly files: ReadonlyArray<File>;
+}): Effect.Effect<ReadonlyArray<File>, AnthropicParseError> =>
+  isListOfObjects(files)
+    ? Effect.succeed(files)
+    : Effect.fail(unreadable("the answer lists no files"));
+
 export const readArtifactFile = (
   input: ReadArtifactFileInput,
 ): Effect.Effect<ArtifactFileBody, AnthropicOpError, AnthropicOpContext> =>
   Effect.gen(function* () {
-    const { files, contents, missing } = yield* readArtifactFiles({
-      slug: input.slug,
-      paths: [input.path],
-    });
-    const file = files[0];
+    const answer = yield* readArtifactFiles({ slug: input.slug, paths: [input.path] });
+    const { contents, missing } = answer;
+    const [file] = yield* filesOf(answer);
     if (file === undefined) {
-      return yield* new NotFound({ message: missing ?? `No file is served at ${input.path}` });
+      return yield* new NotFound({
+        message: typeof missing === "string" ? missing : `No file is served at ${input.path}`,
+      });
     }
-    const body = fromBase64(contents?.find(({ uri }) => uri === file.uri)?.blob ?? "");
+    const resources = Array.isArray(contents) ? contents.filter(isObject) : [];
+    const blob = resources.find(({ uri }) => uri === file.uri)?.blob;
+    const body = typeof blob === "string" ? fromBase64(blob) : undefined;
     if (body === undefined || body.length !== file.size) {
       return yield* unreadable(`${input.path}: the answer does not hold the file's bytes`);
     }
+    if (typeof file.content_type !== "string") {
+      return yield* unreadable(`${input.path}: the answer names no content type`);
+    }
     return { body, contentType: file.content_type };
+  });
+
+const uploadFile = (
+  { path, body }: PublishArtifactFile,
+  upload: ArtifactUploadTarget,
+): Effect.Effect<void, AnthropicOpError, AnthropicOpContext> =>
+  Effect.gen(function* () {
+    const url: unknown = upload.url;
+    const uploadId =
+      typeof url === "string" ? url.split("/api/artifacts/mcp/upload/")[1] : undefined;
+    if (uploadId === undefined || upload.method !== "PUT") {
+      return yield* unreadable(`${path}: the upload is not a PUT to the artifacts server`);
+    }
+    const token = isObject(upload.headers) ? upload.headers.X_Upload_Token : undefined;
+    if (!Redacted.isRedacted(token) || typeof Redacted.value(token) !== "string") {
+      return yield* unreadable(`${path}: the upload has no token`);
+    }
+    yield* uploadArtifactFile({ upload_id: uploadId, xUploadToken: token, body }).pipe(
+      Effect.catchTag("UploadAlreadyUsed", () => Effect.void),
+    );
   });
 
 const uploadFiles = (slug: string, files: ReadonlyArray<PublishArtifactFile>) =>
@@ -79,32 +122,21 @@ const uploadFiles = (slug: string, files: ReadonlyArray<PublishArtifactFile>) =>
         sha256,
       })),
     });
-    const uris = new Map(authorized.files.map(({ sha256, uri }) => [sha256, uri]));
+    const targets = yield* filesOf(authorized);
+    const uris = new Map(targets.map(({ sha256, uri }) => [sha256, uri]));
     yield* Effect.forEach(
-      authorized.files,
-      ({ sha256, upload }) =>
-        Effect.gen(function* () {
-          const file = bySha.get(sha256);
-          if (upload === undefined || file === undefined) return;
-          const uploadId = upload.url.split("/api/artifacts/mcp/upload/")[1];
-          if (uploadId === undefined || upload.method !== "PUT") {
-            return yield* unreadable(
-              `${file.path}: the upload is not a PUT to the artifacts server`,
-            );
-          }
-          yield* uploadArtifactFile({
-            upload_id: uploadId,
-            xUploadToken: upload.headers.X_Upload_Token,
-            body: file.body,
-          });
-        }),
+      targets,
+      ({ sha256, upload }) => {
+        const file = bySha.get(sha256);
+        return isObject(upload) && file !== undefined ? uploadFile(file, upload) : Effect.void;
+      },
       { concurrency: UPLOAD_CONCURRENCY, discard: true },
     );
     return yield* Effect.forEach(hashed, ({ path, sha256 }) => {
       const uri = uris.get(sha256);
-      return uri === undefined
-        ? Effect.fail(unreadable(`${path}: the answer names no uri for the file`))
-        : Effect.succeed({ as: path, uri });
+      return typeof uri === "string"
+        ? Effect.succeed({ as: path, uri })
+        : Effect.fail(unreadable(`${path}: the answer names no uri for the file`));
     });
   });
 
@@ -122,6 +154,8 @@ export const publishArtifactFiles = (
       ...(input.sharedLive === undefined || input.sharedLive === "owner"
         ? {}
         : { shared_live: input.sharedLive }),
+      ...(input.artifactTitle === undefined ? {} : { artifact_title: input.artifactTitle }),
     });
+    if (typeof version !== "string") return yield* unreadable("the answer names no version");
     return { version };
   });

@@ -1,0 +1,56 @@
+{
+  "method": "POST",
+  "route": "/api/artifacts/mcp/tools/authorize_upload",
+  "body": {
+    "slug": "00000000-0000-4000-8000-000000000001",
+    "for_tool": "publish_files",
+    "files": [
+      {
+        "name": "project/recorded.txt",
+        "size": 23,
+        "sha256": "ba036e932dc7e23a38ba7a8b1a1bd9db6689c379264def9689bc7a1170ec1f25"
+      },
+      {
+        "name": "project/notes.txt",
+        "size": 23,
+        "sha256": "2f06003d6b389d70290ed54d26d02aa2dd9a2386078084527edb1d424bff4488"
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "2 files named, 1 to send"
+        }
+      ],
+      "structuredContent": {
+        "arguments": {
+          "slug": "00000000-0000-4000-8000-000000000001"
+        },
+        "files": [
+          {
+            "sha256": "ba036e932dc7e23a38ba7a8b1a1bd9db6689c379264def9689bc7a1170ec1f25",
+            "upload": {
+              "expiresAt": "2026-12-31T00:00:00Z",
+              "headers": {
+                "X-Upload-Token": "example-upload-token-1"
+              },
+              "method": "PUT",
+              "url": "https://api.anthropic.com/api/artifacts/mcp/upload/EXAMPLEUPLOAD0000000000001"
+            },
+            "uri": "artifact-file://00000000-0000-4000-8000-000000000001/ba036e932dc7e23a38ba7a8b1a1bd9db6689c379264def9689bc7a1170ec1f25"
+          },
+          {
+            "sha256": "2f06003d6b389d70290ed54d26d02aa2dd9a2386078084527edb1d424bff4488",
+            "uri": "artifact-file://00000000-0000-4000-8000-000000000001/2f06003d6b389d70290ed54d26d02aa2dd9a2386078084527edb1d424bff4488"
+          }
+        ]
+      }
+    }
+  }
+}

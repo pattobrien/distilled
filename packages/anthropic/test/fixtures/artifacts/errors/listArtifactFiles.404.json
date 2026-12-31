@@ -1,0 +1,24 @@
+{
+  "method": "POST",
+  "route": "/api/artifacts/mcp/tools/list_files",
+  "body": {
+    "slug": "00000000-0000-4000-8000-000000000009"
+  },
+  "status": 200,
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "_meta": {
+        "anthropic/frameStatus": 404
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "not found"
+        }
+      ],
+      "isError": true
+    }
+  }
+}

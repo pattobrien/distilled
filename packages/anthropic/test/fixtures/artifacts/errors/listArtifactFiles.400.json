@@ -1,0 +1,21 @@
+{
+  "method": "POST",
+  "route": "/api/artifacts/mcp/tools/list_files",
+  "body": {
+    "slug": "not-a-slug"
+  },
+  "status": 200,
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "content": [
+        {
+          "type": "text",
+          "text": "invalid slug: send the artifact's UUID or its whole URL, exactly as the slug or url field of list_artifacts or get_artifact gives it"
+        }
+      ],
+      "isError": true
+    }
+  }
+}

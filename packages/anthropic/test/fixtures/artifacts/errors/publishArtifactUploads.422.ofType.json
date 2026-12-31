@@ -1,0 +1,38 @@
+{
+  "method": "POST",
+  "route": "/api/artifacts/mcp/tools/publish_files",
+  "body": {
+    "slug": "00000000-0000-4000-8000-000000000001",
+    "base_version": "1700000016-0016",
+    "mode": "patch",
+    "files": [
+      {
+        "as": "SKILL.md",
+        "uri": "artifact-file://00000000-0000-4000-8000-000000000001/2f0f02efb5c4599c72ccc207da906575790e3a3958f64440eaebede14e8a342a"
+      }
+    ]
+  },
+  "status": 200,
+  "response": {
+    "jsonrpc": "2.0",
+    "id": 1,
+    "result": {
+      "_meta": {
+        "anthropic/frameStatus": 422
+      },
+      "content": [
+        {
+          "type": "text",
+          "text": "publish_files failed (HTTP 422): manifest entry \"SKILL.md\": this file belongs to the artifact's type and can't be changed here"
+        }
+      ],
+      "structuredContent": {
+        "error": {
+          "message": "manifest entry \"SKILL.md\": this file belongs to the artifact's type and can't be changed here",
+          "status": 422
+        }
+      },
+      "isError": true
+    }
+  }
+}
