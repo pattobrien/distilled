@@ -1,3 +1,4 @@
+import * as Duplex from "@distilled.cloud/core/duplex";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
@@ -6,6 +7,8 @@ import type * as Scope from "effect/Scope";
 import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
 import { describe, expect, test } from "vitest";
+import * as V1UnstableAgent from "../src/unstable/v1/agent.ts";
+import * as V1UnstableClient from "../src/unstable/v1/client.ts";
 import * as V2UnstableAgent from "../src/unstable/v2/agent.ts";
 import * as V2UnstableClient from "../src/unstable/v2/client.ts";
 import * as V1Agent from "../src/v1/agent.ts";
@@ -181,6 +184,89 @@ describe("a client and an agent built from the SDK", () => {
             cancels: [{ sessionId }],
           });
         }).pipe(Effect.provide(Layer.mergeAll(agent, client)));
+      }),
+    ));
+});
+
+describe("an error the agent answers with", () => {
+  test("is the class of its wire code, however the handler failed", () =>
+    run(
+      Effect.gen(function* () {
+        const socket = yield* socketPair;
+        const agent = V1Agent.connect({
+          socket: socket.agent,
+          onNewSession: () =>
+            Effect.fail(
+              new V1Agent.AuthenticationRequired({ code: -32000, message: "sign in first" }),
+            ),
+          onLoadSession: ({ sessionId }) =>
+            Effect.fail(new Duplex.AskRefused({ code: -32002, message: `no ${sessionId}` })),
+          onLogout: () => Effect.fail(new Duplex.AskRefused({ code: -32050, message: "busy" })),
+          onPrompt: ({ sessionId }) =>
+            Effect.as(V1Agent.readTextFile({ sessionId, path: "/a" }), { stopReason: "end_turn" }),
+        });
+        const client = V1Client.connect({ socket: socket.client });
+        const session = { cwd: "/repo", mcpServers: [] };
+        yield* Effect.gen(function* () {
+          expect(yield* Effect.flip(V1Client.newSession(session))).toMatchObject({
+            _tag: "AuthenticationRequired",
+            code: -32000,
+            message: "sign in first",
+          });
+          expect(
+            yield* Effect.flip(V1Client.loadSession({ ...session, sessionId: "s-9" })),
+          ).toMatchObject({ _tag: "ResourceNotFound", code: -32002, message: "no s-9" });
+          expect(yield* Effect.flip(V1Client.logout())).toMatchObject({
+            _tag: "AcpRequestFailed",
+            method: "logout",
+            code: -32050,
+          });
+          expect(yield* Effect.flip(V1Client.listSessions())).toBeInstanceOf(
+            V1Client.MethodNotFound,
+          );
+          expect(
+            yield* Effect.flip(V1Client.prompt({ sessionId: "s-1", prompt: [] })),
+          ).toBeInstanceOf(V1Client.MethodNotFound);
+        }).pipe(Effect.provide(Layer.mergeAll(agent, client)));
+      }),
+    ));
+
+  test("v2 and the unstable schemas have codes of their own", () =>
+    run(
+      Effect.gen(function* () {
+        const v2 = yield* socketPair;
+        const v2Agent = V2Agent.connect({
+          socket: v2.agent,
+          onInitialize: () =>
+            Effect.fail(
+              new V2Agent.UnsupportedProtocolVersion({ code: -32022, message: "v3 and later" }),
+            ),
+        });
+        expect(
+          yield* V2Client.initialize({
+            protocolVersion: 2,
+            info: { name: "test", version: "1.0.0" },
+          }).pipe(
+            Effect.flip,
+            Effect.provide(Layer.mergeAll(v2Agent, V2Client.connect({ socket: v2.client }))),
+          ),
+        ).toBeInstanceOf(V2Client.UnsupportedProtocolVersion);
+
+        const overloaded = new V1UnstableAgent.Overloaded({ code: -32004, message: "later" });
+        const unstable = yield* socketPair;
+        const unstableAgent = V1UnstableAgent.connect({
+          socket: unstable.agent,
+          onForkSession: () => Effect.fail(overloaded),
+        });
+        const forked = V1UnstableClient.forkSession({ sessionId: "s-1", cwd: "/repo" }).pipe(
+          Effect.catchTag("Overloaded", (error) => Effect.succeed(error.message)),
+        );
+        expect(
+          yield* Effect.provide(
+            forked,
+            Layer.mergeAll(unstableAgent, V1UnstableClient.connect({ socket: unstable.client })),
+          ),
+        ).toBe("later");
       }),
     ));
 });
