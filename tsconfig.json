@@ -144,13 +144,6 @@
       "path": "./packages/hashnode/tsconfig.scripts.json"
     },
     {
-      "path": "./packages/herdr/tsconfig.json"
-    },
-    { "path": "./packages/herdr/tsconfig.test.json" },
-    {
-      "path": "./packages/herdr/tsconfig.scripts.json"
-    },
-    {
       "path": "./packages/hetzner/tsconfig.json"
     },
     {
