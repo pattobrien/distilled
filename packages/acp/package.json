@@ -39,6 +39,24 @@
       "worker": "./src/v2/*.ts",
       "default": "./lib/v2/*.js"
     },
+    "./unstable/v1/*": {
+      "types": "./lib/unstable/v1/*.d.ts",
+      "bun": "./src/unstable/v1/*.ts",
+      "worker": "./src/unstable/v1/*.ts",
+      "default": "./lib/unstable/v1/*.js"
+    },
+    "./unstable/v2/*": {
+      "types": "./lib/unstable/v2/*.d.ts",
+      "bun": "./src/unstable/v2/*.ts",
+      "worker": "./src/unstable/v2/*.ts",
+      "default": "./lib/unstable/v2/*.js"
+    },
+    "./unstable/*": {
+      "types": "./lib/unstable-services/*.d.ts",
+      "bun": "./src/unstable-services/*.ts",
+      "worker": "./src/unstable-services/*.ts",
+      "default": "./lib/unstable-services/*.js"
+    },
     "./*": {
       "types": "./lib/services/*.d.ts",
       "bun": "./src/services/*.ts",
