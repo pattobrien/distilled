@@ -5,7 +5,7 @@
 import * as Category from "@distilled.cloud/core/category";
 import * as Schema from "@distilled.cloud/core/schema-lite-typed";
 
-/** A message from the agent that is not JSON-RPC, or does not match its schema. */
+/** A message that does not match its schema, or that can't be sent as JSON. */
 export class AcpParseError
   extends /*@__PURE__*/ Schema.TaggedError<AcpParseError>()("AcpParseError", {
     body: Schema.Unknown,

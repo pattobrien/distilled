@@ -23,7 +23,8 @@ export interface ConnectOptions<R> extends Handlers<R> {
 /**
  * A connection to the agent on `socket`. It opens when the layer is built and
  * closes with the layer's scope. The `on*` handlers answer what the agent
- * asks; an ask with no handler is answered "method not found".
+ * asks; an ask with no handler is answered "method not found". A line that is
+ * not JSON-RPC is logged and skipped.
  */
 export const connect = <R = never>({
   socket,
@@ -38,7 +39,7 @@ export const connect = <R = never>({
         events: EVENTS(),
         asks: ASKS(),
         handlers: handlers as Duplex.Handlers<R>,
-        wire: Duplex.jsonRpc({ onUnreadable }),
+        wire: Duplex.jsonRpc({ onUnreadable, surviveUnreadable: true }),
         transport: yield* Duplex.lineTransport(socket, {
           onError: (cause) =>
             new AcpConnectionError({ message: "the connection to the agent failed", cause }),

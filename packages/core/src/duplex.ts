@@ -111,8 +111,12 @@ export type IncomingMessage<E> =
         | { readonly _tag: "Success"; readonly value: unknown }
         | { readonly _tag: "Failure"; readonly error: unknown };
     }
-  /** A frame that can't be read. It may have been any reply, so it fails every waiting request. */
-  | { readonly _tag: "Unreadable"; readonly error: E };
+  /**
+   * A frame that can't be read. It may have been any reply, so it fails every
+   * waiting request, unless `skipped` says why it is only logged. That text
+   * goes to the log, so it holds nothing the peer wrote.
+   */
+  | { readonly _tag: "Unreadable"; readonly error: E; readonly skipped?: string };
 
 /** How the messages look on the wire. */
 export interface Wire<E> {
@@ -466,7 +470,9 @@ export const open = <E, R = never>(
         case "Notification":
           return onEvent(message.method, message.payload);
         case "Unreadable":
-          return deliverReply({ _tag: "ClientProtocolError", error: carried(message.error) });
+          return message.skipped === undefined
+            ? deliverReply({ _tag: "ClientProtocolError", error: carried(message.error) })
+            : Effect.logWarning(`Skipped an unreadable frame: ${message.skipped}`);
       }
     };
 
@@ -656,7 +662,18 @@ const jsonRpcAnswer = (answer: Answer) => {
 export const jsonRpc = <E>(options: {
   /** The failure for a frame that is not JSON-RPC, or a message that is not JSON. */
   readonly onUnreadable: (unreadable: { readonly body: unknown; readonly cause: unknown }) => E;
+  /**
+   * A frame that can't be read, or an error with no id, is logged and skipped,
+   * so a request it was meant for keeps waiting.
+   * @default false: it fails the waiting requests
+   */
+  readonly surviveUnreadable?: boolean;
 }): Wire<E> => {
+  const unreadable = (body: unknown, cause: unknown, why: string): IncomingMessage<E> => ({
+    _tag: "Unreadable",
+    error: options.onUnreadable({ body, cause }),
+    ...(options.surviveUnreadable === true ? { skipped: why } : {}),
+  });
   const decodeOne = (message: unknown): IncomingMessage<E> => {
     if (isObject(message)) {
       const { id, method } = message;
@@ -672,10 +689,14 @@ export const jsonRpc = <E>(options: {
         return { _tag: "Reply", id, reply: { _tag: "Success", value: message.result } };
       }
     }
-    return {
-      _tag: "Unreadable",
-      error: options.onUnreadable({ body: message, cause: "not a JSON-RPC message" }),
-    };
+    const cause = "not a JSON-RPC message";
+    return unreadable(
+      message,
+      cause,
+      isObject(message) && isObject(message.error) && typeof message.error.code === "number"
+        ? `an error without a request id, code ${message.error.code}`
+        : cause,
+    );
   };
   return {
     encode: (message) => {
@@ -697,7 +718,7 @@ export const jsonRpc = <E>(options: {
       return Effect.try({ try: () => JSON.parse(text) as unknown, catch: (cause) => cause }).pipe(
         Effect.match({
           onFailure: (cause): ReadonlyArray<IncomingMessage<E>> => [
-            { _tag: "Unreadable", error: options.onUnreadable({ body: text, cause }) },
+            unreadable(text, cause, `not JSON, ${text.length} characters`),
           ],
           onSuccess: (json) =>
             Array.isArray(json) && json.length > 0 ? json.map(decodeOne) : [decodeOne(json)],
