@@ -1,9 +1,18 @@
 {
-  "description": "Send the exchange form-encoded and type its OAuth refusals. The token service reads RFC 8693 parameters as `application/x-www-form-urlencoded` (docs.limrun.com/access/workload-identity-federation, \"Exchange a token with REST\"). Observed on 2026-12-04 against `POST https://sts.limrun.com/v1/access_tokens`: a malformed `subject_token` with audience `binding_01aaaaaaaaaaaaaaaaaaaaaaaa`, and a JWT-shaped one with audience `binding_doesnotexist000000`, both answered 400 `{\"error\":\"invalid_grant\"}`; an empty `audience`, and `subject_token_type=urn:ietf:params:oauth:token-type:access_token`, answered 400 `{\"error\":\"invalid_request\"}`; `grant_type=client_credentials` answered 400 `{\"error\":\"unsupported_grant_type\"}`. The service answers an unknown binding and a rejected JWT alike, so one tag covers both.",
+  "description": "Send the exchange form-encoded, read its own response, and type its OAuth refusals. The spec documents this request and the JSON one as one operation whose response is the union of both (\"JSON requests return AccessToken; form requests return FederatedToken.\"), so the output is `FederatedToken`. `X-Limrun-Organization` goes: it is \"The organization a user session acts on\" (spec), and the exchange sends no session. The token service reads RFC 8693 parameters as `application/x-www-form-urlencoded` (docs.limrun.com/access/workload-identity-federation, \"Exchange a token with REST\"). Observed on 2026-12-04 against `POST https://sts.limrun.com/v1/access_tokens`: a malformed `subject_token` with audience `binding_01aaaaaaaaaaaaaaaaaaaaaaaa`, and a JWT-shaped one with audience `binding_doesnotexist000000`, both answered 400 `{\"error\":\"invalid_grant\"}`; an empty `audience`, and `subject_token_type=urn:ietf:params:oauth:token-type:access_token`, answered 400 `{\"error\":\"invalid_request\"}`; `grant_type=client_credentials` answered 400 `{\"error\":\"unsupported_grant_type\"}`. The service answers an unknown binding and a rejected JWT alike, so one tag covers both.",
   "patches": [
     {
+      "op": "replace",
+      "path": "/shapes/com.limrun.sts#CreateAccessToken/output/target",
+      "value": "com.limrun.sts#FederatedToken"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun.sts#CreateAccessTokenRequest/members/xLimrunOrganization"
+    },
+    {
       "op": "add",
-      "path": "/shapes/com.limrun.sts#ExchangeToken/traits/smithy.api#http/contentType",
+      "path": "/shapes/com.limrun.sts#CreateAccessToken/traits/smithy.api#http/contentType",
       "value": "form-urlencoded"
     },
     {
@@ -83,7 +92,7 @@
     },
     {
       "op": "add",
-      "path": "/shapes/com.limrun.sts#ExchangeToken/errors",
+      "path": "/shapes/com.limrun.sts#CreateAccessToken/errors",
       "value": [
         {
           "target": "com.limrun.sts#SubjectTokenRejected"

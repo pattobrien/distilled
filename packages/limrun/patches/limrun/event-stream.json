@@ -1,0 +1,29 @@
+{
+  "description": "Six progress reads take an `Accept` header whose one use is to ask for a live stream (spec: \"`text/event-stream` asks for the live stream; anything else, including an absent header, returns the snapshot\"). These operations decode the JSON snapshot, so a caller that sets it gets a response that cannot be decoded. The spec types an event as a bare `string`, so the stream is not modelled.",
+  "patches": [
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#GetChromeInstanceSnapshotRequest/members/accept"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#GetGradleInstanceSnapshotRequest/members/accept"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#GetIOSInstanceSnapshotRequest/members/accept"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#GetMacOSInstanceSnapshotRequest/members/accept"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#GetWindowsInstanceSnapshotRequest/members/accept"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.limrun#GetXcodeInstanceCacheRequest/members/accept"
+    }
+  ]
+}

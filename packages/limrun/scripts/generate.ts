@@ -12,8 +12,9 @@
  *
  * Limrun is bearer-key REST JSON. Instance lists page after the last item's
  * id (`paginateAfterLastItem`), snapshot lists by `offset`/`nextOffset`
- * (`paginateCursor`). The RFC-6902 patches in patches/*.json apply to the
- * Smithy model via finalizeConvert in scripts/convert.ts — never here.
+ * (`paginateCursor`), the secret list by `offset`/`total` (`paginateOffset`).
+ * The RFC-6902 patches in patches/*.json apply to the Smithy model via
+ * finalizeConvert in scripts/convert.ts — never here.
  */
 
 import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
@@ -69,12 +70,18 @@ const spec: SdkSpec = {
       strategy: "paginateCursor",
       itemsFallback: "",
     },
+    offset: {
+      strategy: "paginateOffset",
+      requires: () => ["inputToken", "outputToken", "items"],
+      itemsFallback: "",
+    },
   },
-  // `patches/pagination.json` stamps `mode: "keyset"` on instance lists and
-  // `mode: "cursor"` on snapshot lists.
-  paginationProfileFor: (trait) => (trait.mode === "keyset" ? "keyset" : "cursor"),
+  // `patches/limrun/pagination.json` stamps `mode: "keyset"` on instance
+  // lists, `mode: "cursor"` on snapshot lists and no mode on the secret list
+  // (core has no offset mode).
+  paginationProfileFor: (trait) => (trait.mode === undefined ? "offset" : trait.mode),
 
-  sourceNote: ".generated-specs (specs/spec-mirror-limrun/specs/openapi.yaml)",
+  sourceNote: ".generated-specs (specs/spec-mirror-limrun/specs/openapi.json)",
 
   operationDecl: {
     contextType: "LimrunOpContext",
@@ -126,7 +133,7 @@ const STS_NAMESPACE = "com.limrun.sts";
 
 const stsSpec: SdkSpec = {
   ...spec,
-  sourceNote: ".generated-specs (manual-specs/sts.openapi.json)",
+  sourceNote: ".generated-specs (specs/spec-mirror-limrun/specs/openapi.json)",
   operationDecl: {
     contextType: "StsOpContext",
     commonErrorType: "StsOpError",

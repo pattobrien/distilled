@@ -1,0 +1,173 @@
+{
+  "description": "Instance updates refuse a stale `If-Match` with 412, a malformed id with 400, an instance that is missing or has ended with 404, and a terminating macOS instance with 409; the spec documents only `default`, and its `If-Match` description says for every kind \"A stale version returns 412\". Observed on 2026-12-31: `PATCH /v1/chrome_instances/{id}` with a stale ETag, and with `If-Match: *`, answered 412 `{\"message\":\"instance changed; GET its current state and retry\"}` (Android gave the same on 2026-12-03; the other kinds rest on the spec); for every kind, `PATCH /v1/{kind}_instances/{id}` for a well-formed unknown id answered 404 `{\"message\":\"instance not found\"}` and `PATCH /v1/{kind}_instances/nope` answered 400 `{\"message\":\"failed to parse id nope: ...\"}`. On 2026-12-04 a PATCH of a macOS instance right after `DELETE /v1/macos_instances/{id}` answered 409 `{\"message\":\"terminating instances cannot be updated\"}`; five seconds later it answered 404 `{\"message\":\"instance not found\"}`. Android, iOS, Xcode and Gradle share that 409 by the spec's \"Terminating instances cannot be updated\". Chrome and Windows leave it out: on 2026-12-31 a Chrome PATCH right after its DELETE answered 404 `{\"message\":\"instance not found\"}`, and Windows was not tried.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#InstanceChanged",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          }
+        },
+        "traits": {
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 412,
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 412
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#InstanceTerminating",
+      "value": {
+        "type": "structure",
+        "members": {
+          "message": {
+            "target": "smithy.api#String"
+          }
+        },
+        "traits": {
+          "smithy.api#documentation": "The instance is terminating, and a terminating instance cannot be updated.",
+          "smithy.api#error": "client",
+          "smithy.api#httpError": 409,
+          "com.distilled.openapi#errorMatchers": [
+            {
+              "status": 409,
+              "body": {
+                "/message": {
+                  "includes": "terminating instances cannot be updated"
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateAndroidInstanceV1/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceChanged"
+        },
+        {
+          "target": "com.limrun#InstanceNotFound"
+        },
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        },
+        {
+          "target": "com.limrun#InstanceTerminating"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateIOSInstance/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceChanged"
+        },
+        {
+          "target": "com.limrun#InstanceNotFound"
+        },
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        },
+        {
+          "target": "com.limrun#InstanceTerminating"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateXcodeInstance/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceChanged"
+        },
+        {
+          "target": "com.limrun#InstanceNotFound"
+        },
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        },
+        {
+          "target": "com.limrun#InstanceTerminating"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateGradleInstance/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceChanged"
+        },
+        {
+          "target": "com.limrun#InstanceNotFound"
+        },
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        },
+        {
+          "target": "com.limrun#InstanceTerminating"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateMacOSInstance/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceChanged"
+        },
+        {
+          "target": "com.limrun#InstanceNotFound"
+        },
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        },
+        {
+          "target": "com.limrun#InstanceTerminating"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateWindowsInstance/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceChanged"
+        },
+        {
+          "target": "com.limrun#InstanceNotFound"
+        },
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        }
+      ]
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#UpdateChromeInstance/errors",
+      "value": [
+        {
+          "target": "com.limrun#InstanceChanged"
+        },
+        {
+          "target": "com.limrun#InstanceNotFound"
+        },
+        {
+          "target": "com.limrun#InvalidInstanceId"
+        }
+      ]
+    }
+  ]
+}
