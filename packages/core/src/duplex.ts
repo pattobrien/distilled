@@ -22,6 +22,7 @@ import * as Context from "effect/Context";
 import * as Deferred from "effect/Deferred";
 import type * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as Queue from "effect/Queue";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcClient from "effect/rpc/RpcClient";
@@ -33,7 +34,7 @@ import { ClientAbort } from "effect/rpc/RpcSchema";
 import * as RpcServer from "effect/rpc/RpcServer";
 import * as Schema from "effect/Schema";
 import type * as AST from "effect/SchemaAST";
-import type * as Scope from "effect/Scope";
+import * as Scope from "effect/Scope";
 import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
 import { unwrapRedactedDeep } from "./plain-values.ts";
@@ -216,13 +217,20 @@ export interface Connection<E> {
    */
   readonly events: (type: string) => Stream.Stream<unknown, E>;
   /**
-   * Waits until {@link OpenOptions.onEvent} has handled every event that
+   * Waits until {@link Bindings.onEvent} has handled every event that
    * arrived before now. A reply arrives after the events the peer sent before
-   * it, so once a request returns, this waits for those. It also returns when
-   * the connection's scope closes. An event handler that waits for it waits
-   * for itself.
+   * it, so once a request returns, this waits for those. Events in a stream,
+   * or held for {@link handle}, are not waited for. It also returns when the
+   * connection's scope closes. An event handler that waits for it waits for
+   * itself.
    */
   readonly drained: Effect.Effect<void>;
+  /**
+   * Adds messages and handlers for the rest of the connection. A type bound
+   * again takes the new schema and handler; its old handler stays if there is
+   * no new one. Events that wait in a stream go to the handler that replaces it.
+   */
+  readonly handle: <R = never>(bindings: Bindings<R>) => Effect.Effect<void, never, R>;
   /** The failure for a value that does not match its schema. */
   readonly invalid: (invalid: InvalidMessage) => E;
 }
@@ -233,7 +241,8 @@ export interface InvalidMessage {
   readonly cause: unknown;
 }
 
-export interface OpenOptions<E, R> {
+/** The messages the peer can send, and what handles them. */
+export interface Bindings<R = never> {
   /** The events the API can send, from its generated module. Any other is skipped. */
   readonly events?: ReadonlyArray<Event>;
   /** What the peer can ask, from its generated module. */
@@ -246,6 +255,16 @@ export interface OpenOptions<E, R> {
    * that does not match its schema is logged and skipped.
    */
   readonly onEvent?: EventHandlers<R>;
+}
+
+export interface OpenOptions<E, R> extends Bindings<R> {
+  /**
+   * Holds every ask and event that nothing here handles or streams, in order,
+   * until the first {@link Connection.handle}: for a protocol that agrees on
+   * its version first. More than {@link eventBuffer} held end the connection.
+   * @default false: such an ask is answered "method not found", and such an event skipped
+   */
+  readonly holdUntilHandled?: boolean;
   readonly wire: Wire<E>;
   readonly transport: Transport<E>;
   readonly onInvalid: (invalid: InvalidMessage) => E;
@@ -255,7 +274,7 @@ export interface OpenOptions<E, R> {
   readonly onOverflow: (type: string) => E;
   /**
    * Messages of one type held until they are read. More than this many waiting
-   * for {@link onEvent}, of all types, end the connection.
+   * for {@link Bindings.onEvent}, of all types, end the connection.
    * @default 1024
    */
   readonly eventBuffer?: number;
@@ -306,7 +325,7 @@ const passThrough = (tag: string) =>
   Rpc.make(tag, { payload: Schema.Unknown, success: Schema.Unknown, error: Schema.Unknown });
 
 /** Who reads the events of one type. */
-type Reader<E, R> =
+type Reader<E> =
   | {
       readonly _tag: "Stream";
       readonly input: SchemaLike;
@@ -315,11 +334,21 @@ type Reader<E, R> =
   | {
       readonly _tag: "Handler";
       readonly input: SchemaLike;
-      readonly handle: (input: any) => Effect.Effect<unknown, unknown, R>;
+      readonly handle: (input: any) => Effect.Effect<unknown, unknown, Scope.Scope>;
     };
 
-/** Every request goes through one RPC, whose payload names the message. */
+/** A handler in the context it was bound in, except for the scope of each call. */
+const inContext = <A, E, R>(
+  handling: Effect.Effect<A, E, R>,
+  context: Context.Context<R>,
+): Effect.Effect<A, E, Scope.Scope> =>
+  Effect.updateContext(handling, (call: Context.Context<Scope.Scope>) =>
+    Context.add(context, Scope.Scope, Context.get(call, Scope.Scope)),
+  );
+
+/** Every request goes through one RPC, whose payload names the message. So does every ask. */
 const REQUEST = "request";
+const ASK = "ask";
 
 const answerOf = (response: FromServerEncoded): Answer | undefined => {
   if (response._tag !== "Exit") return undefined;
@@ -337,35 +366,26 @@ export const open = <E, R = never>(
 ): Effect.Effect<Connection<E>, never, Scope.Scope | R> =>
   Effect.gen(function* () {
     const { transport, wire, onInvalid } = options;
-    const handlers = options.handlers ?? {};
-    const asks = (options.asks ?? []).filter((ask) => handlers[ask.key] !== undefined);
-    const askTypes = new Set(asks.map((ask) => ask.type));
+    const context = yield* Effect.context<Scope.Scope>();
+    // Handlers of asks end after the connection does, so that they answer nothing.
+    const askScope = yield* Scope.fork(yield* Effect.scope);
+    const answers = new Map<string, (body: unknown) => Effect.Effect<Answer, never, Scope.Scope>>();
+    const held: Array<IncomingMessage<E>> = [];
+    let holding = false;
+    let flushing = false;
 
     const eventBuffer = options.eventBuffer ?? 1024;
-    const events = new Map<string, Reader<E, R>>();
-    for (const { type, input } of options.events ?? []) {
-      const handle = options.onEvent?.[type];
-      events.set(
-        type,
-        handle === undefined
-          ? {
-              _tag: "Stream",
-              input,
-              queue: yield* Queue.bounded<unknown, E | Cause.Done>(eventBuffer),
-            }
-          : { _tag: "Handler", input, handle },
-      );
-    }
+    const events = new Map<string, Reader<E>>();
 
     /** What the event handlers have left to do, in order. */
-    const inbox = yield* Queue.unbounded<Effect.Effect<unknown, never, R>>();
+    const inbox = yield* Queue.unbounded<Effect.Effect<unknown>>();
     const stopped = yield* Deferred.make<void>();
     yield* Effect.forever(Effect.flatten(Queue.take(inbox))).pipe(
       Effect.ensuring(Deferred.succeed(stopped, undefined)),
       Effect.forkScoped,
     );
 
-    let ended: { readonly error: E } | undefined;
+    let ended: { readonly error: E; readonly cleanly: boolean } | undefined;
 
     const carried = (error: E) =>
       new RpcClientError({
@@ -407,20 +427,32 @@ export const open = <E, R = never>(
       });
     });
 
+    const endStreams = Effect.suspend(() => {
+      if (ended === undefined) return Effect.void;
+      const { cleanly, error } = ended;
+      return Effect.forEach(
+        events.values(),
+        (reader) =>
+          reader._tag === "Handler"
+            ? Effect.void
+            : cleanly
+              ? Queue.end(reader.queue)
+              : Queue.fail(reader.queue, error),
+        { discard: true },
+      );
+    });
     const end = (outcome: { readonly error: E } | undefined): Effect.Effect<void> =>
       Effect.suspend(() => {
         if (ended !== undefined) return Effect.void;
-        ended = outcome ?? { error: options.onClosed() };
+        ended =
+          outcome === undefined
+            ? { error: options.onClosed(), cleanly: true }
+            : { ...outcome, cleanly: false };
         const { error } = ended;
         return Effect.gen(function* () {
           yield* Queue.offer(disconnects, PEER);
           yield* deliverReply({ _tag: "ClientProtocolError", error: carried(error) });
-          for (const reader of events.values()) {
-            if (reader._tag === "Handler") continue;
-            yield* outcome === undefined
-              ? Queue.end(reader.queue)
-              : Queue.fail(reader.queue, error);
-          }
+          yield* endStreams;
           if (transport.close !== undefined) yield* transport.close;
         });
       });
@@ -466,85 +498,90 @@ export const open = <E, R = never>(
       payload: unknown,
     ) => Effect.Effect<unknown, RpcClientError>;
 
-    if (asks.length > 0) {
-      const crashed = (ask: Ask, why: string) => (cause: unknown) =>
-        Effect.as(Effect.logError(`The handler of ${ask.type} ${why}`, cause), {
-          _tag: "HandlerCrashed",
-        } as Answer);
-      const refused = (ask: Ask, { code, message, data }: AskRefused): Effect.Effect<Answer> => {
-        const failure: Answer = {
-          _tag: "Failure",
-          ...(code === undefined ? {} : { code }),
-          message,
-        };
-        return data === undefined
-          ? Effect.succeed(failure)
-          : Effect.try({
-              try: (): Answer => ({ ...failure, data: JSON.parse(JSON.stringify(data)) }),
-              catch: (cause) => cause,
-            }).pipe(
-              Effect.catch((cause) =>
-                Effect.as(
-                  Effect.logError(
-                    `The handler of ${ask.type} refused with data that can't be sent`,
-                    cause,
-                  ),
-                  failure,
-                ),
-              ),
-            );
+    const crashed = (ask: Ask, why: string) => (cause: unknown) =>
+      Effect.as(Effect.logError(`The handler of ${ask.type} ${why}`, cause), {
+        _tag: "HandlerCrashed",
+      } as Answer);
+    const refused = (ask: Ask, { code, message, data }: AskRefused): Effect.Effect<Answer> => {
+      const failure: Answer = {
+        _tag: "Failure",
+        ...(code === undefined ? {} : { code }),
+        message,
       };
-      const answer =
-        (ask: Ask) =>
-        (body: unknown): Effect.Effect<Answer, never, R> =>
-          Effect.matchEffect(
-            decode(ask.input, ask.type, body, ({ cause }) => String(cause)),
-            {
-              onFailure: (message) => Effect.succeed<Answer>({ _tag: "InvalidPayload", message }),
-              onSuccess: (input) =>
-                Effect.suspend(() => handlers[ask.key]!(input)).pipe(
-                  Effect.flatMap((value) =>
-                    ask.output === undefined
-                      ? Effect.succeed<unknown>(null)
-                      : encode(ask.output, ask.type, value, ({ cause }) => cause),
-                  ),
-                  Effect.map((value): Answer => ({ _tag: "Success", value })),
-                  Effect.catch((error) =>
-                    error instanceof AskRefused
-                      ? refused(ask, error)
-                      : crashed(ask, "returned a value that can't be sent")(error),
-                  ),
-                  Effect.catchDefect(crashed(ask, "crashed")),
+      return data === undefined
+        ? Effect.succeed(failure)
+        : Effect.try({
+            try: (): Answer => ({ ...failure, data: JSON.parse(JSON.stringify(data)) }),
+            catch: (cause) => cause,
+          }).pipe(
+            Effect.catch((cause) =>
+              Effect.as(
+                Effect.logError(
+                  `The handler of ${ask.type} refused with data that can't be sent`,
+                  cause,
                 ),
-            },
+                failure,
+              ),
+            ),
           );
-      const cancellable = (answering: Effect.Effect<Answer, never, R>) =>
-        Rpc.uninterruptible(
-          Effect.catchCauseIf(
-            Effect.interruptible(answering),
-            (cause) => Context.getOrUndefined(Cause.annotations(cause), ClientAbort) === true,
-            () => Effect.succeed<Answer>({ _tag: "Cancelled" }),
-          ),
+    };
+    const answer =
+      <R>(ask: Ask, handler: (input: any) => Effect.Effect<unknown, AskRefused, R>) =>
+      (body: unknown): Effect.Effect<Answer, never, R> =>
+        Effect.matchEffect(
+          decode(ask.input, ask.type, body, ({ cause }) => String(cause)),
+          {
+            onFailure: (message) => Effect.succeed<Answer>({ _tag: "InvalidPayload", message }),
+            onSuccess: (input) =>
+              Effect.suspend(() => handler(input)).pipe(
+                Effect.flatMap((value) =>
+                  ask.output === undefined
+                    ? Effect.succeed<unknown>(null)
+                    : encode(ask.output, ask.type, value, ({ cause }) => cause),
+                ),
+                Effect.map((value): Answer => ({ _tag: "Success", value })),
+                Effect.catch((error) =>
+                  error instanceof AskRefused
+                    ? refused(ask, error)
+                    : crashed(ask, "returned a value that can't be sent")(error),
+                ),
+                Effect.catchDefect(crashed(ask, "crashed")),
+              ),
+          },
         );
-      const group = RpcGroup.make(...asks.map((ask) => passThrough(ask.type)));
-      const context = yield* group.toHandlers(
-        Object.fromEntries(
-          asks.map((ask) => [ask.type, (body: unknown) => cancellable(answer(ask)(body))]),
-        ) as never,
+    const cancellable = <R>(answering: Effect.Effect<Answer, never, R>) =>
+      Rpc.uninterruptible(
+        Effect.catchCauseIf(
+          Effect.interruptible(answering),
+          (cause) => Context.getOrUndefined(Cause.annotations(cause), ClientAbort) === true,
+          () => Effect.succeed<Answer>({ _tag: "Cancelled" }),
+        ),
       );
+    let serving = false;
+    const serve = Effect.gen(function* () {
+      if (serving || answers.size === 0) return;
+      serving = true;
+      const group = RpcGroup.make(passThrough(ASK));
+      const handlers = yield* group.toHandlers({
+        [ASK]: ({ method, payload }: { readonly method: string; readonly payload: unknown }) =>
+          cancellable(
+            answers.get(method)?.(payload) ?? Effect.succeed<Answer>({ _tag: "MethodNotFound" }),
+          ),
+      } as never);
       yield* RpcServer.make(group, {
         disableTracing: true,
         disableFatalDefects: true,
         concurrency: "unbounded",
       }).pipe(
-        Effect.provideContext(context as never),
+        Effect.provideContext(handlers as never),
         Effect.provideService(RpcServer.Protocol, serverProtocol),
-        Effect.forkScoped,
+        Effect.forkIn(askScope),
       );
-    }
+    }).pipe(Effect.provideContext(context));
 
-    const handled = (type: string, handling: Effect.Effect<unknown, unknown, R>) =>
-      Effect.catchCause(Effect.scoped(handling), (cause) =>
+    type Handler = Extract<Reader<E>, { _tag: "Handler" }>;
+    const handling = (type: string, { handle }: Handler, value: unknown) =>
+      Effect.catchCause(Effect.scoped(Effect.suspend(() => handle(value))), (cause) =>
         Effect.logError(`The handler of ${type} failed`, Cause.squash(cause)),
       );
 
@@ -564,13 +601,7 @@ export const open = <E, R = never>(
           onSuccess: (value): Effect.Effect<unknown, E> => {
             if (event._tag === "Handler") {
               return Queue.sizeUnsafe(inbox) < eventBuffer
-                ? Queue.offer(
-                    inbox,
-                    handled(
-                      method,
-                      Effect.suspend(() => event.handle(value)),
-                    ),
-                  )
+                ? Queue.offer(inbox, handling(method, event, value))
                 : Effect.fail(options.onOverflow(method));
             }
             if (!Queue.isFullUnsafe(event.queue)) return Queue.offer(event.queue, value);
@@ -592,19 +623,19 @@ export const open = <E, R = never>(
             exit: { _tag: "Success", value: message.reply },
           });
         case "Request":
-          return askTypes.has(message.method)
+          return answers.has(message.method)
             ? deliverAsk(PEER, {
                 _tag: "Request",
                 id: message.id,
-                tag: message.method,
-                payload: message.payload ?? null,
+                tag: ASK,
+                payload: { method: message.method, payload: message.payload ?? null },
                 headers: [],
               })
             : reply(message.id, { _tag: "MethodNotFound" });
         case "Notification":
           return onEvent(message.method, message.payload);
         case "Cancel":
-          return askTypes.size === 0
+          return answers.size === 0
             ? Effect.void
             : deliverAsk(PEER, { _tag: "Interrupt", requestId: message.id });
         case "Unreadable":
@@ -614,13 +645,87 @@ export const open = <E, R = never>(
       }
     };
 
+    /** {@link dispatch}, unless the message has to wait for `handle`. */
+    const receive = (message: IncomingMessage<E>): Effect.Effect<void, E> => {
+      if (!holding) return dispatch(message);
+      if (message._tag === "Cancel") {
+        const index = held.findIndex((ask) => ask._tag === "Request" && ask.id === message.id);
+        if (index === -1) return dispatch(message);
+        held.splice(index, 1);
+        return reply(message.id, { _tag: "Cancelled" });
+      }
+      if (message._tag !== "Request" && message._tag !== "Notification") return dispatch(message);
+      const bound = message._tag === "Request" ? answers : events;
+      if (bound.has(message.method) && !flushing) return dispatch(message);
+      if (held.length >= eventBuffer) return Effect.fail(options.onOverflow(message.method));
+      held.push(message);
+      return Effect.void;
+    };
+
+    const flush = Effect.gen(function* () {
+      for (let message = held.shift(); message !== undefined; message = held.shift()) {
+        if (ended !== undefined && message._tag === "Request") continue;
+        yield* Effect.catch(dispatch(message), (error) => end({ error }));
+      }
+      holding = false;
+      flushing = false;
+    }).pipe(Effect.provideContext(context));
+
+    const bindEvent = (event: Event, handle: Handler["handle"] | undefined) =>
+      Effect.gen(function* () {
+        const { type, input } = event;
+        const queue = yield* Queue.bounded<unknown, E | Cause.Done>(eventBuffer);
+        yield* Effect.sync(() => {
+          const before = events.get(type);
+          if (handle === undefined) {
+            events.set(type, { ...(before ?? { _tag: "Stream", queue }), input });
+            return;
+          }
+          const reader: Handler = { _tag: "Handler", input, handle };
+          events.set(type, reader);
+          if (before?._tag !== "Stream") return;
+          let waiting = Queue.takeUnsafe(before.queue);
+          while (waiting !== undefined && Exit.isSuccess(waiting)) {
+            Queue.offerUnsafe(inbox, handling(type, reader, waiting.value));
+            waiting = Queue.takeUnsafe(before.queue);
+          }
+          Queue.endUnsafe(before.queue);
+        });
+      });
+
+    const bind = <R>(bindings: Bindings<R>): Effect.Effect<void, never, R> =>
+      Effect.contextWith((bound: Context.Context<R>) =>
+        Effect.gen(function* () {
+          const flushes = holding && !flushing;
+          if (flushes) flushing = true;
+          for (const event of bindings.events ?? []) {
+            const handler = bindings.onEvent?.[event.type];
+            yield* bindEvent(event, handler && ((input) => inContext(handler(input), bound)));
+          }
+          for (const ask of bindings.asks ?? []) {
+            const handler = bindings.handlers?.[ask.key];
+            if (handler === undefined) continue;
+            answers.set(
+              ask.type,
+              answer(ask, (input) => inContext(handler(input), bound)),
+            );
+          }
+          yield* serve;
+          if (flushes) yield* flush;
+          yield* endStreams;
+        }),
+      ).pipe(Effect.uninterruptible);
+
     // Finalizers run in reverse, so this one runs while the client still delivers failures.
     yield* Effect.addFinalizer(() => end(undefined));
+
+    yield* bind(options);
+    holding = options.holdUntilHandled === true;
 
     yield* Effect.gen(function* () {
       while (true) {
         for (const frame of yield* transport.pull) {
-          for (const message of yield* wire.decode(frame)) yield* dispatch(message);
+          for (const message of yield* wire.decode(frame)) yield* receive(message);
         }
       }
     }).pipe(
@@ -666,6 +771,7 @@ export const open = <E, R = never>(
           Effect.raceFirst(Deferred.await(reached), Deferred.await(stopped)),
         );
       }),
+      handle: bind,
       invalid: onInvalid,
     } satisfies Connection<E>;
   });
