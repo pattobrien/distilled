@@ -155,6 +155,7 @@ const markOpenTags = ({ shapes }: { shapes: Record<string, any> }) => {
 
 await finalizeConvert({
   root,
+  messageTelemetry: { system: "jsonrpc" },
   patchesFor: (resource) => (resource.startsWith("unstable-") ? "unstable" : ""),
   // The package root typed these tags `string` before there were other modules.
   transform: (model, resource) => (resource === "acp" ? undefined : markOpenTags(model)),

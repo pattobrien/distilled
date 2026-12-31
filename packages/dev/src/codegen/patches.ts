@@ -25,7 +25,12 @@ import {
   RENAME_METADATA_KEY,
   verbNounSmithyModel,
 } from "./rewrite-operation-ids.ts";
-import { applyTelemetryTraits, providerDefaults, type TelemetryOptions } from "./telemetry.ts";
+import {
+  applyTelemetryTraits,
+  messageDefaults,
+  providerDefaults,
+  type TelemetryOptions,
+} from "./telemetry.ts";
 
 export type OnStalePatch = "fail" | "warn";
 
@@ -275,6 +280,11 @@ export interface FinalizeOptions {
    * none.
    */
   readonly telemetry?: TelemetryOptions | false;
+  /**
+   * The same for models of messages (see `./messages.ts`), over
+   * `messageDefaults`. @default stamps none, so a message has no span
+   */
+  readonly messageTelemetry?: TelemetryOptions;
 }
 
 /** A patch file read once, with only its Smithy ops. */
@@ -398,7 +408,11 @@ const finalizeModel = (
   const note = o.transform?.(model, resource);
   if (note) log(`   ${note}`);
 
-  if (!messages && o.telemetry !== false) {
+  if (messages) {
+    if (o.messageTelemetry !== undefined) {
+      applyTelemetryTraits(model, resource, messageDefaults(o.root, o.messageTelemetry));
+    }
+  } else if (o.telemetry !== false) {
     applyTelemetryTraits(model, resource, providerDefaults(o.root, o.telemetry));
   }
 

@@ -7,6 +7,7 @@ import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
 import type * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
+import * as Tracer from "effect/Tracer";
 import { describe, expect, test } from "vitest";
 import * as V1UnstableAgent from "../src/unstable/v1/agent.ts";
 import * as V1UnstableClient from "../src/unstable/v1/client.ts";
@@ -431,3 +432,53 @@ test("extension methods go both ways, through the raw connection and its handler
       }).pipe(Effect.provide(Layer.mergeAll(agent, client)));
     }),
   ));
+
+test("a call has a client span and its handler a server span, without the payload", async () => {
+  const spans: Tracer.NativeSpan[] = [];
+  const tracer = Tracer.make({
+    span: (options) => {
+      const span = new Tracer.NativeSpan(options);
+      spans.push(span);
+      return span;
+    },
+  });
+  await run(
+    Effect.gen(function* () {
+      const socket = yield* socketPair;
+      const agent = V2Agent.connect({
+        socket: socket.agent,
+        onNewSession: () => Effect.succeed({ sessionId: "s-1" }),
+        onPrompt: ({ sessionId }) =>
+          Effect.as(
+            V2Agent.updateSession({
+              sessionId,
+              update: { sessionUpdate: "state_update", state: "running" },
+            }),
+            { messageId: "m-1" },
+          ),
+      });
+      yield* Effect.gen(function* () {
+        const { sessionId } = yield* V2Client.newSession({
+          cwd: "/repo",
+          mcpServers: [{ type: "stdio", name: "files", command: "mcp-files", args: [], env }],
+        });
+        yield* V2Client.prompt({ sessionId, prompt: [{ type: "text", text: "my prompt" }] });
+      }).pipe(Effect.provide(Layer.mergeAll(agent, V2Client.connect({ socket: socket.client }))));
+    }).pipe(Effect.withTracer(tracer)),
+  );
+  expect(
+    spans.map(({ name, kind, attributes }) => [name, kind, Object.fromEntries(attributes)]),
+  ).toEqual(
+    [
+      ["Acp.NewSession", "client", "session/new"],
+      ["Acp.NewSession", "server", "session/new"],
+      ["Acp.Prompt", "client", "session/prompt"],
+      ["Acp.Prompt", "server", "session/prompt"],
+      ["Acp.UpdateSession", "client", "session/update"],
+    ].map(([name, kind, method]) => [
+      name,
+      kind,
+      { "rpc.system.name": "jsonrpc", "rpc.method": method },
+    ]),
+  );
+});

@@ -194,6 +194,7 @@ export const messageEmission = (
     const type = JSON.stringify(message.type);
     const doc = ctx.doc ? `/** ${ctx.doc} */\n` : "";
     const common = `protocol: ${o.protocol}, type: ${type}, input: ${ctx.inputName}`;
+    const telemetry = ctx.telemetry.map((line) => `, ${line}`).join("");
     const make = (factory: string, typeAnnotation: string, config: string) =>
       doc + operationConst({ exportName: ctx.exportName, typeAnnotation, factory, config });
     const optional = ctx.inputOptional ? "?" : "";
@@ -205,14 +206,14 @@ export const messageEmission = (
         return `${errorUnionAlias(ctx.opName, ctx.errorNames, o.commonErrorType)}\n${make(
           "Duplex.request",
           `(input${optional}: ${ctx.inputName}) => Effect.Effect<${ctx.outputTsType}, ${ctx.opName}Error, ${o.connection}>`,
-          `{ ${common}, output: ${ctx.outputSchema}, errors: [${ctx.errorNames.join(", ")}]${timeout} }`,
+          `{ ${common}, output: ${ctx.outputSchema}, errors: [${ctx.errorNames.join(", ")}]${timeout}${telemetry} }`,
         )}`;
       }
       case "notification":
         return make(
           "Duplex.notify",
           `(input${optional}: ${ctx.inputName}) => Effect.Effect<void, ${o.commonErrorType}, ${o.connection}>`,
-          `{ ${common} }`,
+          `{ ${common}${telemetry} }`,
         );
       case "event":
         if (o.eventHandler === undefined) {
@@ -235,7 +236,7 @@ export const messageEmission = (
         asks.push({
           entry: `{ key: ${JSON.stringify(key)}, type: ${type}, input: ${ctx.inputName}${
             answers ? `, output: ${ctx.outputSchema}` : ""
-          } }`,
+          }${telemetry} }`,
           handler: `  ${doc}  readonly ${key}?: (input: ${ctx.inputName}) => Effect.Effect<${
             answers ? ctx.outputTsType : "void"
           }, ${refusal}, R>;`,

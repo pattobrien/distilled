@@ -16,6 +16,9 @@ const __s: any[] = [];
 
 export type { AcpUnstableOpError, AcpAgentConnection };
 
+/** Span facts shared by every operation (com.distilled.telemetry#service). */
+const TELEMETRY = { system: "jsonrpc", prefix: "Acp", templates: false } as const;
+
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ArchiveSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export interface ArchiveSessionRequest {
@@ -3107,6 +3110,8 @@ export const authStatusUpdate: (
     protocol: AcpAgentUnstableProtocol,
     type: "auth/status_update",
     input: __S(6, __c0, 6) as any as S.Schema<AuthStatusUpdateRequest>,
+    telemetry: TELEMETRY,
+    span: { op: "AuthStatusUpdate", method: "auth/status_update" },
   }),
 );
 
@@ -3118,6 +3123,8 @@ export const cancelRequest: (
     protocol: AcpAgentUnstableProtocol,
     type: "$/cancel_request",
     input: __S(8, __c0, 8) as any as S.Schema<CancelRequestRequest>,
+    telemetry: TELEMETRY,
+    span: { op: "CancelRequest", method: "$/cancel_request" },
   }),
 );
 
@@ -3129,6 +3136,8 @@ export const completeElicitation: (
     protocol: AcpAgentUnstableProtocol,
     type: "elicitation/complete",
     input: __S(9, __c0, 9) as any as S.Schema<CompleteElicitationRequest>,
+    telemetry: TELEMETRY,
+    span: { op: "CompleteElicitation", method: "elicitation/complete" },
   }),
 );
 
@@ -3143,6 +3152,8 @@ export const createElicitation: (
     input: __S(30, __c0, 30) as any as S.Schema<CreateElicitationRequest>,
     output: __S(36, __c1, 4) as any as S.Schema<CreateElicitationResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "CreateElicitation", method: "elicitation/create" },
   }));
 
 export type CreateTerminalError = AcpUnstableOpError;
@@ -3156,6 +3167,8 @@ export const createTerminal: (
     input: __S(39, __c1, 7) as any as S.Schema<CreateTerminalRequest>,
     output: __S(40, __c1, 8) as any as S.Schema<CreateTerminalResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "CreateTerminal", method: "terminal/create" },
   }));
 
 export type KillTerminalError = AcpUnstableOpError;
@@ -3169,6 +3182,8 @@ export const killTerminal: (
     input: __S(101, __c3, 5) as any as S.Schema<KillTerminalRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<KillTerminalResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "KillTerminal", method: "terminal/kill" },
   }));
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification parameters for `mcp/message`. Sent by the provider to the consumer for an active request (including subscription acknowledgements and updates). The outer envelope has no `id`. */
@@ -3193,6 +3208,8 @@ export const messageMcp: (
     input: __S(114, __c3, 18) as any as S.Schema<MessageMcpRequest>,
     output: __S(118, __c3, 22) as any as S.Schema<MessageMcpResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "MessageMcp", method: "mcp/message" },
   }));
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification the Agent sends when its quota data changes. Each notification has the same fields as a `quota/status` result. It is a complete snapshot that replaces the quota data the Client holds for the whole connection. Agents that advertise `quota` MAY send `quota/status_update` at any time after `initialize`. The Agent SHOULD NOT send `quota/status_update` if it would repeat the previous quota snapshot. The previous snapshot is the `quota/status` result or `quota/status_update` notification the Agent sent most recently on the same connection. */
@@ -3203,6 +3220,8 @@ export const quotaStatusUpdate: (
     protocol: AcpAgentUnstableProtocol,
     type: "quota/status_update",
     input: __S(127, __c3, 31) as any as S.Schema<QuotaStatusUpdateRequest>,
+    telemetry: TELEMETRY,
+    span: { op: "QuotaStatusUpdate", method: "quota/status_update" },
   }),
 );
 
@@ -3217,6 +3236,8 @@ export const readTextFile: (
     input: __S(128, __c4, 0) as any as S.Schema<ReadTextFileRequest>,
     output: __S(129, __c4, 1) as any as S.Schema<ReadTextFileResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ReadTextFile", method: "fs/read_text_file" },
   }));
 
 export type ReleaseTerminalError = AcpUnstableOpError;
@@ -3230,6 +3251,8 @@ export const releaseTerminal: (
     input: __S(101, __c3, 5) as any as S.Schema<ReleaseTerminalRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<ReleaseTerminalResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ReleaseTerminal", method: "terminal/release" },
   }));
 
 export type RequestPermissionError = AcpUnstableOpError;
@@ -3243,6 +3266,8 @@ export const requestPermission: (
     input: __S(142, __c4, 14) as any as S.Schema<RequestPermissionRequest>,
     output: __S(146, __c4, 18) as any as S.Schema<RequestPermissionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "RequestPermission", method: "session/request_permission" },
   }));
 
 /** Notification to cancel ongoing operations for a session. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#cancellation) */
@@ -3267,6 +3292,8 @@ export const terminalOutput: (
     input: __S(101, __c3, 5) as any as S.Schema<TerminalOutputRequest>,
     output: __S(159, __c4, 31) as any as S.Schema<TerminalOutputResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "TerminalOutput", method: "terminal/output" },
   }));
 
 /** Notification containing a session update from the agent. Used to stream real-time progress and results during prompt processing. See protocol docs: [Agent Reports Output](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#3-agent-reports-output) */
@@ -3277,6 +3304,8 @@ export const updateSession: (
     protocol: AcpAgentUnstableProtocol,
     type: "session/update",
     input: __S(208, __c6, 16) as any as S.Schema<UpdateSessionRequest>,
+    telemetry: TELEMETRY,
+    span: { op: "UpdateSession", method: "session/update" },
   }),
 );
 
@@ -3291,6 +3320,8 @@ export const waitForTerminalExit: (
     input: __S(101, __c3, 5) as any as S.Schema<WaitForTerminalExitRequest>,
     output: __S(158, __c4, 30) as any as S.Schema<WaitForTerminalExitResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "WaitForTerminalExit", method: "terminal/wait_for_exit" },
   }));
 
 export type WriteTextFileError = AcpUnstableOpError;
@@ -3304,6 +3335,8 @@ export const writeTextFile: (
     input: __S(209, __c6, 17) as any as S.Schema<WriteTextFileRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<WriteTextFileResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "WriteTextFile", method: "fs/write_text_file" },
   }));
 
 /** Every message the peer sends unasked. */
@@ -3336,138 +3369,184 @@ export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messag
     type: "session/archive",
     input: __S(1, __c0, 1) as any as S.Schema<ArchiveSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<ArchiveSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "ArchiveSession", method: "session/archive", kind: "server" },
   },
   {
     key: "onAuthenticate",
     type: "authenticate",
     input: __S(3, __c0, 3) as any as S.Schema<AuthenticateRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<AuthenticateResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "Authenticate", method: "authenticate", kind: "server" },
   },
   {
     key: "onAuthStatus",
     type: "auth/status",
     input: __S(2, __c0, 2) as any as S.Schema<AuthStatusRequest>,
     output: __S(6, __c0, 6) as any as S.Schema<AuthStatusResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "AuthStatus", method: "auth/status", kind: "server" },
   },
   {
     key: "onCloseSession",
     type: "session/close",
     input: __S(1, __c0, 1) as any as S.Schema<CloseSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<CloseSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "CloseSession", method: "session/close", kind: "server" },
   },
   {
     key: "onDeleteSession",
     type: "session/delete",
     input: __S(1, __c0, 1) as any as S.Schema<DeleteSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<DeleteSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "DeleteSession", method: "session/delete", kind: "server" },
   },
   {
     key: "onDisableProvider",
     type: "providers/disable",
     input: __S(41, __c1, 9) as any as S.Schema<DisableProviderRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<DisableProviderResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "DisableProvider", method: "providers/disable", kind: "server" },
   },
   {
     key: "onForkSession",
     type: "session/fork",
     input: __S(65, __c2, 1) as any as S.Schema<ForkSessionRequest>,
     output: __S(78, __c2, 14) as any as S.Schema<ForkSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "ForkSession", method: "session/fork", kind: "server" },
   },
   {
     key: "onGetSessionStatus",
     type: "session/status",
     input: __S(1, __c0, 1) as any as S.Schema<GetSessionStatusRequest>,
     output: __S(79, __c2, 15) as any as S.Schema<SessionStatusResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "GetSessionStatus", method: "session/status", kind: "server" },
   },
   {
     key: "onInitialize",
     type: "initialize",
     input: __S(88, __c2, 24) as any as S.Schema<InitializeRequest>,
     output: __S(100, __c3, 4) as any as S.Schema<InitializeResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "Initialize", method: "initialize", kind: "server" },
   },
   {
     key: "onListProviders",
     type: "providers/list",
     input: __S(2, __c0, 2) as any as S.Schema<ListProvidersRequest>,
     output: __S(106, __c3, 10) as any as S.Schema<ListProvidersResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "ListProviders", method: "providers/list", kind: "server" },
   },
   {
     key: "onListSessions",
     type: "session/list",
     input: __S(107, __c3, 11) as any as S.Schema<ListSessionsRequest>,
     output: __S(110, __c3, 14) as any as S.Schema<ListSessionsResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "ListSessions", method: "session/list", kind: "server" },
   },
   {
     key: "onLoadSession",
     type: "session/load",
     input: __S(111, __c3, 15) as any as S.Schema<LoadSessionRequest>,
     output: __S(112, __c3, 16) as any as S.Schema<LoadSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "LoadSession", method: "session/load", kind: "server" },
   },
   {
     key: "onLogout",
     type: "logout",
     input: __S(2, __c0, 2) as any as S.Schema<LogoutRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<LogoutResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "Logout", method: "logout", kind: "server" },
   },
   {
     key: "onNewSession",
     type: "session/new",
     input: __S(119, __c3, 23) as any as S.Schema<NewSessionRequest>,
     output: __S(78, __c2, 14) as any as S.Schema<NewSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "NewSession", method: "session/new", kind: "server" },
   },
   {
     key: "onPrompt",
     type: "session/prompt",
     input: __S(120, __c3, 24) as any as S.Schema<PromptRequest>,
     output: __S(122, __c3, 26) as any as S.Schema<PromptResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "Prompt", method: "session/prompt", kind: "server" },
   },
   {
     key: "onQuotaStatus",
     type: "quota/status",
     input: __S(2, __c0, 2) as any as S.Schema<QuotaStatusRequest>,
     output: __S(127, __c3, 31) as any as S.Schema<QuotaStatusResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "QuotaStatus", method: "quota/status", kind: "server" },
   },
   {
     key: "onResumeSession",
     type: "session/resume",
     input: __S(147, __c4, 19) as any as S.Schema<ResumeSessionRequest>,
     output: __S(112, __c3, 16) as any as S.Schema<ResumeSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "ResumeSession", method: "session/resume", kind: "server" },
   },
   {
     key: "onSessionOptions",
     type: "session/options",
     input: __S(148, __c4, 20) as any as S.Schema<SessionOptionsRequest>,
     output: __S(112, __c3, 16) as any as S.Schema<SessionOptionsResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "SessionOptions", method: "session/options", kind: "server" },
   },
   {
     key: "onSetProvider",
     type: "providers/set",
     input: __S(150, __c4, 22) as any as S.Schema<SetProviderRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<SetProviderResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "SetProvider", method: "providers/set", kind: "server" },
   },
   {
     key: "onSetSessionConfigOption",
     type: "session/set_config_option",
     input: __S(153, __c4, 25) as any as S.Schema<SetSessionConfigOptionRequest>,
     output: __S(154, __c4, 26) as any as S.Schema<SetSessionConfigOptionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionConfigOption", method: "session/set_config_option", kind: "server" },
   },
   {
     key: "onSetSessionMode",
     type: "session/set_mode",
     input: __S(155, __c4, 27) as any as S.Schema<SetSessionModeRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<SetSessionModeResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionMode", method: "session/set_mode", kind: "server" },
   },
   {
     key: "onSetSessionTitle",
     type: "session/set_title",
     input: __S(156, __c4, 28) as any as S.Schema<SetSessionTitleRequest>,
     output: __S(157, __c4, 29) as any as S.Schema<SetSessionTitleResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionTitle", method: "session/set_title", kind: "server" },
   },
   {
     key: "onUnarchiveSession",
     type: "session/unarchive",
     input: __S(1, __c0, 1) as any as S.Schema<UnarchiveSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<UnarchiveSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "UnarchiveSession", method: "session/unarchive", kind: "server" },
   },
 ]);
 

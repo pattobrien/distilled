@@ -12,6 +12,9 @@ const __s: any[] = [];
 
 export type { AcpV2OpError, AcpAgentConnection };
 
+/** Span facts shared by every operation (com.distilled.telemetry#service). */
+const TELEMETRY = { system: "jsonrpc", prefix: "Acp", templates: false } as const;
+
 /** The _meta property is reserved by ACP to allow Clients and Agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility) */
 export type AuthStatusRequestMetaMap = { [key: string]: unknown | undefined };
 export interface AuthStatusRequest {
@@ -2633,6 +2636,8 @@ export const authStatusUpdate: (
   protocol: AcpAgentV2Protocol,
   type: "auth/status_update",
   input: __S(4, __c0, 4) as any as S.Schema<AuthStatusUpdateRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "AuthStatusUpdate", method: "auth/status_update" },
 }));
 
 /** Notification to cancel an ongoing request. See protocol docs: [Request Cancellation](https://agentclientprotocol.com/protocol/v2/cancellation) */
@@ -2642,6 +2647,8 @@ export const cancelRequest: (
   protocol: AcpAgentV2Protocol,
   type: "$/cancel_request",
   input: __S(6, __c0, 6) as any as S.Schema<CancelRequestRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "CancelRequest", method: "$/cancel_request" },
 }));
 
 /** Notification sent by the Agent when a URL-based elicitation is complete. This notification is not a foreground state update. */
@@ -2651,6 +2658,8 @@ export const completeElicitation: (
   protocol: AcpAgentV2Protocol,
   type: "elicitation/complete",
   input: __S(10, __c0, 10) as any as S.Schema<CompleteElicitationRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "CompleteElicitation", method: "elicitation/complete" },
 }));
 
 export type CreateElicitationError = AcpV2OpError;
@@ -2664,6 +2673,8 @@ export const createElicitation: (
     input: __S(30, __c0, 30) as any as S.Schema<CreateElicitationRequest>,
     output: __S(36, __c1, 4) as any as S.Schema<CreateElicitationResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "CreateElicitation", method: "elicitation/create" },
   }));
 
 export type RequestPermissionError = AcpV2OpError;
@@ -2677,6 +2688,8 @@ export const requestPermission: (
     input: __S(127, __c3, 31) as any as S.Schema<RequestPermissionRequest>,
     output: __S(132, __c4, 4) as any as S.Schema<RequestPermissionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "RequestPermission", method: "session/request_permission" },
   }));
 
 /** Cancels the named session's active foreground work and earlier prompts not yet inserted. It does not cancel later submissions or work in the session's latest `background` list. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle#cancellation) */
@@ -2697,6 +2710,8 @@ export const updateSession: (
   protocol: AcpAgentV2Protocol,
   type: "session/update",
   input: __S(187, __c5, 27) as any as S.Schema<UpdateSessionRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "UpdateSession", method: "session/update" },
 }));
 
 /** Every message the peer sends unasked. */
@@ -2722,90 +2737,120 @@ export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messag
     type: "auth/status",
     input: __S(1, __c0, 1) as any as S.Schema<AuthStatusRequest>,
     output: __S(4, __c0, 4) as any as S.Schema<AuthStatusResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "AuthStatus", method: "auth/status", kind: "server" },
   },
   {
     key: "onCancelTerminal",
     type: "terminal/cancel",
     input: __S(7, __c0, 7) as any as S.Schema<CancelTerminalRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<CancelTerminalResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "CancelTerminal", method: "terminal/cancel", kind: "server" },
   },
   {
     key: "onCancelToolCall",
     type: "tool_call/cancel",
     input: __S(8, __c0, 8) as any as S.Schema<CancelToolCallRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<CancelToolCallResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "CancelToolCall", method: "tool_call/cancel", kind: "server" },
   },
   {
     key: "onCloseSession",
     type: "session/close",
     input: __S(9, __c0, 9) as any as S.Schema<CloseSessionRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<CloseSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "CloseSession", method: "session/close", kind: "server" },
   },
   {
     key: "onDeleteSession",
     type: "session/delete",
     input: __S(9, __c0, 9) as any as S.Schema<DeleteSessionRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<DeleteSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "DeleteSession", method: "session/delete", kind: "server" },
   },
   {
     key: "onInitialize",
     type: "initialize",
     input: __S(41, __c1, 9) as any as S.Schema<InitializeRequest>,
     output: __S(56, __c1, 24) as any as S.Schema<InitializeResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "Initialize", method: "initialize", kind: "server" },
   },
   {
     key: "onListSessions",
     type: "session/list",
     input: __S(57, __c1, 25) as any as S.Schema<ListSessionsRequest>,
     output: __S(60, __c1, 28) as any as S.Schema<ListSessionsResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "ListSessions", method: "session/list", kind: "server" },
   },
   {
     key: "onLoginAuth",
     type: "auth/login",
     input: __S(61, __c1, 29) as any as S.Schema<LoginAuthRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<LoginAuthResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "LoginAuth", method: "auth/login", kind: "server" },
   },
   {
     key: "onLogoutAuth",
     type: "auth/logout",
     input: __S(1, __c0, 1) as any as S.Schema<LogoutAuthRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<LogoutAuthResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "LogoutAuth", method: "auth/logout", kind: "server" },
   },
   {
     key: "onNewSession",
     type: "session/new",
     input: __S(86, __c2, 22) as any as S.Schema<NewSessionRequest>,
     output: __S(103, __c3, 7) as any as S.Schema<NewSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "NewSession", method: "session/new", kind: "server" },
   },
   {
     key: "onPrompt",
     type: "session/prompt",
     input: __S(104, __c3, 8) as any as S.Schema<PromptRequest>,
     output: __S(105, __c3, 9) as any as S.Schema<PromptResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "Prompt", method: "session/prompt", kind: "server" },
   },
   {
     key: "onResumeSession",
     type: "session/resume",
     input: __S(135, __c4, 7) as any as S.Schema<ResumeSessionRequest>,
     output: __S(136, __c4, 8) as any as S.Schema<ResumeSessionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "ResumeSession", method: "session/resume", kind: "server" },
   },
   {
     key: "onSessionOptions",
     type: "session/options",
     input: __S(137, __c4, 9) as any as S.Schema<SessionOptionsRequest>,
     output: __S(136, __c4, 8) as any as S.Schema<SessionOptionsResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "SessionOptions", method: "session/options", kind: "server" },
   },
   {
     key: "onSetSessionConfigOption",
     type: "session/set_config_option",
     input: __S(141, __c4, 13) as any as S.Schema<SetSessionConfigOptionRequest>,
     output: __S(142, __c4, 14) as any as S.Schema<SetSessionConfigOptionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionConfigOption", method: "session/set_config_option", kind: "server" },
   },
   {
     key: "onSetSessionTitle",
     type: "session/set_title",
     input: __S(143, __c4, 15) as any as S.Schema<SetSessionTitleRequest>,
     output: __S(144, __c4, 16) as any as S.Schema<SetSessionTitleResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionTitle", method: "session/set_title", kind: "server" },
   },
 ]);
 

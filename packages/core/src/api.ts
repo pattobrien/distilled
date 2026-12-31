@@ -9,7 +9,6 @@ import type * as HttpClientRequest from "effect/http/HttpClientRequest";
 import * as Option from "effect/Option";
 import { pipeArguments } from "effect/Pipeable";
 import * as Ref from "effect/Ref";
-import * as References from "effect/References";
 import * as S from "effect/Schema";
 import type * as AST from "effect/SchemaAST";
 import * as Stream from "effect/Stream";
@@ -556,9 +555,7 @@ const stateOf = (op: unknown): OperationState => (op as Record<symbol, Operation
  * cause (a typed failure, an interrupt) fails as it is.
  *
  * With a `callSite`, the failure also gets the operation as a stack frame
- * at the caller's line, so `Cause.pretty` prints
- * `at S3.GetObject (user.ts:12:5)`; no stack-frame context is provided per
- * call.
+ * at the caller's line (`Telemetry.failAtCallSite`).
  *
  * A call that succeeds pays no Effect step of its own for the boundary: the
  * places that run an operation (the call, `.stream()`, `.pages()` and
@@ -580,22 +577,7 @@ const failed = (
     error.cause = die.defect;
     cause = Cause.fail(error);
   }
-  if (callSite === undefined) return Effect.failCause(cause);
-  return Effect.withFiber((fiber) =>
-    Effect.failCause(
-      Cause.annotate(
-        cause,
-        Context.make(Cause.StackTrace, {
-          name,
-          stack: callSite,
-          parent:
-            Context.getOrUndefined(Cause.annotations(cause), Cause.StackTrace) ??
-            fiber.getRef(References.CurrentStackFrame),
-        }),
-        { overwrite: true },
-      ),
-    ),
-  );
+  return Telemetry.failAtCallSite(name, cause, callSite);
 };
 
 /**

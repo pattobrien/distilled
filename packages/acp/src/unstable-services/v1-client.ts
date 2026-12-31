@@ -12,6 +12,9 @@ const __s: any[] = [];
 
 export type { AcpUnstableOpError, AcpConnection };
 
+/** Span facts shared by every operation (com.distilled.telemetry#service). */
+const TELEMETRY = { system: "jsonrpc", prefix: "Acp", templates: false } as const;
+
 /** The _meta property is reserved by ACP to allow clients and agents to attach additional metadata to their interactions. Implementations MUST NOT make assumptions about values at these keys. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v1/draft/extensibility) */
 export type ArchiveSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export interface ArchiveSessionRequest {
@@ -3106,6 +3109,8 @@ export const archiveSession: (
     input: __S(1, __c0, 1) as any as S.Schema<ArchiveSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<ArchiveSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ArchiveSession", method: "session/archive" },
   }));
 
 export type AuthenticateError = AcpUnstableOpError;
@@ -3119,6 +3124,8 @@ export const authenticate: (
     input: __S(3, __c0, 3) as any as S.Schema<AuthenticateRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<AuthenticateResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "Authenticate", method: "authenticate" },
   }));
 
 export type AuthStatusError = AcpUnstableOpError;
@@ -3132,6 +3139,8 @@ export const authStatus: (
     input: __S(2, __c0, 2) as any as S.Schema<AuthStatusRequest>,
     output: __S(6, __c0, 6) as any as S.Schema<AuthStatusResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "AuthStatus", method: "auth/status" },
   }));
 
 /** Notification the Agent sends when its authentication status changes. Each notification has the same fields as an `auth/status` result. It is a complete snapshot that replaces the status the Client holds for the whole connection. Agents that advertise `auth.status` MAY send `auth/status_update` at any time after `initialize`. After the first snapshot, the Agent SHOULD send an update only if the new snapshot differs from the previous one. The previous snapshot is the `auth/status` result or `auth/status_update` notification the Agent sent most recently on the same connection. See protocol docs: [Status updates](https://agentclientprotocol.com/protocol/v1/draft/authentication#status-updates) */
@@ -3152,6 +3161,8 @@ export const cancelRequest: (
   protocol: AcpUnstableProtocol,
   type: "$/cancel_request",
   input: __S(8, __c0, 8) as any as S.Schema<CancelRequestRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "CancelRequest", method: "$/cancel_request" },
 }));
 
 /** Notification to cancel ongoing operations for a session. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#cancellation) */
@@ -3161,6 +3172,8 @@ export const cancelSession: (
   protocol: AcpUnstableProtocol,
   type: "session/cancel",
   input: __S(1, __c0, 1) as any as S.Schema<CancelSessionRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "CancelSession", method: "session/cancel" },
 }));
 
 export type CloseSessionError = AcpUnstableOpError;
@@ -3174,6 +3187,8 @@ export const closeSession: (
     input: __S(1, __c0, 1) as any as S.Schema<CloseSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<CloseSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "CloseSession", method: "session/close" },
   }));
 
 export type DeleteSessionError = AcpUnstableOpError;
@@ -3187,6 +3202,8 @@ export const deleteSession: (
     input: __S(1, __c0, 1) as any as S.Schema<DeleteSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<DeleteSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "DeleteSession", method: "session/delete" },
   }));
 
 export type DisableProviderError = AcpUnstableOpError;
@@ -3200,6 +3217,8 @@ export const disableProvider: (
     input: __S(40, __c1, 8) as any as S.Schema<DisableProviderRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<DisableProviderResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "DisableProvider", method: "providers/disable" },
   }));
 
 /** Notification sent by the agent when a URL-based elicitation is complete. */
@@ -3224,6 +3243,8 @@ export const forkSession: (
     input: __S(65, __c2, 1) as any as S.Schema<ForkSessionRequest>,
     output: __S(78, __c2, 14) as any as S.Schema<ForkSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ForkSession", method: "session/fork" },
   }));
 
 export type GetSessionStatusError = AcpUnstableOpError;
@@ -3237,6 +3258,8 @@ export const getSessionStatus: (
     input: __S(1, __c0, 1) as any as S.Schema<GetSessionStatusRequest>,
     output: __S(79, __c2, 15) as any as S.Schema<SessionStatusResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "GetSessionStatus", method: "session/status" },
   }));
 
 export type InitializeError = AcpUnstableOpError;
@@ -3250,6 +3273,8 @@ export const initialize: (
     input: __S(88, __c2, 24) as any as S.Schema<InitializeRequest>,
     output: __S(100, __c3, 4) as any as S.Schema<InitializeResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "Initialize", method: "initialize" },
   }));
 
 export type ListProvidersError = AcpUnstableOpError;
@@ -3263,6 +3288,8 @@ export const listProviders: (
     input: __S(2, __c0, 2) as any as S.Schema<ListProvidersRequest>,
     output: __S(106, __c3, 10) as any as S.Schema<ListProvidersResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ListProviders", method: "providers/list" },
   }));
 
 export type ListSessionsError = AcpUnstableOpError;
@@ -3276,6 +3303,8 @@ export const listSessions: (
     input: __S(107, __c3, 11) as any as S.Schema<ListSessionsRequest>,
     output: __S(110, __c3, 14) as any as S.Schema<ListSessionsResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ListSessions", method: "session/list" },
   }));
 
 export type LoadSessionError = AcpUnstableOpError;
@@ -3289,6 +3318,8 @@ export const loadSession: (
     input: __S(111, __c3, 15) as any as S.Schema<LoadSessionRequest>,
     output: __S(112, __c3, 16) as any as S.Schema<LoadSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "LoadSession", method: "session/load" },
   }));
 
 export type LogoutError = AcpUnstableOpError;
@@ -3302,6 +3333,8 @@ export const logout: (
     input: __S(2, __c0, 2) as any as S.Schema<LogoutRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<LogoutResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "Logout", method: "logout" },
   }),
 );
 
@@ -3316,6 +3349,8 @@ export const newSession: (
     input: __S(118, __c3, 22) as any as S.Schema<NewSessionRequest>,
     output: __S(78, __c2, 14) as any as S.Schema<NewSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "NewSession", method: "session/new" },
   }));
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification parameters for `mcp/message`. Sent by the provider to the consumer for an active request (including subscription acknowledgements and updates). The outer envelope has no `id`. */
@@ -3325,6 +3360,8 @@ export const notifyMcpMessage: (
   protocol: AcpUnstableProtocol,
   type: "mcp/message",
   input: __S(119, __c3, 23) as any as S.Schema<NotifyMcpMessageRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "NotifyMcpMessage", method: "mcp/message" },
 }));
 
 export type PromptError = AcpUnstableOpError;
@@ -3338,6 +3375,8 @@ export const prompt: (
     input: __S(120, __c3, 24) as any as S.Schema<PromptRequest>,
     output: __S(122, __c3, 26) as any as S.Schema<PromptResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "Prompt", method: "session/prompt" },
   }),
 );
 
@@ -3352,6 +3391,8 @@ export const quotaStatus: (
     input: __S(2, __c0, 2) as any as S.Schema<QuotaStatusRequest>,
     output: __S(127, __c3, 31) as any as S.Schema<QuotaStatusResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "QuotaStatus", method: "quota/status" },
   }));
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification the Agent sends when its quota data changes. Each notification has the same fields as a `quota/status` result. It is a complete snapshot that replaces the quota data the Client holds for the whole connection. Agents that advertise `quota` MAY send `quota/status_update` at any time after `initialize`. The Agent SHOULD NOT send `quota/status_update` if it would repeat the previous quota snapshot. The previous snapshot is the `quota/status` result or `quota/status_update` notification the Agent sent most recently on the same connection. */
@@ -3376,6 +3417,8 @@ export const resumeSession: (
     input: __S(147, __c4, 19) as any as S.Schema<ResumeSessionRequest>,
     output: __S(112, __c3, 16) as any as S.Schema<ResumeSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ResumeSession", method: "session/resume" },
   }));
 
 export type SessionOptionsError = AcpUnstableOpError;
@@ -3389,6 +3432,8 @@ export const sessionOptions: (
     input: __S(148, __c4, 20) as any as S.Schema<SessionOptionsRequest>,
     output: __S(112, __c3, 16) as any as S.Schema<SessionOptionsResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SessionOptions", method: "session/options" },
   }));
 
 /** Notification containing a session update from the agent. Used to stream real-time progress and results during prompt processing. See protocol docs: [Agent Reports Output](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#3-agent-reports-output) */
@@ -3413,6 +3458,8 @@ export const setProvider: (
     input: __S(199, __c6, 7) as any as S.Schema<SetProviderRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<SetProviderResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SetProvider", method: "providers/set" },
   }));
 
 export type SetSessionConfigOptionError = AcpUnstableOpError;
@@ -3426,6 +3473,8 @@ export const setSessionConfigOption: (
     input: __S(202, __c6, 10) as any as S.Schema<SetSessionConfigOptionRequest>,
     output: __S(203, __c6, 11) as any as S.Schema<SetSessionConfigOptionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionConfigOption", method: "session/set_config_option" },
   }));
 
 export type SetSessionModeError = AcpUnstableOpError;
@@ -3439,6 +3488,8 @@ export const setSessionMode: (
     input: __S(204, __c6, 12) as any as S.Schema<SetSessionModeRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<SetSessionModeResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionMode", method: "session/set_mode" },
   }));
 
 export type SetSessionTitleError = AcpUnstableOpError;
@@ -3452,6 +3503,8 @@ export const setSessionTitle: (
     input: __S(205, __c6, 13) as any as S.Schema<SetSessionTitleRequest>,
     output: __S(206, __c6, 14) as any as S.Schema<SetSessionTitleResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionTitle", method: "session/set_title" },
   }));
 
 export type UnarchiveSessionError = AcpUnstableOpError;
@@ -3465,6 +3518,8 @@ export const unarchiveSession: (
     input: __S(1, __c0, 1) as any as S.Schema<UnarchiveSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<UnarchiveSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "UnarchiveSession", method: "session/unarchive" },
   }));
 
 /** Every message the peer sends unasked. */
@@ -3517,60 +3572,80 @@ export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messag
     type: "elicitation/create",
     input: __S(29, __c0, 29) as any as S.Schema<CreateElicitationRequest>,
     output: __S(35, __c1, 3) as any as S.Schema<CreateElicitationResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "CreateElicitation", method: "elicitation/create", kind: "server" },
   },
   {
     key: "onCreateTerminal",
     type: "terminal/create",
     input: __S(38, __c1, 6) as any as S.Schema<CreateTerminalRequest>,
     output: __S(39, __c1, 7) as any as S.Schema<CreateTerminalResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "CreateTerminal", method: "terminal/create", kind: "server" },
   },
   {
     key: "onKillTerminal",
     type: "terminal/kill",
     input: __S(101, __c3, 5) as any as S.Schema<KillTerminalRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<KillTerminalResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "KillTerminal", method: "terminal/kill", kind: "server" },
   },
   {
     key: "onMessageMcp",
     type: "mcp/message",
     input: __S(113, __c3, 17) as any as S.Schema<MessageMcpRequest>,
     output: __S(117, __c3, 21) as any as S.Schema<MessageMcpResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "MessageMcp", method: "mcp/message", kind: "server" },
   },
   {
     key: "onReadTextFile",
     type: "fs/read_text_file",
     input: __S(128, __c4, 0) as any as S.Schema<ReadTextFileRequest>,
     output: __S(129, __c4, 1) as any as S.Schema<ReadTextFileResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "ReadTextFile", method: "fs/read_text_file", kind: "server" },
   },
   {
     key: "onReleaseTerminal",
     type: "terminal/release",
     input: __S(101, __c3, 5) as any as S.Schema<ReleaseTerminalRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<ReleaseTerminalResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "ReleaseTerminal", method: "terminal/release", kind: "server" },
   },
   {
     key: "onRequestPermission",
     type: "session/request_permission",
     input: __S(142, __c4, 14) as any as S.Schema<RequestPermissionRequest>,
     output: __S(146, __c4, 18) as any as S.Schema<RequestPermissionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "RequestPermission", method: "session/request_permission", kind: "server" },
   },
   {
     key: "onTerminalOutput",
     type: "terminal/output",
     input: __S(101, __c3, 5) as any as S.Schema<TerminalOutputRequest>,
     output: __S(208, __c6, 16) as any as S.Schema<TerminalOutputResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "TerminalOutput", method: "terminal/output", kind: "server" },
   },
   {
     key: "onWaitForTerminalExit",
     type: "terminal/wait_for_exit",
     input: __S(101, __c3, 5) as any as S.Schema<WaitForTerminalExitRequest>,
     output: __S(207, __c6, 15) as any as S.Schema<WaitForTerminalExitResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "WaitForTerminalExit", method: "terminal/wait_for_exit", kind: "server" },
   },
   {
     key: "onWriteTextFile",
     type: "fs/write_text_file",
     input: __S(209, __c6, 17) as any as S.Schema<WriteTextFileRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<WriteTextFileResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "WriteTextFile", method: "fs/write_text_file", kind: "server" },
   },
 ]);
 

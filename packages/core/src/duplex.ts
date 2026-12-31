@@ -44,6 +44,7 @@ import { mapKeys, matchTypedError } from "./protocol-http.ts";
 import { checkResponse, type SchemaMismatch, withholdActual } from "./response-validation.ts";
 import * as Lite from "./schema-lite-typed.ts";
 import { wrapSensitive } from "./sensitive.ts";
+import * as Telemetry from "./telemetry.ts";
 import { closeOf, type Frame } from "./websocket.ts";
 
 //#region Messages
@@ -57,8 +58,14 @@ export interface Event {
   readonly input: SchemaLike;
 }
 
+/** What a message's span is made of, from its generated module. Without it, a message has none. */
+export interface Traced {
+  readonly telemetry?: Telemetry.ServiceTelemetry;
+  readonly span?: Telemetry.SpanConfig | string;
+}
+
 /** A question the peer asks. `key` is its handler's name. */
-export interface Ask extends Event {
+export interface Ask extends Event, Traced {
   readonly key: string;
   readonly output?: SchemaLike;
 }
@@ -535,6 +542,44 @@ const decode = <E>(
       : Effect.fail(onInvalid({ type, body, cause }));
   });
 
+/** `run` in the span of its message, if it has one. */
+const inSpan = <E>(
+  message: Traced & {
+    readonly type: string;
+    readonly input: SchemaLike;
+    readonly output?: SchemaLike;
+  },
+  run: (input: any) => Effect.Effect<unknown, E, any>,
+):
+  | ((input: unknown, callSite?: () => string | undefined) => Effect.Effect<unknown, E, any>)
+  | undefined => {
+  const {
+    telemetry,
+    span,
+    type,
+    input: { ast },
+    output = Lite.Unknown,
+  } = message;
+  if (telemetry === undefined && span === undefined) return undefined;
+  const info = Telemetry.operationInfo(telemetry, span, type, ast);
+  const schemas = { input: ast, output: output.ast };
+  return (input, callSite) =>
+    Effect.catchCause(
+      Effect.withFiber((fiber) =>
+        Telemetry.operationSpan(
+          fiber,
+          fiber.getRef(Telemetry.Debug),
+          info,
+          callSite,
+          input,
+          run,
+          schemas,
+        ),
+      ),
+      (cause) => Telemetry.failAtCallSite(info.name, cause, callSite),
+    );
+};
+
 const passThrough = (tag: string) =>
   Rpc.make(tag, { payload: Schema.Unknown, success: Schema.Unknown, error: Schema.Unknown });
 
@@ -776,6 +821,14 @@ export const open = <E, R = never>(
               ),
           },
         );
+    /** The code of a refusal, on the span of its ask. */
+    const noteCode = ({ code }: AskRefused) =>
+      Effect.contextWith((context: Context.Context<any>) =>
+        Effect.sync(() => {
+          if (code === undefined) return;
+          Telemetry.annotate(context, "rpc.response.status_code", String(code));
+        }),
+      );
     const cancellable = <R>(answering: Effect.Effect<Answer, never, R>) =>
       Rpc.uninterruptible(
         Effect.catchCauseIf(
@@ -954,9 +1007,15 @@ export const open = <E, R = never>(
             listed.add(ask.type);
             const handler = bindings.handlers?.[ask.key];
             if (handler === undefined) continue;
+            const noted = (input: any) =>
+              Effect.tapError(
+                Effect.suspend(() => handler(input)),
+                noteCode,
+              );
+            const handle = inSpan(ask, noted) ?? handler;
             answers.set(
               ask.type,
-              answer(ask, (input) => inContext(handler(input), bound)),
+              answer(ask, (input) => inContext(handle(input), bound)),
             );
           }
           yield* serve;
@@ -1046,7 +1105,7 @@ export interface Protocol<Id, E> {
   readonly timeout?: Duration.Input;
 }
 
-interface OperationConfig<Id, E> {
+interface OperationConfig<Id, E> extends Traced {
   readonly protocol: Protocol<Id, E>;
   readonly type: string;
   readonly input: SchemaLike;
@@ -1075,10 +1134,23 @@ const messageOf = (error: unknown): { readonly code?: number; readonly message: 
   };
 };
 
+/** A generated operation, each call in its span. */
+const operation = (
+  config: () => OperationConfig<any, any>,
+  send: (input: unknown) => Effect.Effect<unknown, any, any>,
+) => {
+  const traced = once(() => inSpan(config(), send));
+  const call = (input: unknown): Effect.Effect<unknown, any, any> => {
+    const run = traced();
+    return run === undefined ? send(input) : run(input, Telemetry.captureCallSite(call));
+  };
+  return call;
+};
+
 /** A generated operation that sends a request and returns the reply to it. */
 export const request = (config: () => RequestConfig<any, any>): any => {
   const get = once(config);
-  return (input: unknown) => {
+  const send = (input: unknown) => {
     const { protocol, type, output, errors, timeout = protocol.timeout } = get();
     const call = Effect.flatMap(protocol.connection, (connection) =>
       encode(get().input, type, input, connection.invalid).pipe(
@@ -1107,17 +1179,19 @@ export const request = (config: () => RequestConfig<any, any>): any => {
           orElse: () => Effect.fail(protocol.timedOut(type)),
         });
   };
+  return operation(get, send);
 };
 
 /** A generated operation that sends a message the peer does not answer. */
 export const notify = (config: () => OperationConfig<any, any>): any => {
   const get = once(config);
-  return (input: unknown) =>
+  const send = (input: unknown) =>
     Effect.flatMap(get().protocol.connection, (connection) =>
       Effect.flatMap(encode(get().input, get().type, input, connection.invalid), (payload) =>
         connection.notify(get().type, payload),
       ),
     );
+  return operation(get, send);
 };
 
 /** A generated module's list of the messages the peer sends, built on first use. */

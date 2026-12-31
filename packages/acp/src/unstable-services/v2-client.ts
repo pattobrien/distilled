@@ -16,6 +16,9 @@ const __s: any[] = [];
 
 export type { AcpV2UnstableOpError, AcpConnection };
 
+/** Span facts shared by every operation (com.distilled.telemetry#service). */
+const TELEMETRY = { system: "jsonrpc", prefix: "Acp", templates: false } as const;
+
 /** The _meta property is reserved by ACP to allow Clients and Agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/draft/extensibility) */
 export type ArchiveSessionRequestMetaMap = { [key: string]: unknown | undefined };
 export interface ArchiveSessionRequest {
@@ -3438,6 +3441,8 @@ export const archiveSession: (
     input: __S(1, __c0, 1) as any as S.Schema<ArchiveSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<ArchiveSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ArchiveSession", method: "session/archive" },
   }));
 
 export type AuthStatusError = AcpV2UnstableOpError;
@@ -3451,6 +3456,8 @@ export const authStatus: (
     input: __S(2, __c0, 2) as any as S.Schema<AuthStatusRequest>,
     output: __S(5, __c0, 5) as any as S.Schema<AuthStatusResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "AuthStatus", method: "auth/status" },
   }));
 
 /** Notification the Agent sends when its authentication status changes. Each notification has the same fields as an `auth/status` result. It is a complete snapshot that replaces the status the Client holds for the whole connection. Agents that advertise `auth.status` MAY send `auth/status_update` at any time after `initialize`. After the first snapshot, the Agent SHOULD send an update only if the new snapshot differs from the previous one. The previous snapshot is the `auth/status` result or `auth/status_update` notification the Agent sent most recently on the same connection. See protocol docs: [Status updates](https://agentclientprotocol.com/protocol/v2/draft/authentication#status-updates) */
@@ -3471,6 +3478,8 @@ export const cancelRequest: (
   protocol: AcpV2UnstableProtocol,
   type: "$/cancel_request",
   input: __S(7, __c0, 7) as any as S.Schema<CancelRequestRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "CancelRequest", method: "$/cancel_request" },
 }));
 
 /** Cancels the named session's active foreground work and earlier prompts not yet inserted. It does not cancel later submissions or work in the session's latest `background` list. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v2/draft/prompt-lifecycle#cancellation) */
@@ -3480,6 +3489,8 @@ export const cancelSession: (
   protocol: AcpV2UnstableProtocol,
   type: "session/cancel",
   input: __S(1, __c0, 1) as any as S.Schema<CancelSessionRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "CancelSession", method: "session/cancel" },
 }));
 
 export type CancelTerminalError = AcpV2UnstableOpError;
@@ -3493,6 +3504,8 @@ export const cancelTerminal: (
     input: __S(8, __c0, 8) as any as S.Schema<CancelTerminalRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<CancelTerminalResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "CancelTerminal", method: "terminal/cancel" },
   }));
 
 export type CancelToolCallError = AcpV2UnstableOpError;
@@ -3506,6 +3519,8 @@ export const cancelToolCall: (
     input: __S(9, __c0, 9) as any as S.Schema<CancelToolCallRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<CancelToolCallResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "CancelToolCall", method: "tool_call/cancel" },
   }));
 
 export type CloseSessionError = AcpV2UnstableOpError;
@@ -3519,6 +3534,8 @@ export const closeSession: (
     input: __S(1, __c0, 1) as any as S.Schema<CloseSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<CloseSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "CloseSession", method: "session/close" },
   }));
 
 export type DeleteSessionError = AcpV2UnstableOpError;
@@ -3532,6 +3549,8 @@ export const deleteSession: (
     input: __S(1, __c0, 1) as any as S.Schema<DeleteSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<DeleteSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "DeleteSession", method: "session/delete" },
   }));
 
 export type DisableProviderError = AcpV2UnstableOpError;
@@ -3545,6 +3564,8 @@ export const disableProvider: (
     input: __S(36, __c1, 4) as any as S.Schema<DisableProviderRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<DisableProviderResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "DisableProvider", method: "providers/disable" },
   }));
 
 /** Notification sent by the Agent when a URL-based elicitation is complete. This notification is not a foreground state update. */
@@ -3569,6 +3590,8 @@ export const forkSession: (
     input: __S(66, __c2, 2) as any as S.Schema<ForkSessionRequest>,
     output: __S(84, __c2, 20) as any as S.Schema<ForkSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ForkSession", method: "session/fork" },
   }));
 
 export type GetSessionStatusError = AcpV2UnstableOpError;
@@ -3582,6 +3605,8 @@ export const getSessionStatus: (
     input: __S(1, __c0, 1) as any as S.Schema<GetSessionStatusRequest>,
     output: __S(99, __c3, 3) as any as S.Schema<SessionStatusResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "GetSessionStatus", method: "session/status" },
   }));
 
 export type InitializeError = AcpV2UnstableOpError;
@@ -3595,6 +3620,8 @@ export const initialize: (
     input: __S(107, __c3, 11) as any as S.Schema<InitializeRequest>,
     output: __S(121, __c3, 25) as any as S.Schema<InitializeResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "Initialize", method: "initialize" },
   }));
 
 export type ListProvidersError = AcpV2UnstableOpError;
@@ -3608,6 +3635,8 @@ export const listProviders: (
     input: __S(2, __c0, 2) as any as S.Schema<ListProvidersRequest>,
     output: __S(125, __c3, 29) as any as S.Schema<ListProvidersResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ListProviders", method: "providers/list" },
   }));
 
 export type ListSessionsError = AcpV2UnstableOpError;
@@ -3621,6 +3650,8 @@ export const listSessions: (
     input: __S(126, __c3, 30) as any as S.Schema<ListSessionsRequest>,
     output: __S(129, __c4, 1) as any as S.Schema<ListSessionsResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ListSessions", method: "session/list" },
   }));
 
 export type LoginAuthError = AcpV2UnstableOpError;
@@ -3634,6 +3665,8 @@ export const loginAuth: (
     input: __S(130, __c4, 2) as any as S.Schema<LoginAuthRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<LoginAuthResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "LoginAuth", method: "auth/login" },
   }),
 );
 
@@ -3648,6 +3681,8 @@ export const logoutAuth: (
     input: __S(2, __c0, 2) as any as S.Schema<LogoutAuthRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<LogoutAuthResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "LogoutAuth", method: "auth/logout" },
   }));
 
 export type NewSessionError = AcpV2UnstableOpError;
@@ -3661,6 +3696,8 @@ export const newSession: (
     input: __S(136, __c4, 8) as any as S.Schema<NewSessionRequest>,
     output: __S(84, __c2, 20) as any as S.Schema<NewSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "NewSession", method: "session/new" },
   }));
 
 /** **UNSTABLE** Notification for an active request, sent from provider to consumer. Includes subscription acknowledgements and updates. */
@@ -3670,6 +3707,8 @@ export const notifyMcpMessage: (
   protocol: AcpV2UnstableProtocol,
   type: "mcp/message",
   input: __S(137, __c4, 9) as any as S.Schema<NotifyMcpMessageRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "NotifyMcpMessage", method: "mcp/message" },
 }));
 
 export type PromptError = AcpV2UnstableOpError;
@@ -3683,6 +3722,8 @@ export const prompt: (
     input: __S(138, __c4, 10) as any as S.Schema<PromptRequest>,
     output: __S(139, __c4, 11) as any as S.Schema<PromptResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "Prompt", method: "session/prompt" },
   }),
 );
 
@@ -3697,6 +3738,8 @@ export const quotaStatus: (
     input: __S(2, __c0, 2) as any as S.Schema<QuotaStatusRequest>,
     output: __S(144, __c4, 16) as any as S.Schema<QuotaStatusResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "QuotaStatus", method: "quota/status" },
   }));
 
 /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification the Agent sends when its quota data changes. Each notification has the same fields as a `quota/status` result. It is a complete snapshot that replaces the quota data the Client holds for the whole connection. Agents that advertise `quota` MAY send `quota/status_update` at any time after `initialize`. The Agent SHOULD NOT send `quota/status_update` if it would repeat the previous quota snapshot. The previous snapshot is the `quota/status` result or `quota/status_update` notification the Agent sent most recently on the same connection. */
@@ -3721,6 +3764,8 @@ export const resumeSession: (
     input: __S(172, __c5, 12) as any as S.Schema<ResumeSessionRequest>,
     output: __S(173, __c5, 13) as any as S.Schema<ResumeSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ResumeSession", method: "session/resume" },
   }));
 
 export type RewindSessionError = AcpV2UnstableOpError;
@@ -3734,6 +3779,8 @@ export const rewindSession: (
     input: __S(174, __c5, 14) as any as S.Schema<RewindSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<RewindSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "RewindSession", method: "session/rewind" },
   }));
 
 export type SessionOptionsError = AcpV2UnstableOpError;
@@ -3747,6 +3794,8 @@ export const sessionOptions: (
     input: __S(175, __c5, 15) as any as S.Schema<SessionOptionsRequest>,
     output: __S(173, __c5, 13) as any as S.Schema<SessionOptionsResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SessionOptions", method: "session/options" },
   }));
 
 /** Notification containing a session update from the Agent. Agents can send session updates at any point while the session exists. See protocol docs: [Agent Reports Output](https://agentclientprotocol.com/protocol/v2/draft/prompt-lifecycle#3-agent-reports-output) */
@@ -3771,6 +3820,8 @@ export const setProvider: (
     input: __S(224, __c7, 0) as any as S.Schema<SetProviderRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<SetProviderResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SetProvider", method: "providers/set" },
   }));
 
 export type SetSessionConfigOptionError = AcpV2UnstableOpError;
@@ -3784,6 +3835,8 @@ export const setSessionConfigOption: (
     input: __S(228, __c7, 4) as any as S.Schema<SetSessionConfigOptionRequest>,
     output: __S(229, __c7, 5) as any as S.Schema<SetSessionConfigOptionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionConfigOption", method: "session/set_config_option" },
   }));
 
 export type SetSessionTitleError = AcpV2UnstableOpError;
@@ -3797,6 +3850,8 @@ export const setSessionTitle: (
     input: __S(230, __c7, 6) as any as S.Schema<SetSessionTitleRequest>,
     output: __S(231, __c7, 7) as any as S.Schema<SetSessionTitleResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionTitle", method: "session/set_title" },
   }));
 
 export type UnarchiveSessionError = AcpV2UnstableOpError;
@@ -3810,6 +3865,8 @@ export const unarchiveSession: (
     input: __S(1, __c0, 1) as any as S.Schema<UnarchiveSessionRequest>,
     output: __S(2, __c0, 2) as any as S.Schema<UnarchiveSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "UnarchiveSession", method: "session/unarchive" },
   }));
 
 /** Every message the peer sends unasked. */
@@ -3862,18 +3919,24 @@ export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messag
     type: "elicitation/create",
     input: __S(29, __c0, 29) as any as S.Schema<CreateElicitationRequest>,
     output: __S(35, __c1, 3) as any as S.Schema<CreateElicitationResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "CreateElicitation", method: "elicitation/create", kind: "server" },
   },
   {
     key: "onMessageMcp",
     type: "mcp/message",
     input: __S(131, __c4, 3) as any as S.Schema<MessageMcpRequest>,
     output: __S(135, __c4, 7) as any as S.Schema<MessageMcpResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "MessageMcp", method: "mcp/message", kind: "server" },
   },
   {
     key: "onRequestPermission",
     type: "session/request_permission",
     input: __S(164, __c5, 4) as any as S.Schema<RequestPermissionRequest>,
     output: __S(169, __c5, 9) as any as S.Schema<RequestPermissionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "RequestPermission", method: "session/request_permission", kind: "server" },
   },
 ]);
 

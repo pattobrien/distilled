@@ -12,6 +12,9 @@ const __s: any[] = [];
 
 export type { AcpV2OpError, AcpConnection };
 
+/** Span facts shared by every operation (com.distilled.telemetry#service). */
+const TELEMETRY = { system: "jsonrpc", prefix: "Acp", templates: false } as const;
+
 /** The _meta property is reserved by ACP to allow Clients and Agents to attach additional metadata to their interactions. Omitted and `null` are equivalent and mean no metadata. Implementations MUST NOT assign meaning to keys they do not recognize. See protocol docs: [Extensibility](https://agentclientprotocol.com/protocol/v2/extensibility) */
 export type AuthStatusRequestMetaMap = { [key: string]: unknown | undefined };
 export interface AuthStatusRequest {
@@ -2637,6 +2640,8 @@ export const authStatus: (
     input: __S(1, __c0, 1) as any as S.Schema<AuthStatusRequest>,
     output: __S(4, __c0, 4) as any as S.Schema<AuthStatusResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "AuthStatus", method: "auth/status" },
   }));
 
 /** Notification the Agent sends when its authentication status changes. Each notification has the same fields as an `auth/status` result. It is a complete snapshot that replaces the status the Client holds for the whole connection. Agents that advertise `auth.status` MAY send `auth/status_update` at any time after `initialize`. After the first snapshot, the Agent SHOULD send an update only if the new snapshot differs from the previous one. The previous snapshot is the `auth/status` result or `auth/status_update` notification the Agent sent most recently on the same connection. See protocol docs: [Status updates](https://agentclientprotocol.com/protocol/v2/authentication#status-updates) */
@@ -2657,6 +2662,8 @@ export const cancelRequest: (
   protocol: AcpV2Protocol,
   type: "$/cancel_request",
   input: __S(6, __c0, 6) as any as S.Schema<CancelRequestRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "CancelRequest", method: "$/cancel_request" },
 }));
 
 /** Cancels the named session's active foreground work and earlier prompts not yet inserted. It does not cancel later submissions or work in the session's latest `background` list. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle#cancellation) */
@@ -2666,6 +2673,8 @@ export const cancelSession: (
   protocol: AcpV2Protocol,
   type: "session/cancel",
   input: __S(7, __c0, 7) as any as S.Schema<CancelSessionRequest>,
+  telemetry: TELEMETRY,
+  span: { op: "CancelSession", method: "session/cancel" },
 }));
 
 export type CancelTerminalError = AcpV2OpError;
@@ -2679,6 +2688,8 @@ export const cancelTerminal: (
     input: __S(8, __c0, 8) as any as S.Schema<CancelTerminalRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<CancelTerminalResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "CancelTerminal", method: "terminal/cancel" },
   }));
 
 export type CancelToolCallError = AcpV2OpError;
@@ -2692,6 +2703,8 @@ export const cancelToolCall: (
     input: __S(9, __c0, 9) as any as S.Schema<CancelToolCallRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<CancelToolCallResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "CancelToolCall", method: "tool_call/cancel" },
   }));
 
 export type CloseSessionError = AcpV2OpError;
@@ -2705,6 +2718,8 @@ export const closeSession: (
     input: __S(7, __c0, 7) as any as S.Schema<CloseSessionRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<CloseSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "CloseSession", method: "session/close" },
   }));
 
 export type DeleteSessionError = AcpV2OpError;
@@ -2718,6 +2733,8 @@ export const deleteSession: (
     input: __S(7, __c0, 7) as any as S.Schema<DeleteSessionRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<DeleteSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "DeleteSession", method: "session/delete" },
   }));
 
 /** Notification sent by the Agent when a URL-based elicitation is complete. This notification is not a foreground state update. */
@@ -2742,6 +2759,8 @@ export const initialize: (
     input: __S(41, __c1, 9) as any as S.Schema<InitializeRequest>,
     output: __S(56, __c1, 24) as any as S.Schema<InitializeResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "Initialize", method: "initialize" },
   }));
 
 export type ListSessionsError = AcpV2OpError;
@@ -2755,6 +2774,8 @@ export const listSessions: (
     input: __S(57, __c1, 25) as any as S.Schema<ListSessionsRequest>,
     output: __S(60, __c1, 28) as any as S.Schema<ListSessionsResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ListSessions", method: "session/list" },
   }));
 
 export type LoginAuthError = AcpV2OpError;
@@ -2768,6 +2789,8 @@ export const loginAuth: (
     input: __S(61, __c1, 29) as any as S.Schema<LoginAuthRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<LoginAuthResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "LoginAuth", method: "auth/login" },
   }),
 );
 
@@ -2782,6 +2805,8 @@ export const logoutAuth: (
     input: __S(1, __c0, 1) as any as S.Schema<LogoutAuthRequest>,
     output: __S(1, __c0, 1) as any as S.Schema<LogoutAuthResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "LogoutAuth", method: "auth/logout" },
   }));
 
 export type NewSessionError = AcpV2OpError;
@@ -2795,6 +2820,8 @@ export const newSession: (
     input: __S(86, __c2, 22) as any as S.Schema<NewSessionRequest>,
     output: __S(103, __c3, 7) as any as S.Schema<NewSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "NewSession", method: "session/new" },
   }));
 
 export type PromptError = AcpV2OpError;
@@ -2808,6 +2835,8 @@ export const prompt: (
     input: __S(104, __c3, 8) as any as S.Schema<PromptRequest>,
     output: __S(105, __c3, 9) as any as S.Schema<PromptResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "Prompt", method: "session/prompt" },
   }),
 );
 
@@ -2822,6 +2851,8 @@ export const resumeSession: (
     input: __S(135, __c4, 7) as any as S.Schema<ResumeSessionRequest>,
     output: __S(136, __c4, 8) as any as S.Schema<ResumeSessionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "ResumeSession", method: "session/resume" },
   }));
 
 export type SessionOptionsError = AcpV2OpError;
@@ -2835,6 +2866,8 @@ export const sessionOptions: (
     input: __S(137, __c4, 9) as any as S.Schema<SessionOptionsRequest>,
     output: __S(136, __c4, 8) as any as S.Schema<SessionOptionsResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SessionOptions", method: "session/options" },
   }));
 
 /** Notification containing a session update from the Agent. Agents can send session updates at any point while the session exists. See protocol docs: [Agent Reports Output](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle#3-agent-reports-output) */
@@ -2859,6 +2892,8 @@ export const setSessionConfigOption: (
     input: __S(184, __c5, 24) as any as S.Schema<SetSessionConfigOptionRequest>,
     output: __S(185, __c5, 25) as any as S.Schema<SetSessionConfigOptionResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionConfigOption", method: "session/set_config_option" },
   }));
 
 export type SetSessionTitleError = AcpV2OpError;
@@ -2872,6 +2907,8 @@ export const setSessionTitle: (
     input: __S(186, __c5, 26) as any as S.Schema<SetSessionTitleRequest>,
     output: __S(187, __c5, 27) as any as S.Schema<SetSessionTitleResponse>,
     errors: [],
+    telemetry: TELEMETRY,
+    span: { op: "SetSessionTitle", method: "session/set_title" },
   }));
 
 /** Every message the peer sends unasked. */
@@ -2915,12 +2952,16 @@ export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messag
     type: "elicitation/create",
     input: __S(29, __c0, 29) as any as S.Schema<CreateElicitationRequest>,
     output: __S(35, __c1, 3) as any as S.Schema<CreateElicitationResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "CreateElicitation", method: "elicitation/create", kind: "server" },
   },
   {
     key: "onRequestPermission",
     type: "session/request_permission",
     input: __S(127, __c3, 31) as any as S.Schema<RequestPermissionRequest>,
     output: __S(132, __c4, 4) as any as S.Schema<RequestPermissionResponse>,
+    telemetry: TELEMETRY,
+    span: { op: "RequestPermission", method: "session/request_permission", kind: "server" },
   },
 ]);
 
