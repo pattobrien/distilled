@@ -164,6 +164,8 @@ export interface Transport<E> {
 
 const encoder = /*@__PURE__*/ new TextEncoder();
 
+type Bytes = readonly [Uint8Array, ...Uint8Array[]];
+
 /** How long a socket that closes waits for its sink to take what was written. */
 const FLUSH_TIMEOUT = "5 seconds";
 
@@ -198,10 +200,7 @@ export const socketFromStreams = <ReadError, WriteError>(streams: {
   });
 
   const writer: Socket.Socket["writer"] = Effect.gen(function* () {
-    type Write = {
-      readonly bytes: readonly [Uint8Array, ...Uint8Array[]];
-      readonly taken: Deferred.Deferred<void>;
-    };
+    type Write = { readonly bytes: Bytes; readonly taken: Deferred.Deferred<void> };
     const outbox = yield* Queue.unbounded<Write, Cause.Done>();
     const ended = yield* Deferred.make<never, Socket.SocketError>();
     let writing: Write | undefined;
@@ -227,7 +226,7 @@ export const socketFromStreams = <ReadError, WriteError>(streams: {
     yield* Effect.addFinalizer(() =>
       Effect.andThen(Queue.end(outbox), Effect.timeoutOption(Fiber.await(sink), FLUSH_TIMEOUT)),
     );
-    const write = (bytes: Write["bytes"]) =>
+    const write = (bytes: Bytes) =>
       Effect.suspend(() => {
         const taken = Deferred.makeUnsafe<void>();
         return Effect.andThen(
@@ -249,6 +248,41 @@ export const socketFromStreams = <ReadError, WriteError>(streams: {
   return Socket.make({ reader, writer });
 };
 
+const NEWLINE = 0x0a;
+
+/** The same bytes, until a line has more than `limit`: the lines before it, then `tooLong`. */
+const limitLines = <E>(
+  pull: Effect.Effect<Bytes, E>,
+  limit: number,
+  tooLong: Effect.Effect<never, E>,
+): Effect.Effect<Bytes, E> => {
+  let size = 0;
+  /** The part of `chunk` before a line that is too long. */
+  const within = (chunk: Uint8Array): Uint8Array => {
+    let start = 0;
+    while (true) {
+      const newline = chunk.indexOf(NEWLINE, start);
+      size += (newline === -1 ? chunk.length : newline) - start;
+      if (size > limit) return chunk.subarray(0, start);
+      if (newline === -1) return chunk;
+      size = 0;
+      start = newline + 1;
+    }
+  };
+  return Effect.suspend(() =>
+    size > limit
+      ? tooLong
+      : Effect.map(pull, ([first, ...rest]): Bytes => {
+          const kept: [Uint8Array, ...Uint8Array[]] = [within(first)];
+          for (const chunk of rest) {
+            if (size > limit) break;
+            kept.push(within(chunk));
+          }
+          return kept;
+        }),
+  );
+};
+
 /**
  * One frame in each line, over a socket the caller opened: TCP, a unix socket,
  * or a stream pair ({@link socketFromStreams}). It reads the socket until
@@ -256,11 +290,34 @@ export const socketFromStreams = <ReadError, WriteError>(streams: {
  */
 export const lineTransport = <E>(
   socket: Socket.Socket,
-  options: { readonly onError: (error: Socket.SocketError) => E },
+  options: {
+    readonly onError: (error: Socket.SocketError) => E;
+    /**
+     * The longest line the peer may send, in bytes. A longer one ends the
+     * connection, as a `SocketCloseError` with code 1009, before it is all in
+     * memory: a request it answers would wait for ever. @default no limit
+     */
+    readonly maxMessageBytes?: number;
+  },
 ): Effect.Effect<Transport<E>, E, Scope.Scope> =>
   Effect.gen(function* () {
-    const { onError } = options;
-    const bytes = yield* Effect.mapError(Socket.readerBytes(socket), onError);
+    const { onError, maxMessageBytes } = options;
+    const unlimited = yield* Effect.mapError(Socket.readerBytes(socket), onError);
+    const bytes =
+      maxMessageBytes === undefined
+        ? unlimited
+        : limitLines(
+            unlimited,
+            maxMessageBytes,
+            Effect.fail(
+              new Socket.SocketError({
+                reason: new Socket.SocketCloseError({
+                  code: 1009,
+                  closeReason: `a message is larger than ${maxMessageBytes} bytes`,
+                }),
+              }),
+            ),
+          );
     const writer = yield* socket.writer;
     const pull = yield* Stream.fromPull(
       Effect.succeed(

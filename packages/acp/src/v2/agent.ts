@@ -23,6 +23,7 @@ export const connect = <R = never>({
   socket,
   onProblem,
   eventBuffer,
+  maxMessageBytes,
   ...handlers
 }: ConnectOptions<R>): Layer.Layer<
   AcpAgentConnection,
@@ -31,7 +32,7 @@ export const connect = <R = never>({
 > =>
   connectSide(
     { connection: AcpAgentConnection, peer: "client", events: EVENTS(), asks: ASKS() },
-    { socket, onProblem, eventBuffer },
+    { socket, onProblem, eventBuffer, maxMessageBytes },
     handlers,
   );
 

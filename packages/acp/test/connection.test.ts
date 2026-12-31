@@ -1,4 +1,5 @@
 import * as Duplex from "@distilled.cloud/core/duplex";
+import * as MaxMessageBytes from "@distilled.cloud/core/max-message-bytes";
 import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -357,5 +358,35 @@ test("an interrupted call interrupts the handler that answers it", () =>
         yield* Fiber.interrupt(call);
         yield* Deferred.await(interrupted);
       }).pipe(Effect.provide(Layer.mergeAll(agent, V2Client.connect({ socket: socket.client }))));
+    }),
+  ));
+
+test("a message over `maxMessageBytes`, or the layer's limit, ends the connection", () =>
+  run(
+    Effect.gen(function* () {
+      const failureOf = Effect.fnUntraced(function* (
+        maxMessageBytes: number | undefined,
+        limit: Layer.Layer<MaxMessageBytes.MaxMessageBytes>,
+      ) {
+        const socket = yield* socketPair;
+        const agent = V1Agent.connect({
+          socket: socket.agent,
+          onNewSession: () => Effect.succeed({ sessionId: "s".repeat(200) }),
+        });
+        const client = V1Client.connect({ socket: socket.client, maxMessageBytes });
+        return yield* V1Client.newSession({ cwd: "/repo", mcpServers: [] }).pipe(
+          Effect.provide(Layer.mergeAll(agent, Layer.provide(client, limit))),
+          Effect.flip,
+        );
+      });
+      const failure = {
+        _tag: "AcpConnectionError",
+        message: "the connection to the agent closed: 1009: a message is larger than 200 bytes",
+      };
+      expect(yield* failureOf(200, MaxMessageBytes.of(1000))).toMatchObject(failure);
+      expect(yield* failureOf(undefined, MaxMessageBytes.of(200))).toMatchObject(failure);
+      expect(yield* failureOf(-1, MaxMessageBytes.of(200))).toMatchObject({
+        message: "maxMessageBytes must be a positive whole number, got -1",
+      });
     }),
   ));

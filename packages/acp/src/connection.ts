@@ -8,6 +8,7 @@
  */
 
 import * as Duplex from "@distilled.cloud/core/duplex";
+import * as MaxMessageBytes from "@distilled.cloud/core/max-message-bytes";
 import type * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
@@ -40,6 +41,11 @@ export interface OpenOptions {
    * @default 1024
    */
   readonly eventBuffer?: number;
+  /**
+   * The largest message the peer may send, in bytes. A larger one ends the
+   * connection. @default the `MaxMessageBytes` layer, else 16 MiB
+   */
+  readonly maxMessageBytes?: number;
 }
 
 /** By the `key` of an ask or an event. The generated `Handlers` and `EventHandlers` type them. */
@@ -115,9 +121,13 @@ export const bindingsOf = <Id, R>(
  */
 export const openHeld = (
   peer: "agent" | "client",
-  { socket, onProblem, eventBuffer }: OpenOptions,
+  { socket, onProblem, eventBuffer, maxMessageBytes }: OpenOptions,
 ): Effect.Effect<Duplex.Connection<AcpWireError>, AcpConnectionError, Scope.Scope> =>
   Effect.gen(function* () {
+    const limit = MaxMessageBytes.resolve(yield* Effect.context<never>(), { maxMessageBytes });
+    if (typeof limit !== "number") {
+      return yield* new AcpConnectionError({ message: limit.invalid });
+    }
     const onUnreadable = ({ body, cause }: { body: unknown; cause: unknown }) =>
       new AcpParseError({ body, cause });
     return yield* Duplex.open<AcpWireError>({
@@ -131,7 +141,14 @@ export const openHeld = (
       }),
       transport: yield* Duplex.lineTransport(socket, {
         onError: (cause) =>
-          new AcpConnectionError({ message: `the connection to the ${peer} failed`, cause }),
+          new AcpConnectionError({
+            message:
+              cause.reason._tag === "SocketCloseError"
+                ? `the connection to the ${peer} closed: ${cause.reason.message}`
+                : `the connection to the ${peer} failed`,
+            cause,
+          }),
+        maxMessageBytes: limit,
       }),
       onInvalid: onUnreadable,
       skipInvalidEvents: true,

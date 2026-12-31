@@ -12,11 +12,14 @@ import { expect, test } from "vitest";
 import * as Duplex from "../src/duplex.ts";
 import * as S from "../src/schema-lite.ts";
 
-const openOn = Effect.fnUntraced(function* (socket: Socket.Socket) {
+const openOn = Effect.fnUntraced(function* (socket: Socket.Socket, maxMessageBytes?: number) {
   return yield* Duplex.open<string>({
     events: [{ type: "said", input: S.Struct({ text: S.String }) }],
     wire: Duplex.jsonRpc({ onUnreadable: () => "unreadable" }),
-    transport: yield* Duplex.lineTransport(socket, { onError: (error) => error.reason._tag }),
+    transport: yield* Duplex.lineTransport(socket, {
+      onError: ({ reason }) => (reason._tag === "SocketCloseError" ? reason.message : reason._tag),
+      maxMessageBytes,
+    }),
     onInvalid: () => "invalid",
     onClosed: () => "closed",
     onOverflow: () => "overflow",
@@ -169,5 +172,58 @@ test("a write waits for the sink, and closing waits for the write", () =>
       yield* Fiber.join(note);
       yield* Fiber.join(closing);
       expect(written).toHaveLength(1);
+    }),
+  ));
+
+test("a line that never ends closes the connection at the limit, after the lines before it", () =>
+  run(
+    Effect.gen(function* () {
+      let pulls = 0;
+      let closed: unknown;
+      const endless = new TextEncoder().encode("x".repeat(10));
+      const socket = Socket.make({
+        reader: Effect.succeed({
+          pull: Effect.sync(() => {
+            pulls += 1;
+            return pulls === 1
+              ? [new TextEncoder().encode(`${said("one")}\n${said("two")}\nxxxx`)]
+              : [endless, endless];
+          }),
+          upgrade: Socket.SocketUpgradeError.unsupported,
+        }),
+        writer: Effect.succeed({
+          write: (chunk) => Effect.sync(() => void (closed = chunk)),
+          writeAll: () => Effect.void,
+        }),
+      });
+      const { events, request } = yield* openOn(socket, 100);
+      const seen: unknown[] = [];
+      expect(
+        yield* Effect.flip(
+          Stream.runForEach(events("said"), (event) => Effect.sync(() => seen.push(event))),
+        ),
+      ).toBe("1009: a message is larger than 100 bytes");
+      expect(seen).toEqual([{ text: "one" }, { text: "two" }]);
+      expect(yield* Effect.flip(request("ask", null))).toMatch(/^1009/);
+      expect(pulls).toBe(6);
+      expect(closed).toBeInstanceOf(Socket.CloseEvent);
+    }),
+  ));
+
+test("a line as long as the limit is read, however its bytes are cut", () =>
+  run(
+    Effect.gen(function* () {
+      const stdout = yield* Queue.unbounded<Uint8Array, Cause.Done>();
+      const line = said("héllo ✓");
+      const bytes = new TextEncoder().encode(`${line}\n${line}\n`);
+      const socket = Duplex.socketFromStreams({
+        readable: Stream.fromQueue(stdout),
+        writable: Sink.drain,
+      });
+      const { events } = yield* openOn(socket, new TextEncoder().encode(line).length);
+      for (const byte of bytes) yield* Queue.offer(stdout, new Uint8Array([byte]));
+      yield* Queue.offer(stdout, bytes);
+      yield* Queue.end(stdout);
+      expect(yield* Stream.runCollect(events("said"))).toHaveLength(4);
     }),
   ));

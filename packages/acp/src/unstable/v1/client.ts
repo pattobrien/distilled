@@ -40,9 +40,10 @@ export const connect = <R = never>({
   socket,
   onProblem,
   eventBuffer,
+  maxMessageBytes,
   ...handlers
 }: ConnectOptions<R>): Layer.Layer<AcpConnection, AcpConnectionError, Exclude<R, AcpConnection>> =>
-  connectSide(side(), { socket, onProblem, eventBuffer }, handlers);
+  connectSide(side(), { socket, onProblem, eventBuffer, maxMessageBytes }, handlers);
 
 export interface VersionOptions<R> extends Handlers<R>, EventHandlers<R> {
   /** What `initialize` tells the agent, without the version. */
