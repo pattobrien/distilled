@@ -3,6 +3,7 @@ import { generateService } from "../src/codegen/generator.ts";
 import {
   convertMessagesToSmithy,
   messageEmission,
+  type MessageEmissionOptions,
   type MessagesDocument,
 } from "../src/codegen/messages.ts";
 import { ERROR_MATCHERS_TRAIT, NULLABLE_TRAIT } from "../src/codegen/openapi.ts";
@@ -40,7 +41,11 @@ const document: MessagesDocument = {
   ],
 };
 
-const generate = (patches: ReadonlyArray<object> = [], messages = document) => {
+const generate = (
+  patches: ReadonlyArray<object> = [],
+  messages = document,
+  options: Partial<MessageEmissionOptions> = {},
+) => {
   const model = convertMessagesToSmithy(messages, { namespace: "test", serviceName: "Peer" });
   for (const patch of patches) applyOperation(model, patch as never);
   const { code } = generateService(model, {
@@ -52,6 +57,7 @@ const generate = (patches: ReadonlyArray<object> = [], messages = document) => {
       connection: "PeerConnection",
       commonErrorType: "PeerError",
       from: "../peer-protocol.ts",
+      ...options,
     }),
   });
   return privatizeSchemas(code).code.replace(/\s+/g, " ");
@@ -75,6 +81,12 @@ describe("two-way messages", () => {
       "readonly onRequestPermission?: (input: RequestPermissionRequest) => Effect.Effect<RequestPermissionResponse, Duplex.AskRefused, R>;",
     );
     expect(code).not.toContain("export const requestPermission");
+  });
+
+  test("a handler may fail as the operations do, when the SDK answers for it", () => {
+    expect(generate([], document, { handlersFailLikeOperations: true })).toContain(
+      "Effect.Effect<RequestPermissionResponse, Duplex.AskRefused | PeerError, R>;",
+    );
   });
 
   test("a patch adds a message, a typed error and a secret", () => {
