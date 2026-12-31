@@ -34,6 +34,7 @@ export const buildTask = (bundled: boolean): TaskDefinition => ({
 });
 
 const CORE = "@distilled.cloud/core";
+const DEV = "@distilled.cloud/dev";
 
 export const packTask = (dir: string, name: string): TaskDefinition => ({
   command: `node ../../scripts/bundle-lib.ts --only packages/${path.basename(dir)}`,
@@ -93,7 +94,7 @@ export const sdkConfig = (
 ): UserConfig => {
   // oxlint-disable-next-line distilled/no-unguarded-throwing-builtin -- runs while vp loads a package's vite.config.ts, never in an SDK: a package.json that is not JSON stops the task there
   const manifest = JSON.parse(readFileSync(path.join(dir, "package.json"), "utf8"));
-  const bundled = manifest.private !== true;
+  const bundled = manifest.private !== true && manifest.name !== DEV;
   const test = testTask(dir);
   return {
     ...(bundled ? {} : { pack: sdkPack() }),
