@@ -21,10 +21,6 @@
  *             classes, then {@link WeChatError} with the code. A successful
  *             body that is not JSON (a media file download) is returned as
  *             its bytes.
- *
- * Because the token is in the URL, an `HttpClientError` (a transport
- * failure, or a body read that breaks off) would name it in its request.
- * Core's `send` hides every query value in that error.
  */
 
 import {

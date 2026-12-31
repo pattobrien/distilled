@@ -309,7 +309,7 @@ export interface IssueTenantTokenRequest {
   /** A integration-specified identifier that represents the user that is requesting these credentials. The actor identity is embedded into the verifiable claims of the resulting JWT. */
   actorId?: string | undefined;
   /** For how long should the resulting credentials be valid for. If not specified, a short-lived default is used (e.g 15mins). */
-  durationSecs?: string | undefined;
+  durationSecs?: bigint | undefined;
   /** A set of policies that apply to this tenant token. */
   policies?: TenantTokenPolicyList | undefined;
   /** Configure the access permissions available with this token. */
@@ -337,7 +337,7 @@ export interface ListRevokableTokensRequest {
   /** If a previous response returned a `pagination_cursor`, it can be specified to continue reading results with the same arguments as the original call. */
   paginationCursor?: Uint8Array | undefined;
   /** The maximum number of entries to return as part of this ListRevokableTokens request. A maximum number of entries may also be specified when `pagination_cursor` is set. We won't return more than `max_entries`, but may return fewer. */
-  maxEntries?: string | undefined;
+  maxEntries?: bigint | undefined;
   /** If true, include revoked tokens in the results. */
   includeRevoked?: boolean | undefined;
 }
@@ -799,7 +799,7 @@ function __c8(j: number): any {
         S.Struct({
           tenantId: S.optional(S.String),
           actorId: S.optional(S.String),
-          durationSecs: S.optional(S.String),
+          durationSecs: S.optional(S.BigInt.pipe(T.BigIntString())),
           policies: S.optional(__S(13, __c3, 1)),
           access: S.optional(__S(16, __c4, 0)),
         }).pipe(
@@ -847,7 +847,7 @@ function __c11(j: number): any {
       return S.suspend(() =>
         S.Struct({
           paginationCursor: S.optional(S.Uint8ArrayFromBase64),
-          maxEntries: S.optional(S.String),
+          maxEntries: S.optional(S.BigInt.pipe(T.BigIntString())),
           includeRevoked: S.optional(S.Boolean),
         }).pipe(
           T.Http({

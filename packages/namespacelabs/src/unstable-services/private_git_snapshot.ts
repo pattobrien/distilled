@@ -178,7 +178,7 @@ export interface GitHttpCredentials {
 export interface PrepareSnapshotResponse {
   /** URL from which the SquashFS image can be downloaded. The server supports HTTP range requests for this URL. */
   url: string;
-  sizeBytes: string;
+  sizeBytes: bigint;
   resolvedCommit: string;
   /** Representation selected by the server. */
   kind: SnapshotKind;
@@ -289,7 +289,7 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           url: S.String.pipe(S.withDecodingDefaultKey("")),
-          sizeBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          sizeBytes: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           resolvedCommit: S.String.pipe(S.withDecodingDefaultKey("")),
           kind: S.String.pipe(S.withDecodingDefaultKey("SNAPSHOT_KIND_UNSPECIFIED")),
           resolvedAdditionalCommits: __S(0, __c0, 0).pipe(S.withDecodingDefaultKey([])),

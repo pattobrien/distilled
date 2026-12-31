@@ -47,9 +47,6 @@ const camel = (slug: string): string =>
 const isCodeModel = (model: { readonly shapes: object }): boolean =>
   Object.keys(model.shapes).some((id) => id.startsWith("com.anthropic.code_"));
 
-const isArtifactsModel = (model: { readonly shapes: object }): boolean =>
-  Object.keys(model.shapes).some((id) => id.startsWith("com.anthropic.artifacts_mcp#"));
-
 const spec: SdkSpec = {
   nullableTrait: NULLABLE_TRAIT,
   errorMatchersTrait: ERROR_MATCHERS_TRAIT,
@@ -145,18 +142,6 @@ const spec: SdkSpec = {
   },
 };
 
-const artifactsSpec: SdkSpec = {
-  ...spec,
-  sourceNote: ".generated-specs (specs/artifacts.json, artifacts-tools.json)",
-  operationDecl: {
-    contextType: "AnthropicOpContext",
-    commonErrorType: "AnthropicOpError",
-    serviceErrors: "AnthropicServiceErrors",
-    protocol: "ArtifactsProtocol",
-    retry: "Retry.Retry",
-  },
-};
-
 const root = path.resolve(import.meta.dirname, "..");
 
 const schemasFile = path.join(root, "src/internal/code_schemas.ts");
@@ -172,6 +157,21 @@ const collectExportedSchemas = (model: any, sourceNote: string): void => {
   }
   const { code } = generateService(structuredClone({ ...model, shapes }), { ...spec, sourceNote });
   schemaModules.push(code);
+};
+
+const isArtifactsModel = (model: { readonly shapes: object }): boolean =>
+  Object.keys(model.shapes).some((id) => id.startsWith("com.anthropic.artifacts_mcp#"));
+
+const artifactsSpec: SdkSpec = {
+  ...spec,
+  sourceNote: ".generated-specs (patches/artifacts_mcp)",
+  operationDecl: {
+    contextType: "AnthropicOpContext",
+    commonErrorType: "AnthropicOpError",
+    serviceErrors: "AnthropicServiceErrors",
+    protocol: "ArtifactsProtocol",
+    retry: "Retry.Retry",
+  },
 };
 
 runGeneratorCli({

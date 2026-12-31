@@ -10,7 +10,7 @@
     "specs:local": "node scripts/specs.ts local",
     "specs:link": "node scripts/specs.ts link",
     "specs:check": "node scripts/specs.ts check",
-    "alchemy:main": "node scripts/refresh-alchemy-main.ts",
+    "alchemy:main": "node scripts/alchemy-main.ts",
     "patches:audit": "node scripts/patches.ts audit",
     "patches:names": "node scripts/patches.ts names",
     "typecheck": "tsrs -b",
@@ -28,7 +28,7 @@
     "ready": "vp run check && vp run test && vp run pack"
   },
   "devDependencies": {
-    "@alchemy.run/pkg": "2.0.0-beta.85",
+    "@alchemy.run/pkg": "2.0.0-beta.88",
     "@effect/platform-node": "catalog:",
     "@types/node": "catalog:",
     "changelogithub": "catalog:",
@@ -50,5 +50,5 @@
       }
     ]
   },
-  "packageManager": "pnpm@12.15.0"
+  "packageManager": "pnpm@12.31.0"
 }

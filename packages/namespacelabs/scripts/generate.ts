@@ -3,6 +3,7 @@ import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
 import type { SdkSpec } from "@distilled.cloud/dev/codegen/generator";
 import { streamsOutput } from "@distilled.cloud/dev/codegen/members";
 import { ERROR_MATCHERS_TRAIT } from "@distilled.cloud/dev/codegen/openapi";
+import { PROTO_PRELUDE, TS_PROTO_PRELUDE } from "@distilled.cloud/dev/codegen/prelude";
 
 const SENSITIVE_TRAIT = "smithy.api#sensitive";
 
@@ -14,6 +15,8 @@ const camel = (slug: string): string =>
     .join("");
 
 const spec: SdkSpec = {
+  prelude: PROTO_PRELUDE,
+  tsPrelude: TS_PROTO_PRELUDE,
   sourceNote: ".generated-specs (buf.build/namespace/cloud → smithy)",
   errorMatchersTrait: ERROR_MATCHERS_TRAIT,
 
@@ -26,11 +29,6 @@ const spec: SdkSpec = {
 
   memberTraitPipes: {
     [SENSITIVE_TRAIT]: "T.SensitiveValue",
-  },
-  memberTsType: (m, tsRef) => {
-    if (!(SENSITIVE_TRAIT in m.traits) || m.target !== "smithy.api#Blob") return undefined;
-    const value = tsRef(m.target);
-    return `${value} | Redacted.Redacted<${value}>${m.nullable ? " | null" : ""}`;
   },
 
   union: ({ name, caseTargets, tsRef }) => [
