@@ -23,6 +23,7 @@ import * as Deferred from "effect/Deferred";
 import type * as Duration from "effect/Duration";
 import * as Effect from "effect/Effect";
 import * as Exit from "effect/Exit";
+import * as Fiber from "effect/Fiber";
 import * as Queue from "effect/Queue";
 import * as Rpc from "effect/rpc/Rpc";
 import * as RpcClient from "effect/rpc/RpcClient";
@@ -35,6 +36,7 @@ import * as RpcServer from "effect/rpc/RpcServer";
 import * as Schema from "effect/Schema";
 import type * as AST from "effect/SchemaAST";
 import * as Scope from "effect/Scope";
+import type * as Sink from "effect/Sink";
 import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
 import { unwrapRedactedDeep } from "./plain-values.ts";
@@ -162,9 +164,94 @@ export interface Transport<E> {
 
 const encoder = /*@__PURE__*/ new TextEncoder();
 
+/** How long a socket that closes waits for its sink to take what was written. */
+const FLUSH_TIMEOUT = "5 seconds";
+
+/**
+ * A socket over the two streams of a process or of this one (`effect/Stdio`),
+ * for {@link lineTransport}; `Socket.fromTransformStream` does it for a pair of
+ * web streams. The end of `readable` closes it cleanly. A write waits until
+ * `writable` has taken it, and `writable` ends when the socket closes.
+ */
+export const socketFromStreams = <ReadError, WriteError>(streams: {
+  readonly readable: Stream.Stream<Uint8Array, ReadError>;
+  readonly writable: Sink.Sink<unknown, Uint8Array, unknown, WriteError>;
+}): Socket.Socket => {
+  const failure = (reason: Socket.SocketErrorReason) => new Socket.SocketError({ reason });
+  const closed = ({ code, reason }: Socket.CloseEvent) =>
+    failure(new Socket.SocketCloseError({ code, closeReason: reason }));
+  let closeReader: (event: Socket.CloseEvent) => Effect.Effect<unknown> = () => Effect.void;
+
+  const reader: Socket.Socket["reader"] = Effect.gen(function* () {
+    const inbox = yield* Queue.bounded<Uint8Array, Socket.SocketError>(16);
+    closeReader = (event) => Queue.fail(inbox, closed(event));
+    yield* Effect.addFinalizer(() => closeReader(new Socket.CloseEvent()));
+    yield* Stream.runForEachWhile(streams.readable, (bytes) => Queue.offer(inbox, bytes)).pipe(
+      Effect.matchCauseEffect({
+        onSuccess: () => closeReader(new Socket.CloseEvent()),
+        onFailure: (cause) =>
+          Queue.fail(inbox, failure(new Socket.SocketReadError({ cause: Cause.squash(cause) }))),
+      }),
+      Effect.forkScoped,
+    );
+    return { pull: Queue.takeAll(inbox), upgrade: Socket.SocketUpgradeError.unsupported };
+  });
+
+  const writer: Socket.Socket["writer"] = Effect.gen(function* () {
+    type Write = {
+      readonly bytes: readonly [Uint8Array, ...Uint8Array[]];
+      readonly taken: Deferred.Deferred<void>;
+    };
+    const outbox = yield* Queue.unbounded<Write, Cause.Done>();
+    const ended = yield* Deferred.make<never, Socket.SocketError>();
+    let writing: Write | undefined;
+    // The sink has taken a write when it asks for the next one.
+    const next = Effect.suspend(() => {
+      if (writing !== undefined) Deferred.doneUnsafe(writing.taken, Exit.void);
+      return Effect.map(Queue.take(outbox), (write) => {
+        writing = write;
+        return write.bytes;
+      });
+    });
+    const sink = yield* Stream.run(Stream.fromPull(Effect.succeed(next)), streams.writable).pipe(
+      Effect.matchCauseEffect({
+        onSuccess: () => Deferred.fail(ended, closed(new Socket.CloseEvent())),
+        onFailure: (cause) =>
+          Deferred.fail(
+            ended,
+            failure(new Socket.SocketWriteError({ cause: Cause.squash(cause) })),
+          ),
+      }),
+      Effect.forkScoped,
+    );
+    yield* Effect.addFinalizer(() =>
+      Effect.andThen(Queue.end(outbox), Effect.timeoutOption(Fiber.await(sink), FLUSH_TIMEOUT)),
+    );
+    const write = (bytes: Write["bytes"]) =>
+      Effect.suspend(() => {
+        const taken = Deferred.makeUnsafe<void>();
+        return Effect.andThen(
+          Queue.offer(outbox, { bytes, taken }),
+          Effect.raceFirst(Deferred.await(taken), Deferred.await(ended)),
+        );
+      });
+    const bytesOf = (chunk: Uint8Array | string) =>
+      typeof chunk === "string" ? encoder.encode(chunk) : chunk;
+    return {
+      write: (chunk) =>
+        Socket.isCloseEvent(chunk)
+          ? Effect.andThen(closeReader(chunk), Effect.asVoid(Queue.end(outbox)))
+          : write([bytesOf(chunk)]),
+      writeAll: ([first, ...rest]) => write([bytesOf(first), ...rest.map(bytesOf)]),
+    };
+  });
+
+  return Socket.make({ reader, writer });
+};
+
 /**
  * One frame in each line, over a socket the caller opened: TCP, a unix socket,
- * or a stream pair (`Socket.fromTransformStream`). It reads the socket until
+ * or a stream pair ({@link socketFromStreams}). It reads the socket until
  * the ambient scope closes. A frame must not contain a newline; JSON has none.
  */
 export const lineTransport = <E>(

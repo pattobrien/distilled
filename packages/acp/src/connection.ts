@@ -26,7 +26,7 @@ export interface Side<Id> {
 }
 
 export interface OpenOptions {
-  /** The open connection to the peer. */
+  /** The open connection to the peer. `Duplex.socketFromStreams` makes one of a process's stdio. */
   readonly socket: Socket.Socket;
   /**
    * Told what no caller can be: a handler that crashed, an event that does not

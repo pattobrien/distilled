@@ -1,10 +1,27 @@
+import type * as Cause from "effect/Cause";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
+import * as Exit from "effect/Exit";
 import * as Fiber from "effect/Fiber";
+import * as Queue from "effect/Queue";
+import * as Scope from "effect/Scope";
+import * as Sink from "effect/Sink";
 import * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
 import { expect, test } from "vitest";
 import * as Duplex from "../src/duplex.ts";
 import * as S from "../src/schema-lite.ts";
+
+const openOn = Effect.fnUntraced(function* (socket: Socket.Socket) {
+  return yield* Duplex.open<string>({
+    events: [{ type: "said", input: S.Struct({ text: S.String }) }],
+    wire: Duplex.jsonRpc({ onUnreadable: () => "unreadable" }),
+    transport: yield* Duplex.lineTransport(socket, { onError: (error) => error.reason._tag }),
+    onInvalid: () => "invalid",
+    onClosed: () => "closed",
+    onOverflow: () => "overflow",
+  });
+});
 
 /** A connection over a stream pair, as a caller would hand one in. */
 const connect = Effect.gen(function* () {
@@ -18,14 +35,7 @@ const connect = Effect.gen(function* () {
       }),
     }),
   );
-  const connection = yield* Duplex.open<string>({
-    events: [{ type: "said", input: S.Struct({ text: S.String }) }],
-    wire: Duplex.jsonRpc({ onUnreadable: () => "unreadable" }),
-    transport: yield* Duplex.lineTransport(socket, { onError: (error) => error.reason._tag }),
-    onInvalid: () => "invalid",
-    onClosed: () => "closed",
-    onOverflow: () => "overflow",
-  });
+  const connection = yield* openOn(socket);
   const peer = inbound.writable.getWriter();
   return {
     connection,
@@ -83,5 +93,81 @@ test("a broken connection fails what waits, and a clean end closes it", () =>
         yield* Effect.promise(() => end(peer));
         expect(yield* Fiber.join(reply)).toBe(failure);
       }
+    }),
+  ));
+
+/** A connection over the stdio of a process: a stream that can fail, and a sink. */
+const spawn = Effect.fnUntraced(function* (
+  onWrite: (line: string) => Effect.Effect<void, string> = () => Effect.void,
+) {
+  const stdout = yield* Queue.unbounded<Uint8Array, string | Cause.Done>();
+  const stdinEnded = yield* Deferred.make<void>();
+  const written: string[] = [];
+  const connection = yield* openOn(
+    Duplex.socketFromStreams({
+      readable: Stream.fromQueue(stdout),
+      writable: Sink.forEach((bytes: Uint8Array) => {
+        const line = new TextDecoder().decode(bytes);
+        return Effect.andThen(
+          onWrite(line),
+          Effect.sync(() => written.push(line)),
+        );
+      }).pipe(Sink.ensuring(Deferred.succeed(stdinEnded, undefined))),
+    }),
+  );
+  const say = (text: string) => Queue.offer(stdout, new TextEncoder().encode(text));
+  return { connection, stdout, stdinEnded, written, say };
+});
+
+test("a stream and a sink carry a connection until the stream ends", () =>
+  run(
+    Effect.gen(function* () {
+      const { connection, stdout, stdinEnded, written, say } = yield* spawn();
+      const reader = yield* Effect.forkChild(Stream.runCollect(connection.events("said")));
+      const reply = yield* Effect.forkChild(connection.request("ask", null));
+      yield* Effect.sleep(10);
+      yield* say(said("one").slice(0, 9));
+      yield* say(`${said("one").slice(9)}\n{"jsonrpc":"2.0","id":1,"result":true}\n${said("two")}`);
+      expect(yield* Fiber.join(reply)).toEqual({ _tag: "Success", value: true });
+      expect(written).toEqual(['{"jsonrpc":"2.0","id":1,"method":"ask"}\n']);
+      yield* Queue.end(stdout);
+      expect(yield* Fiber.join(reader)).toEqual([{ text: "one" }, { text: "two" }]);
+      expect(yield* Effect.flip(connection.notify("late", null))).toBe("closed");
+      yield* Deferred.await(stdinEnded);
+    }),
+  ));
+
+test("a stream that fails, and a sink that does, fail the connection's calls", () =>
+  run(
+    Effect.gen(function* () {
+      const reading = yield* spawn();
+      const reply = yield* Effect.forkChild(Effect.flip(reading.connection.request("ask", null)));
+      yield* Queue.fail(reading.stdout, "reset");
+      expect(yield* Fiber.join(reply)).toBe("SocketReadError");
+      const writing = yield* spawn(() => Effect.fail("EPIPE"));
+      expect(yield* Effect.flip(writing.connection.notify("note", null))).toBe("SocketWriteError");
+      expect(yield* Effect.flip(writing.connection.notify("note", null))).toBe("SocketWriteError");
+    }),
+  ));
+
+test("a write waits for the sink, and closing waits for the write", () =>
+  run(
+    Effect.gen(function* () {
+      const ready = yield* Deferred.make<void>();
+      const scope = yield* Scope.make();
+      const { connection, written } = yield* Scope.provide(
+        spawn(() => Deferred.await(ready)),
+        scope,
+      );
+      const note = yield* Effect.forkChild(connection.notify("note", null));
+      yield* Effect.sleep(10);
+      expect(note.pollUnsafe()).toBeUndefined();
+      const closing = yield* Effect.forkChild(Scope.close(scope, Exit.void));
+      yield* Effect.sleep(10);
+      expect(closing.pollUnsafe()).toBeUndefined();
+      yield* Deferred.succeed(ready, undefined);
+      yield* Fiber.join(note);
+      yield* Fiber.join(closing);
+      expect(written).toHaveLength(1);
     }),
   ));
