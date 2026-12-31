@@ -82,12 +82,13 @@ const run = <A, E>(
   sent: HttpClientRequest.HttpClientRequest,
   read: (response: HttpClientResponse.HttpClientResponse) => Effect.Effect<A, E>,
   retry: { times: number; while?: (error: unknown) => boolean } = { times: 0 },
+  template?: string,
 ) =>
   Effect.runPromiseExit(
     Effect.gen(function* () {
       const client = yield* HttpClient.HttpClient;
       const context = (yield* Effect.context<never>()) as Context.Context<any>;
-      return yield* read(yield* Send.send(context, client, sent));
+      return yield* read(yield* Send.send(context, client, sent, undefined, template));
     }).pipe(Effect.retry(retry), Effect.provide(layer)),
   );
 
@@ -294,11 +295,18 @@ const failingClient = (cause: (url: string) => unknown) =>
 const refused = (path: string) =>
   Object.assign(new TypeError("ECONNREFUSED: Unable to connect"), { code: "ECONNREFUSED", path });
 
-const looped = (url: string) => {
-  const error = new Error(`GET ${url}`);
+const looped = () => {
+  const error = new Error(token);
   error.cause = error;
   return error;
 };
+
+const quotesToken = () => new TypeError(`cannot resolve ${token}`);
+
+const nestsToken = () =>
+  new TypeError("fetch failed", {
+    cause: Object.assign(new Error(`cannot resolve ${token}`), { code: "ENOTFOUND" }),
+  });
 
 test.each([
   ["a query", HttpClientRequest.get(`http://127.0.0.1/path?api_key=${token}`)],
@@ -314,22 +322,53 @@ test.each([
     HttpClientRequest.get("http://127.0.0.1/path").pipe(HttpClientRequest.setHash(token)),
   ],
   ["user info", HttpClientRequest.get(`http://${organization}:${token}@127.0.0.1/path`)],
-])("a cause that quotes a URL with %s keeps its message and code", async (_, sent) => {
-  const exit = await run(failingClient(refused), sent, (response) => response.text);
+])("a cause that quotes a URL with %s keeps only its code", async (_, sent) => {
+  const exit = await run(failingClient(refused), sent, (r) => r.text, { times: 0 }, "/path");
   const error = failureOf(exit) as HttpClientError.HttpClientError;
-  expect(error.reason.cause).toMatchObject({
-    name: "TypeError",
-    message: "ECONNREFUSED: Unable to connect",
-    code: "ECONNREFUSED",
-  });
-  expect(error.reason.cause).not.toHaveProperty("path");
+  expect(error.reason.cause).toEqual(
+    Object.assign(new Error("ECONNREFUSED"), { code: "ECONNREFUSED" }),
+  );
 });
 
-test("a cause that loops back on itself is cut off", async () => {
+test.each([
+  ["a cause", "query", quotesToken, undefined],
+  ["a cause", "path", quotesToken, undefined],
+  ["a nested cause", "query", nestsToken, "ENOTFOUND"],
+  ["a nested cause", "path", nestsToken, "ENOTFOUND"],
+])("%s that quotes only a token from the %s fails without it", async (_, part, cause, code) => {
+  const url = part === "query" ? `/send?api_key=${token}` : `/bot${token}/send`;
+  const template = part === "query" ? "/send" : "/bot{token}/send";
+  const sent = HttpClientRequest.get(`http://127.0.0.1${url}`);
+  const exit = await run(failingClient(cause), sent, (r) => r.text, { times: 0 }, template);
+  const error = failureOf(exit) as HttpClientError.HttpClientError;
+  expect(error.reason.cause).toEqual(code && Object.assign(new Error(code), { code }));
+});
+
+test("a plain URL that does not parse keeps only the code of its cause", async () => {
+  const sent = HttpClientRequest.get("http://127.0.0.1:port/path");
+  const error = failureOf(await run(FetchHttpClient.layer, sent, (response) => response.text));
+  expect((error as HttpClientError.HttpClientError).reason).toMatchObject({
+    _tag: "InvalidUrlError",
+    cause: Object.assign(new Error("ERR_INVALID_URL"), { code: "ERR_INVALID_URL" }),
+  });
+});
+
+test.each([
+  ["with no path", "/", undefined],
+  ["that its template shows whole", "/path", "/path"],
+])("a cause that quotes a plain URL %s keeps its message", async (_, path, template) => {
+  const sent = request(`http://127.0.0.1${path}`);
+  const exit = await run(failingClient(refused), sent, (r) => r.text, { times: 0 }, template);
+  expect(failureOf(exit)).toMatchObject({
+    reason: { cause: { message: "ECONNREFUSED: Unable to connect", code: "ECONNREFUSED" } },
+  });
+});
+
+test("a cause that loops back on itself is dropped", async () => {
   const sent = HttpClientRequest.get("http://127.0.0.1/path?page=2");
   const exit = await run(failingClient(looped), sent, (response) => response.text);
   const error = failureOf(exit) as HttpClientError.HttpClientError;
-  expect(error.reason.cause).toMatchObject({ message: "GET http://127.0.0.1/<redacted>" });
+  expect(error.reason.cause).toBeUndefined();
 });
 
 test("trailers that can't be read fail without the credentials", async () => {

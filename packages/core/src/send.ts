@@ -204,12 +204,33 @@ const redactCause = (cause: unknown, redactText: (text: string) => string, depth
   return redacted;
 };
 
-/** The error with no request body, every header outside {@link CROSS_ORIGIN_HEADERS} redacted, and the origin plus `template` (or `/<redacted>`) as its URL. */
+const hasHiddenUrl = (
+  { url, urlParams, hash }: HttpClientRequest.HttpClientRequest,
+  template = "/",
+): boolean => {
+  const full = Url.make(url, urlParams, Option.getOrUndefined(hash));
+  return Result.isFailure(full) || full.success.href !== `${full.success.origin}${template}`;
+};
+
+const MAX_CAUSES = 8;
+
+const codeOnly = (cause: unknown): Error | undefined => {
+  let error = cause;
+  for (let depth = 0; depth < MAX_CAUSES && error instanceof Error; depth++, error = error.cause) {
+    if ("code" in error && typeof error.code === "string") {
+      return Object.assign(new Error(error.code), { code: error.code });
+    }
+  }
+  return undefined;
+};
+
+/** The error with no request body, every header outside {@link CROSS_ORIGIN_HEADERS} redacted, and the origin plus `template` (or `/<redacted>`) as its URL. Its cause is only an error code when that URL hides a part of the one sent. */
 export const withoutCredentials = (
   { reason }: HttpClientError.HttpClientError,
   template?: string,
 ): HttpClientError.HttpClientError => {
-  const { cause, description } = reason;
+  const { description } = reason;
+  const cause = hasHiddenUrl(reason.request, template) ? codeOnly(reason.cause) : reason.cause;
   const request = redactRequest(reason.request, template);
   const sent = sentUrls(reason.request);
   const redactText = (text: string) =>
