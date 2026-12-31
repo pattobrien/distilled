@@ -236,6 +236,7 @@ export const GROUPS: ReadonlyArray<readonly [string, ReadonlyArray<string>]> = [
       "radar",
       "acp",
       "rex",
+      "herdr",
     ],
   ],
   [
@@ -330,6 +331,7 @@ export const SEARCH_HINTS: Record<string, string> = {
   executor: "mcp agents apps tools self-hosted",
   acp: "agent client protocol agents editors json-rpc zed coding sessions",
   rex: "superlogical terminal multiplexer sessions windows panes blocks websocket",
+  herdr: "terminal multiplexer coding agents workspaces tabs panes unix socket",
   npm: "registry packages publish javascript node trusted publishing",
   linear: "issues project management",
   multica: "ai coding agents issues task board squads skills runtimes self-hosted",
