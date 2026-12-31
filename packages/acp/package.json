@@ -27,6 +27,42 @@
       "worker": "./src/errors.ts",
       "default": "./lib/errors.js"
     },
+    "./negotiate": {
+      "types": "./lib/negotiate.d.ts",
+      "bun": "./src/negotiate.ts",
+      "worker": "./src/negotiate.ts",
+      "default": "./lib/negotiate.js"
+    },
+    "./v1/*": {
+      "types": "./lib/v1/*.d.ts",
+      "bun": "./src/v1/*.ts",
+      "worker": "./src/v1/*.ts",
+      "default": "./lib/v1/*.js"
+    },
+    "./v2/*": {
+      "types": "./lib/v2/*.d.ts",
+      "bun": "./src/v2/*.ts",
+      "worker": "./src/v2/*.ts",
+      "default": "./lib/v2/*.js"
+    },
+    "./unstable/v1/*": {
+      "types": "./lib/unstable/v1/*.d.ts",
+      "bun": "./src/unstable/v1/*.ts",
+      "worker": "./src/unstable/v1/*.ts",
+      "default": "./lib/unstable/v1/*.js"
+    },
+    "./unstable/v2/*": {
+      "types": "./lib/unstable/v2/*.d.ts",
+      "bun": "./src/unstable/v2/*.ts",
+      "worker": "./src/unstable/v2/*.ts",
+      "default": "./lib/unstable/v2/*.js"
+    },
+    "./unstable/*": {
+      "types": "./lib/unstable-services/*.d.ts",
+      "bun": "./src/unstable-services/*.ts",
+      "worker": "./src/unstable-services/*.ts",
+      "default": "./lib/unstable-services/*.js"
+    },
     "./*": {
       "types": "./lib/services/*.d.ts",
       "bun": "./src/services/*.ts",
@@ -40,6 +76,7 @@
     "generate": "node --conditions=bun scripts/generate.ts",
     "typecheck": "tsrs -p tsconfig.json",
     "specs:fetch": "git submodule update --force --init --depth=1 specs/spec-mirror-acp",
+    "specs:releases": "node scripts/fetch-specs.ts",
     "specs:update": "git submodule update --remote --force --depth=1 specs/spec-mirror-acp"
   },
   "dependencies": {
@@ -53,7 +90,7 @@
     "effect": "catalog:"
   },
   "distilled": {
-    "generatedAt": "2026-12-30",
+    "generatedAt": "2026-12-31",
     "specUpdatedAt": "2026-12-30"
   }
 }

@@ -16,6 +16,7 @@
 
 import { readFileSync } from "node:fs";
 import * as path from "node:path";
+import { MESSAGE_TRAIT } from "./message-trait.ts";
 
 export const SERVICE_TRAIT = "com.distilled.telemetry#service";
 export const OPERATION_TRAIT = "com.distilled.telemetry#operation";
@@ -142,7 +143,7 @@ export interface OperationTrait {
   /** `rpc.method`, `{service}/{operation}`, e.g. `S3/GetObject`. */
   readonly method: string;
   /** Span kind. Default `client`. */
-  readonly kind?: "client" | "producer" | "consumer";
+  readonly kind?: "client" | "server" | "producer" | "consumer";
   /** Attributes on this operation's spans, after the service's. */
   readonly attributes?: Readonly<Record<string, Scalar>>;
   /** Attributes recorded under a second name once the request is built: `{ from: to }`. */
@@ -345,6 +346,24 @@ export const providerDefaults = (root: string, extra?: TelemetryOptions): Teleme
     ...(known.operation ? { operation: known.operation } : {}),
     ...(known.labelNames ? { labelNames: known.labelNames } : {}),
     ...(known.modelAttributes ? { modelAttributes: known.modelAttributes } : {}),
+    ...extra,
+  };
+};
+
+/**
+ * The same for a model of messages: `rpc.method` is the message's name on the
+ * wire, what the peer asks is a `server` span, and nothing is about HTTP.
+ */
+export const messageDefaults = (root: string, extra: TelemetryOptions): TelemetryOptions => {
+  const { system, prefix } = providerDefaults(root);
+  return {
+    system,
+    prefix,
+    labelNamespace: false,
+    operation: ({ def }) => {
+      const { kind, type } = def.traits[MESSAGE_TRAIT];
+      return { method: type, ...(kind === "ask" ? { kind: "server" } : {}) };
+    },
     ...extra,
   };
 };

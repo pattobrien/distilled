@@ -1,5 +1,5 @@
 /**
- * Client call metrics (opt in): a program that never imports this module
+ * Call metrics (opt in): a program that never imports this module
  * never bundles it.
  *
  * ```ts
@@ -9,7 +9,8 @@
  *
  * Records `rpc.client.call.duration` (semantic conventions v1.44:
  * histogram, seconds) for every operation call, around all its retries,
- * whether or not a span is recorded, with `rpc.system.name`, `rpc.method`
+ * and `rpc.server.call.duration` for every message from a peer that a handler
+ * answers, whether or not a span is recorded, with `rpc.system.name`, `rpc.method`
  * and, on failure, `error.type`. Effect's metric exporters
  * (`@effect/opentelemetry`, `effect/observability`) send it on.
  */
@@ -24,8 +25,12 @@ import { type Measure, Metrics, type OperationInfo, tagOf } from "./telemetry.ts
 /** The buckets the RPC and HTTP conventions recommend, in seconds. */
 const BOUNDARIES = [0.005, 0.01, 0.025, 0.05, 0.075, 0.1, 0.25, 0.5, 0.75, 1, 2.5, 5, 7.5, 10];
 
-const duration = /*@__PURE__*/ Metric.histogram("rpc.client.call.duration", {
+const clientDuration = /*@__PURE__*/ Metric.histogram("rpc.client.call.duration", {
   description: "Duration of outbound RPC calls.",
+  boundaries: BOUNDARIES,
+});
+const serverDuration = /*@__PURE__*/ Metric.histogram("rpc.server.call.duration", {
+  description: "Duration of inbound RPC calls.",
   boundaries: BOUNDARIES,
 });
 
@@ -44,7 +49,10 @@ const metricOf = (info: OperationInfo, errorType: string | undefined) => {
       if (typeof value === "string") attributes[name] = value;
     }
     if (errorType !== undefined) attributes["error.type"] = errorType;
-    metric = Metric.withAttributes(duration, attributes) as Metric.Metric<number, unknown>;
+    metric = Metric.withAttributes(
+      info.kind === "server" ? serverDuration : clientDuration,
+      attributes,
+    ) as Metric.Metric<number, unknown>;
     byOutcome.set(key, metric);
   }
   return metric;
@@ -65,6 +73,6 @@ const measure: Measure = (info, effect) =>
   });
 
 export const TelemetryMetrics = {
-  /** Records `rpc.client.call.duration` for every distilled call it is provided to. */
+  /** Records the duration of every distilled call, and handled ask, it is provided to. */
   layer: /*@__PURE__*/ Layer.succeed(Metrics, measure) as Layer.Layer<never>,
 } as const;

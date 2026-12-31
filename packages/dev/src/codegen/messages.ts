@@ -106,6 +106,7 @@ export const convertMessagesToSmithy = (
     },
     {
       binaryTypes: true,
+      unionBases: true,
       ...options,
       operationNaming: "as-is",
       statusToErrorClass: {},
@@ -155,6 +156,18 @@ export interface MessageEmissionOptions {
   readonly commonErrorType: string;
   /** The hand-written module with the three above, relative to `src/services/`. */
   readonly from: string;
+  /**
+   * A handler may also fail with `commonErrorType`, as a call it makes does.
+   * The SDK's `connect` turns that into a `Duplex.AskRefused`.
+   * @default false: with `Duplex.AskRefused` only
+   */
+  readonly handlersFailLikeOperations?: boolean;
+  /**
+   * Names the handler of an event, from the event's name. With it, a module
+   * has an `EventHandlers` type, and its `EVENTS` say each event's handler.
+   * @default no handlers: an event is only a stream
+   */
+  readonly eventHandler?: (event: string) => string;
   readonly sourceNote?: string;
 }
 
@@ -169,13 +182,19 @@ export const messageEmission = (
   o: MessageEmissionOptions,
 ): Pick<Required<SdkSpec>, "operation" | "header" | "footer" | "postProcess"> => {
   const events: string[] = [];
+  const eventHandlers: string[] = [];
   const asks: Array<{ readonly entry: string; readonly handler: string }> = [];
+  const refusal =
+    o.handlersFailLikeOperations === true
+      ? `Duplex.AskRefused | ${o.commonErrorType}`
+      : "Duplex.AskRefused";
 
   const operation = (ctx: OperationEmit): string => {
     const message = messageOf(ctx);
     const type = JSON.stringify(message.type);
     const doc = ctx.doc ? `/** ${ctx.doc} */\n` : "";
     const common = `protocol: ${o.protocol}, type: ${type}, input: ${ctx.inputName}`;
+    const telemetry = ctx.telemetry.map((line) => `, ${line}`).join("");
     const make = (factory: string, typeAnnotation: string, config: string) =>
       doc + operationConst({ exportName: ctx.exportName, typeAnnotation, factory, config });
     const optional = ctx.inputOptional ? "?" : "";
@@ -187,17 +206,25 @@ export const messageEmission = (
         return `${errorUnionAlias(ctx.opName, ctx.errorNames, o.commonErrorType)}\n${make(
           "Duplex.request",
           `(input${optional}: ${ctx.inputName}) => Effect.Effect<${ctx.outputTsType}, ${ctx.opName}Error, ${o.connection}>`,
-          `{ ${common}, output: ${ctx.outputSchema}, errors: [${ctx.errorNames.join(", ")}]${timeout} }`,
+          `{ ${common}, output: ${ctx.outputSchema}, errors: [${ctx.errorNames.join(", ")}]${timeout}${telemetry} }`,
         )}`;
       }
       case "notification":
         return make(
           "Duplex.notify",
           `(input${optional}: ${ctx.inputName}) => Effect.Effect<void, ${o.commonErrorType}, ${o.connection}>`,
-          `{ ${common} }`,
+          `{ ${common}${telemetry} }`,
         );
       case "event":
-        events.push(`{ type: ${type}, input: ${ctx.inputName} }`);
+        if (o.eventHandler === undefined) {
+          events.push(`{ type: ${type}, input: ${ctx.inputName} }`);
+        } else {
+          const key = o.eventHandler(ctx.opName);
+          events.push(`{ key: ${JSON.stringify(key)}, type: ${type}, input: ${ctx.inputName} }`);
+          eventHandlers.push(
+            `  ${doc}  readonly ${key}?: (input: ${ctx.inputName}) => Effect.Effect<unknown, unknown, R>;`,
+          );
+        }
         return make(
           "Duplex.events",
           `() => Stream.Stream<${ctx.inputName}, ${o.commonErrorType}, ${o.connection}>`,
@@ -209,10 +236,10 @@ export const messageEmission = (
         asks.push({
           entry: `{ key: ${JSON.stringify(key)}, type: ${type}, input: ${ctx.inputName}${
             answers ? `, output: ${ctx.outputSchema}` : ""
-          } }`,
+          }${telemetry} }`,
           handler: `  ${doc}  readonly ${key}?: (input: ${ctx.inputName}) => Effect.Effect<${
             answers ? ctx.outputTsType : "void"
-          }, Duplex.AskRefused, R>;`,
+          }, ${refusal}, R>;`,
         });
         return "";
       }
@@ -239,7 +266,17 @@ export const messageEmission = (
       ? []
       : [
           `/** Every message the peer sends unasked. */`,
-          `export const EVENTS: () => ReadonlyArray<Duplex.Event> = Duplex.messages(() => [${events.join(", ")}]);\n`,
+          `export const EVENTS: () => ReadonlyArray<${
+            o.eventHandler === undefined
+              ? "Duplex.Event"
+              : "Duplex.Event & { readonly key: string }"
+          }> = Duplex.messages(() => [${events.join(", ")}]);\n`,
+        ]),
+    ...(eventHandlers.length === 0
+      ? []
+      : [
+          `/** What handles an event in place of its stream. */`,
+          `export interface EventHandlers<R = never> {\n${eventHandlers.join("\n")}\n}\n`,
         ]),
     ...(asks.length === 0
       ? []

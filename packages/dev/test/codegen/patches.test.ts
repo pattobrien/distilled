@@ -2,6 +2,7 @@ import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, test } from "vitest";
+import { convertMessagesToSmithy } from "../../src/codegen/messages.ts";
 import {
   FINALIZED_KEY,
   SKIP_PATCHES_ENV,
@@ -48,6 +49,42 @@ const read = (root: string) =>
   JSON.parse(readFileSync(join(root, ".generated-specs", "svc.json"), "utf8"));
 
 describe("finalizeConvert", () => {
+  test("a model of messages has spans only when asked", async () => {
+    const traitsOf = async (options: object) => {
+      const root = scaffold();
+      const messages = convertMessagesToSmithy(
+        {
+          messages: [
+            { name: "Prompt", kind: "request", type: "session/prompt" },
+            { name: "RequestPermission", kind: "ask", type: "session/permission" },
+          ],
+        },
+        { namespace: "ns", serviceName: "Peer" },
+      );
+      writeFileSync(join(root, ".generated-specs", "svc.json"), JSON.stringify(messages));
+      await finalizeConvert({ root, ...options });
+      const { shapes } = read(root);
+      return ["Peer", "Prompt", "RequestPermission"].map((name) =>
+        Object.entries(shapes[`ns#${name}`].traits ?? {}).filter(([trait]) =>
+          trait.startsWith("com.distilled.telemetry#"),
+        ),
+      );
+    };
+    expect(await traitsOf({})).toEqual([[], [], []]);
+    expect(await traitsOf({ telemetry: { system: "http-api" } })).toEqual([[], [], []]);
+    const operation = "com.distilled.telemetry#operation";
+    expect(await traitsOf({ messageTelemetry: { system: "jsonrpc", prefix: "Peer" } })).toEqual([
+      [["com.distilled.telemetry#service", { system: "jsonrpc" }]],
+      [[operation, { name: "Peer.Prompt", method: "session/prompt" }]],
+      [
+        [
+          operation,
+          { name: "Peer.RequestPermission", method: "session/permission", kind: "server" },
+        ],
+      ],
+    ]);
+  });
+
   test("renames, syncs the service list, stamps the marker", async () => {
     const root = scaffold();
     await finalizeConvert({ root });

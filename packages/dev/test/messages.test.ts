@@ -3,6 +3,7 @@ import { generateService } from "../src/codegen/generator.ts";
 import {
   convertMessagesToSmithy,
   messageEmission,
+  type MessageEmissionOptions,
   type MessagesDocument,
 } from "../src/codegen/messages.ts";
 import { ERROR_MATCHERS_TRAIT, NULLABLE_TRAIT } from "../src/codegen/openapi.ts";
@@ -40,8 +41,12 @@ const document: MessagesDocument = {
   ],
 };
 
-const generate = (patches: ReadonlyArray<object> = []) => {
-  const model = convertMessagesToSmithy(document, { namespace: "test", serviceName: "Peer" });
+const generate = (
+  patches: ReadonlyArray<object> = [],
+  messages = document,
+  options: Partial<MessageEmissionOptions> = {},
+) => {
+  const model = convertMessagesToSmithy(messages, { namespace: "test", serviceName: "Peer" });
   for (const patch of patches) applyOperation(model, patch as never);
   const { code } = generateService(model, {
     nullableTrait: NULLABLE_TRAIT,
@@ -52,6 +57,7 @@ const generate = (patches: ReadonlyArray<object> = []) => {
       connection: "PeerConnection",
       commonErrorType: "PeerError",
       from: "../peer-protocol.ts",
+      ...options,
     }),
   });
   return privatizeSchemas(code).code.replace(/\s+/g, " ");
@@ -75,6 +81,21 @@ describe("two-way messages", () => {
       "readonly onRequestPermission?: (input: RequestPermissionRequest) => Effect.Effect<RequestPermissionResponse, Duplex.AskRefused, R>;",
     );
     expect(code).not.toContain("export const requestPermission");
+  });
+
+  test("a handler may fail as the operations do, when the SDK answers for it", () => {
+    expect(generate([], document, { handlersFailLikeOperations: true })).toContain(
+      "Effect.Effect<RequestPermissionResponse, Duplex.AskRefused | PeerError, R>;",
+    );
+  });
+
+  test("an event has a handler too, when the SDK names it", () => {
+    const code = generate([], document, { eventHandler: (event) => `on${event}` });
+    expect(code).toContain('{ key: "onUpdates", type: "session/update", input: Update }');
+    expect(code).toContain(
+      "readonly onUpdates?: (input: Update) => Effect.Effect<unknown, unknown, R>;",
+    );
+    expect(generate()).not.toContain("EventHandlers");
   });
 
   test("a patch adds a message, a typed error and a secret", () => {
@@ -114,5 +135,68 @@ describe("two-way messages", () => {
     expect(code).toContain("-32000");
     expect(code).toContain("token?: Redacted.Redacted<string>");
     expect(code).toContain("export const ping: (input?: PingRequest) =>");
+  });
+
+  test("members beside a union are members of every arm", () => {
+    const flag = { type: "object", properties: { on: { type: "boolean" } }, required: ["on"] };
+    const code = generate([], {
+      schemas: {
+        Option: {
+          type: "object",
+          properties: { id: string, hint: string },
+          required: ["id"],
+          oneOf: [flag, { $ref: "#/schemas/Choice" }, { type: "null" }],
+        },
+        Choice: {
+          type: "object",
+          properties: { hint: { type: "string", enum: ["pick"] } },
+          required: ["hint"],
+          anyOf: [
+            { type: "object", properties: { label: string }, required: ["label"] },
+            { type: "object", properties: { index: { type: "integer" } }, required: ["index"] },
+          ],
+        },
+      },
+      messages: [
+        {
+          name: "SetOption",
+          kind: "request",
+          type: "option/set",
+          input: { $ref: "#/schemas/Option" },
+          output: {
+            type: "object",
+            properties: { options: { type: "array", items: { $ref: "#/schemas/Option" } } },
+          },
+        },
+      ],
+    });
+    expect(code).toContain("export const setOption: (input: Option) =>");
+    expect(code).toContain("export type Option = OptionCase0 | OptionChoice;");
+    expect(code).toContain(
+      "export interface OptionCase0 { on: boolean; id: string; hint?: string | undefined; }",
+    );
+    expect(code).toContain("export type OptionChoice = OptionChoiceCase0 | OptionChoiceCase1;");
+    expect(code).toContain(
+      "export interface OptionChoiceCase0 { label: string; hint: OptionChoiceCase0Hint; id: string; }",
+    );
+  });
+
+  test("a union with an arm that is no object keeps its arms", () => {
+    const code = generate([], {
+      messages: [
+        {
+          name: "Updates",
+          kind: "event",
+          type: "update",
+          input: {
+            type: "object",
+            properties: {
+              value: { properties: { id: string }, anyOf: [string, { type: "integer" }] },
+            },
+          },
+        },
+      ],
+    });
+    expect(code).toContain("export type UpdatesRequestValue = string | number;");
   });
 });

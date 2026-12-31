@@ -1,0 +1,22 @@
+{
+  "description": "`EnvVariable.value` and `HttpHeader.value` carry credentials but are not marked sensitive, so they are plain strings. The ACP session setup docs say \"MCP server configurations can launch processes, and their `env` and `headers` values are credentials\", and their examples send an `API_KEY` variable and an `Authorization: Bearer` header. Evidence: agentclientprotocol/agent-client-protocol main @ 4ae1273 (2026-12-15), docs/protocol/v1/session-setup.mdx, Security. The unstable schemas add `SetProviderRequest.headers`, a map of plain strings: its description says \"May include authorization, routing, or other integration-specific headers.\" Evidence: schema.unstable.json of releases schema-v1.39.1 and schema-v2.0.0-beta.9.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.agentclientprotocol#EnvVariable/members/value/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.agentclientprotocol#HttpHeader/members/value/traits/smithy.api#sensitive",
+      "value": {}
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.agentclientprotocol#SetProviderRequestHeadersMap/value/traits",
+      "value": {
+        "smithy.api#sensitive": {}
+      }
+    }
+  ]
+}

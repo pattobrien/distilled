@@ -28,6 +28,7 @@
  * No span is recorded unless the app installs a tracer (an exporter).
  */
 
+import * as Cause from "effect/Cause";
 import * as Context from "effect/Context";
 import * as Effect from "effect/Effect";
 import type * as Exit from "effect/Exit";
@@ -233,7 +234,8 @@ export interface SpanConfig {
   readonly template?: false;
   readonly name?: string;
   readonly method?: string;
-  readonly kind?: "client" | "producer" | "consumer";
+  /** `server`: we answer the peer, on a connection where it asks too. */
+  readonly kind?: "client" | "server" | "producer" | "consumer";
   /** Fixed attributes; `null` drops one the service sets. */
   readonly attributes?: Readonly<Record<string, string | number | boolean | null>>;
   /** `com.distilled.telemetry#attributes` of the input members, by property name. */
@@ -257,7 +259,7 @@ export interface SpanConfig {
 export interface OperationInfo {
   /** Span name, e.g. `S3.GetObject`. */
   readonly name: string;
-  readonly kind: "client" | "producer" | "consumer";
+  readonly kind: "client" | "server" | "producer" | "consumer";
   /** Fixed attributes: rpc.system.name, rpc.method, service and operation attributes. */
   readonly attributes: Readonly<Record<string, unknown>>;
   /** Input property and rule pairs, flattened. */
@@ -681,6 +683,34 @@ export const restoreStack = (saved: number | undefined): void => {
   if (saved !== undefined) Error.stackTraceLimit = saved;
 };
 
+/**
+ * Fails with `cause`, and gives it the operation as a stack frame at the
+ * caller's line, so `Cause.pretty` prints `at S3.GetObject (user.ts:12:5)`; no
+ * stack-frame context is provided per call.
+ */
+export const failAtCallSite = <E>(
+  name: string,
+  cause: Cause.Cause<E>,
+  callSite: (() => string | undefined) | undefined,
+): Effect.Effect<never, E> =>
+  callSite === undefined
+    ? Effect.failCause(cause)
+    : Effect.withFiber((fiber) =>
+        Effect.failCause(
+          Cause.annotate(
+            cause,
+            Context.make(Cause.StackTrace, {
+              name,
+              stack: callSite,
+              parent:
+                Context.getOrUndefined(Cause.annotations(cause), Cause.StackTrace) ??
+                fiber.getRef(References.CurrentStackFrame),
+            }),
+            { overwrite: true },
+          ),
+        ),
+      );
+
 //#endregion
 
 //#region operation span
@@ -718,6 +748,9 @@ const exporting = (fiber: Fiber.Fiber<unknown, unknown>): boolean => {
  * Bedrock ConverseStream) keeps the span open until the caller has read
  * that stream (`./telemetry-stream.ts`); every other span ends when the
  * call returns, after the response headers.
+ *
+ * In a `server` operation `run` is the app's handler: its own HTTP calls keep
+ * their spans, and every span it makes is a child of the operation's.
  */
 export const operationSpan = <A, E, R>(
   fiber: Fiber.Fiber<unknown, unknown>,
@@ -749,10 +782,10 @@ const traceCall = <A, E, R>(
     !fiber.getRef(References.TracerEnabled) || fiber.getRef(Tracer.DisablePropagation);
   const propagating = !traceOff && fiber.getRef(HttpClient.TracerPropagationEnabled);
   const propagate = propagating ? info.propagate : undefined;
+  const parents = debug !== undefined || info.kind === "server";
   if (traceOff || !exporting(fiber)) {
     let body = run(input);
-    if (debug === undefined)
-      body = Effect.provideService(body, HttpClient.TracerDisabledWhen, always);
+    if (!parents) body = Effect.provideService(body, HttpClient.TracerDisabledWhen, always);
     if (propagate !== undefined) {
       const span = Context.getOrUndefined(fiber.context, Tracer.ParentSpan);
       if (span !== undefined) body = Effect.provideService(body, Forward, { span, propagate });
@@ -797,7 +830,7 @@ const traceCall = <A, E, R>(
       retryErrors: [],
       retryDelayMs: 0,
     };
-    if (debug !== undefined) {
+    if (parents) {
       // ParentSpan directly: withParentSpan would also push a name-only
       // stack frame, printed twice next to the failure frame.
       return Effect.updateContext(body, (context: Context.Context<any>) =>
