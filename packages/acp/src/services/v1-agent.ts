@@ -2609,9 +2609,20 @@ export const writeTextFile: (
   }));
 
 /** Every message the peer sends unasked. */
-export const EVENTS: () => ReadonlyArray<Duplex.Event> = /*@__PURE__*/ Duplex.messages(() => [
-  { type: "session/cancel", input: __S(8, __c0, 8) as any as S.Schema<SessionCancelsRequest> },
-]);
+export const EVENTS: () => ReadonlyArray<Duplex.Event & { readonly key: string }> =
+  /*@__PURE__*/ Duplex.messages(() => [
+    {
+      key: "onSessionCancel",
+      type: "session/cancel",
+      input: __S(8, __c0, 8) as any as S.Schema<SessionCancelsRequest>,
+    },
+  ]);
+
+/** What handles an event in place of its stream. */
+export interface EventHandlers<R = never> {
+  /** Notification to cancel ongoing operations for a session. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/prompt-turn#cancellation) */
+  readonly onSessionCancel?: (input: SessionCancelsRequest) => Effect.Effect<unknown, unknown, R>;
+}
 
 /** Every question the peer asks. */
 export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messages(() => [

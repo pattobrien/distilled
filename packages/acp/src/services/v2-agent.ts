@@ -2700,9 +2700,20 @@ export const updateSession: (
 }));
 
 /** Every message the peer sends unasked. */
-export const EVENTS: () => ReadonlyArray<Duplex.Event> = /*@__PURE__*/ Duplex.messages(() => [
-  { type: "session/cancel", input: __S(9, __c0, 9) as any as S.Schema<SessionCancelsRequest> },
-]);
+export const EVENTS: () => ReadonlyArray<Duplex.Event & { readonly key: string }> =
+  /*@__PURE__*/ Duplex.messages(() => [
+    {
+      key: "onSessionCancel",
+      type: "session/cancel",
+      input: __S(9, __c0, 9) as any as S.Schema<SessionCancelsRequest>,
+    },
+  ]);
+
+/** What handles an event in place of its stream. */
+export interface EventHandlers<R = never> {
+  /** Cancels the named session's active foreground work and earlier prompts not yet inserted. It does not cancel later submissions or work in the session's latest `background` list. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle#cancellation) */
+  readonly onSessionCancel?: (input: SessionCancelsRequest) => Effect.Effect<unknown, unknown, R>;
+}
 
 /** Every question the peer asks. */
 export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messages(() => [

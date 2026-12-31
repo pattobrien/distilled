@@ -3544,10 +3544,27 @@ export const updateSession: (
 );
 
 /** Every message the peer sends unasked. */
-export const EVENTS: () => ReadonlyArray<Duplex.Event> = /*@__PURE__*/ Duplex.messages(() => [
-  { type: "mcp/message", input: __S(131, __c4, 3) as any as S.Schema<McpMessagesRequest> },
-  { type: "session/cancel", input: __S(1, __c0, 1) as any as S.Schema<SessionCancelsRequest> },
-]);
+export const EVENTS: () => ReadonlyArray<Duplex.Event & { readonly key: string }> =
+  /*@__PURE__*/ Duplex.messages(() => [
+    {
+      key: "onMcpMessage",
+      type: "mcp/message",
+      input: __S(131, __c4, 3) as any as S.Schema<McpMessagesRequest>,
+    },
+    {
+      key: "onSessionCancel",
+      type: "session/cancel",
+      input: __S(1, __c0, 1) as any as S.Schema<SessionCancelsRequest>,
+    },
+  ]);
+
+/** What handles an event in place of its stream. */
+export interface EventHandlers<R = never> {
+  /** **UNSTABLE** Notification for an active request, sent from provider to consumer. Includes subscription acknowledgements and updates. */
+  readonly onMcpMessage?: (input: McpMessagesRequest) => Effect.Effect<unknown, unknown, R>;
+  /** Cancels the named session's active foreground work and earlier prompts not yet inserted. It does not cancel later submissions or work in the session's latest `background` list. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v2/draft/prompt-lifecycle#cancellation) */
+  readonly onSessionCancel?: (input: SessionCancelsRequest) => Effect.Effect<unknown, unknown, R>;
+}
 
 /** Every question the peer asks. */
 export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messages(() => [

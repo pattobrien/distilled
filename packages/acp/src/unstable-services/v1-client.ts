@@ -3468,21 +3468,47 @@ export const unarchiveSession: (
   }));
 
 /** Every message the peer sends unasked. */
-export const EVENTS: () => ReadonlyArray<Duplex.Event> = /*@__PURE__*/ Duplex.messages(() => [
-  {
-    type: "auth/status_update",
-    input: __S(6, __c0, 6) as any as S.Schema<AuthStatusUpdatesRequest>,
-  },
-  {
-    type: "elicitation/complete",
-    input: __S(41, __c1, 9) as any as S.Schema<ElicitationCompletesRequest>,
-  },
-  {
-    type: "quota/status_update",
-    input: __S(127, __c3, 31) as any as S.Schema<QuotaStatusUpdatesRequest>,
-  },
-  { type: "session/update", input: __S(197, __c6, 5) as any as S.Schema<SessionUpdatesRequest> },
-]);
+export const EVENTS: () => ReadonlyArray<Duplex.Event & { readonly key: string }> =
+  /*@__PURE__*/ Duplex.messages(() => [
+    {
+      key: "onAuthStatusUpdate",
+      type: "auth/status_update",
+      input: __S(6, __c0, 6) as any as S.Schema<AuthStatusUpdatesRequest>,
+    },
+    {
+      key: "onElicitationComplete",
+      type: "elicitation/complete",
+      input: __S(41, __c1, 9) as any as S.Schema<ElicitationCompletesRequest>,
+    },
+    {
+      key: "onQuotaStatusUpdate",
+      type: "quota/status_update",
+      input: __S(127, __c3, 31) as any as S.Schema<QuotaStatusUpdatesRequest>,
+    },
+    {
+      key: "onSessionUpdate",
+      type: "session/update",
+      input: __S(197, __c6, 5) as any as S.Schema<SessionUpdatesRequest>,
+    },
+  ]);
+
+/** What handles an event in place of its stream. */
+export interface EventHandlers<R = never> {
+  /** Notification the Agent sends when its authentication status changes. Each notification has the same fields as an `auth/status` result. It is a complete snapshot that replaces the status the Client holds for the whole connection. Agents that advertise `auth.status` MAY send `auth/status_update` at any time after `initialize`. After the first snapshot, the Agent SHOULD send an update only if the new snapshot differs from the previous one. The previous snapshot is the `auth/status` result or `auth/status_update` notification the Agent sent most recently on the same connection. See protocol docs: [Status updates](https://agentclientprotocol.com/protocol/v1/draft/authentication#status-updates) */
+  readonly onAuthStatusUpdate?: (
+    input: AuthStatusUpdatesRequest,
+  ) => Effect.Effect<unknown, unknown, R>;
+  /** Notification sent by the agent when a URL-based elicitation is complete. */
+  readonly onElicitationComplete?: (
+    input: ElicitationCompletesRequest,
+  ) => Effect.Effect<unknown, unknown, R>;
+  /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification the Agent sends when its quota data changes. Each notification has the same fields as a `quota/status` result. It is a complete snapshot that replaces the quota data the Client holds for the whole connection. Agents that advertise `quota` MAY send `quota/status_update` at any time after `initialize`. The Agent SHOULD NOT send `quota/status_update` if it would repeat the previous quota snapshot. The previous snapshot is the `quota/status` result or `quota/status_update` notification the Agent sent most recently on the same connection. */
+  readonly onQuotaStatusUpdate?: (
+    input: QuotaStatusUpdatesRequest,
+  ) => Effect.Effect<unknown, unknown, R>;
+  /** Notification containing a session update from the agent. Used to stream real-time progress and results during prompt processing. See protocol docs: [Agent Reports Output](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#3-agent-reports-output) */
+  readonly onSessionUpdate?: (input: SessionUpdatesRequest) => Effect.Effect<unknown, unknown, R>;
+}
 
 /** Every question the peer asks. */
 export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messages(() => [

@@ -3307,10 +3307,27 @@ export const writeTextFile: (
   }));
 
 /** Every message the peer sends unasked. */
-export const EVENTS: () => ReadonlyArray<Duplex.Event> = /*@__PURE__*/ Duplex.messages(() => [
-  { type: "mcp/message", input: __S(113, __c3, 17) as any as S.Schema<McpMessagesRequest> },
-  { type: "session/cancel", input: __S(1, __c0, 1) as any as S.Schema<SessionCancelsRequest> },
-]);
+export const EVENTS: () => ReadonlyArray<Duplex.Event & { readonly key: string }> =
+  /*@__PURE__*/ Duplex.messages(() => [
+    {
+      key: "onMcpMessage",
+      type: "mcp/message",
+      input: __S(113, __c3, 17) as any as S.Schema<McpMessagesRequest>,
+    },
+    {
+      key: "onSessionCancel",
+      type: "session/cancel",
+      input: __S(1, __c0, 1) as any as S.Schema<SessionCancelsRequest>,
+    },
+  ]);
+
+/** What handles an event in place of its stream. */
+export interface EventHandlers<R = never> {
+  /** **UNSTABLE** This capability is not part of the spec yet, and may be removed or changed at any point. Notification parameters for `mcp/message`. Sent by the provider to the consumer for an active request (including subscription acknowledgements and updates). The outer envelope has no `id`. */
+  readonly onMcpMessage?: (input: McpMessagesRequest) => Effect.Effect<unknown, unknown, R>;
+  /** Notification to cancel ongoing operations for a session. See protocol docs: [Cancellation](https://agentclientprotocol.com/protocol/v1/draft/prompt-turn#cancellation) */
+  readonly onSessionCancel?: (input: SessionCancelsRequest) => Effect.Effect<unknown, unknown, R>;
+}
 
 /** Every question the peer asks. */
 export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messages(() => [

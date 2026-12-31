@@ -1,10 +1,10 @@
 import * as Duplex from "@distilled.cloud/core/duplex";
+import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
 import * as Layer from "effect/Layer";
 import * as Redacted from "effect/Redacted";
-import type * as Scope from "effect/Scope";
-import * as Socket from "effect/socket/Socket";
+import type * as Socket from "effect/socket/Socket";
 import * as Stream from "effect/Stream";
 import { describe, expect, test } from "vitest";
 import * as V1UnstableAgent from "../src/unstable/v1/agent.ts";
@@ -15,21 +15,7 @@ import * as V1Agent from "../src/v1/agent.ts";
 import * as V1Client from "../src/v1/client.ts";
 import * as V2Agent from "../src/v2/agent.ts";
 import * as V2Client from "../src/v2/client.ts";
-
-const run = <A, E>(effect: Effect.Effect<A, E, Scope.Scope>) =>
-  Effect.runPromise(effect.pipe(Effect.scoped, Effect.timeout("4 seconds")));
-
-/** The two ends of one connection, in memory. */
-const socketPair = Effect.gen(function* () {
-  const toAgent = new TransformStream<Uint8Array, Uint8Array>();
-  const toClient = new TransformStream<Uint8Array, Uint8Array>();
-  const end = (readable: ReadableStream<Uint8Array>, writable: WritableStream<Uint8Array>) =>
-    Socket.fromTransformStream(Effect.succeed({ readable, writable }));
-  return {
-    client: yield* end(toClient.readable, toAgent.writable),
-    agent: yield* end(toAgent.readable, toClient.writable),
-  };
-});
+import { run, socketPair } from "./socket-pair.ts";
 
 const secretOf = (value: string | Redacted.Redacted<string>) =>
   Redacted.isRedacted(value) ? Redacted.value(value) : `not redacted: ${value}`;
@@ -290,5 +276,86 @@ test("unstable v2: MCP messages go both ways", () =>
         expect(yield* Fiber.join(reply)).toMatchObject({ result: { answered: "tools/list" } });
         expect(told).toMatchObject([{ method: "ping" }]);
       }).pipe(Effect.provide(Layer.mergeAll(agent, client)));
+    }),
+  ));
+
+describe("an event with a handler", () => {
+  const prompted = V1Client.prompt({ sessionId: "s-1", prompt: [] });
+  const chattyAgent = (socket: Socket.Socket) =>
+    V1Agent.connect({
+      socket,
+      onPrompt: ({ sessionId }) =>
+        Effect.forEach(["one", "two"], (text) =>
+          V1Agent.updateSession({
+            sessionId,
+            update: { sessionUpdate: "agent_message_chunk", content: { type: "text", text } },
+          }),
+        ).pipe(Effect.as({ stopReason: "end_turn" as const })),
+    });
+
+  test("`prompt`, then `drained`, waits for a slow handler of its updates", () =>
+    run(
+      Effect.gen(function* () {
+        const socket = yield* socketPair;
+        const handled: string[] = [];
+        const client = V1Client.connect({
+          socket: socket.client,
+          onSessionUpdate: ({ update }) =>
+            Effect.gen(function* () {
+              yield* Effect.sleep("50 millis");
+              if (update.sessionUpdate !== "agent_message_chunk") return;
+              if (update.content.type === "text") handled.push(update.content.text);
+            }),
+        });
+        yield* Effect.gen(function* () {
+          yield* prompted;
+          expect(handled).toEqual([]);
+          yield* V1Client.drained;
+          expect(handled).toEqual(["one", "two"]);
+        }).pipe(Effect.provide(Layer.mergeAll(chattyAgent(socket.agent), client)));
+      }),
+    ));
+
+  test("`drained` in it does not wait for the handler itself", () =>
+    run(
+      Effect.gen(function* () {
+        const socket = yield* socketPair;
+        let handled = 0;
+        const client = V1Client.connect({
+          socket: socket.client,
+          onSessionUpdate: () =>
+            Effect.andThen(
+              V1Client.drained,
+              Effect.sync(() => (handled += 1)),
+            ),
+        });
+        yield* Effect.andThen(prompted, V1Client.drained).pipe(
+          Effect.provide(Layer.mergeAll(chattyAgent(socket.agent), client)),
+        );
+        expect(handled).toBe(2);
+      }),
+    ));
+});
+
+test("an interrupted call interrupts the handler that answers it", () =>
+  run(
+    Effect.gen(function* () {
+      const socket = yield* socketPair;
+      const started = yield* Deferred.make<void>();
+      const interrupted = yield* Deferred.make<void>();
+      const agent = V2Agent.connect({
+        socket: socket.agent,
+        onPrompt: () =>
+          Deferred.succeed(started, undefined).pipe(
+            Effect.andThen(Effect.never),
+            Effect.onInterrupt(() => Deferred.succeed(interrupted, undefined)),
+          ),
+      });
+      yield* Effect.gen(function* () {
+        const call = yield* Effect.forkChild(V2Client.prompt({ sessionId: "s-1", prompt: [] }));
+        yield* Deferred.await(started);
+        yield* Fiber.interrupt(call);
+        yield* Deferred.await(interrupted);
+      }).pipe(Effect.provide(Layer.mergeAll(agent, V2Client.connect({ socket: socket.client }))));
     }),
   ));

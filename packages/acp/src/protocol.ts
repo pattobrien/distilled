@@ -6,6 +6,7 @@
 import type * as Duplex from "@distilled.cloud/core/duplex";
 import { matchTypedError } from "@distilled.cloud/core/protocol-http";
 import * as Context from "effect/Context";
+import * as Effect from "effect/Effect";
 import {
   AcpRequestFailed,
   AcpServiceErrors,
@@ -45,6 +46,23 @@ export class AcpAgentConnection
   extends /*@__PURE__*/ Context.Service<AcpAgentConnection, Duplex.Connection<AcpWireError>>()(
     "@distilled.cloud/acp/AcpAgentConnection",
   ) {}
+
+/**
+ * Waits until the `on*` handlers of events have handled every one that arrived
+ * before now. An answer arrives after the events sent before it, so once
+ * `prompt` returns, this waits for the updates of its turn. Events read as a
+ * stream are not waited for. In the handler of an event it returns at once: the
+ * events before that one are handled. The `drained` of a connection you hold
+ * yourself waits there for the handler itself, so don't use it in one.
+ */
+export const drained: Effect.Effect<void, never, AcpConnection> = /*@__PURE__*/ Effect.flatMap(
+  AcpConnection,
+  (connection) => connection.drained,
+);
+
+/** {@link drained}, for an agent. */
+export const agentDrained: Effect.Effect<void, never, AcpAgentConnection> =
+  /*@__PURE__*/ Effect.flatMap(AcpAgentConnection, (connection) => connection.drained);
 
 // No request timeout: a prompt turn runs as long as the agent works on it.
 const protocol = <Id, E>(

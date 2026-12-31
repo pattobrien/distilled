@@ -53,6 +53,7 @@ const spec = (model: any): SdkSpec => {
       commonErrorType: `Acp${variant}OpError`,
       from: "../protocol.ts",
       handlersFailLikeOperations: true,
+      eventHandler: (event) => `on${event.replace(/s$/, "")}`,
       sourceNote,
     }),
   };

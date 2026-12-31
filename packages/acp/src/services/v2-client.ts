@@ -2875,17 +2875,38 @@ export const setSessionTitle: (
   }));
 
 /** Every message the peer sends unasked. */
-export const EVENTS: () => ReadonlyArray<Duplex.Event> = /*@__PURE__*/ Duplex.messages(() => [
-  {
-    type: "auth/status_update",
-    input: __S(4, __c0, 4) as any as S.Schema<AuthStatusUpdatesRequest>,
-  },
-  {
-    type: "elicitation/complete",
-    input: __S(36, __c1, 4) as any as S.Schema<ElicitationCompletesRequest>,
-  },
-  { type: "session/update", input: __S(180, __c5, 20) as any as S.Schema<SessionUpdatesRequest> },
-]);
+export const EVENTS: () => ReadonlyArray<Duplex.Event & { readonly key: string }> =
+  /*@__PURE__*/ Duplex.messages(() => [
+    {
+      key: "onAuthStatusUpdate",
+      type: "auth/status_update",
+      input: __S(4, __c0, 4) as any as S.Schema<AuthStatusUpdatesRequest>,
+    },
+    {
+      key: "onElicitationComplete",
+      type: "elicitation/complete",
+      input: __S(36, __c1, 4) as any as S.Schema<ElicitationCompletesRequest>,
+    },
+    {
+      key: "onSessionUpdate",
+      type: "session/update",
+      input: __S(180, __c5, 20) as any as S.Schema<SessionUpdatesRequest>,
+    },
+  ]);
+
+/** What handles an event in place of its stream. */
+export interface EventHandlers<R = never> {
+  /** Notification the Agent sends when its authentication status changes. Each notification has the same fields as an `auth/status` result. It is a complete snapshot that replaces the status the Client holds for the whole connection. Agents that advertise `auth.status` MAY send `auth/status_update` at any time after `initialize`. After the first snapshot, the Agent SHOULD send an update only if the new snapshot differs from the previous one. The previous snapshot is the `auth/status` result or `auth/status_update` notification the Agent sent most recently on the same connection. See protocol docs: [Status updates](https://agentclientprotocol.com/protocol/v2/authentication#status-updates) */
+  readonly onAuthStatusUpdate?: (
+    input: AuthStatusUpdatesRequest,
+  ) => Effect.Effect<unknown, unknown, R>;
+  /** Notification sent by the Agent when a URL-based elicitation is complete. This notification is not a foreground state update. */
+  readonly onElicitationComplete?: (
+    input: ElicitationCompletesRequest,
+  ) => Effect.Effect<unknown, unknown, R>;
+  /** Notification containing a session update from the Agent. Agents can send session updates at any point while the session exists. See protocol docs: [Agent Reports Output](https://agentclientprotocol.com/protocol/v2/prompt-lifecycle#3-agent-reports-output) */
+  readonly onSessionUpdate?: (input: SessionUpdatesRequest) => Effect.Effect<unknown, unknown, R>;
+}
 
 /** Every question the peer asks. */
 export const ASKS: () => ReadonlyArray<Duplex.Ask> = /*@__PURE__*/ Duplex.messages(() => [

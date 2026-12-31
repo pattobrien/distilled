@@ -9,28 +9,42 @@
 
 import * as Duplex from "@distilled.cloud/core/duplex";
 import type * as Context from "effect/Context";
-import * as Deferred from "effect/Deferred";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
+import type * as Scope from "effect/Scope";
 import type * as Socket from "effect/socket/Socket";
 import { AcpConnectionError, AcpParseError } from "./errors.ts";
-import type { AcpV2UnstableOpError } from "./protocol.ts";
+import type { AcpV2UnstableOpError, AcpWireError } from "./protocol.ts";
 
 /** One side of a connection: what its generated module says it can get. */
 export interface Side<Id> {
   /** The service its operations use. */
-  readonly connection: Context.Key<Id, Duplex.Connection<AcpConnectionError | AcpParseError>>;
+  readonly connection: Context.Key<Id, Duplex.Connection<AcpWireError>>;
   readonly peer: "agent" | "client";
-  readonly events: ReadonlyArray<Duplex.Event>;
+  readonly events: ReadonlyArray<Duplex.Event & { readonly key: string }>;
   readonly asks: ReadonlyArray<Duplex.Ask>;
 }
 
-type Handlers<R> = Readonly<
-  Record<
-    string,
-    | ((input: any) => Effect.Effect<unknown, Duplex.AskRefused | AcpV2UnstableOpError, R>)
-    | undefined
-  >
+export interface OpenOptions {
+  /** The open connection to the peer. */
+  readonly socket: Socket.Socket;
+  /**
+   * Told what no caller can be: a handler that crashed, an event that does not
+   * match its schema, a line that is not JSON-RPC. The problem holds what the
+   * peer sent. @default logs the problem, without what the peer sent
+   */
+  readonly onProblem?: (problem: Duplex.Problem<AcpWireError>) => Effect.Effect<void>;
+  /**
+   * How many events may wait to be read, for each stream and for all `on*`
+   * handlers together. One more fails the stream, or ends the connection.
+   * @default 1024
+   */
+  readonly eventBuffer?: number;
+}
+
+/** By the `key` of an ask or an event. The generated `Handlers` and `EventHandlers` type them. */
+export type AnyHandlers<R> = Readonly<
+  Record<string, ((input: any) => Effect.Effect<unknown, any, R>) | undefined>
 >;
 
 /** A handler's failure as the peer gets it: with its code, when it has one. */
@@ -42,65 +56,102 @@ const refusal = (error: Duplex.AskRefused | AcpV2UnstableOpError): Duplex.AskRef
       return new Duplex.AskRefused({ code: -32603, message: "Internal error" });
     case "AcpConnectionError":
       return new Duplex.AskRefused({ code: -32603, message: error.message });
-    default:
+    case "AcpRequestFailed":
       return new Duplex.AskRefused({ code: error.code ?? -32603, message: error.message });
+    default:
+      return new Duplex.AskRefused({ code: error.code, message: error.message, data: error.data });
   }
 };
 
 /**
- * One side's connection on `socket`. It opens when the layer is built and
- * closes with the layer's scope. Interrupting a call sends the peer
- * `$/cancel_request`, and one from the peer interrupts the handler of its ask.
- * A line that is not JSON-RPC is logged and skipped. A handler can call the side's own operations:
- * they go over the connection its ask came from.
+ * What handles a side's messages on `connection`. A handler can call the
+ * side's own operations: they go over the connection its message came from. In
+ * the handler of an event, the events before it are handled, so `drained` has
+ * nothing to wait for; the connection's own would wait for the handler itself.
  */
+export const bindingsOf = <Id, R>(
+  side: Side<Id>,
+  handlers: AnyHandlers<R>,
+  connection: Duplex.Connection<AcpWireError>,
+): Duplex.Bindings<Exclude<R, Id>> => ({
+  events: side.events,
+  asks: side.asks,
+  handlers: Object.fromEntries(
+    side.asks.map(({ key }) => {
+      const handler = handlers[key];
+      return [
+        key,
+        handler &&
+          ((input: unknown) =>
+            handler(input).pipe(
+              Effect.provideService(side.connection, connection),
+              Effect.mapError(refusal),
+            )),
+      ];
+    }),
+  ),
+  onEvent: Object.fromEntries(
+    side.events.map(({ key, type }) => {
+      const handler = handlers[key];
+      return [
+        type,
+        handler &&
+          ((input: unknown) =>
+            Effect.provideService(handler(input), side.connection, {
+              ...connection,
+              drained: Effect.void,
+            })),
+      ];
+    }),
+  ),
+});
+
+/**
+ * A connection to `peer` in the ambient scope. It holds what the peer sends
+ * until its `handle` is called. Interrupting a call sends the peer
+ * `$/cancel_request`, and one from the peer interrupts the handler of its ask.
+ * A line that is not JSON-RPC is skipped, as is an event that does not match
+ * its schema.
+ */
+export const openHeld = (
+  peer: "agent" | "client",
+  { socket, onProblem, eventBuffer }: OpenOptions,
+): Effect.Effect<Duplex.Connection<AcpWireError>, AcpConnectionError, Scope.Scope> =>
+  Effect.gen(function* () {
+    const onUnreadable = ({ body, cause }: { body: unknown; cause: unknown }) =>
+      new AcpParseError({ body, cause });
+    return yield* Duplex.open<AcpWireError>({
+      holdUntilHandled: true,
+      onProblem,
+      eventBuffer,
+      wire: Duplex.jsonRpc({
+        onUnreadable,
+        cancellation: { method: "$/cancel_request", idParam: "requestId" },
+        surviveUnreadable: true,
+      }),
+      transport: yield* Duplex.lineTransport(socket, {
+        onError: (cause) =>
+          new AcpConnectionError({ message: `the connection to the ${peer} failed`, cause }),
+      }),
+      onInvalid: onUnreadable,
+      skipInvalidEvents: true,
+      onClosed: () => new AcpConnectionError({ message: `the ${peer} closed the connection` }),
+      onOverflow: (type) =>
+        new AcpConnectionError({ message: `${type} messages were not read fast enough` }),
+    });
+  });
+
+/** One side's connection. It opens when the layer is built and closes with the layer's scope. */
 export const connectSide = <Id, R>(
   side: Side<Id>,
-  socket: Socket.Socket,
-  handlers: Handlers<R>,
+  options: OpenOptions,
+  handlers: AnyHandlers<R>,
 ): Layer.Layer<Id, AcpConnectionError, Exclude<R, Id>> =>
   Layer.effect(
     side.connection,
     Effect.gen(function* () {
-      const opened = yield* Deferred.make<Duplex.Connection<AcpConnectionError | AcpParseError>>();
-      const answering = (handler: NonNullable<Handlers<R>[string]>) => (input: unknown) =>
-        Effect.flatMap(Deferred.await(opened), (connection) =>
-          handler(input).pipe(
-            Effect.provideService(side.connection, connection),
-            Effect.mapError(refusal),
-          ),
-        );
-      const onUnreadable = ({ body, cause }: { body: unknown; cause: unknown }) =>
-        new AcpParseError({ body, cause });
-      const connection = yield* Duplex.open<AcpConnectionError | AcpParseError, Exclude<R, Id>>({
-        events: side.events,
-        asks: side.asks,
-        handlers: Object.fromEntries(
-          Object.entries(handlers).map(([key, handler]) => [
-            key,
-            handler === undefined ? undefined : answering(handler),
-          ]),
-        ),
-        wire: Duplex.jsonRpc({
-          onUnreadable,
-          cancellation: { method: "$/cancel_request", idParam: "requestId" },
-          surviveUnreadable: true,
-        }),
-        transport: yield* Duplex.lineTransport(socket, {
-          onError: (cause) =>
-            new AcpConnectionError({
-              message: `the connection to the ${side.peer} failed`,
-              cause,
-            }),
-        }),
-        onInvalid: onUnreadable,
-        skipInvalidEvents: true,
-        onClosed: () =>
-          new AcpConnectionError({ message: `the ${side.peer} closed the connection` }),
-        onOverflow: (type) =>
-          new AcpConnectionError({ message: `${type} messages were not read fast enough` }),
-      });
-      yield* Deferred.succeed(opened, connection);
+      const connection = yield* openHeld(side.peer, options);
+      yield* connection.handle(bindingsOf(side, handlers, connection));
       return connection;
     }),
   );
