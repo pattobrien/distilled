@@ -32,6 +32,14 @@ export class AcpConnectionError
     cause: /*@__PURE__*/ Schema.optional(Schema.Unknown),
   }) {}
 
+/** The agent answered `initialize` with a protocol version that `negotiate` was not given. */
+export class AcpVersionNotSupported
+  extends /*@__PURE__*/ Schema.TaggedError<AcpVersionNotSupported>()("AcpVersionNotSupported", {
+    message: Schema.String,
+    answered: Schema.Number,
+    supported: /*@__PURE__*/ Schema.Array(Schema.Number),
+  }) {}
+
 const wireError = {
   code: Schema.Number,
   message: Schema.String,

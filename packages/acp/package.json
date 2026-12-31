@@ -27,6 +27,12 @@
       "worker": "./src/errors.ts",
       "default": "./lib/errors.js"
     },
+    "./negotiate": {
+      "types": "./lib/negotiate.d.ts",
+      "bun": "./src/negotiate.ts",
+      "worker": "./src/negotiate.ts",
+      "default": "./lib/negotiate.js"
+    },
     "./v1/*": {
       "types": "./lib/v1/*.d.ts",
       "bun": "./src/v1/*.ts",

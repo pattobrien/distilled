@@ -4,10 +4,27 @@
  */
 
 import type * as Layer from "effect/Layer";
-import { connectSide, type OpenOptions } from "../connection.ts";
+import { connectSide, type OpenOptions, type Side } from "../connection.ts";
 import type { AcpConnectionError } from "../errors.ts";
+import { type Agreed, type Version, versionOf } from "../negotiate.ts";
 import { AcpConnection } from "../protocol.ts";
-import { ASKS, EVENTS, type EventHandlers, type Handlers } from "../services/v2-client.ts";
+import {
+  ASKS,
+  EVENTS,
+  type EventHandlers,
+  type Handlers,
+  initialize,
+  type InitializeError,
+  type InitializeRequest,
+  type InitializeResponse,
+} from "../services/v2-client.ts";
+
+const side = (): Side<AcpConnection> => ({
+  connection: AcpConnection,
+  peer: "agent",
+  events: EVENTS(),
+  asks: ASKS(),
+});
 
 export interface ConnectOptions<R> extends OpenOptions, Handlers<R>, EventHandlers<R> {}
 
@@ -25,11 +42,22 @@ export const connect = <R = never>({
   eventBuffer,
   ...handlers
 }: ConnectOptions<R>): Layer.Layer<AcpConnection, AcpConnectionError, Exclude<R, AcpConnection>> =>
-  connectSide(
-    { connection: AcpConnection, peer: "agent", events: EVENTS(), asks: ASKS() },
-    { socket, onProblem, eventBuffer },
-    handlers,
-  );
+  connectSide(side(), { socket, onProblem, eventBuffer }, handlers);
+
+export interface VersionOptions<R> extends Handlers<R>, EventHandlers<R> {
+  /** What `initialize` tells the agent, without the version. */
+  readonly initialize: Omit<InitializeRequest, "protocolVersion">;
+}
+
+/** This version for `negotiate`, with the handlers `connect` takes. */
+export const version = <R = never>({
+  initialize: params,
+  ...handlers
+}: VersionOptions<R>): Version<
+  Agreed<2, InitializeResponse>,
+  InitializeError,
+  Exclude<NoInfer<R>, AcpConnection>
+> => versionOf(2, side(), initialize({ ...params, protocolVersion: 2 }), handlers);
 
 export * from "../errors.ts";
 export { drained, AcpConnection, AcpV2Protocol, type AcpV2OpError } from "../protocol.ts";
