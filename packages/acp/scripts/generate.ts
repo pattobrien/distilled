@@ -1,13 +1,14 @@
 #!/usr/bin/env -S node --conditions=bun
 /**
- * generate — compile the ACP Smithy model (converted in-process by
+ * generate — compile the ACP Smithy models (converted in-process by
  * scripts/convert.ts) into the ACP Effect SDK.
  *
- * Output: src/services/acp.ts  +  src/services/index.ts
+ * Output: src/services/acp.ts (v1)  +  src/services/v2-client.ts  +
+ *         src/services/index.ts
  *
- * Every operation is a JSON-RPC message on the connection `Acp.connect`
- * opens (src/connection.ts). The RFC-6902 patches in patches/*.json apply to
- * the Smithy model via finalizeConvert in scripts/convert.ts — never here.
+ * Every operation is a JSON-RPC message on the connection a `connect` opens
+ * (src/connection.ts). The RFC-6902 patches in patches/*.json apply to the
+ * Smithy models via finalizeConvert in scripts/convert.ts — never here.
  */
 
 import { runGeneratorCli } from "@distilled.cloud/dev/codegen/cli";
@@ -18,7 +19,9 @@ import { JSON_PRELUDE, TS_JSON_PRELUDE } from "@distilled.cloud/dev/codegen/prel
 
 const SENSITIVE_TRAIT = "smithy.api#sensitive";
 
-const spec: SdkSpec = {
+const OPEN_TAG_TRAIT = "com.agentclientprotocol#openTag";
+
+const spec = (model: any): SdkSpec => ({
   nullableTrait: NULLABLE_TRAIT,
   errorMatchersTrait: ERROR_MATCHERS_TRAIT,
   prelude: JSON_PRELUDE,
@@ -27,20 +30,22 @@ const spec: SdkSpec = {
   memberTraitPipes: {
     [SENSITIVE_TRAIT]: "T.SensitiveValue",
   },
-  sourceNote: ".generated-specs (specs/spec-mirror-acp/specs/schema.json)",
+  memberTsType: (member) => (OPEN_TAG_TRAIT in member.traits ? "T.OpenTag" : undefined),
+  sourceNote: `.generated-specs (${model.metadata.acp.spec})`,
   ...messageEmission({
     protocol: "AcpProtocol",
     connection: "AcpConnection",
     commonErrorType: "AcpOpError",
     from: "../protocol.ts",
-    sourceNote: ".generated-specs (specs/spec-mirror-acp/specs/schema.json)",
+    sourceNote: `.generated-specs (${model.metadata.acp.spec})`,
   }),
-};
+});
 
 runGeneratorCli({
-  description: "Generate the ACP Effect SDK from the Smithy model",
+  description: "Generate the ACP Effect SDK from the Smithy models",
   convert: () => import("./convert.ts"),
   root: `${import.meta.dirname}/..`,
+  barrelExportName: (resource) => (resource === "v2-client" ? "v2Client" : resource),
   patchesDir: false,
-  spec: () => spec,
+  spec,
 });

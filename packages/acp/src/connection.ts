@@ -1,6 +1,7 @@
 /**
  * A connection to an ACP agent, as a layer -- hand-written. The operations on
- * it are generated from the ACP schema.
+ * it are generated from the ACP schemas, and each version's `connect` is in
+ * its own folder.
  *
  * The SDK never starts the agent. The caller opens the connection (a TCP or
  * unix socket, a WebSocket, or the stdio of a process it started) and passes
@@ -13,31 +14,28 @@ import * as Layer from "effect/Layer";
 import type * as Socket from "effect/socket/Socket";
 import { AcpConnectionError, AcpParseError } from "./errors.ts";
 import { AcpConnection } from "./protocol.ts";
-import { ASKS, EVENTS, type Handlers } from "./services/acp.ts";
 
-export interface ConnectOptions<R> extends Handlers<R> {
-  /** The open connection to the agent. */
-  readonly socket: Socket.Socket;
+/** What the agent can send in one version of ACP, from its generated module. */
+export interface AgentMessages {
+  readonly events: ReadonlyArray<Duplex.Event>;
+  readonly asks: ReadonlyArray<Duplex.Ask>;
 }
 
-/**
- * A connection to the agent on `socket`. It opens when the layer is built and
- * closes with the layer's scope. The `on*` handlers answer what the agent
- * asks; an ask with no handler is answered "method not found".
- */
-export const connect = <R = never>({
-  socket,
-  ...handlers
-}: ConnectOptions<R>): Layer.Layer<AcpConnection, AcpConnectionError, R> =>
+/** The connection of every version's `connect`. */
+export const connectAgent = <R>(
+  { events, asks }: AgentMessages,
+  socket: Socket.Socket,
+  handlers: Duplex.Handlers<R>,
+): Layer.Layer<AcpConnection, AcpConnectionError, R> =>
   Layer.effect(
     AcpConnection,
     Effect.gen(function* () {
       const onUnreadable = ({ body, cause }: { body: unknown; cause: unknown }) =>
         new AcpParseError({ body, cause });
       return yield* Duplex.open<AcpConnectionError | AcpParseError, R>({
-        events: EVENTS(),
-        asks: ASKS(),
-        handlers: handlers as Duplex.Handlers<R>,
+        events,
+        asks,
+        handlers,
         wire: Duplex.jsonRpc({ onUnreadable }),
         transport: yield* Duplex.lineTransport(socket, {
           onError: (cause) =>

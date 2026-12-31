@@ -27,6 +27,12 @@
       "worker": "./src/errors.ts",
       "default": "./lib/errors.js"
     },
+    "./v2/client": {
+      "types": "./lib/v2/client.d.ts",
+      "bun": "./src/v2/client.ts",
+      "worker": "./src/v2/client.ts",
+      "default": "./lib/v2/client.js"
+    },
     "./*": {
       "types": "./lib/services/*.d.ts",
       "bun": "./src/services/*.ts",

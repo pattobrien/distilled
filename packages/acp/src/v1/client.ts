@@ -1,0 +1,31 @@
+/**
+ * The client side of ACP v1 -- hand-written: `connect` for the operations
+ * generated in src/services/acp.ts. The package root is this module.
+ */
+
+import type * as Layer from "effect/Layer";
+import type * as Socket from "effect/socket/Socket";
+import { connectAgent } from "../connection.ts";
+import type { AcpConnectionError } from "../errors.ts";
+import type { AcpConnection } from "../protocol.ts";
+import { ASKS, EVENTS, type Handlers } from "../services/acp.ts";
+
+export interface ConnectOptions<R> extends Handlers<R> {
+  /** The open connection to the agent. */
+  readonly socket: Socket.Socket;
+}
+
+/**
+ * A connection to the agent on `socket`. It opens when the layer is built and
+ * closes with the layer's scope. The `on*` handlers answer what the agent
+ * asks; an ask with no handler is answered "method not found".
+ */
+export const connect = <R = never>({
+  socket,
+  ...handlers
+}: ConnectOptions<R>): Layer.Layer<AcpConnection, AcpConnectionError, R> =>
+  connectAgent({ events: EVENTS(), asks: ASKS() }, socket, handlers);
+
+export * from "../errors.ts";
+export { AcpConnection, AcpProtocol, type AcpOpError } from "../protocol.ts";
+export * from "../services/acp.ts";
