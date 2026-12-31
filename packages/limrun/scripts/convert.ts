@@ -1,19 +1,18 @@
 #!/usr/bin/env -S node --conditions=bun
 /**
- * convert — the Limrun API's OpenAPI description → a Smithy JSON model in
+ * convert — the Limrun API's OpenAPI document → Smithy JSON models in
  * .generated-specs.
  *
- * Limrun publishes no canonical OpenAPI document. Its public description is
- * the endpoint contract the official Go SDK keeps at
- * `testdata/openapi.yaml` (OpenAPI 3.0, YAML), mirrored verbatim at
- * `specs/spec-mirror-limrun/specs/openapi.yaml`. Its operations carry no
- * operationIds or tags, so the whole API is one model and one service
- * module, re-exported at the package root (`Limrun.listIosInstances`).
+ * Limrun hosts the document at https://limrun.com/openapi.json (OpenAPI 3.0),
+ * mirrored at `specs/spec-mirror-limrun/specs/openapi.json`. The whole API is
+ * one model and one service module, re-exported at the package root
+ * (`Limrun.listIosInstances`).
  *
  * Header parameters are on because instance updates require `If-Match`,
  * and the `ETag` response header is surfaced on instance gets so a caller
- * has the value to send. The access-token host, pagination and sensitive
- * members are patches in `patches/limrun/`.
+ * has the value to send. Access tokens are on the token service, the document's
+ * `sts` server. Pagination and sensitive members are patches in
+ * `patches/limrun/`.
  *
  * The macOS guest API (exec and files inside a running macOS instance, at
  * the instance's `status.apiUrl`) has no published description. It is
@@ -21,10 +20,10 @@
  * own model and module (`macos`); its typed errors and binary upload body are
  * patches in `patches/macos/`.
  *
- * The token service's workload-identity exchange
- * (`manual-specs/sts.openapi.json`) is also undescribed upstream; it shares
- * `POST /v1/access_tokens` with the JSON access-token request, so it cannot
- * live in the mirrored model.
+ * `POST /v1/access_tokens` is two requests: JSON with a Limrun credential, and
+ * the form-encoded workload-identity exchange, which sends none. The converter
+ * reads one body per operation, so the document is converted a second time
+ * with only its form-encoded bodies, as the `sts` model and module.
  *
  * The messages of a macOS instance's signaling and tunnel WebSockets are
  * listed in `manual-specs/<name>.messages.json` and become a model each, with
@@ -37,16 +36,37 @@ import { convertMessagesToSmithy } from "@distilled.cloud/dev/codegen/messages";
 import { writeModel } from "@distilled.cloud/dev/codegen/models";
 import { runOpenApiConvert } from "@distilled.cloud/dev/codegen/openapi-cli";
 import { finalizeConvert } from "@distilled.cloud/dev/codegen/patches";
-import { parse as parseYaml } from "yaml";
 
 const root = path.resolve(import.meta.dirname, "..");
+
+const SPEC = "specs/spec-mirror-limrun/specs/openapi.json";
+
+const FORM_ENCODED = "application/x-www-form-urlencoded";
+
+/** Leaves only the operations that take a form-encoded body, with that body. */
+const keepFormEncodedBodies = (spec: any): void => {
+  for (const pathItem of Object.values<any>(spec.paths)) {
+    for (const [method, operation] of Object.entries<any>(pathItem)) {
+      const form = operation?.requestBody?.content?.[FORM_ENCODED];
+      if (form) operation.requestBody.content = { [FORM_ENCODED]: form };
+      else if (operation?.responses) delete pathItem[method];
+    }
+  }
+};
+
+// Names this SDK had before the document gave its operations ids.
+const operationNames: Readonly<Record<string, string>> = {
+  getAnalyticsInstances: "getInstanceAnalytics",
+  listBazelInstanceBuildLogs: "listXcodeInstanceBazelBuildLogs",
+  updateXcodeInstanceCache: "putXcodeInstanceCache",
+};
 
 await runOpenApiConvert({
   root,
   specs: [
     {
       name: "limrun",
-      specPath: "specs/spec-mirror-limrun/specs/openapi.yaml",
+      specPath: SPEC,
     },
     {
       name: "macos",
@@ -64,37 +84,32 @@ await runOpenApiConvert({
     },
     {
       name: "sts",
-      specPath: path.join(root, "manual-specs/sts.openapi.json"),
+      specPath: SPEC,
+      preprocess: keepFormEncodedBodies,
       options: {
         namespace: "com.limrun.sts",
         serviceName: "LimrunSts",
-        headerParams: false,
         statusToErrorClass: {},
-        operationNames: {},
+        operationNames: { createAccessToken: "exchangeToken" },
       },
     },
   ],
-  parse: (text) => parseYaml(text),
   options: {
     namespace: "com.limrun",
     serviceName: "Limrun",
     headerParams: true,
     responseHeaders: ["ETag"],
-    // Irregular names, keyed by `METHOD path`; the rest are verbNoun. Names
-    // follow the official TypeScript SDK's methods where the path reads
-    // otherwise (`assets.getOrCreate` is a PUT upsert by name,
-    // `accessTokens.revoke`, `analytics.getInstances`).
-    operationNames: {
-      "PUT /v1/assets": "putAsset",
-      "DELETE /v1/access_tokens/{tokenId}": "revokeAccessToken",
-      "GET /v1/analytics/instances": "getInstanceAnalytics",
-      "GET /v1/organizations/{organizationId}/ios_snapshots": "listIosSnapshots",
-      "GET /v1/organizations/{organizationId}/ios_snapshots/{key}": "getIosSnapshot",
-      "DELETE /v1/organizations/{organizationId}/ios_snapshots/{key}": "deleteIosSnapshot",
-      "GET /v1/organizations/{organizationId}/xcode_snapshots": "listXcodeSnapshots",
-      "GET /v1/organizations/{organizationId}/xcode_snapshots/{key}": "getXcodeSnapshot",
-      "DELETE /v1/organizations/{organizationId}/xcode_snapshots/{key}": "deleteXcodeSnapshot",
-    },
+    servers: { "https://sts.limrun.com": "sts" },
+    // `listAndroidInstancesV1` → `listAndroidInstances`,
+    // `rotateOrganizationTunnelToken` → `rotateTunnelToken`,
+    // `getIOSInstance` → `getIosInstance`.
+    operationNames: (operationId) =>
+      operationNames[operationId] ??
+      operationId
+        .replace(/V\d+$/, "")
+        .replace(/^([a-z]+)Organization(?=[A-Z])/, "$1")
+        .replace("IOS", "Ios")
+        .replace("MacOS", "Macos"),
   },
 });
 

@@ -1,0 +1,79 @@
+{
+  "description": "Two responses have members the spec leaves out. On 2026-12-31, `GET /v1/whoami` answered 200 with `scopes: [\"*:*:all\"]` and `features: {\"apiKeyPermissions\":true,\"apiKeyScopes\":true,\"chrome\":true,\"proxies\":true,\"residentialProxy\":true,\"residentialProxyCountries\":[\"US\",\"DE\",\"NL\",\"FI\",\"SG\"],\"roles\":true}`, and `GET /regions` answered 200 with an `endpoint` URL on all 6 regions.",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#WhoAmIScopesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        },
+        "traits": {}
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#WhoAmIFeaturesResidentialProxyCountriesList",
+      "value": {
+        "type": "list",
+        "member": {
+          "target": "smithy.api#String"
+        },
+        "traits": {}
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#WhoAmIFeatures",
+      "value": {
+        "type": "structure",
+        "members": {
+          "apiKeyPermissions": {
+            "target": "smithy.api#Boolean"
+          },
+          "apiKeyScopes": {
+            "target": "smithy.api#Boolean"
+          },
+          "chrome": {
+            "target": "smithy.api#Boolean"
+          },
+          "proxies": {
+            "target": "smithy.api#Boolean"
+          },
+          "residentialProxy": {
+            "target": "smithy.api#Boolean"
+          },
+          "residentialProxyCountries": {
+            "target": "com.limrun#WhoAmIFeaturesResidentialProxyCountriesList"
+          },
+          "roles": {
+            "target": "smithy.api#Boolean"
+          }
+        },
+        "traits": {}
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#WhoAmI/members/scopes",
+      "value": {
+        "target": "com.limrun#WhoAmIScopesList"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#WhoAmI/members/features",
+      "value": {
+        "target": "com.limrun#WhoAmIFeatures"
+      }
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#Region/members/endpoint",
+      "value": {
+        "target": "smithy.api#String"
+      }
+    }
+  ]
+}

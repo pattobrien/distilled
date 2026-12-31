@@ -4,8 +4,8 @@
  *   request:  credentials -> `Authorization: Bearer <key>` + base URL,
  *             resolved from the calling fiber on every request. Access
  *             tokens live on the token service (`T.Http({ server: "sts" })`,
- *             set by `patches/servers.json`); every other operation runs on
- *             the control plane.
+ *             from the document's own `servers`); every other operation runs
+ *             on the control plane.
  *
  *   response: 2xx JSON is the payload; non-2xx `{ message, reason? }` bodies
  *             map to the operation's typed error classes, then the service's

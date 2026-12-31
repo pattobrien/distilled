@@ -1,0 +1,30 @@
+{
+  "description": "`GET /v1/metrics` answers `text/plain`, which the converter does not read, so the operation came out with no output and the metrics were lost. Give it a string output: the spec's own schema for the response is `string`, \"in the Prometheus text exposition format\", and the REST protocol returns a 2xx body that is not JSON as text. On 2026-12-31 this operation, called with strict response validation, returned the text (135 characters).",
+  "patches": [
+    {
+      "op": "add",
+      "path": "/shapes/com.limrun#GetMetricsText",
+      "value": {
+        "type": "structure",
+        "members": {
+          "body": {
+            "target": "smithy.api#String",
+            "traits": {
+              "com.distilled.openapi#rawResponse": {},
+              "smithy.api#required": {},
+              "smithy.api#documentation": "The metrics, in the Prometheus text exposition format."
+            }
+          }
+        },
+        "traits": {
+          "smithy.api#output": {}
+        }
+      }
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.limrun#GetMetrics/output/target",
+      "value": "com.limrun#GetMetricsText"
+    }
+  ]
+}
