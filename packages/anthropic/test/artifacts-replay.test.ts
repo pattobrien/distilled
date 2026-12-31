@@ -25,7 +25,7 @@ const readRecording = Schema.decodeUnknownSync(Schema.fromJsonString(Recording),
 });
 
 const spec: Spec = JSON.parse(
-  readFileSync(new URL("../specs/artifacts.json", import.meta.url), "utf8"),
+  readFileSync(new URL("./fixtures/artifacts-spec.json", import.meta.url), "utf8"),
 );
 const operationIds = Object.values(spec.paths)
   .flatMap((methods) => Object.values(methods))
@@ -98,7 +98,7 @@ const answerOf = (response: unknown) => {
 const named = (answer: unknown): unknown =>
   JSON.parse(JSON.stringify(answer).replaceAll('"X-Upload-Token"', '"X_Upload_Token"'));
 
-test("every operation of specs/artifacts.json has a recorded answer", () => {
+test("every operation of artifacts-spec.json has a recorded answer", () => {
   const recorded = new Set(answers.map(({ operationId }) => operationId));
   expect(operationIds.filter((id) => !recorded.has(id))).toEqual([]);
 });

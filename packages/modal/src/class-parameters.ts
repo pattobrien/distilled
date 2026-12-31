@@ -15,8 +15,7 @@ export interface ClassParameterValue {
   readonly name: string;
   readonly type: string;
   readonly stringValue?: string;
-  /** int64, as a decimal string. */
-  readonly intValue?: string;
+  readonly intValue?: bigint;
   readonly bytesValue?: Uint8Array;
   readonly boolValue?: boolean;
 }

@@ -43,6 +43,8 @@ const UNSERVED_SERVICES = new Set([
   "namespace.private.devbox.extra.v1beta.DevBoxExtraService",
   "namespace.private.devbox.wire.v1beta.AgentService",
   "namespace.private.instance.v1beta.InstanceService",
+  "namespace.workload.InstanceKeys",
+  "namespace.workload.WorkloadIdentity",
 ]);
 
 const UNRESOLVED_RPCS: Readonly<Record<string, ReadonlySet<string>>> = {

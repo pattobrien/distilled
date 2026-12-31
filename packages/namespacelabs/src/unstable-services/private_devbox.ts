@@ -428,9 +428,19 @@ export interface IntegrationsClaudeIntegration {
   integrationId?: string | undefined;
   claudeSessionId?: string | undefined;
 }
+export type IntegrationsCursorIntegrationIdentitySocketMode =
+  | "IDENTITY_SOCKET_UNSPECIFIED"
+  | "IDENTITY_SOCKET_DISABLED"
+  | "IDENTITY_SOCKET_ENABLED"
+  | (string & {});
+export interface IntegrationsCursorIntegration {
+  /** Only explicit opt-in lets processes running as the worker user request Cursor OIDC tokens. */
+  identitySocket?: IntegrationsCursorIntegrationIdentitySocketMode | undefined;
+}
 export interface Integrations {
   tailscale?: IntegrationsTailscaleIntegration | undefined;
   claude?: IntegrationsClaudeIntegration | undefined;
+  cursor?: IntegrationsCursorIntegration | undefined;
 }
 export interface EphemeralSpec {
   /** How long a stopped instance is retained before it is eligible for expiry. Overrides the devbox app policy default: unset inherit the app policy default < 0 never expire (cleanup disabled) = 0 expire as soon as it is stopped > 0 expire after being stopped for at least this long Expiry is not immediate once the duration has elapsed. */
@@ -527,6 +537,7 @@ export interface ActivateRequestExperimentalCursorWorker {
   workerId?: string | undefined;
   poolName?: string | undefined;
   requestId?: string | undefined;
+  repositories?: StringList | undefined;
 }
 export interface ActivateRequestExperimentalClaudeAgent {}
 export interface ActivateRequestExperimental {
@@ -544,8 +555,8 @@ export interface CreateRequest2 {
   instanceShape?: InstanceShape | undefined;
   site?: string | undefined;
   volumeName?: string | undefined;
-  volumeSizeGb?: string | undefined;
-  cacheVolumeSizeGb?: string | undefined;
+  volumeSizeGb?: bigint | undefined;
+  cacheVolumeSizeGb?: bigint | undefined;
   repository?: string | undefined;
   privateFeatures?: StringList | undefined;
   /** Deprecated: use features instead. */
@@ -597,7 +608,7 @@ export interface BlueprintRef {
   blueprintName: string;
   blueprintId: string;
   /** Version whose configuration was used at creation; zero if unknown. */
-  version: string;
+  version: bigint;
 }
 export interface BlueprintSpecPortForward {
   port?: number | undefined;
@@ -640,7 +651,7 @@ export interface BlueprintSpec {
   volumes?: BlueprintSpecVolumeList | undefined;
   wholeSystemPersistency?: boolean | undefined;
   cacheVolumeTag?: string | undefined;
-  cacheVolumeSizeGb?: string | undefined;
+  cacheVolumeSizeGb?: bigint | undefined;
   dockerSockUser?: BlueprintSpecUserOrUid | undefined;
   setupDockerClient?: boolean | undefined;
   workspaceDir?: string | undefined;
@@ -652,7 +663,7 @@ export interface BlueprintSpec {
 export interface DevBoxResolvedImage {
   id: string;
   name: string;
-  version: string;
+  version: bigint;
 }
 export type HttpAccessModeOwnerAccess = ActivateRequestExperimentalClaudeAgent;
 export type HttpAccessModeTenantAccess = ActivateRequestExperimentalClaudeAgent;
@@ -684,8 +695,8 @@ export interface DevBox {
   /** E.g. user_... */
   creator: string;
   volumeName: string;
-  volumeSizeGb: string;
-  cacheVolumeSizeGb: string;
+  volumeSizeGb: bigint;
+  cacheVolumeSizeGb: bigint;
   /** Use version_control.repositories. */
   repository: string;
   blueprintRef?: BlueprintRef | undefined;
@@ -747,7 +758,7 @@ export interface ActivateResponseInstanceMetadataSummary {
 export interface ActivateResponse {
   instanceId: string;
   devbox?: DevBox | undefined;
-  privateSshKey: Uint8Array | Redacted.Redacted<Uint8Array>;
+  privateSshKey: Redacted.Redacted<Uint8Array>;
   instanceMetadataSummary?: ActivateResponseInstanceMetadataSummary | undefined;
 }
 export interface ActivateStreamRequest {
@@ -868,8 +879,8 @@ export interface CreateRequest {
   instanceShape?: InstanceShape | undefined;
   site?: string | undefined;
   volumeName?: string | undefined;
-  volumeSizeGb?: string | undefined;
-  cacheVolumeSizeGb?: string | undefined;
+  volumeSizeGb?: bigint | undefined;
+  cacheVolumeSizeGb?: bigint | undefined;
   repository?: string | undefined;
   privateFeatures?: StringList | undefined;
   /** Deprecated: use features instead. */
@@ -928,8 +939,13 @@ export interface DevboxTemplateSpecExperimentalDevinOutpostSpec {
   endpoint?: string | undefined;
   outpostId?: string | undefined;
 }
+export type DevboxTemplateSpecExperimentalCursorWorkerSpecPoolMode =
+  | "ANY_REPOSITORY"
+  | "BLUEPRINT_REPOSITORY"
+  | (string & {});
 export interface DevboxTemplateSpecExperimentalCursorWorkerSpec {
   poolName?: string | undefined;
+  poolMode?: DevboxTemplateSpecExperimentalCursorWorkerSpecPoolMode | undefined;
 }
 export interface DevboxTemplateSpecExperimentalClaudeEnvironmentSpec {
   environmentId?: string | undefined;
@@ -958,7 +974,7 @@ export interface DevboxTemplateSpec {
   busyEnsureMinimumDuration?: string | undefined;
   integrations?: Integrations | undefined;
   networkPolicy?: NetworkPolicySpec | undefined;
-  volumeSizeGb?: string | undefined;
+  volumeSizeGb?: bigint | undefined;
   experimental?: DevboxTemplateSpecExperimental | undefined;
   /** Optional human-readable description. */
   description?: string | undefined;
@@ -991,7 +1007,7 @@ export interface CreateBlueprintRequest {
 }
 export interface DevboxBlueprint {
   id: string;
-  version: string;
+  version: bigint;
   createdAt?: string | undefined;
   updatedAt?: string | undefined;
   spec?: DevboxTemplateSpec | undefined;
@@ -1086,7 +1102,7 @@ export interface DeleteIntegrationRequest {
 export interface DeleteIntegrationResponse {}
 export interface DescribeImageRequest {
   digest?: string | undefined;
-  version?: string | undefined;
+  version?: bigint | undefined;
   name?: string | undefined;
   id?: string | undefined;
 }
@@ -1105,7 +1121,7 @@ export interface Image {
   description: string;
   metadata?: BlueprintSpec | undefined;
   flag: ImageFlagList;
-  version: string;
+  version: bigint;
   source?: ImageSource | undefined;
   name: string;
   id: string;
@@ -1137,7 +1153,7 @@ export interface ExpireImageRequest {
   repository?: string | undefined;
   digest?: string | undefined;
   name?: string | undefined;
-  version?: string | undefined;
+  version?: bigint | undefined;
 }
 export interface ExpireImageResponse {}
 export interface ExpireTemplateRequest {
@@ -1155,7 +1171,7 @@ export interface FetchRequest {
 }
 export interface FetchResponse {
   devbox?: DevBox | undefined;
-  privateSshKey: Uint8Array | Redacted.Redacted<Uint8Array>;
+  privateSshKey: Redacted.Redacted<Uint8Array>;
   /** Set if `return_activated_instance` is true, and the devbox is currently running. */
   instanceId: string;
 }
@@ -1175,13 +1191,13 @@ export interface DevboxDefaults {
   integrations?: Integrations | undefined;
   enabledFeatures?: StringList | undefined;
   /** Default persistent volume size in GB applied to new devboxes when the create request doesn't specify a size. Capped at the tenant policy's maximum_volume_size_gb. 0 means use the system default. */
-  volumeSizeGb?: string | undefined;
+  volumeSizeGb?: bigint | undefined;
   networkPolicy?: NetworkPolicySpec | undefined;
   workloadToken?: WorkloadTokenSpec | undefined;
 }
 export interface FetchDefaultsResponse {
   defaults?: DevboxDefaults | undefined;
-  metadataVersion: string;
+  metadataVersion: bigint;
   /** Values explicitly set via tenant policy. */
   byPolicy?: DevboxDefaults | undefined;
 }
@@ -1226,7 +1242,7 @@ export interface InspectImageResponse {
   optimizedKinds: StringList;
   user: string;
   env: StringMap;
-  version: string;
+  version: bigint;
   spec?: BlueprintSpec | undefined;
   versionCreatedAt?: string | undefined;
   /** Sites for which this image has been optimized. */
@@ -1276,7 +1292,7 @@ export interface ListRequest {
   /** Filter by whether the devbox is ephemeral. If unset (UNKNOWN), both ephemeral and non-ephemeral devboxes are returned. */
   matchEphemeral?: ListRequestEphemeralFilter | undefined;
   /** The maximum number of entries to return. If 0 and `pagination_cursor` is unset, all matching devboxes are returned in a single response (the legacy behavior) and `pagination_cursor` in the response is never set. If > 0, the server returns at most `max_entries` and sets `pagination_cursor` in the response if more results exist. */
-  maxEntries?: string | undefined;
+  maxEntries?: bigint | undefined;
   /** Only return devboxes that match every filter. A filter matches when any of its predicates match. NOT_EQUAL matches when the label is absent. Filters with no predicates are invalid. */
   matchLabels?: ListRequestLabelFilterList | undefined;
 }
@@ -1296,7 +1312,7 @@ export interface ListBlueprintsRequest {
   paginationCursor?: Uint8Array | undefined;
   orderBy?: ListBlueprintsRequestOrderBy | undefined;
   /** Maximum entries to return. Defaults to 100 if unset (0). */
-  maxEntries?: string | undefined;
+  maxEntries?: bigint | undefined;
 }
 export type DevboxBlueprintList = Array<DevboxBlueprint>;
 export interface ListBlueprintsResponse {
@@ -1350,13 +1366,13 @@ export interface PersistentVolumeSnapshot {
   /** The timestamp of when the snapshot was created (in UTC). */
   createdAt?: string | undefined;
   /** The total size of the snapshot in bytes (sum of all pages). */
-  usedBytes: string;
+  usedBytes: bigint;
   /** The ID of the snapshot this snapshot was created from. Empty if this is the first snapshot. */
   snapshotFrom: string;
   /** The completed snapshot ID. Empty if the snapshot is still in progress. */
   completedSnapshot: string;
   /** The net new bytes added by this snapshot compared to its parent. */
-  netNewUsedBytes: string;
+  netNewUsedBytes: bigint;
   /** The instance ID that this snapshot is attached to. Empty if not attached. */
   attachedInstanceId: string;
   /** The timestamp of when the snapshot was released (detached from the instance). */
@@ -1382,7 +1398,7 @@ export interface ListTemplatesRequest {
   paginationCursor?: Uint8Array | undefined;
   orderBy?: ListTemplatesRequestOrderBy | undefined;
   /** Maximum entries to return. Defaults to 100 if unset (0). */
-  maxEntries?: string | undefined;
+  maxEntries?: bigint | undefined;
 }
 export type DevboxTemplateList = Array<DevboxBlueprint>;
 export interface ListTemplatesResponse {
@@ -1489,7 +1505,7 @@ export interface UpdateRequest {
   /** If set, updates the persisted integrations config for this devbox. */
   integrations?: Integrations | undefined;
   /** If > 0, requests resizing the persistent volume to this size. Must be greater than or equal to the current size and not exceed the tenant policy's maximum volume size. Cannot shrink. Applies on next devbox restart. */
-  volumeSizeGb?: string | undefined;
+  volumeSizeGb?: bigint | undefined;
   /** If set, updates the persisted privileged flag. Applies on next restart. */
   privileged?: boolean | undefined;
   /** If set, updates the persisted network policy. Applies on next restart. An empty NetworkPolicySpec{} clears the stored policy. */
@@ -1510,7 +1526,7 @@ export interface UpdateBlueprintResponse {
 }
 export interface UpdateDefaultsRequest {
   defaults?: DevboxDefaults | undefined;
-  matchMetadataVersion?: string | undefined;
+  matchMetadataVersion?: bigint | undefined;
 }
 export interface UpdateDefaultsResponse {
   defaults?: DevboxDefaults | undefined;
@@ -3080,8 +3096,8 @@ function __c0(j: number): any {
           instanceShape: S.optional(__S(50, __c3, 2)),
           site: S.optional(S.String),
           volumeName: S.optional(S.String),
-          volumeSizeGb: S.optional(S.String),
-          cacheVolumeSizeGb: S.optional(S.String),
+          volumeSizeGb: S.optional(S.BigInt.pipe(T.BigIntString())),
+          cacheVolumeSizeGb: S.optional(S.BigInt.pipe(T.BigIntString())),
           repository: S.optional(S.String),
           privateFeatures: S.optional(__S(16, __c1, 0)),
           enabledFeatures: S.optional(__S(16, __c1, 0)),
@@ -3091,19 +3107,19 @@ function __c0(j: number): any {
           busyEnsureMinimumDuration: S.optional(S.String),
           accessMode: S.optional(S.String),
           sessions: S.optional(__S(33, __c2, 1)),
-          integrations: S.optional(__S(56, __c3, 8)),
+          integrations: S.optional(__S(57, __c3, 9)),
           documentedPurpose: S.optional(S.String),
           ephemeral: S.optional(__S(64, __c4, 0)),
           privileged: S.optional(S.Boolean),
           environment: S.optional(__S(35, __c2, 3)),
-          networkPolicy: S.optional(__S(59, __c3, 11)),
+          networkPolicy: S.optional(__S(60, __c3, 12)),
           ports: S.optional(__S(162, __c10, 2)),
           labels: S.optional(__S(49, __c3, 1)),
           initScript: S.optional(S.String),
           instanceEventCallback: S.optional(__S(147, __c9, 3)),
           persistenceMode: S.optional(S.String),
           services: S.optional(__S(166, __c10, 6)),
-          workloadToken: S.optional(__S(60, __c3, 12)),
+          workloadToken: S.optional(__S(61, __c3, 13)),
           activate: S.optional(S.Boolean),
           activateExperimental: S.optional(__S(82, __c5, 2)),
         }),
@@ -3222,31 +3238,40 @@ function __c3(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
+          identitySocket: S.optional(S.String).pipe(
+            S.withDecodingDefaultKey("IDENTITY_SOCKET_UNSPECIFIED"),
+          ),
+        }),
+      ).annotate({ identifier: "IntegrationsCursorIntegration" });
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
           tailscale: S.optional(__S(54, __c3, 6)),
           claude: S.optional(__S(55, __c3, 7)),
+          cursor: S.optional(__S(56, __c3, 8)),
         }),
       ).annotate({ identifier: "Integrations" });
-    case 9:
+    case 10:
       return S.suspend(() =>
         S.Struct({
           allowed: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
           advisory: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "NetworkPolicySpecEgressDomains" });
-    case 10:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           tag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
         }),
       ).annotate({ identifier: "NetworkPolicySpecEgressPolicy" });
-    case 11:
+    case 12:
       return S.suspend(() =>
         S.Struct({
-          egressDomains: S.optional(__S(57, __c3, 9)),
-          egressPolicy: S.optional(__S(58, __c3, 10)),
+          egressDomains: S.optional(__S(58, __c3, 10)),
+          egressPolicy: S.optional(__S(59, __c3, 11)),
         }),
       ).annotate({ identifier: "NetworkPolicySpec" });
-    case 12:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           accessLevel: S.optional(S.String).pipe(
@@ -3284,6 +3309,7 @@ function __c5(j: number): any {
           workerId: S.optional(S.String),
           poolName: S.optional(S.String),
           requestId: S.optional(S.String),
+          repositories: S.optional(__S(16, __c1, 0)),
         }),
       ).annotate({ identifier: "ActivateRequestExperimentalCursorWorker" });
     case 2:
@@ -3373,7 +3399,9 @@ function __c7(j: number): any {
           volumes: S.optional(__S(119, __c7, 7)).pipe(S.withDecodingDefaultKey([])),
           wholeSystemPersistency: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           cacheVolumeTag: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
-          cacheVolumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          cacheVolumeSizeGb: S.optional(S.BigInt.pipe(T.BigIntString())).pipe(
+            S.withDecodingDefaultKey("0"),
+          ),
           dockerSockUser: S.optional(__S(120, __c7, 8)),
           setupDockerClient: S.optional(S.Boolean).pipe(S.withDecodingDefaultKey(false)),
           workspaceDir: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
@@ -3390,7 +3418,7 @@ function __c8(j: number): any {
         S.Struct({
           blueprintName: S.String.pipe(S.withDecodingDefaultKey("")),
           blueprintId: S.String.pipe(S.withDecodingDefaultKey("")),
-          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          version: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "BlueprintRef" });
     case 1:
@@ -3398,7 +3426,7 @@ function __c8(j: number): any {
         S.Struct({
           id: S.String.pipe(S.withDecodingDefaultKey("")),
           name: S.String.pipe(S.withDecodingDefaultKey("")),
-          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          version: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "DevBoxResolvedImage" });
     case 2:
@@ -3431,8 +3459,8 @@ function __c8(j: number): any {
           site: S.String.pipe(S.withDecodingDefaultKey("")),
           creator: S.String.pipe(S.withDecodingDefaultKey("")),
           volumeName: S.String.pipe(S.withDecodingDefaultKey("")),
-          volumeSizeGb: S.String.pipe(S.withDecodingDefaultKey("0")),
-          cacheVolumeSizeGb: S.String.pipe(S.withDecodingDefaultKey("0")),
+          volumeSizeGb: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          cacheVolumeSizeGb: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           repository: S.String.pipe(S.withDecodingDefaultKey("")),
           blueprintRef: S.optional(__S(128, __c8, 0)),
           workspaceDir: S.String.pipe(S.withDecodingDefaultKey("")),
@@ -3447,14 +3475,14 @@ function __c8(j: number): any {
           accessMode: S.String.pipe(S.withDecodingDefaultKey("ACCESS_MODE_UNSPECIFIED")),
           httpAccessMode: S.optional(__S(130, __c8, 2)),
           permanentSessions: __S(33, __c2, 1).pipe(S.withDecodingDefaultKey([])),
-          integrations: S.optional(__S(56, __c3, 8)),
+          integrations: S.optional(__S(57, __c3, 9)),
           documentedPurpose: S.String.pipe(S.withDecodingDefaultKey("")),
           ephemeral: S.optional(__S(64, __c4, 0)),
           poolLease: S.optional(__S(131, __c8, 3)),
-          networkPolicy: S.optional(__S(59, __c3, 11)),
+          networkPolicy: S.optional(__S(60, __c3, 12)),
           labels: __S(49, __c3, 1).pipe(S.withDecodingDefaultKey([])),
           versionControl: S.optional(__S(53, __c3, 5)),
-          workloadToken: S.optional(__S(60, __c3, 12)),
+          workloadToken: S.optional(__S(61, __c3, 13)),
         }),
       ).annotate({ identifier: "DevBox" });
   }
@@ -3701,8 +3729,8 @@ function __c16(j: number): any {
           instanceShape: S.optional(__S(50, __c3, 2)),
           site: S.optional(S.String),
           volumeName: S.optional(S.String),
-          volumeSizeGb: S.optional(S.String),
-          cacheVolumeSizeGb: S.optional(S.String),
+          volumeSizeGb: S.optional(S.BigInt.pipe(T.BigIntString())),
+          cacheVolumeSizeGb: S.optional(S.BigInt.pipe(T.BigIntString())),
           repository: S.optional(S.String),
           privateFeatures: S.optional(__S(16, __c1, 0)),
           enabledFeatures: S.optional(__S(16, __c1, 0)),
@@ -3712,19 +3740,19 @@ function __c16(j: number): any {
           busyEnsureMinimumDuration: S.optional(S.String),
           accessMode: S.optional(S.String),
           sessions: S.optional(__S(33, __c2, 1)),
-          integrations: S.optional(__S(56, __c3, 8)),
+          integrations: S.optional(__S(57, __c3, 9)),
           documentedPurpose: S.optional(S.String),
           ephemeral: S.optional(__S(64, __c4, 0)),
           privileged: S.optional(S.Boolean),
           environment: S.optional(__S(35, __c2, 3)),
-          networkPolicy: S.optional(__S(59, __c3, 11)),
+          networkPolicy: S.optional(__S(60, __c3, 12)),
           ports: S.optional(__S(162, __c10, 2)),
           labels: S.optional(__S(49, __c3, 1)),
           initScript: S.optional(S.String),
           instanceEventCallback: S.optional(__S(147, __c9, 3)),
           persistenceMode: S.optional(S.String),
           services: S.optional(__S(166, __c10, 6)),
-          workloadToken: S.optional(__S(60, __c3, 12)),
+          workloadToken: S.optional(__S(61, __c3, 13)),
           activate: S.optional(S.Boolean),
           activateExperimental: S.optional(__S(82, __c5, 2)),
         }).pipe(
@@ -3792,6 +3820,7 @@ function __c19(j: number): any {
       return S.suspend(() =>
         S.Struct({
           poolName: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
+          poolMode: S.optional(S.String).pipe(S.withDecodingDefaultKey("ANY_REPOSITORY")),
         }),
       ).annotate({ identifier: "DevboxTemplateSpecExperimentalCursorWorkerSpec" });
     case 4:
@@ -3819,9 +3848,11 @@ function __c19(j: number): any {
           versionControl: S.optional(__S(53, __c3, 5)),
           environment: S.optional(__S(35, __c2, 3)).pipe(S.withDecodingDefaultKey([])),
           busyEnsureMinimumDuration: S.optional(S.String),
-          integrations: S.optional(__S(56, __c3, 8)),
-          networkPolicy: S.optional(__S(59, __c3, 11)),
-          volumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
+          integrations: S.optional(__S(57, __c3, 9)),
+          networkPolicy: S.optional(__S(60, __c3, 12)),
+          volumeSizeGb: S.optional(S.BigInt.pipe(T.BigIntString())).pipe(
+            S.withDecodingDefaultKey("0"),
+          ),
           experimental: S.optional(__S(309, __c19, 5)),
           description: S.optional(S.String).pipe(S.withDecodingDefaultKey("")),
           accessMode: S.optional(S.String).pipe(
@@ -3837,14 +3868,14 @@ function __c19(j: number): any {
           ),
           services: S.optional(__S(166, __c10, 6)).pipe(S.withDecodingDefaultKey([])),
           privileged: S.optional(S.Boolean),
-          workloadToken: S.optional(__S(60, __c3, 12)),
+          workloadToken: S.optional(__S(61, __c3, 13)),
         }),
       ).annotate({ identifier: "DevboxTemplateSpec" });
     case 7:
       return S.suspend(() =>
         S.Struct({
           id: S.String.pipe(S.withDecodingDefaultKey("")),
-          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          version: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           createdAt: S.optional(S.String),
           updatedAt: S.optional(S.String),
           spec: S.optional(__S(310, __c19, 6)),
@@ -4061,7 +4092,7 @@ function __c32(j: number): any {
       return S.suspend(() =>
         S.Struct({
           digest: S.optional(S.String),
-          version: S.optional(S.String),
+          version: S.optional(S.BigInt.pipe(T.BigIntString())),
           name: S.optional(S.String),
           id: S.optional(S.String),
         }).pipe(
@@ -4095,7 +4126,7 @@ function __c33(j: number): any {
           description: S.String.pipe(S.withDecodingDefaultKey("")),
           metadata: S.optional(__S(121, __c7, 9)),
           flag: __S(528, __c33, 0).pipe(S.withDecodingDefaultKey([])),
-          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          version: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           source: S.optional(__S(529, __c33, 1)),
           name: S.String.pipe(S.withDecodingDefaultKey("")),
           id: S.String.pipe(S.withDecodingDefaultKey("")),
@@ -4183,7 +4214,7 @@ function __c39(j: number): any {
           repository: S.optional(S.String),
           digest: S.optional(S.String),
           name: S.optional(S.String),
-          version: S.optional(S.String),
+          version: S.optional(S.BigInt.pipe(T.BigIntString())),
         }).pipe(
           T.Http({
             method: "POST",
@@ -4272,7 +4303,7 @@ function __c43(j: number): any {
       return S.suspend(() =>
         S.Struct({
           defaults: S.optional(__S(704, __c44, 0)),
-          metadataVersion: S.String.pipe(S.withDecodingDefaultKey("0")),
+          metadataVersion: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           byPolicy: S.optional(__S(704, __c44, 0)),
         }),
       ).annotate({ identifier: "FetchDefaultsResponse" });
@@ -4290,11 +4321,13 @@ function __c44(j: number): any {
           accessMode: S.optional(S.String).pipe(
             S.withDecodingDefaultKey("ACCESS_MODE_UNSPECIFIED"),
           ),
-          integrations: S.optional(__S(56, __c3, 8)),
+          integrations: S.optional(__S(57, __c3, 9)),
           enabledFeatures: S.optional(__S(16, __c1, 0)).pipe(S.withDecodingDefaultKey([])),
-          volumeSizeGb: S.optional(S.String).pipe(S.withDecodingDefaultKey("0")),
-          networkPolicy: S.optional(__S(59, __c3, 11)),
-          workloadToken: S.optional(__S(60, __c3, 12)),
+          volumeSizeGb: S.optional(S.BigInt.pipe(T.BigIntString())).pipe(
+            S.withDecodingDefaultKey("0"),
+          ),
+          networkPolicy: S.optional(__S(60, __c3, 12)),
+          workloadToken: S.optional(__S(61, __c3, 13)),
         }),
       ).annotate({ identifier: "DevboxDefaults" });
   }
@@ -4380,7 +4413,7 @@ function __c47(j: number): any {
           optimizedKinds: __S(16, __c1, 0).pipe(S.withDecodingDefaultKey([])),
           user: S.String.pipe(S.withDecodingDefaultKey("")),
           env: __S(224, __c14, 0).pipe(S.withDecodingDefaultKey({})),
-          version: S.String.pipe(S.withDecodingDefaultKey("0")),
+          version: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           spec: S.optional(__S(121, __c7, 9)),
           versionCreatedAt: S.optional(S.String),
           optimizedSites: __S(16, __c1, 0).pipe(S.withDecodingDefaultKey([])),
@@ -4424,7 +4457,7 @@ function __c48(j: number): any {
           matchImageRef: S.optional(__S(768, __c48, 0)),
           orderBy: S.optional(S.String),
           matchEphemeral: S.optional(S.String),
-          maxEntries: S.optional(S.String),
+          maxEntries: S.optional(S.BigInt.pipe(T.BigIntString())),
           matchLabels: S.optional(__S(772, __c48, 4)),
         }).pipe(
           T.Http({
@@ -4450,7 +4483,7 @@ function __c49(j: number): any {
         S.Struct({
           paginationCursor: S.optional(S.Uint8ArrayFromBase64),
           orderBy: S.optional(S.String),
-          maxEntries: S.optional(S.String),
+          maxEntries: S.optional(S.BigInt.pipe(T.BigIntString())),
         }).pipe(
           T.Http({
             method: "POST",
@@ -4586,10 +4619,10 @@ function __c55(j: number): any {
         S.Struct({
           id: S.String.pipe(S.withDecodingDefaultKey("")),
           createdAt: S.optional(S.String),
-          usedBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          usedBytes: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           snapshotFrom: S.String.pipe(S.withDecodingDefaultKey("")),
           completedSnapshot: S.String.pipe(S.withDecodingDefaultKey("")),
-          netNewUsedBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          netNewUsedBytes: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           attachedInstanceId: S.String.pipe(S.withDecodingDefaultKey("")),
           releasedAt: S.optional(S.String),
           releasedReason: S.String.pipe(S.withDecodingDefaultKey("")),
@@ -4614,7 +4647,7 @@ function __c56(j: number): any {
         S.Struct({
           paginationCursor: S.optional(S.Uint8ArrayFromBase64),
           orderBy: S.optional(S.String),
-          maxEntries: S.optional(S.String),
+          maxEntries: S.optional(S.BigInt.pipe(T.BigIntString())),
         }).pipe(
           T.Http({
             method: "POST",
@@ -4824,10 +4857,10 @@ function __c64(j: number): any {
           name: S.optional(S.String),
           instanceShape: S.optional(__S(50, __c3, 2)),
           busyEnsureMinimumDuration: S.optional(S.String),
-          integrations: S.optional(__S(56, __c3, 8)),
-          volumeSizeGb: S.optional(S.String),
+          integrations: S.optional(__S(57, __c3, 9)),
+          volumeSizeGb: S.optional(S.BigInt.pipe(T.BigIntString())),
           privileged: S.optional(S.Boolean),
-          networkPolicy: S.optional(__S(59, __c3, 11)),
+          networkPolicy: S.optional(__S(60, __c3, 12)),
           httpAccessMode: S.optional(__S(130, __c8, 2)),
         }).pipe(
           T.Http({
@@ -4869,7 +4902,7 @@ function __c66(j: number): any {
       return S.suspend(() =>
         S.Struct({
           defaults: S.optional(__S(704, __c44, 0)),
-          matchMetadataVersion: S.optional(S.String),
+          matchMetadataVersion: S.optional(S.BigInt.pipe(T.BigIntString())),
         }).pipe(
           T.Http({
             method: "POST",

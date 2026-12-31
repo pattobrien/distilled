@@ -169,11 +169,11 @@ export interface GenerateReportRequest {
   filter?: GetUsageTimeSeriesRequestUsageFilter | undefined;
 }
 export interface InstanceReportEntryGitHubJob {
-  jobId: string;
+  jobId: bigint;
   jobName: string;
   workflowName: string;
-  runId: string;
-  runAttempt: string;
+  runId: bigint;
+  runAttempt: bigint;
   jobCreatedAt?: string | undefined;
   jobStartedAt?: string | undefined;
   jobCompletedAt?: string | undefined;
@@ -187,8 +187,8 @@ export interface InstanceReportEntryGitHubJob {
 export interface InstanceReportEntryVolume {
   tag: string;
   mountPoint: string;
-  sizeMb: string;
-  usedMb: string;
+  sizeMb: bigint;
+  usedMb: bigint;
   cacheHit: boolean;
 }
 export type InstanceReportEntryVolumeList = Array<InstanceReportEntryVolume>;
@@ -198,7 +198,7 @@ export interface InstanceReportEntryBuildkiteJob {
   pipelineSlug: string;
   pipelineId: string;
   buildId: string;
-  buildNumber: string;
+  buildNumber: bigint;
   jobCreatedAt?: string | undefined;
   jobRunnableAt?: string | undefined;
   jobStartedAt?: string | undefined;
@@ -268,9 +268,9 @@ export interface GetArtifactUsageResponseProductUsage {
   /** The object storage product. */
   product: ArtifactProduct;
   /** At-rest storage, in GB-minutes. Divide by (60 * 24 * 30) for GB-months. */
-  storageGbMinutes: string;
+  storageGbMinutes: bigint;
   /** Reads (bytes sent), in bytes. */
-  readsBytes: string;
+  readsBytes: bigint;
 }
 export type GetArtifactUsageResponseProductUsageList = Array<GetArtifactUsageResponseProductUsage>;
 export interface GetArtifactUsageResponse {
@@ -279,14 +279,14 @@ export interface GetArtifactUsageResponse {
 }
 export interface GetConcurrencyRequest {}
 export interface UsagePolicyConcurrencyLimits {
-  maxCpu: string;
-  maxMemoryMb: string;
-  maxInstanceCount: string;
+  maxCpu: bigint;
+  maxMemoryMb: bigint;
+  maxInstanceCount: bigint;
 }
 export interface PlatformConcurrencyActiveConcurrency {
-  instanceCount: string;
-  cpu: string;
-  memoryMb: string;
+  instanceCount: bigint;
+  cpu: bigint;
+  memoryMb: bigint;
 }
 export interface PlatformConcurrency {
   /** e.g "Linux" */
@@ -317,17 +317,17 @@ export interface GetUsageRequest {
 }
 export interface UsageRecordMinutes {
   /** A compute unit represents using 1 vCPU and 2GB of RAM for a minute. E.g. An instance with 4 vCPU and 8GB RAM that runs for two minutes amounts for two wall minutes and eight unit minutes. */
-  unit: string;
+  unit: bigint;
   /** Wall minutes represent the total elapsed time for which instances have been running. */
-  wall: string;
+  wall: bigint;
 }
 export interface UsageRecordBuilds {
   /** The count represents the amount of build requests that were processed in the given period. */
-  count: string;
+  count: bigint;
   /** A build unit represents using a build machine with 1 vCPU and 2GB of RAM for a minute. E.g. An builder with 4 vCPU and 8GB RAM that runs for two minutes amounts for two wall minutes and eight unit minutes. */
-  unitMinutes: string;
+  unitMinutes: bigint;
   /** Wall minutes represent the total elapsed time for which build machines have been running. E.g. A build starts at 12:30 and lasts 5 minutes. Another build starts at 12:32 and lasts 7 minutes, the reported wall time is 9 minutes, as the build machine is used from 12:30 until 12:39. */
-  wallMinutes: string;
+  wallMinutes: bigint;
 }
 export interface UsageRecordUsage {
   instanceMinutes?: UsageRecordMinutes | undefined;
@@ -359,21 +359,24 @@ export interface GetUsageTimeSeriesRequest {
   /** Optional: Break down results by the given dimension names. When set, the response will contain a separate time series per unique combination of breakdown values. Valid values: "platform", "shape", "purpose", "github_repository", "github_branch", "github_workflow_name", "github_job_name", "buildkite_org_id", "buildkite_pipeline_id", "buildkite_pipeline_slug", "buildkite_repository", "buildkite_branch", "buildkite_job_name", "buildkite_job_state". */
   breakdownBy?: StringList | undefined;
 }
+export type LongList = Array<bigint>;
 export type DoubleList = Array<number>;
 export interface TimeSeriesDoubles {
   values: DoubleList;
 }
 export type TimeSeriesDoublesMap = { [key: string]: TimeSeriesDoubles | undefined };
 export interface TimeSeriesIntegers {
-  values: StringList;
+  values: LongList;
 }
 export type TimeSeriesIntegersMap = { [key: string]: TimeSeriesIntegers | undefined };
-export type TimeSeriesStrings = TimeSeriesIntegers;
-export type TimeSeriesStringsMap = { [key: string]: TimeSeriesIntegers | undefined };
+export interface TimeSeriesStrings {
+  values: StringList;
+}
+export type TimeSeriesStringsMap = { [key: string]: TimeSeriesStrings | undefined };
 /** Represents a time series of data, associating multiple string-keyed data points to each timestamp. Each data point N has a timestamp stored in timestamps[N]. Data associated with that timestamp is then stored in: - doubles[key].values[N] if the data is represented as a double - integers[key].values[N] if the data is represented as a int64 - strings[key].values[N] if the data is represented as a string The API that returns a TimeSeries describes which keys will be present. */
 export interface TimeSeries {
   /** timestamps are represented as the number of nanoseconds elapsed since January 1, 1970 UTC. */
-  timestamps: StringList;
+  timestamps: LongList;
   doubles: TimeSeriesDoublesMap;
   integers: TimeSeriesIntegersMap;
   strings: TimeSeriesStringsMap;
@@ -389,11 +392,11 @@ export interface GetVolumeUsageRequest {
 }
 export interface GetVolumeUsageResponseVolumeUsage {
   /** Active cache volume snapshot usage, in GB-minutes. Divide by 60 for GB-hours. */
-  cacheSnapshotGbMinutes: string;
+  cacheSnapshotGbMinutes: bigint;
   /** At-rest cache volume storage, in MB-minutes. Divide by (1024 * 60 * 24) for GB-days. */
-  cacheStorageMbMinutes: string;
+  cacheStorageMbMinutes: bigint;
   /** At-rest persistent (block) volume storage, in GB-minutes. Divide by (60 * 24) for GB-days. */
-  persistentVolumeStorageGbMinutes: string;
+  persistentVolumeStorageGbMinutes: bigint;
 }
 export interface GetVolumeUsageResponse {
   /** Cumulated volume usage for the requested period. */
@@ -553,7 +556,7 @@ export const getUsageTimeSeries: API.OperationMethod<
   NamespaceLabsOpContext
 > = /*@__PURE__*/ API.make(() => ({
   input: __S(16, __c1, 0) as any as S.Schema<GetUsageTimeSeriesRequest>,
-  output: __S(23, __c1, 7) as any as S.Schema<GetUsageTimeSeriesResponse>,
+  output: __S(26, __c1, 10) as any as S.Schema<GetUsageTimeSeriesResponse>,
   errors: [
     InvalidArgument,
     FailedPrecondition,
@@ -627,16 +630,16 @@ function __c0(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          unit: S.String.pipe(S.withDecodingDefaultKey("0")),
-          wall: S.String.pipe(S.withDecodingDefaultKey("0")),
+          unit: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          wall: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "UsageRecordMinutes" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          count: S.String.pipe(S.withDecodingDefaultKey("0")),
-          unitMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
-          wallMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          count: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          unitMinutes: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          wallMinutes: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "UsageRecordBuilds" });
     case 3:
@@ -684,36 +687,46 @@ function __c1(j: number): any {
         ),
       ).annotate({ identifier: "GetUsageTimeSeriesRequest" });
     case 1:
-      return S.Array(S.Number);
+      return S.Array(/*@__PURE__*/ S.BigInt.pipe(/*@__PURE__*/ T.BigIntString()));
     case 2:
+      return S.Array(S.Number);
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          values: __S(18, __c1, 2).pipe(S.withDecodingDefaultKey([])),
+        }),
+      ).annotate({ identifier: "TimeSeriesDoubles" });
+    case 4:
+      return S.Record(S.String, __S(19, __c1, 3));
+    case 5:
       return S.suspend(() =>
         S.Struct({
           values: __S(17, __c1, 1).pipe(S.withDecodingDefaultKey([])),
         }),
-      ).annotate({ identifier: "TimeSeriesDoubles" });
-    case 3:
-      return S.Record(S.String, __S(18, __c1, 2));
-    case 4:
+      ).annotate({ identifier: "TimeSeriesIntegers" });
+    case 6:
+      return S.Record(S.String, __S(21, __c1, 5));
+    case 7:
       return S.suspend(() =>
         S.Struct({
           values: __S(96, __c6, 0).pipe(S.withDecodingDefaultKey([])),
         }),
-      ).annotate({ identifier: "TimeSeriesIntegers" });
-    case 5:
-      return S.Record(S.String, __S(20, __c1, 4));
-    case 6:
+      ).annotate({ identifier: "TimeSeriesStrings" });
+    case 8:
+      return S.Record(S.String, __S(23, __c1, 7));
+    case 9:
       return S.suspend(() =>
         S.Struct({
-          timestamps: __S(96, __c6, 0).pipe(S.withDecodingDefaultKey([])),
-          doubles: __S(19, __c1, 3).pipe(S.withDecodingDefaultKey({})),
-          integers: __S(21, __c1, 5).pipe(S.withDecodingDefaultKey({})),
-          strings: __S(21, __c1, 5).pipe(S.withDecodingDefaultKey({})),
+          timestamps: __S(17, __c1, 1).pipe(S.withDecodingDefaultKey([])),
+          doubles: __S(20, __c1, 4).pipe(S.withDecodingDefaultKey({})),
+          integers: __S(22, __c1, 6).pipe(S.withDecodingDefaultKey({})),
+          strings: __S(24, __c1, 8).pipe(S.withDecodingDefaultKey({})),
         }),
       ).annotate({ identifier: "TimeSeries" });
-    case 7:
+    case 10:
       return S.suspend(() =>
         S.Struct({
-          timeSeries: S.optional(__S(22, __c1, 6)),
+          timeSeries: S.optional(__S(25, __c1, 9)),
         }),
       ).annotate({ identifier: "GetUsageTimeSeriesResponse" });
   }
@@ -736,9 +749,15 @@ function __c2(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          cacheSnapshotGbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
-          cacheStorageMbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
-          persistentVolumeStorageGbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          cacheSnapshotGbMinutes: S.BigInt.pipe(T.BigIntString()).pipe(
+            S.withDecodingDefaultKey("0"),
+          ),
+          cacheStorageMbMinutes: S.BigInt.pipe(T.BigIntString()).pipe(
+            S.withDecodingDefaultKey("0"),
+          ),
+          persistentVolumeStorageGbMinutes: S.BigInt.pipe(T.BigIntString()).pipe(
+            S.withDecodingDefaultKey("0"),
+          ),
         }),
       ).annotate({ identifier: "GetVolumeUsageResponseVolumeUsage" });
     case 2:
@@ -768,11 +787,11 @@ function __c3(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          jobId: S.String.pipe(S.withDecodingDefaultKey("0")),
+          jobId: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           jobName: S.String.pipe(S.withDecodingDefaultKey("")),
           workflowName: S.String.pipe(S.withDecodingDefaultKey("")),
-          runId: S.String.pipe(S.withDecodingDefaultKey("0")),
-          runAttempt: S.String.pipe(S.withDecodingDefaultKey("0")),
+          runId: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          runAttempt: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           jobCreatedAt: S.optional(S.String),
           jobStartedAt: S.optional(S.String),
           jobCompletedAt: S.optional(S.String),
@@ -788,8 +807,8 @@ function __c3(j: number): any {
         S.Struct({
           tag: S.String.pipe(S.withDecodingDefaultKey("")),
           mountPoint: S.String.pipe(S.withDecodingDefaultKey("")),
-          sizeMb: S.String.pipe(S.withDecodingDefaultKey("0")),
-          usedMb: S.String.pipe(S.withDecodingDefaultKey("0")),
+          sizeMb: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          usedMb: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           cacheHit: S.Boolean.pipe(S.withDecodingDefaultKey(false)),
         }),
       ).annotate({ identifier: "InstanceReportEntryVolume" });
@@ -803,7 +822,7 @@ function __c3(j: number): any {
           pipelineSlug: S.String.pipe(S.withDecodingDefaultKey("")),
           pipelineId: S.String.pipe(S.withDecodingDefaultKey("")),
           buildId: S.String.pipe(S.withDecodingDefaultKey("")),
-          buildNumber: S.String.pipe(S.withDecodingDefaultKey("0")),
+          buildNumber: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
           jobCreatedAt: S.optional(S.String),
           jobRunnableAt: S.optional(S.String),
           jobStartedAt: S.optional(S.String),
@@ -912,8 +931,8 @@ function __c7(j: number): any {
       return S.suspend(() =>
         S.Struct({
           product: S.String.pipe(S.withDecodingDefaultKey("ARTIFACT_PRODUCT_UNSPECIFIED")),
-          storageGbMinutes: S.String.pipe(S.withDecodingDefaultKey("0")),
-          readsBytes: S.String.pipe(S.withDecodingDefaultKey("0")),
+          storageGbMinutes: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          readsBytes: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "GetArtifactUsageResponseProductUsage" });
     case 3:
@@ -953,17 +972,17 @@ function __c9(j: number): any {
     case 1:
       return S.suspend(() =>
         S.Struct({
-          maxCpu: S.String.pipe(S.withDecodingDefaultKey("0")),
-          maxMemoryMb: S.String.pipe(S.withDecodingDefaultKey("0")),
-          maxInstanceCount: S.String.pipe(S.withDecodingDefaultKey("0")),
+          maxCpu: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          maxMemoryMb: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          maxInstanceCount: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "UsagePolicyConcurrencyLimits" });
     case 2:
       return S.suspend(() =>
         S.Struct({
-          instanceCount: S.String.pipe(S.withDecodingDefaultKey("0")),
-          cpu: S.String.pipe(S.withDecodingDefaultKey("0")),
-          memoryMb: S.String.pipe(S.withDecodingDefaultKey("0")),
+          instanceCount: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          cpu: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
+          memoryMb: S.BigInt.pipe(T.BigIntString()).pipe(S.withDecodingDefaultKey("0")),
         }),
       ).annotate({ identifier: "PlatformConcurrencyActiveConcurrency" });
     case 3:
