@@ -47,6 +47,9 @@ const camel = (slug: string): string =>
 const isCodeModel = (model: { readonly shapes: object }): boolean =>
   Object.keys(model.shapes).some((id) => id.startsWith("com.anthropic.code_"));
 
+const isArtifactsModel = (model: { readonly shapes: object }): boolean =>
+  Object.keys(model.shapes).some((id) => id.startsWith("com.anthropic.artifacts_mcp#"));
+
 const spec: SdkSpec = {
   nullableTrait: NULLABLE_TRAIT,
   errorMatchersTrait: ERROR_MATCHERS_TRAIT,
@@ -142,6 +145,18 @@ const spec: SdkSpec = {
   },
 };
 
+const artifactsSpec: SdkSpec = {
+  ...spec,
+  sourceNote: ".generated-specs (specs/artifacts.json, artifacts-tools.json)",
+  operationDecl: {
+    contextType: "AnthropicOpContext",
+    commonErrorType: "AnthropicOpError",
+    serviceErrors: "AnthropicServiceErrors",
+    protocol: "ArtifactsProtocol",
+    retry: "Retry.Retry",
+  },
+};
+
 const root = path.resolve(import.meta.dirname, "..");
 
 const schemasFile = path.join(root, "src/internal/code_schemas.ts");
@@ -167,6 +182,7 @@ runGeneratorCli({
   unstableOutDir: "src/unstable-services",
   barrelExportName: camel,
   spec: (model) => {
+    if (isArtifactsModel(model)) return artifactsSpec;
     const sourceNote = `.generated-specs (specs/${isCodeModel(model) ? "code.json" : "spec-mirror-anthropic/specs/openapi.json"})`;
     collectExportedSchemas(model, sourceNote);
     return { ...spec, sourceNote };

@@ -58,6 +58,12 @@
       "worker": "./src/traits.ts",
       "default": "./lib/traits.js"
     },
+    "./unstable/artifacts": {
+      "types": "./lib/artifacts.d.ts",
+      "bun": "./src/artifacts.ts",
+      "worker": "./src/artifacts.ts",
+      "default": "./lib/artifacts.js"
+    },
     "./unstable/code_decode": {
       "types": "./lib/code-decode.d.ts",
       "bun": "./src/code-decode.ts",
@@ -103,7 +109,7 @@
     "effect": "catalog:"
   },
   "distilled": {
-    "generatedAt": "2026-12-23",
+    "generatedAt": "2026-12-31",
     "specUpdatedAt": "2026-12-23"
   }
 }

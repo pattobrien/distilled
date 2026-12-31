@@ -1,0 +1,85 @@
+{
+  "description": "The tools' inputs as an SDK sends them; `tools/list` describes them for a model. `read_file` with `path` puts a text file inside an `<untrusted-document-...>` tag, and with `paths` it returned the file's own bytes in base64 (live, 2026-12-31: 67 bytes of Markdown, 1.5 MB of JavaScript and a PNG, each with the listed sha256). `files[].path` of `publish_files` is a path on the client's disk, which the client replaces with the `uri` that `authorize_upload` answers with.",
+  "patches": [
+    {
+      "op": "remove",
+      "path": "/shapes/com.anthropic.artifacts_mcp#ReadArtifactFilesRequest/members/path"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.anthropic.artifacts_mcp#ReadArtifactFilesRequest/members/offset"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.anthropic.artifacts_mcp#ReadArtifactFilesRequest/members/limit"
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.anthropic.artifacts_mcp#ReadArtifactFilesRequest/members/max_bytes"
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.artifacts_mcp#ReadArtifactFilesRequest/members/paths/traits/smithy.api#required",
+      "value": {}
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.anthropic.artifacts_mcp#ReadArtifactFilesRequestPathsList/traits/smithy.api#documentation",
+      "value": "1 to 32 different served paths, 4194304 bytes in all at most, or 11534336 bytes for one text file by itself."
+    },
+    {
+      "op": "remove",
+      "path": "/shapes/com.anthropic.artifacts_mcp#PublishArtifactUploadsRequestFilesItem/members/path"
+    },
+    {
+      "op": "add",
+      "path": "/shapes/com.anthropic.artifacts_mcp#PublishArtifactUploadsRequestFilesItem/members/uri/traits/smithy.api#required",
+      "value": {}
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.anthropic.artifacts_mcp#PublishArtifactUploadsRequestFilesItem/members/uri/traits/smithy.api#documentation",
+      "value": "The `uri` that `authorizeArtifactUpload` gave for the file's bytes."
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.anthropic.artifacts_mcp#PublishArtifactUploadsRequestFilesItem/members/as/traits/smithy.api#documentation",
+      "value": "The path the file is served at, e.g. `css/site.css`."
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.anthropic.artifacts_mcp#PublishArtifactUploadsRequestFilesList/traits/smithy.api#documentation",
+      "value": "The files to add or replace. Send an empty list to only `remove`."
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.anthropic.artifacts_mcp#ReadArtifactFilesRequest/members/paths/traits/smithy.api#documentation",
+      "value": "1 to 32 different served paths, 4194304 bytes in all at most, or 11534336 bytes for one text file by itself."
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.anthropic.artifacts_mcp#PublishArtifactUploadsRequest/members/files/traits/smithy.api#documentation",
+      "value": "The files to add or replace. Send an empty list to only `remove`."
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.anthropic.artifacts_mcp#PublishArtifactUploadsRequest/members/remove/traits/smithy.api#documentation",
+      "value": "Served paths to delete. A path the artifact does not hold is ignored."
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.anthropic.artifacts_mcp#PublishArtifactUploadsRequestRemoveList/traits/smithy.api#documentation",
+      "value": "Served paths to delete. A path the artifact does not hold is ignored."
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.anthropic.artifacts_mcp#PublishArtifactUploadsRequest/members/shared_live/traits/smithy.api#documentation",
+      "value": "Who the artifact is already shared with: its `read`. Required when that is `users`, `org` or `public`, and refused when it is `owner`. It changes nothing."
+    },
+    {
+      "op": "replace",
+      "path": "/shapes/com.anthropic.artifacts_mcp#CreateArtifactFromTypeRequest/members/title/traits/smithy.api#documentation",
+      "value": "The new artifact's title. Omit to take the type's."
+    }
+  ]
+}
