@@ -11,6 +11,36 @@ const __s: any[] = [];
 
 export type { RexOpError, RexConnection };
 
+export interface CancelReadRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface CancelReadResponse {}
+export interface ClearFilterRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface ClearFilterResponse {}
+export interface CloseRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface CloseResponse {}
+export interface CopyFolderPathRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface CopyFolderPathResponse {}
+export interface CopyPathRequestArgs {
+  /** The file or folder to use: an absolute path, a path that starts with ~ for the home directory, or a path relative to the folder on the screen. Defaults to the selected item. */
+  path?: string | undefined;
+}
+export interface CopyPathRequest {
+  session_id: string;
+  block_id: string;
+  args?: CopyPathRequestArgs | undefined;
+}
+export interface CopyPathResponse {}
 /** The files and directories to send. Each is absolute, or starts with ~ for the home directory, or is relative to the block's working directory, and may be a pattern with *, ? and [...] as Go's filepath.Match reads them. On Windows, a path that starts with a single slash or backslash is read the way Windows reads it. /C:/x means C:\x, so the path from a file:///C:/x URL can be sent unchanged, and \x means x at the top of the working directory's drive. Percent escapes such as %20 are not decoded. A path or pattern that matches nothing fails the request. Each match becomes one top-level entry of the tar, named after the last part of its path. */
 export type DownloadBeginRequestArgsPathsList = Array<string>;
 export interface DownloadBeginRequestArgs {
@@ -38,6 +68,279 @@ export interface DownloadBeginResponse {
   /** How many bytes of file content the tar will hold. */
   size: number;
 }
+/** The cell where the drag starts, counted as in a mouse event. */
+export interface DragRequestArgsAt {
+  /** The column, counting from 0 at the block's left edge. */
+  x: number;
+  /** The row, counting from 0 at the block's top edge. */
+  y: number;
+}
+export interface DragRequestArgs {
+  /** The cell where the drag starts, counted as in a mouse event. */
+  at?: DragRequestArgsAt | undefined;
+}
+export interface DragRequest {
+  session_id: string;
+  block_id: string;
+  args?: DragRequestArgs | undefined;
+}
+export interface DragResponseItemsItem {
+  /** What the item is: file, directory or data. Treat any other value as data. */
+  kind: string;
+  /** A single file name, such as report.pdf, never a path. Left out for data with no name. */
+  name?: string | undefined;
+  /** The media type without parameters, such as application/pdf. For a file it is usually guessed from the name. Left out when it is not known. */
+  mime?: string | undefined;
+  /** The size in bytes. Left out when it is not known, as for a folder. An empty file has a size of 0. */
+  size?: number | null | undefined;
+  /** The absolute path of the item on the machine that holds it: the source block's machine, or the client's own for an item from the client. Send it to a target only when the target block has the same host_id as that machine. Even then it is only a hint. */
+  path?: string | undefined;
+  /** Small content such as text, base64 encoded. At most 64 KiB in total for all the items of one drag. */
+  data?: string | undefined;
+  /** A data ref on the source block that serves the item's content. Never forward it to the target. */
+  ref?: string | undefined;
+}
+/** The things that can be dragged from the cell. Left out when there is nothing to drag there. That is not an error. */
+export type DragResponseItemsList = Array<DragResponseItemsItem>;
+export interface DragResponse {
+  /** The things that can be dragged from the cell. Left out when there is nothing to drag there. That is not an error. */
+  items?: DragResponseItemsList | null | undefined;
+}
+/** The cell the items were dropped on, counted as in a mouse event. Left out when the drop has no position, as for a paste or a picked attachment. A drop with no position is not a drop on the top left cell. */
+export type DropRequestArgsAt = DragRequestArgsAt;
+export type DropRequestArgsItemsItem = DragResponseItemsItem;
+/** The dropped items, from a source block's drag output or from the client's own machine. Include path only when the target block has the same host_id as the machine that holds the item. Never include ref. */
+export type DropRequestArgsItemsList = Array<DragResponseItemsItem>;
+export interface DropRequestArgs {
+  /** The cell the items were dropped on, counted as in a mouse event. Left out when the drop has no position, as for a paste or a picked attachment. A drop with no position is not a drop on the top left cell. */
+  at?: DragRequestArgsAt | null | undefined;
+  /** The dropped items, from a source block's drag output or from the client's own machine. Include path only when the target block has the same host_id as the machine that holds the item. Never include ref. */
+  items?: DropRequestArgsItemsList | null | undefined;
+}
+export interface DropRequest {
+  session_id: string;
+  block_id: string;
+  args?: DropRequestArgs | undefined;
+}
+export interface DropResponseSendItem {
+  /** The index of the item in the drop input's items. */
+  item: number;
+  /** The data ref on the target block to send the item's content to. */
+  ref: string;
+}
+/** The items whose content the target wants, each with the data ref to send it to. Left out when the target needs nothing more. */
+export type DropResponseSendList = Array<DropResponseSendItem>;
+export interface DropResponse {
+  /** The items whose content the target wants, each with the data ref to send it to. Left out when the target needs nothing more. */
+  send?: DropResponseSendList | null | undefined;
+}
+export type EnterFolderRequestArgs = CopyPathRequestArgs;
+export interface EnterFolderRequest {
+  session_id: string;
+  block_id: string;
+  args?: CopyPathRequestArgs | undefined;
+}
+export interface EnterFolderResponse {}
+export interface FilterRequestArgs {
+  /** The text that a name must contain to stay in the list. Case does not matter. To show every name again, call clear_filter. */
+  text: string;
+}
+export interface FilterRequest {
+  session_id: string;
+  block_id: string;
+  args: FilterRequestArgs;
+}
+export interface FilterResponse {}
+export interface GoHomeRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface GoHomeResponse {}
+export interface GoParentRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface GoParentResponse {}
+export interface GoToRequestArgs {
+  /** The folder to show: an absolute path, a path that starts with ~ for the home directory, or a path relative to the folder on the screen. */
+  path: string;
+}
+export interface GoToRequest {
+  session_id: string;
+  block_id: string;
+  args: GoToRequestArgs;
+}
+export interface GoToResponse {}
+/** The cell under the pointer, counted as in a mouse event. Left out when the menu is opened without a pointer, as with the keyboard. The block then answers for what is selected in it. */
+export type MenuRequestArgsAt = DragRequestArgsAt;
+export interface MenuRequestArgs {
+  /** The cell under the pointer, counted as in a mouse event. Left out when the menu is opened without a pointer, as with the keyboard. The block then answers for what is selected in it. */
+  at?: DragRequestArgsAt | null | undefined;
+}
+export interface MenuRequest {
+  session_id: string;
+  block_id: string;
+  args?: MenuRequestArgs | undefined;
+}
+/** The arguments to pass to client.action. Left out if there are none, and for an action that has fixed arguments. */
+export type MenuResponseItemsItemArgsMap = { [key: string]: unknown | undefined };
+export type MenuResponseItemsItemItemsItemMap = { [key: string]: unknown | undefined };
+/** The items of a submenu. Each has the same members as an item of the menu. Only title is set beside it. */
+export type MenuResponseItemsItemItemsList = Array<MenuResponseItemsItemItemsItemMap>;
+export interface MenuResponseItemsItem {
+  /** The short name of the action to run, such as rename. To run it, call client.action with the creator's name, a dot, and this name. */
+  action?: string | undefined;
+  /** The arguments to pass to client.action. Left out if there are none, and for an action that has fixed arguments. */
+  args?: MenuResponseItemsItemArgsMap | undefined;
+  /** The text of the item. Always set for an action and a submenu. */
+  title?: string | undefined;
+  /** True if the action turns something on or off, and it is on now. */
+  checked?: boolean | undefined;
+  /** Why the item cannot be chosen now. Left out if it can. */
+  disabled_reason?: string | undefined;
+  /** True if the action removes something. */
+  destructive?: boolean | undefined;
+  /** True for a line between two groups of items. The item then has no other members. */
+  separator?: boolean | undefined;
+  /** The items of a submenu. Each has the same members as an item of the menu. Only title is set beside it. */
+  items?: MenuResponseItemsItemItemsList | undefined;
+}
+/** The items of the menu, in order. Left out when the block has nothing to add at that place. That is not an error. */
+export type MenuResponseItemsList = Array<MenuResponseItemsItem>;
+/** The cells to open the menu beside, so that it does not cover them. Only for a call without at. Even then it can be missing, for example when the selected item is out of view. */
+export interface MenuResponseAnchor {
+  /** The leftmost column, counting from 0 at the block's left edge. */
+  x: number;
+  /** The top row, counting from 0 at the block's top edge. */
+  y: number;
+  /** The number of columns. */
+  width: number;
+  /** The number of rows. */
+  height: number;
+}
+export interface MenuResponse {
+  /** The items of the menu, in order. Left out when the block has nothing to add at that place. That is not an error. */
+  items?: MenuResponseItemsList | undefined;
+  /** The cells to open the menu beside, so that it does not cover them. Only for a call without at. Even then it can be missing, for example when the selected item is out of view. */
+  anchor?: MenuResponseAnchor | null | undefined;
+}
+export type OpenEntryRequestArgs = CopyPathRequestArgs;
+export interface OpenEntryRequest {
+  session_id: string;
+  block_id: string;
+  args?: CopyPathRequestArgs | undefined;
+}
+export interface OpenEntryResponse {}
+export interface PageDownRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface PageDownResponse {}
+export interface PageUpRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface PageUpResponse {}
+export interface ReloadRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface ReloadResponse {}
+export interface RenameRequestArgs {
+  /** The new name. This is a name and not a path, so it cannot move the item to another folder. */
+  name: string;
+  /** The file or folder to rename: an absolute path, a path that starts with ~ for the home directory, or a path relative to the folder on the screen. Defaults to the selected item. */
+  path?: string | undefined;
+}
+export interface RenameRequest {
+  session_id: string;
+  block_id: string;
+  args: RenameRequestArgs;
+}
+export interface RenameResponse {}
+export interface SelectedRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface SelectedResponseItemsItem {
+  /** What the entry is: file, directory, link or other. A device, socket or pipe is other. Treat any other value as other. */
+  kind: string;
+  /** The entry's file name, such as report.pdf. */
+  name: string;
+  /** The entry's absolute path on the machine where the block is running. For a link, this is the path of the link itself. */
+  path: string;
+  /** The media type without parameters, such as application/pdf. A folder has inode/directory. The type comes from the file's name and first bytes, or from the name alone if the file cannot be read or is only in cloud storage. For a link, this is the type of the file or folder it leads to. Left out for kind other, and when it is not known. */
+  mime?: string | undefined;
+  /** The size of the file in bytes. For a link, the size of the file it leads to. Left out for a folder and when it is not known. An empty file has a size of 0. */
+  size?: number | null | undefined;
+  /** When the entry last changed. For a link, when the file or folder it leads to last changed. Left out when it is not known. */
+  modified_at?: string | undefined;
+}
+/** The selected entry. Left out when nothing is selected. It holds at most one entry, but a later version may return several. */
+export type SelectedResponseItemsList = Array<SelectedResponseItemsItem>;
+export interface SelectedResponse {
+  /** The selected entry. Left out when nothing is selected. It holds at most one entry, but a later version may return several. */
+  items?: SelectedResponseItemsList | null | undefined;
+}
+export interface SelectFirstRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface SelectFirstResponse {}
+export interface SelectLastRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface SelectLastResponse {}
+export interface SelectNextRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface SelectNextResponse {}
+export interface SelectPreviousRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface SelectPreviousResponse {}
+export interface ShortcutsRequest {
+  session_id: string;
+  block_id: string;
+}
+/** The arguments to call the method with. Left out if the action supplies none, even if the method requires some. */
+export type ShortcutsResponseActionsItemArgsMap = { [key: string]: unknown | undefined };
+/** The keys that perform the action now, such as r or ctrl+c. These are the keys of the block's owner. To get your own, call client.keymap. */
+export type ShortcutsResponseActionsItemKeysList = Array<string>;
+export interface ShortcutsResponseActionsItem {
+  /** The action's short name, such as sort_by_name. Its full name, used in client.keymap, is the creator's name, a dot, and this name. If the item has args but the action's description has none, the item is for a key that a person bound with those arguments. Left out by older blocks. */
+  action?: string | undefined;
+  /** The method that performs the action. */
+  method: string;
+  /** The arguments to call the method with. Left out if the action supplies none, even if the method requires some. */
+  args?: ShortcutsResponseActionsItemArgsMap | undefined;
+  /** What the action does, in a few words. */
+  title: string;
+  /** What the action does, in more detail. */
+  description?: string | undefined;
+  /** A heading that groups related actions. */
+  category?: string | undefined;
+  /** The keys that perform the action now, such as r or ctrl+c. These are the keys of the block's owner. To get your own, call client.keymap. */
+  keys?: ShortcutsResponseActionsItemKeysList | null | undefined;
+  /** True if the action turns something on or off, and it is on now. */
+  checked?: boolean | undefined;
+  /** Why the action cannot run now. Left out if it can run. */
+  disabled_reason?: string | undefined;
+}
+/** What a person can do in the block now. An action can be listed more than once, with different arguments. */
+export type ShortcutsResponseActionsList = Array<ShortcutsResponseActionsItem>;
+export interface ShortcutsResponse {
+  /** What a person can do in the block now. An action can be listed more than once, with different arguments. */
+  actions: ShortcutsResponseActionsList | null;
+}
+export interface ToggleHiddenRequest {
+  session_id: string;
+  block_id: string;
+}
+export interface ToggleHiddenResponse {}
 export interface UploadBeginRequestArgs {
   /** The ref for the upload's data stream: upload: followed by a UUID the client chooses, in canonical form. */
   ref: string;
@@ -63,6 +366,71 @@ export interface UploadBeginResponse {
   /** The absolute path of the destination, for showing to people. */
   path: string;
 }
+export type CancelReadError = RexOpError;
+/** Stop loading a folder, and stay in the folder on the screen. The call fails with the error code conflict if no folder is loading. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.cancel_read` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const cancelRead: (
+  input: CancelReadRequest,
+) => Effect.Effect<CancelReadResponse, CancelReadError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.cancel_read",
+    input: __S(0, __c0, 0) as any as S.Schema<CancelReadRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<CancelReadResponse>,
+    errors: [],
+  }));
+
+export type ClearFilterError = RexOpError;
+/** Remove the filter and show the whole list. The call fails with the error code conflict if the list has no filter. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.clear_filter` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const clearFilter: (
+  input: ClearFilterRequest,
+) => Effect.Effect<ClearFilterResponse, ClearFilterError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.clear_filter",
+    input: __S(0, __c0, 0) as any as S.Schema<ClearFilterRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<ClearFilterResponse>,
+    errors: [],
+  }));
+
+export type CloseError = RexOpError;
+/** Close the file browser. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.close` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const close: (
+  input: CloseRequest,
+) => Effect.Effect<CloseResponse, CloseError, RexConnection> = /*@__PURE__*/ Duplex.request(() => ({
+  protocol: RexProtocol,
+  type: "com.superlogical.fs.close",
+  input: __S(0, __c0, 0) as any as S.Schema<CloseRequest>,
+  output: __S(1, __c0, 1) as any as S.Schema<CloseResponse>,
+  errors: [],
+}));
+
+export type CopyFolderPathError = RexOpError;
+/** Copy the path of the folder on the screen to the clipboard of the person using the browser. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.copy_folder_path` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const copyFolderPath: (
+  input: CopyFolderPathRequest,
+) => Effect.Effect<CopyFolderPathResponse, CopyFolderPathError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.copy_folder_path",
+    input: __S(0, __c0, 0) as any as S.Schema<CopyFolderPathRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<CopyFolderPathResponse>,
+    errors: [],
+  }));
+
+export type CopyPathError = RexOpError;
+/** Copy the path of a file or folder to the clipboard of the person using the browser. The path does not have to exist. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.copy_path` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const copyPath: (
+  input: CopyPathRequest,
+) => Effect.Effect<CopyPathResponse, CopyPathError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.copy_path",
+    input: __S(3, __c0, 3) as any as S.Schema<CopyPathRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<CopyPathResponse>,
+    errors: [],
+  }),
+);
+
 export type DownloadBeginError = RexOpError;
 /** Find files and directories to send to the client as a tar, and return the ticket for the rex.data.bytes.v1 stream that carries it. The block writes the tar and ends its output; the stream ends with ok once all of it is sent. Call it as `com.superlogical.fs.download_begin` with `session_id`, `block_id`, and this method's own arguments under `args`. */
 export const downloadBegin: (
@@ -71,8 +439,270 @@ export const downloadBegin: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "com.superlogical.fs.download_begin",
-    input: __S(2, __c0, 2) as any as S.Schema<DownloadBeginRequest>,
-    output: __S(3, __c0, 3) as any as S.Schema<DownloadBeginResponse>,
+    input: __S(6, __c0, 6) as any as S.Schema<DownloadBeginRequest>,
+    output: __S(7, __c0, 7) as any as S.Schema<DownloadBeginResponse>,
+    errors: [],
+  }));
+
+export type DragError = RexOpError;
+/** Returns what can be dragged from the cell at, for a client that is starting a drag. No items means there is nothing to drag there. Call it only on a block whose flavor sets drag. Call it as `com.superlogical.fs.drag` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const drag: (input: DragRequest) => Effect.Effect<DragResponse, DragError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.drag",
+    input: __S(10, __c0, 10) as any as S.Schema<DragRequest>,
+    output: __S(13, __c0, 13) as any as S.Schema<DragResponse>,
+    errors: [],
+  }));
+
+export type DropError = RexOpError;
+/** Tells the block that items were dropped on the cell at. Leave at out for a drop with no position, such as a paste. The output is empty when the block needs nothing more. An error with the code refused means the block declined the items, and its message says why. Call it only on a block whose flavor lists drop. Call it as `com.superlogical.fs.drop` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const drop: (input: DropRequest) => Effect.Effect<DropResponse, DropError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.drop",
+    input: __S(15, __c0, 15) as any as S.Schema<DropRequest>,
+    output: __S(18, __c0, 18) as any as S.Schema<DropResponse>,
+    errors: [],
+  }));
+
+export type EnterFolderError = RexOpError;
+/** Show a folder in the browser. Unlike open_entry, this never opens a file. The call returns before the browser has read the folder. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.enter_folder` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const enterFolder: (
+  input: EnterFolderRequest,
+) => Effect.Effect<EnterFolderResponse, EnterFolderError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.enter_folder",
+    input: __S(3, __c0, 3) as any as S.Schema<EnterFolderRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<EnterFolderResponse>,
+    errors: [],
+  }));
+
+export type FilterError = RexOpError;
+/** Show only the items whose names contain the given text. The filter stays until clear_filter is called or the browser shows another folder. The call fails with the error code conflict while another folder is loading, or if the folder on the screen could not be read. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.filter` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const filter: (
+  input: FilterRequest,
+) => Effect.Effect<FilterResponse, FilterError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.filter",
+    input: __S(20, __c0, 20) as any as S.Schema<FilterRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<FilterResponse>,
+    errors: [],
+  }),
+);
+
+export type GoHomeError = RexOpError;
+/** Show the home folder. The call returns before the browser has read the folder. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.go_home` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const goHome: (
+  input: GoHomeRequest,
+) => Effect.Effect<GoHomeResponse, GoHomeError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.go_home",
+    input: __S(0, __c0, 0) as any as S.Schema<GoHomeRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<GoHomeResponse>,
+    errors: [],
+  }),
+);
+
+export type GoParentError = RexOpError;
+/** Show the parent of the folder on the screen. The call returns before the browser has read the folder. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.go_parent` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const goParent: (
+  input: GoParentRequest,
+) => Effect.Effect<GoParentResponse, GoParentError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.go_parent",
+    input: __S(0, __c0, 0) as any as S.Schema<GoParentRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<GoParentResponse>,
+    errors: [],
+  }),
+);
+
+export type GoToError = RexOpError;
+/** Show a folder. The call returns before the browser has read the folder. If the path is not a folder, the browser stays where it is and shows a message. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.go_to` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const goTo: (input: GoToRequest) => Effect.Effect<GoToResponse, GoToError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.go_to",
+    input: __S(22, __c0, 22) as any as S.Schema<GoToRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<GoToResponse>,
+    errors: [],
+  }));
+
+export type MenuError = RexOpError;
+/** Returns the items that the block adds to the context menu at a cell, or for its selection if at is left out. No items means the block has nothing to add there. To run an item, call client.action with its action and args. Call it as `com.superlogical.fs.menu` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const menu: (input: MenuRequest) => Effect.Effect<MenuResponse, MenuError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.menu",
+    input: __S(24, __c0, 24) as any as S.Schema<MenuRequest>,
+    output: __S(30, __c0, 30) as any as S.Schema<MenuResponse>,
+    errors: [],
+  }));
+
+export type OpenEntryError = RexOpError;
+/** Open a file or folder, as the Enter key does. A folder is shown in the browser. A file is opened in another block. A device, socket or pipe cannot be opened, so its path is copied to the clipboard instead. The call returns before the folder or file has opened. If that fails, the browser shows a message. Only one file can open at a time, so a call can fail with the error code conflict. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.open_entry` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const openEntry: (
+  input: OpenEntryRequest,
+) => Effect.Effect<OpenEntryResponse, OpenEntryError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.open_entry",
+    input: __S(3, __c0, 3) as any as S.Schema<OpenEntryRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<OpenEntryResponse>,
+    errors: [],
+  }),
+);
+
+export type PageDownError = RexOpError;
+/** Move the selection down one page. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.page_down` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const pageDown: (
+  input: PageDownRequest,
+) => Effect.Effect<PageDownResponse, PageDownError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.page_down",
+    input: __S(0, __c0, 0) as any as S.Schema<PageDownRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<PageDownResponse>,
+    errors: [],
+  }),
+);
+
+export type PageUpError = RexOpError;
+/** Move the selection up one page. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.page_up` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const pageUp: (
+  input: PageUpRequest,
+) => Effect.Effect<PageUpResponse, PageUpError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.page_up",
+    input: __S(0, __c0, 0) as any as S.Schema<PageUpRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<PageUpResponse>,
+    errors: [],
+  }),
+);
+
+export type ReloadError = RexOpError;
+/** Read the folder on the screen again. The call returns before the browser has read the folder. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.reload` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const reload: (
+  input: ReloadRequest,
+) => Effect.Effect<ReloadResponse, ReloadError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.reload",
+    input: __S(0, __c0, 0) as any as S.Schema<ReloadRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<ReloadResponse>,
+    errors: [],
+  }),
+);
+
+export type RenameError = RexOpError;
+/** Rename a file, folder or link. This never replaces another item. The call returns before the rename has finished, and the browser then shows whether it worked. The call fails with the error code conflict if too many earlier renames are still waiting for the disk. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.rename` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const rename: (
+  input: RenameRequest,
+) => Effect.Effect<RenameResponse, RenameError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.rename",
+    input: __S(32, __c1, 0) as any as S.Schema<RenameRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<RenameResponse>,
+    errors: [],
+  }),
+);
+
+export type SelectedError = RexOpError;
+/** Return the file, folder or link that is selected in a file browser, with its path, type, size and modification time. The call never downloads a file from cloud storage. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.selected` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const selected: (
+  input: SelectedRequest,
+) => Effect.Effect<SelectedResponse, SelectedError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.selected",
+    input: __S(0, __c0, 0) as any as S.Schema<SelectedRequest>,
+    output: __S(35, __c1, 3) as any as S.Schema<SelectedResponse>,
+    errors: [],
+  }),
+);
+
+export type SelectFirstError = RexOpError;
+/** Select the first item in the list. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.select_first` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const selectFirst: (
+  input: SelectFirstRequest,
+) => Effect.Effect<SelectFirstResponse, SelectFirstError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.select_first",
+    input: __S(0, __c0, 0) as any as S.Schema<SelectFirstRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<SelectFirstResponse>,
+    errors: [],
+  }));
+
+export type SelectLastError = RexOpError;
+/** Select the last item in the list. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.select_last` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const selectLast: (
+  input: SelectLastRequest,
+) => Effect.Effect<SelectLastResponse, SelectLastError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.select_last",
+    input: __S(0, __c0, 0) as any as S.Schema<SelectLastRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<SelectLastResponse>,
+    errors: [],
+  }));
+
+export type SelectNextError = RexOpError;
+/** Select the next item in the list. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.select_next` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const selectNext: (
+  input: SelectNextRequest,
+) => Effect.Effect<SelectNextResponse, SelectNextError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.select_next",
+    input: __S(0, __c0, 0) as any as S.Schema<SelectNextRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<SelectNextResponse>,
+    errors: [],
+  }));
+
+export type SelectPreviousError = RexOpError;
+/** Select the previous item in the list. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.select_previous` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const selectPrevious: (
+  input: SelectPreviousRequest,
+) => Effect.Effect<SelectPreviousResponse, SelectPreviousError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.select_previous",
+    input: __S(0, __c0, 0) as any as S.Schema<SelectPreviousRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<SelectPreviousResponse>,
+    errors: [],
+  }));
+
+export type ShortcutsError = RexOpError;
+/** List what a person can do in the block now, and which actions are checked or disabled. The keys are those of the block's owner. To get your own, call client.keymap. Call it as `com.superlogical.fs.shortcuts` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const shortcuts: (
+  input: ShortcutsRequest,
+) => Effect.Effect<ShortcutsResponse, ShortcutsError, RexConnection> = /*@__PURE__*/ Duplex.request(
+  () => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.shortcuts",
+    input: __S(0, __c0, 0) as any as S.Schema<ShortcutsRequest>,
+    output: __S(38, __c1, 6) as any as S.Schema<ShortcutsResponse>,
+    errors: [],
+  }),
+);
+
+export type ToggleHiddenError = RexOpError;
+/** Show the items whose names start with a dot, or hide them if they are shown. It works only on blocks of the browser flavor. Other blocks answer not_supported. Call it as `com.superlogical.fs.toggle_hidden` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const toggleHidden: (
+  input: ToggleHiddenRequest,
+) => Effect.Effect<ToggleHiddenResponse, ToggleHiddenError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.fs.toggle_hidden",
+    input: __S(0, __c0, 0) as any as S.Schema<ToggleHiddenRequest>,
+    output: __S(1, __c0, 1) as any as S.Schema<ToggleHiddenResponse>,
     errors: [],
   }));
 
@@ -84,8 +714,8 @@ export const uploadBegin: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "com.superlogical.fs.upload_begin",
-    input: __S(5, __c0, 5) as any as S.Schema<UploadBeginRequest>,
-    output: __S(6, __c0, 6) as any as S.Schema<UploadBeginResponse>,
+    input: __S(40, __c1, 8) as any as S.Schema<UploadBeginRequest>,
+    output: __S(41, __c1, 9) as any as S.Schema<UploadBeginResponse>,
     errors: [],
   }));
 
@@ -93,24 +723,47 @@ export const uploadBegin: (
 function __c0(j: number): any {
   switch (j) {
     case 0:
-      return S.Array(S.String);
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          ref: S.String,
-          paths: S.NullOr(__S(0, __c0, 0)),
-          recursive: S.optional(S.Boolean),
-        }),
-      ).annotate({ identifier: "DownloadBeginRequestArgs" });
-    case 2:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.String,
-          args: __S(1, __c0, 1),
+        }),
+      ).annotate({ identifier: "CancelReadRequest" });
+    case 1:
+      return S.suspend(() => S.Struct({})).annotate({ identifier: "CancelReadResponse" });
+    case 2:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "CopyPathRequestArgs" });
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_id: S.String,
+          args: S.optional(__S(2, __c0, 2)),
+        }),
+      ).annotate({ identifier: "CopyPathRequest" });
+    case 4:
+      return S.Array(S.String);
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          ref: S.String,
+          paths: S.NullOr(__S(4, __c0, 4)),
+          recursive: S.optional(S.Boolean),
+        }),
+      ).annotate({ identifier: "DownloadBeginRequestArgs" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_id: S.String,
+          args: __S(5, __c0, 5),
         }),
       ).annotate({ identifier: "DownloadBeginRequest" });
-    case 3:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           ticket: S.String.pipe(T.SensitiveValue({})),
@@ -120,7 +773,215 @@ function __c0(j: number): any {
           size: S.Number,
         }),
       ).annotate({ identifier: "DownloadBeginResponse" });
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          x: S.Number,
+          y: S.Number,
+        }),
+      ).annotate({ identifier: "DragRequestArgsAt" });
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          at: S.optional(__S(8, __c0, 8)),
+        }),
+      ).annotate({ identifier: "DragRequestArgs" });
+    case 10:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_id: S.String,
+          args: S.optional(__S(9, __c0, 9)),
+        }),
+      ).annotate({ identifier: "DragRequest" });
+    case 11:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          name: S.optional(S.String),
+          mime: S.optional(S.String),
+          size: S.optional(S.NullOr(S.Number)),
+          path: S.optional(S.String),
+          data: S.optional(S.String),
+          ref: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "DragResponseItemsItem" });
+    case 12:
+      return S.Array(__S(11, __c0, 11));
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
+          items: S.optional(S.NullOr(__S(12, __c0, 12))),
+        }),
+      ).annotate({ identifier: "DragResponse" });
+    case 14:
+      return S.suspend(() =>
+        S.Struct({
+          at: S.optional(S.NullOr(__S(8, __c0, 8))),
+          items: S.optional(S.NullOr(__S(12, __c0, 12))),
+        }),
+      ).annotate({ identifier: "DropRequestArgs" });
+    case 15:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_id: S.String,
+          args: S.optional(__S(14, __c0, 14)),
+        }),
+      ).annotate({ identifier: "DropRequest" });
+    case 16:
+      return S.suspend(() =>
+        S.Struct({
+          item: S.Number,
+          ref: S.String,
+        }),
+      ).annotate({ identifier: "DropResponseSendItem" });
+    case 17:
+      return S.Array(__S(16, __c0, 16));
+    case 18:
+      return S.suspend(() =>
+        S.Struct({
+          send: S.optional(S.NullOr(__S(17, __c0, 17))),
+        }),
+      ).annotate({ identifier: "DropResponse" });
+    case 19:
+      return S.suspend(() =>
+        S.Struct({
+          text: S.String,
+        }),
+      ).annotate({ identifier: "FilterRequestArgs" });
+    case 20:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_id: S.String,
+          args: __S(19, __c0, 19),
+        }),
+      ).annotate({ identifier: "FilterRequest" });
+    case 21:
+      return S.suspend(() =>
+        S.Struct({
+          path: S.String,
+        }),
+      ).annotate({ identifier: "GoToRequestArgs" });
+    case 22:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_id: S.String,
+          args: __S(21, __c0, 21),
+        }),
+      ).annotate({ identifier: "GoToRequest" });
+    case 23:
+      return S.suspend(() =>
+        S.Struct({
+          at: S.optional(S.NullOr(__S(8, __c0, 8))),
+        }),
+      ).annotate({ identifier: "MenuRequestArgs" });
+    case 24:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_id: S.String,
+          args: S.optional(__S(23, __c0, 23)),
+        }),
+      ).annotate({ identifier: "MenuRequest" });
+    case 25:
+      return S.Record(S.String, S.Unknown);
+    case 26:
+      return S.Array(__S(25, __c0, 25));
+    case 27:
+      return S.suspend(() =>
+        S.Struct({
+          action: S.optional(S.String),
+          args: S.optional(__S(25, __c0, 25)),
+          title: S.optional(S.String),
+          checked: S.optional(S.Boolean),
+          disabled_reason: S.optional(S.String),
+          destructive: S.optional(S.Boolean),
+          separator: S.optional(S.Boolean),
+          items: S.optional(__S(26, __c0, 26)),
+        }),
+      ).annotate({ identifier: "MenuResponseItemsItem" });
+    case 28:
+      return S.Array(__S(27, __c0, 27));
+    case 29:
+      return S.suspend(() =>
+        S.Struct({
+          x: S.Number,
+          y: S.Number,
+          width: S.Number,
+          height: S.Number,
+        }),
+      ).annotate({ identifier: "MenuResponseAnchor" });
+    case 30:
+      return S.suspend(() =>
+        S.Struct({
+          items: S.optional(__S(28, __c0, 28)),
+          anchor: S.optional(S.NullOr(__S(29, __c0, 29))),
+        }),
+      ).annotate({ identifier: "MenuResponse" });
+    case 31:
+      return S.suspend(() =>
+        S.Struct({
+          name: S.String,
+          path: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "RenameRequestArgs" });
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_id: S.String,
+          args: __S(31, __c0, 31),
+        }),
+      ).annotate({ identifier: "RenameRequest" });
+    case 1:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          name: S.String,
+          path: S.String,
+          mime: S.optional(S.String),
+          size: S.optional(S.NullOr(S.Number)),
+          modified_at: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "SelectedResponseItemsItem" });
+    case 2:
+      return S.Array(__S(33, __c1, 1));
+    case 3:
+      return S.suspend(() =>
+        S.Struct({
+          items: S.optional(S.NullOr(__S(34, __c1, 2))),
+        }),
+      ).annotate({ identifier: "SelectedResponse" });
     case 4:
+      return S.suspend(() =>
+        S.Struct({
+          action: S.optional(S.String),
+          method: S.String,
+          args: S.optional(__S(25, __c0, 25)),
+          title: S.String,
+          description: S.optional(S.String),
+          category: S.optional(S.String),
+          keys: S.optional(S.NullOr(__S(4, __c0, 4))),
+          checked: S.optional(S.Boolean),
+          disabled_reason: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "ShortcutsResponseActionsItem" });
+    case 5:
+      return S.Array(__S(36, __c1, 4));
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          actions: S.NullOr(__S(37, __c1, 5)),
+        }),
+      ).annotate({ identifier: "ShortcutsResponse" });
+    case 7:
       return S.suspend(() =>
         S.Struct({
           ref: S.String,
@@ -130,15 +991,15 @@ function __c0(j: number): any {
           size: S.Number,
         }),
       ).annotate({ identifier: "UploadBeginRequestArgs" });
-    case 5:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.String,
-          args: __S(4, __c0, 4),
+          args: __S(39, __c1, 7),
         }),
       ).annotate({ identifier: "UploadBeginRequest" });
-    case 6:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           ticket: S.String.pipe(T.SensitiveValue({})),

@@ -70,8 +70,8 @@ const serveRex = async (listen: (server: http.Server) => Promise<void>): Promise
             type: "welcome",
             protocol: CONTROL_SUBPROTOCOL,
             limits: { max_message_bytes: LIMIT },
-            api_revision: 48,
-            api_server_revision: 48,
+            api_revision: 77,
+            api_server_revision: 77,
           }),
         );
         return;

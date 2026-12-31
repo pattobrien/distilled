@@ -393,7 +393,7 @@ const readSchema = (at: string, value: unknown): JsonSchemaObject => {
 };
 
 const EVENTS_KEY = "events";
-const API_KEYS: ReadonlySet<string> = new Set([EVENTS_KEY, "methods"]);
+const API_KEYS: ReadonlySet<string> = new Set([EVENTS_KEY, "keys", "methods"]);
 const CREATOR_KEYS: ReadonlySet<string> = new Set([
   "name",
   "title",

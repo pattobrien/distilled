@@ -20,7 +20,7 @@ export type ActionRequestServersList = Array<ActionRequestServersItem>;
 export interface ActionRequest {
   /** The full name of the action, such as dev_layout or com.superlogical.terminal.reset. client.keymap lists them. */
   action: string;
-  /** The action's arguments, as a JSON object. Leave it out if there are none, and always for an action a creator declares. */
+  /** The action's arguments, as a JSON object. Leave it out if there are none, and always for a block action with fixed arguments. If arguments that a block action needs are missing, the block can ask the person for them. */
   args?: unknown | undefined;
   /** What caused the request: key, palette, or api (the default). The action reads it as ctx.origin. Other values count as api, but script makes the call fail with bad_request. */
   origin?: string | undefined;
@@ -118,6 +118,14 @@ export interface InspectResponseClient {
   /** The sessions the client attached to with session.attach or session.bootstrap, sorted by ID. Left out if there are none. */
   session_ids?: InspectResponseClientSessionIdsList | null | undefined;
 }
+export interface InspectResponseActionsItemKeysItem {
+  /** The key to press, such as r, G, ? or ctrl+f. The case of a letter matters. The format is the same as for a binding with a block_type. */
+  key: string;
+  /** The arguments that this key performs the action with, as a JSON object. Left out if it passes none. */
+  args?: unknown | undefined;
+}
+/** The keys that perform the action in a block. These are the default keys of the block, with the changes that the user's configuration makes. If there is room to show only one, use the first. Only the actions of block types have it, and only in the reply to client.keymap. It has no key sequences and no keys in modes, which are only in bindings. Left out if there are none, and by older servers. */
+export type InspectResponseActionsItemKeysList = Array<InspectResponseActionsItemKeysItem>;
 export interface InspectResponseActionsItem {
   /** The name that bindings use for the action, such as pane.split. Names from the configuration file never contain a dot. */
   name: string;
@@ -135,8 +143,12 @@ export interface InspectResponseActionsItem {
   args?: unknown | undefined;
   /** True if holding the key down should run the action again, as holding an arrow key does. */
   repeats?: boolean | undefined;
+  /** True if the action is only useful as a key, such as one that scrolls. Leave it out of command palettes and menus. */
+  no_palette?: boolean | undefined;
   /** Where the action is defined, as file:line, such as init.lua:12. Left out when there's no location, as for every action a client declares. */
   source?: string | undefined;
+  /** The keys that perform the action in a block. These are the default keys of the block, with the changes that the user's configuration makes. If there is room to show only one, use the first. Only the actions of block types have it, and only in the reply to client.keymap. It has no key sequences and no keys in modes, which are only in bindings. Left out if there are none, and by older servers. */
+  keys?: InspectResponseActionsItemKeysList | null | undefined;
 }
 /** The actions the client declared in its latest client.keymap request that listed any. Left out if it declared none. */
 export type InspectResponseActionsList = Array<InspectResponseActionsItem>;
@@ -359,13 +371,39 @@ export interface KeyResponse {
   /** True if a Lua function in the client's script or the configuration file took the key. No block received it then. */
   handled: boolean;
 }
-export type KeymapRequestActionsItem = InspectResponseActionsItem;
+export type KeymapRequestActionsItemKeysItem = InspectResponseActionsItemKeysItem;
+/** The keys that perform the action in a block. These are the default keys of the block, with the changes that the user's configuration makes. If there is room to show only one, use the first. Only the actions of block types have it, and only in the reply to client.keymap. It has no key sequences and no keys in modes, which are only in bindings. Left out if there are none, and by older servers. */
+export type KeymapRequestActionsItemKeysList = Array<InspectResponseActionsItemKeysItem>;
+export interface KeymapRequestActionsItem {
+  /** The name that bindings use for the action, such as pane.split. Names from the configuration file never contain a dot. */
+  name: string;
+  /** What performs the action: client (the client itself), lua (a rex.action in the configuration file), or block (a block of the creator that the name starts with). */
+  kind?: string | undefined;
+  /** The name to show a person, such as Split Pane. */
+  title?: string | undefined;
+  /** A sentence about what the action does, to show under its title in a menu or command palette. */
+  description?: string | undefined;
+  /** A group of related actions, such as Layouts. Configuration file actions without one are filed under Actions. */
+  category?: string | undefined;
+  /** More words to search for the action by, separated by spaces. */
+  keywords?: string | undefined;
+  /** A JSON Schema of the arguments the action takes. Left out when the action doesn't describe any. */
+  args?: unknown | undefined;
+  /** True if holding the key down should run the action again, as holding an arrow key does. */
+  repeats?: boolean | undefined;
+  /** True if the action is only useful as a key, such as one that scrolls. Leave it out of command palettes and menus. */
+  no_palette?: boolean | undefined;
+  /** Where the action is defined, as file:line, such as init.lua:12. Left out when there's no location, as for every action a client declares. */
+  source?: string | undefined;
+  /** The keys that perform the action in a block. These are the default keys of the block, with the changes that the user's configuration makes. If there is room to show only one, use the first. Only the actions of block types have it, and only in the reply to client.keymap. It has no key sequences and no keys in modes, which are only in bindings. Left out if there are none, and by older servers. */
+  keys?: KeymapRequestActionsItemKeysList | null | undefined;
+}
 /** The actions the client performs itself. Leave it out to skip the checks for unknown actions and wrong arguments. The server keeps the list for client.inspect and client.perform. */
-export type KeymapRequestActionsList = Array<InspectResponseActionsItem>;
-/** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. */
+export type KeymapRequestActionsList = Array<KeymapRequestActionsItem>;
+/** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. If block_type is set, this is one key in a different format. It is the character that the key types, such as G, ? or super+k, so G and g are different keys. It can also be a position, such as super+[KeyK]. */
 export type KeymapRequestDefaultsItemBindingsItemKeysList = Array<string>;
 export interface KeymapRequestDefaultsItemBindingsItem {
-  /** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. */
+  /** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. If block_type is set, this is one key in a different format. It is the character that the key types, such as G, ? or super+k, so G and g are different keys. It can also be a position, such as super+[KeyK]. */
   keys: KeymapRequestDefaultsItemBindingsItemKeysList | null;
   /** The name of the action to run. */
   action: string;
@@ -375,6 +413,8 @@ export interface KeymapRequestDefaultsItemBindingsItem {
   source?: string | undefined;
   /** The mode the binding belongs to, such as resize. The binding applies only while that mode is active. Left out for a binding outside every mode. */
   mode?: string | undefined;
+  /** The block type that the binding belongs to, such as com.superlogical.fs. The server matches the key and performs the action, so a client must not. If a block of this type has focus, send the key to the block as if it had no binding, and ignore the bindings that follow. Otherwise, go on to the next binding. Left out for all other bindings, and by older servers. Ignored in a request. */
+  block_type?: string | undefined;
 }
 /** What the layer binds, in the order it bound them. A later binding sits above an earlier one on the same key. */
 export type KeymapRequestDefaultsItemBindingsList = Array<KeymapRequestDefaultsItemBindingsItem>;
@@ -400,10 +440,10 @@ export interface KeymapRequestDefaultsItem {
 }
 /** The client's built-in layers, lowest first. They sit beneath the configuration file. Problems found only in them aren't reported, because the user can't edit them. */
 export type KeymapRequestDefaultsList = Array<KeymapRequestDefaultsItem>;
-/** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. */
+/** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. If block_type is set, this is one key in a different format. It is the character that the key types, such as G, ? or super+k, so G and g are different keys. It can also be a position, such as super+[KeyK]. */
 export type KeymapRequestOverridesItemBindingsItemKeysList = Array<string>;
 export interface KeymapRequestOverridesItemBindingsItem {
-  /** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. */
+  /** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. If block_type is set, this is one key in a different format. It is the character that the key types, such as G, ? or super+k, so G and g are different keys. It can also be a position, such as super+[KeyK]. */
   keys: KeymapRequestOverridesItemBindingsItemKeysList | null;
   /** The name of the action to run. */
   action: string;
@@ -413,6 +453,8 @@ export interface KeymapRequestOverridesItemBindingsItem {
   source?: string | undefined;
   /** The mode the binding belongs to, such as resize. The binding applies only while that mode is active. Left out for a binding outside every mode. */
   mode?: string | undefined;
+  /** The block type that the binding belongs to, such as com.superlogical.fs. The server matches the key and performs the action, so a client must not. If a block of this type has focus, send the key to the block as if it had no binding, and ignore the bindings that follow. Otherwise, go on to the next binding. Left out for all other bindings, and by older servers. Ignored in a request. */
+  block_type?: string | undefined;
 }
 /** What the layer binds, in the order it bound them. A later binding sits above an earlier one on the same key. */
 export type KeymapRequestOverridesItemBindingsList = Array<KeymapRequestOverridesItemBindingsItem>;
@@ -448,10 +490,10 @@ export interface KeymapRequest {
   /** Layers of shortcuts a person recorded in the client, lowest first. They sit above the configuration file and this client's scripts. Problems in them come back as warnings. */
   overrides?: KeymapRequestOverridesList | null | undefined;
 }
-/** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. */
+/** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. If block_type is set, this is one key in a different format. It is the character that the key types, such as G, ? or super+k, so G and g are different keys. It can also be a position, such as super+[KeyK]. */
 export type KeymapResponseBindingsItemKeysList = Array<string>;
 export interface KeymapResponseBindingsItem {
-  /** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. */
+  /** The keys that trigger the binding, such as cmd+k, or cmd+[KeyK] for a key by its position. A key sequence has one element per key, in the order pressed. If block_type is set, this is one key in a different format. It is the character that the key types, such as G, ? or super+k, so G and g are different keys. It can also be a position, such as super+[KeyK]. */
   keys: KeymapResponseBindingsItemKeysList | null;
   /** The name of the action to run. */
   action: string;
@@ -461,6 +503,8 @@ export interface KeymapResponseBindingsItem {
   source?: string | undefined;
   /** The mode the binding belongs to, such as resize. The binding applies only while that mode is active. Left out for a binding outside every mode. */
   mode?: string | undefined;
+  /** The block type that the binding belongs to, such as com.superlogical.fs. The server matches the key and performs the action, so a client must not. If a block of this type has focus, send the key to the block as if it had no binding, and ignore the bindings that follow. Otherwise, go on to the next binding. Left out for all other bindings, and by older servers. Ignored in a request. */
+  block_type?: string | undefined;
 }
 /** The resolved bindings, in the order to try them. When several share a key, run the first one whose action is available. */
 export type KeymapResponseBindingsList = Array<KeymapResponseBindingsItem>;
@@ -480,9 +524,35 @@ export interface KeymapResponseDiagnosticsItem {
 }
 /** Problems to show the user, such as a binding to an action that doesn't exist. Empty when there are none. */
 export type KeymapResponseDiagnosticsList = Array<KeymapResponseDiagnosticsItem>;
-export type KeymapResponseActionsItem = InspectResponseActionsItem;
+export type KeymapResponseActionsItemKeysItem = InspectResponseActionsItemKeysItem;
+/** The keys that perform the action in a block. These are the default keys of the block, with the changes that the user's configuration makes. If there is room to show only one, use the first. Only the actions of block types have it, and only in the reply to client.keymap. It has no key sequences and no keys in modes, which are only in bindings. Left out if there are none, and by older servers. */
+export type KeymapResponseActionsItemKeysList = Array<InspectResponseActionsItemKeysItem>;
+export interface KeymapResponseActionsItem {
+  /** The name that bindings use for the action, such as pane.split. Names from the configuration file never contain a dot. */
+  name: string;
+  /** What performs the action: client (the client itself), lua (a rex.action in the configuration file), or block (a block of the creator that the name starts with). */
+  kind?: string | undefined;
+  /** The name to show a person, such as Split Pane. */
+  title?: string | undefined;
+  /** A sentence about what the action does, to show under its title in a menu or command palette. */
+  description?: string | undefined;
+  /** A group of related actions, such as Layouts. Configuration file actions without one are filed under Actions. */
+  category?: string | undefined;
+  /** More words to search for the action by, separated by spaces. */
+  keywords?: string | undefined;
+  /** A JSON Schema of the arguments the action takes. Left out when the action doesn't describe any. */
+  args?: unknown | undefined;
+  /** True if holding the key down should run the action again, as holding an arrow key does. */
+  repeats?: boolean | undefined;
+  /** True if the action is only useful as a key, such as one that scrolls. Leave it out of command palettes and menus. */
+  no_palette?: boolean | undefined;
+  /** Where the action is defined, as file:line, such as init.lua:12. Left out when there's no location, as for every action a client declares. */
+  source?: string | undefined;
+  /** The keys that perform the action in a block. These are the default keys of the block, with the changes that the user's configuration makes. If there is room to show only one, use the first. Only the actions of block types have it, and only in the reply to client.keymap. It has no key sequences and no keys in modes, which are only in bindings. Left out if there are none, and by older servers. */
+  keys?: KeymapResponseActionsItemKeysList | null | undefined;
+}
 /** The server's actions that keys can be bound to: the configuration file's, then each creator's, by creator name. Left out when there are none. */
-export type KeymapResponseActionsList = Array<InspectResponseActionsItem>;
+export type KeymapResponseActionsList = Array<KeymapResponseActionsItem>;
 export type KeymapResponseModesItemBlockedItemList = Array<string>;
 /** Keys that must not reach the bindings outside the mode while it's active. If the mode also binds one, that binding still runs. Each is spelled like a binding's keys. */
 export type KeymapResponseModesItemBlockedList =
@@ -507,7 +577,7 @@ export interface KeymapResponseConfig {
   generation: number;
   /** The ID of the server process, as server.status reports it. A new value means the server restarted, so send your client.set_script scripts again. */
   instance_id: string;
-  /** Identifies the keymap the configuration produced in this load, as a SHA-256 in lowercase hexadecimal. A load that produces the same keymap has the same hash. Empty if there's no file. */
+  /** Identifies the server's part of your keymap, as a SHA-256 in lowercase hexadecimal. It covers the configuration file, and the actions and default keys of the server's block types. If hash and instance_id are the same as before, a keymap you kept is current. */
   hash: string;
 }
 export interface KeymapResponse {
@@ -602,7 +672,7 @@ export interface PerformRequest {
   session_id?: string | undefined;
   /** The block to act on instead of the client's focused block, if any. The client receives it without the server checking it. */
   block_id?: string | undefined;
-  /** How long to wait for the answer, in milliseconds, once the client is sent the request. Defaults to 10000. Values over 30000 count as 30000. */
+  /** The time limit for the request, in milliseconds. It covers the time the server takes to check args and the time the client takes to answer, but not the time the request waits for earlier requests to the same client. Defaults to 10000. Values over 30000 count as 30000. */
   timeout_ms?: number | undefined;
 }
 export interface PerformResponse {
@@ -667,7 +737,7 @@ export interface UndoCloseResponse {
   block_id?: string | undefined;
 }
 export type ActionError = RexOpError;
-/** Perform an action from the configuration file or a block, as this client. `action` decides what runs. A name without a dot, such as `dev_layout`, is an action that the configuration file defines with `rex.action`. A name with a dot, such as `com.superlogical.terminal.reset`, is an action or method of a block, named after its creator. `client.keymap` lists every name in `actions`. A block action, such as `com.superlogical.terminal.reset`, has fixed arguments, so a request for one with `args` fails with `bad_request`. A block method, such as `com.superlogical.terminal.write`, takes its arguments from `args`. If `args` isn't an object, the call fails with `bad_request`. `null` counts as leaving it out. The client's own actions, such as `pane.split`, run in the client and can't be sent here. A request for one, or for any name the server doesn't know, fails with `not_found`. On each connection, `client.key`, `client.action`, `block.event`, and the methods that change focus or the layout run one at a time, in the order they arrive. For an action bound to a key, use this method rather than calling the block method by name, such as `com.superlogical.terminal.write`, so the action takes effect after the keys typed before it. When `session_id` is set, the connection must be attached to that session, with `session.attach`, `session.bootstrap`, or `session.attach_all`, or the call fails with `conflict`. If `session_id` names no session, the call fails with `session_not_found`. Neither check applies when `server` is set. Send `session_id` with any block action or method, and whenever you send `block_id`, or the call fails with `bad_request`. A block action or method runs on `block_id`, or on the session's focused block if you leave that out. If the session has no focused block, the call fails with `conflict`. If the block isn't the kind the action or method belongs to, the call fails with `conflict`. If `block_id` names a block that isn't in the session, it fails with `not_found`. An action from the configuration file may leave out `session_id`. It then has no `ctx.session_id`, and its `rex.session` calls have no default session. With `session_id`, it sees `block_id`, or the focused block, as `ctx.block_id`. If `origin` is `script`, the call fails with `bad_request`, because only `rex.invoke` may report that origin. An action from the configuration file may run for 30 seconds, including time spent waiting on other servers. If it runs longer, the call fails with `timeout`. If the file is reloaded while it runs, the call fails with `conflict`. If an action from the configuration file raises an error, the call fails with a message that starts with where it happened, such as `init.lua:4: attempt to index a nil value`. However the action fails, part of it may already have run. Each entry in `servers` needs a unique, non-empty `name` and a non-empty `id`, and `server` must name one of them. Otherwise the call fails with `bad_request`. The server doesn't interpret either value. Set `server` when the session belongs to one of `servers`. The IDs then go to the action unchecked, and the focused block isn't filled in, so send `block_id` yourself. The action's `rex.session`, `rex.block.call`, and `rex.call` calls go to that server. When `server` is set, any name with a dot fails with `bad_request`, because a block action must run on the server that holds the block. Send it to that server instead. When the action calls another server, this connection receives a `client_call_requested` event. Make the call there and report the outcome with `client.reply`. If no reply comes within 10 seconds, or the reply is an error, the action's call fails and the action keeps running. */
+/** Perform an action from the configuration file or a block, as this client. `action` decides what runs. A name without a dot, such as `dev_layout`, is an action that the configuration file defines with `rex.action`. A name with a dot, such as `com.superlogical.terminal.reset`, is an action or method of a block, named after its creator. `client.keymap` lists every name in `actions`. A block method, such as `com.superlogical.terminal.write`, takes its arguments from `args`. So does an action without arguments of its own, such as `com.superlogical.fs.rename`. If a block action has fixed arguments, a request that gives it others fails with `bad_request`. Use the name of its method instead. A request also fails if it gives arguments to an action whose method takes none, such as `com.superlogical.terminal.reset`. If a request for a block action leaves out arguments that the action needs, the block can ask the person for them. For example, `com.superlogical.fs.rename` opens a text field for the new name. The reply doesn't wait for the answer. To get an error instead, use `block.method`. If `args` isn't an object, the call fails with `bad_request`. `null` counts as leaving it out. The client's own actions, such as `pane.split`, run in the client and can't be sent here. A request for one, or for any name the server doesn't know, fails with `not_found`. On each connection, `client.key`, `client.action`, `block.event`, and the methods that change focus or the layout run one at a time, in the order they arrive. For an action bound to a key, use this method rather than calling the block method by name, such as `com.superlogical.terminal.write`, so the action takes effect after the keys typed before it. When `session_id` is set, the connection must be attached to that session, with `session.attach`, `session.bootstrap`, or `session.attach_all`, or the call fails with `conflict`. If `session_id` names no session, the call fails with `session_not_found`. Neither check applies when `server` is set. Send `session_id` with any block action or method, and whenever you send `block_id`, or the call fails with `bad_request`. A block action or method runs on `block_id`, or on the session's focused block if you leave that out. If the session has no focused block, the call fails with `conflict`. If the block isn't the kind the action or method belongs to, the call fails with `conflict`. If `block_id` names a block that isn't in the session, it fails with `not_found`. An action from the configuration file may leave out `session_id`. It then has no `ctx.session_id`, and its `rex.session` calls have no default session. With `session_id`, it sees `block_id`, or the focused block, as `ctx.block_id`. If `origin` is `script`, the call fails with `bad_request`, because only `rex.invoke` may report that origin. An action from the configuration file may run for 30 seconds, including time spent waiting on other servers. If it runs longer, the call fails with `timeout`. If the file is reloaded while it runs, the call fails with `conflict`. If an action from the configuration file raises an error, the call fails with a message that starts with where it happened, such as `init.lua:4: attempt to index a nil value`. However the action fails, part of it may already have run. Each entry in `servers` needs a unique, non-empty `name` and a non-empty `id`, and `server` must name one of them. Otherwise the call fails with `bad_request`. The server doesn't interpret either value. Set `server` when the session belongs to one of `servers`. The IDs then go to the action unchecked, and the focused block isn't filled in, so send `block_id` yourself. The action's `rex.session`, `rex.block.call`, and `rex.call` calls go to that server. When `server` is set, any name with a dot fails with `bad_request`, because a block action must run on the server that holds the block. Send it to that server instead. When the action calls another server, this connection receives a `client_call_requested` event. Make the call there and report the outcome with `client.reply`. If no reply comes within 10 seconds, or the reply is an error, the action's call fails and the action keeps running. */
 export const action: (
   input: ActionRequest,
 ) => Effect.Effect<ActionResponse, ActionError, RexConnection> = /*@__PURE__*/ Duplex.request(
@@ -689,32 +759,32 @@ export const inspect: (
     protocol: RexProtocol,
     type: "client.inspect",
     input: __S(6, __c0, 6) as any as S.Schema<InspectRequest>,
-    output: __S(13, __c0, 13) as any as S.Schema<InspectResponse>,
+    output: __S(15, __c0, 15) as any as S.Schema<InspectResponse>,
     errors: [],
   }),
 );
 
 export type KeyError = RexOpError;
-/** Send a key to a block, giving Lua key bindings the first chance at it. The connection must be attached to `session_id`, with `session.attach`, `session.bootstrap`, or `session.attach_all`, or the call fails with `conflict`. If `session_id` names no session, the call fails with `session_not_found`. Without `block_id`, the key goes to the session's focused block. The server reads it once, before any Lua function runs, so a function that moves focus doesn't change where the key goes. Either way, Lua functions see the block the key goes to as `ctx.block_id`. On each connection, `client.key`, `client.action`, `block.event`, and the methods that change focus or the layout run one at a time, in the order they arrive. That keeps keys in the order you send them. The key goes first to the Lua functions bound to it in this client's scripts, then to those in the configuration file. If none of them takes the key, it goes to the block. Only a key bound to a Lua function reaches Lua, and only when it's pressed or repeating. Every other key goes straight to the block. `client.keymap` reports the bound keys as bindings for `client.key.forward`. If no Lua function takes the key and the session has no focused block, the key goes nowhere. The call still succeeds, with `handled` set to false. To send a key sequence, wait until it's complete. Then send its last key as `key` and the keys before it in `prefix`, such as `["ctrl+b"]`. The server doesn't remember keys between requests. A key with a `prefix` reaches only the functions bound to that exact sequence. A key without one reaches only the functions bound to that key alone. If no function takes a key sequence, only `key` goes on to the block. The keys in `prefix` never do. A Lua function bound to a key may run for 5 seconds. If it raises an error or runs longer, the call fails and the key doesn't reach the block. If an element of `prefix` isn't a key the server can read, the call fails with `bad_request`, and the message names the element. If no Lua function takes the key and `block_id` names a block that isn't in the session, the call fails with `not_found`. */
+/** Send a key to a block, giving Lua key bindings the first chance at it. The connection must be attached to `session_id`, with `session.attach`, `session.bootstrap`, or `session.attach_all`, or the call fails with `conflict`. If `session_id` names no session, the call fails with `session_not_found`. Without `block_id`, the key goes to the session's focused block. The server reads it once, before any Lua function runs, so a function that moves focus doesn't change where the key goes. Either way, Lua functions see the block the key goes to as `ctx.block_id`. On each connection, `client.key`, `client.action`, `block.event`, and the methods that change focus or the layout run one at a time, in the order they arrive. That keeps keys in the order you send them. If a person bound this exact key to an action of this type of block, such as `com.superlogical.fs.rename`, the key goes to the block at once and no Lua function sees it. Any other key goes first to the Lua functions bound to it in this client's scripts, then to those in the configuration file. If none of them takes the key, it goes to the block. A key that goes to the block performs the block's action bound to it. The server looks for bindings in this connection's last `client.keymap` request, this client's scripts, the configuration file, and the block's default keys. A block with a text field open can use the key as text instead. If the key calls a method of the block, the call waits for the method to return. If the method fails, the call fails with the same error. Only a key bound to a Lua function reaches Lua, and only when it's pressed or repeating. Every other key skips Lua. `client.keymap` reports the bound keys as bindings for `client.key.forward`. If no Lua function takes the key and the session has no focused block, the key goes nowhere. The call still succeeds, with `handled` set to false. To send a key sequence, wait until it's complete. Then send its last key as `key` and the keys before it in `prefix`, such as `["ctrl+b"]`. The server doesn't remember keys between requests. A key with a `prefix` reaches only the functions bound to that exact sequence, and they always come before the block's own bindings. A key without one reaches only the functions bound to that key alone. If no function takes a key sequence, only `key` goes on to the block. The keys in `prefix` never do. A Lua function bound to a key may run for 5 seconds. If it raises an error or runs longer, the call fails and the key doesn't reach the block. If an element of `prefix` isn't a key the server can read, the call fails with `bad_request`, and the message names the element. If no Lua function takes the key and `block_id` names a block that isn't in the session, the call fails with `not_found`. */
 export const key: (input: KeyRequest) => Effect.Effect<KeyResponse, KeyError, RexConnection> =
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "client.key",
-    input: __S(15, __c0, 15) as any as S.Schema<KeyRequest>,
-    output: __S(16, __c0, 16) as any as S.Schema<KeyResponse>,
+    input: __S(17, __c0, 17) as any as S.Schema<KeyRequest>,
+    output: __S(18, __c0, 18) as any as S.Schema<KeyResponse>,
     errors: [],
   }));
 
 export type KeymapError = RexOpError;
-/** Get what each key does for this client. The result combines the client's own bindings with the configuration file and the client's Lua scripts. Bindings stack in layers, from bottom to top: your `defaults`, then the account's configuration file, then the scripts this client loaded with `client.set_script`, then your `overrides`. A layer's `name` becomes the `source` of its bindings and of warnings about it. If a name is empty, contains a colon, or is used by another layer in either list, the call fails with `bad_request`. The keymap is always the calling client's. `client_id` is optional, but if present it must name the calling client, or the call fails with `bad_request`. A top-level `bindings` list, which older servers accepted, also fails with `bad_request`. Send those bindings as a layer in `defaults` instead. A key sequence such as ctrl+b followed by c is `["ctrl+b", "c"]` in `keys`. The configuration file writes it as `ctrl+b>c`, but the result always lists the keys separately. The server doesn't split an element such as `ctrl+b>c`. It treats it as a key it can't read. Keys the server can read come back in their standard spelling. `cmd+d` and `cmd+[KeyD]` are still different keys: the first follows the keyboard layout and the second names a physical key. A key spelling the server can't read is kept as written, in either list, so a newer client keeps its keys. Only a removal with the same spelling can take it off. A sequence with any such key is kept the same way. A sequence sits on the stack of its first key, in order among that key's other bindings. If the top binding a client can perform is a sequence, the client waits for the next key. The server keeps no state between keys, so waiting is the client's job. A key bound to a Lua function, in the configuration file or this client's scripts, comes back as a binding for `client.key.forward`. To perform it, send the key to `client.key`. Treat it as always available: the bindings below it on that key never run, even when no function takes the key. For a sequence bound to a function, send its last key to `client.key` with the earlier keys in `prefix`. The binding ends the stack only for that exact sequence, so other sequences that start with the same key still work. A key can't both run a binding of its own and start a sequence, so the higher of the two wins. The server keeps both and adds one warning per key, with the `source`, `action`, and `key` of the binding that can't run. It warns even about a binding in `defaults`, unless the one above it is in `defaults` too. A removal matches keys in full. Removing `["ctrl+b"]` leaves every sequence that starts with ctrl+b, and removing `["ctrl+b", "c"]` leaves ctrl+b. A removal that removes nothing gets a warning, unless it's in `defaults`, names a key the server can't read, or blocks a key in a mode. A binding or removal with a `mode` belongs to that mode, a set of bindings the client uses only while the mode is active. If a mode name contains anything but lowercase letters, digits, `_`, and `-`, or is `root`, the call fails with `bad_request`. Bindings in a mode stack and are checked like any others. A key in a mode never hides the same key outside it, and a removal affects only its own mode. The configuration file writes a key in a mode as `resize/left`. `modes` lists a mode if any layer binds a key in it, blocks a key in it, or declares it with `rex.mode`. A removal in a mode that names no `action` always blocks its key, so the key is listed in the mode's `blocked`, whether or not anything was removed. A removal that names an action never blocks. A removal with a `mode` and no `keys` removes the whole mode: its bindings, its blocked keys, and its declarations in the layers beneath. If it also names an `action`, the call fails with `bad_request`. Above a removed mode, a layer that binds, blocks, or declares a key in the mode brings the mode back, with only what that layer and the ones above it say. Otherwise the mode isn't in `modes`. The client decides which mode is active, with its own `client.mode.enter`, `client.mode.exit`, and `client.mode.exit_all` actions. The server keeps no mode state. The server warns about a `client.mode.enter` binding whose `name` argument isn't a mode in the keymap, and about a declared mode with nothing bound in it. An empty request returns the bindings of the configuration file and this client's scripts, without checking for unknown actions or wrong arguments. When `actions` isn't empty, the server adds its own actions before checking: those the configuration file defines with `rex.action`, every block method, and every block action. A binding to one of these is never reported as unknown. A binding with wrong arguments is kept, with a warning. A binding to a block method must pass arguments that match the method's input schema, and passing none counts as `{}`. A binding to a block action, or to a method with no input schema, must pass no arguments. A binding to an action from the configuration file must match the `args` schema the action declares, if it declares one. The client's own actions aren't checked, because the client checks their arguments itself. `actions` in the result lists the configuration file's actions in the order it defines them, then each creator's methods and block actions, sorted by creator and then by method name. It doesn't repeat the actions you sent. A block method in `actions` has no `title`, and its `args` is its input schema. Bind it, but don't show it in a menu. A block action has a `title` and no `args`. `server_actions` changes only what `actions` lists in the result, not which actions bindings are checked against. To show a diagnostic next to the binding it's about, match its `action`, `key`, and `mode` to the binding's. A client can keep using a stored result while its request is unchanged and `config.instance_id` and `config.hash` both match. Call this method again after every `client.set_script` call, and after every `keymap_changed` event whose `hash` differs from the stored one. */
+/** Get what each key does for this client. The result combines the client's own bindings with the configuration file and the client's Lua scripts. Bindings stack in layers, from bottom to top: your `defaults`, then the account's configuration file, then the scripts this client loaded with `client.set_script`, then your `overrides`. A layer's `name` becomes the `source` of its bindings and of warnings about it. If a name is empty, contains a colon, or is used by another layer in either list, the call fails with `bad_request`. The keymap is always the calling client's. `client_id` is optional, but if present it must name the calling client, or the call fails with `bad_request`. A top-level `bindings` list, which older servers accepted, also fails with `bad_request`. Send those bindings as a layer in `defaults` instead. A key sequence such as ctrl+b followed by c is `["ctrl+b", "c"]` in `keys`. The configuration file writes it as `ctrl+b>c`, but the result always lists the keys separately. The server doesn't split an element such as `ctrl+b>c`. It treats it as a key it can't read. Keys the server can read come back in their standard spelling. `cmd+d` and `cmd+[KeyD]` are still different keys: the first follows the keyboard layout and the second names a physical key. A key spelling the server can't read is kept as written, in either list, so a newer client keeps its keys. Only a removal with the same spelling can take it off. A sequence with any such key is kept the same way. A sequence sits on the stack of its first key, in order among that key's other bindings. If the top binding a client can perform is a sequence, the client waits for the next key. The server keeps no state between keys, so waiting is the client's job. A key bound to a Lua function, in the configuration file or this client's scripts, comes back as a binding for `client.key.forward`. To perform it, send the key to `client.key`. Treat it as always available: the bindings below it on that key never run, even when no function takes the key. For a sequence bound to a function, send its last key to `client.key` with the earlier keys in `prefix`. The binding ends the stack only for that exact sequence, so other sequences that start with the same key still work. A key can't both run a binding of its own and start a sequence, so the higher of the two wins. The server keeps both and adds one warning per key, with the `source`, `action`, and `key` of the binding that can't run. It warns even about a binding in `defaults`, unless the one above it is in `defaults` too. A removal matches keys in full. Removing `["ctrl+b"]` leaves every sequence that starts with ctrl+b, and removing `["ctrl+b", "c"]` leaves ctrl+b. A removal that removes nothing gets a warning, unless it's in `defaults`, names a key the server can't read, or blocks a key in a mode. A binding or removal with a `mode` belongs to that mode, a set of bindings the client uses only while the mode is active. If a mode name contains anything but lowercase letters, digits, `_`, and `-`, or is `root`, the call fails with `bad_request`. Bindings in a mode stack and are checked like any others. A key in a mode never hides the same key outside it, and a removal affects only its own mode. The configuration file writes a key in a mode as `resize/left`. `modes` lists a mode if any layer binds a key in it, blocks a key in it, or declares it with `rex.mode`. A removal in a mode that names no `action` always blocks its key, so the key is listed in the mode's `blocked`, whether or not anything was removed. A removal that names an action never blocks. A removal with a `mode` and no `keys` removes the whole mode: its bindings, its blocked keys, and its declarations in the layers beneath. If it also names an `action`, the call fails with `bad_request`. Above a removed mode, a layer that binds, blocks, or declares a key in the mode brings the mode back, with only what that layer and the ones above it say. Otherwise the mode isn't in `modes`. The client decides which mode is active, with its own `client.mode.enter`, `client.mode.exit`, and `client.mode.exit_all` actions. The server keeps no mode state. The server warns about a `client.mode.enter` binding whose `name` argument isn't a mode in the keymap, and about a declared mode with nothing bound in it. An empty request returns the bindings of the configuration file and this client's scripts, without checking for unknown actions or wrong arguments. When `actions` isn't empty, the server adds its own actions before checking: those the configuration file defines with `rex.action`, every block method, and every block action. A binding to one of these is never reported as unknown. A binding with wrong arguments is kept, with a warning. A binding to a block method must pass arguments that match the method's input schema, and passing none counts as `{}`. A binding to a block action, or to a method with no input schema, must pass no arguments. There is one exception: if a block action has the same name as its method, a binding with a `block_type` can pass arguments that match the method's input schema. A binding to an action from the configuration file must match the `args` schema the action declares, if it declares one. The client's own actions aren't checked, because the client checks their arguments itself. `actions` in the result lists the configuration file's actions in the order it defines them, then each creator's methods and block actions, sorted by creator and then by method name. It doesn't repeat the actions you sent. A block method in `actions` has no `title`, and its `args` is its input schema. Bind it, but don't show it in a menu. A block action has a `title` and no `args`. `server_actions` changes only what `actions` lists in the result, not which actions bindings are checked against. To show a diagnostic next to the binding it's about, match its `action`, `key`, and `mode` to the binding's. A client can keep using a stored result while its request is unchanged and `config.instance_id` and `config.hash` both match. Call this method again after every `client.set_script` call, and after every `keymap_changed` event whose `hash` differs from the stored one. `config.hash` covers the actions and default keys of the server's block types as well as the configuration file. If a plugin changes them, for example by adding a block type, you receive a `keymap_changed` event. If a `keymap_changed` event arrives while you wait for a result, compare its `hash` with the result's `config.hash`. If they differ, the result may be out of date, so call this method again. */
 export const keymap: (
   input?: KeymapRequest,
 ) => Effect.Effect<KeymapResponse, KeymapError, RexConnection> = /*@__PURE__*/ Duplex.request(
   () => ({
     protocol: RexProtocol,
     type: "client.keymap",
-    input: __S(23, __c0, 23) as any as S.Schema<KeymapRequest>,
-    output: __S(30, __c0, 30) as any as S.Schema<KeymapResponse>,
+    input: __S(25, __c0, 25) as any as S.Schema<KeymapRequest>,
+    output: __S(32, __c1, 0) as any as S.Schema<KeymapResponse>,
     errors: [],
   }),
 );
@@ -725,34 +795,34 @@ export const list: (input?: ListRequest) => Effect.Effect<ListResponse, ListErro
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "client.list",
-    input: __S(31, __c0, 31) as any as S.Schema<ListRequest>,
-    output: __S(33, __c1, 1) as any as S.Schema<ListResponse>,
+    input: __S(33, __c1, 1) as any as S.Schema<ListRequest>,
+    output: __S(35, __c1, 3) as any as S.Schema<ListResponse>,
     errors: [],
   }));
 
 export type PerformError = RexOpError;
-/** Ask another client to perform one of its actions and wait for its answer. The server sends the named client a `client_perform_requested` event and waits for it to answer with `client.reply`. The server tells the named client which client asked, based on the connection the request arrived on, so a client can't claim to be another. The connection doesn't need to be attached to `session_id`, because the server only passes it on to the client. Requests to one client wait in line, and the client answers them one at a time in the order they arrived. `timeout_ms` counts from when a request reaches the front of the line. A request without `client_id` or `action`, with an `action` longer than 256 bytes, with a negative `timeout_ms`, or with `args` that aren't an object or don't match the action's schema fails with `bad_request`. If `client_id` names no connected client, the call fails with `not_found`. If the client has listed its actions and `action` isn't one of them, the call fails with `not_supported`. A client that listed none is asked anyway, and it may answer `not_supported` itself. A client that declines answers `refused`, and the call fails with that code and a message that says why. If the client is reconnecting, already has 16 requests waiting for it, or disconnects while the request waits, the call fails with `client_unavailable`. If the client doesn't answer in time, the call fails with `timeout`. The client isn't told, so it may still perform the action later. When a request ends, the server sends a `client_performed` event with the outcome to connections that called `session.attach_all` with `event_scope` set to `all`. A request that names no connected client sends no event. */
+/** Ask another client to perform one of its actions and wait for its answer. The server sends the named client a `client_perform_requested` event and waits for it to answer with `client.reply`. The server tells the named client which client asked, based on the connection the request arrived on, so a client can't claim to be another. The connection doesn't need to be attached to `session_id`, because the server only passes it on to the client. Requests to one client wait in line, and the client answers them one at a time in the order they arrived. `timeout_ms` covers the time the server takes to check `args` and the time the client takes to answer. It doesn't cover the time the request waits in line. A request without `client_id` or `action`, with an `action` longer than 256 bytes, with a negative `timeout_ms`, or with `args` that aren't an object or don't match the action's schema fails with `bad_request`. If `client_id` names no connected client, the call fails with `not_found`. If the client has listed its actions and `action` isn't one of them, the call fails with `not_supported`. A client that listed none is asked anyway, and it may answer `not_supported` itself. A client that declines answers `refused`, and the call fails with that code and a message that says why. If the client is reconnecting, already has 16 requests waiting for it, or disconnects while the request waits, the call fails with `client_unavailable`. If the client doesn't answer in time, the call fails with `timeout`. The client isn't told, so it may still perform the action later. If the time runs out while the server is still checking `args`, the client is never asked, and the error message says so. When a request ends, the server sends a `client_performed` event with the outcome to connections that called `session.attach_all` with `event_scope` set to `all`. A request that names no connected client sends no event. */
 export const perform: (
   input: PerformRequest,
 ) => Effect.Effect<PerformResponse, PerformError, RexConnection> = /*@__PURE__*/ Duplex.request(
   () => ({
     protocol: RexProtocol,
     type: "client.perform",
-    input: __S(34, __c1, 2) as any as S.Schema<PerformRequest>,
-    output: __S(35, __c1, 3) as any as S.Schema<PerformResponse>,
+    input: __S(36, __c1, 4) as any as S.Schema<PerformRequest>,
+    output: __S(37, __c1, 5) as any as S.Schema<PerformResponse>,
     errors: [],
   }),
 );
 
 export type ReplyError = RexOpError;
-/** Answer a client_call_requested, client_perform_requested, or client_prompt_requested event. A `client_call_requested` event asks this client to make one call on another server, for a `client.action` request that is still running. Reply to every one, even when the call fails. Send the event's `call_id`, on the connection that received the event. A `client_perform_requested` event asks this client to perform one of its own actions for another client's `client.perform` request. Reply the same way. `result` is what the action returned, or `null`. A `client_prompt_requested` event asks this client to put a question to the person using it, for an action that called `rex.ui`. Reply once the person answers, with `result` set to `{"text": "..."}` for typed text, `{"ids": ["..."]}` for chosen items, or `{"cancelled": true}` if they closed the prompt. A result the prompt doesn't accept, such as an ID it didn't offer, fails with `bad_request` and leaves the prompt waiting. If you can't show the prompt, set `error.code` to `not_supported`. The server sends a prompt to every connected app that can show it, so the same prompt may be open on several devices. The first answer ends it on all of them, and so does a cancel. Every other app then receives a `client_prompt_ended` event with its own `call_id`. Close the prompt whatever the event's `reason` is. A reply after that fails with `not_found`. A reply that sets both `result` and `error`, or neither, fails with `bad_request`. For a call with no result, send `"result": null`. For a call that failed, use the code and message the other server returned, or explain why you couldn't make the call. The waiting action sees only the message. For an action you didn't perform, set `error.code` to `not_supported`, `refused`, or `internal`. The client that sent `client.perform` gets that code unchanged. An empty code is sent as `internal`. If `error.message` is longer than 4096 bytes, the server shortens it and ends it with an ellipsis (...). The reply is still accepted. A reply runs as soon as it arrives. It doesn't wait behind this connection's earlier `client.key` and `client.action` requests, because a `client.action` request that is waiting for the reply holds that line. A `call_id` that nothing is waiting for fails with `not_found`. That includes a call that was already answered and one that timed out. */
+/** Answer a client_call_requested, client_perform_requested, or client_prompt_requested event. A `client_call_requested` event asks this client to make one call on another server, for a `client.action` request that is still running. Reply to every one, even when the call fails. Send the event's `call_id`, on the connection that received the event. A `client_perform_requested` event asks this client to perform one of its own actions for another client's `client.perform` request. Reply the same way. `result` is what the action returned, or `null`. A `client_prompt_requested` event asks this client to put a question to the person using it, for an action that called `rex.ui` or for a block that called `session.prompt`. Reply once the person answers, with `result` set to `{"text": "..."}` for typed text, `{"ids": ["..."]}` for chosen items, or `{"cancelled": true}` if they closed the prompt. A result the prompt doesn't accept, such as an ID it didn't offer, fails with `bad_request` and leaves the prompt waiting. If you can't show the prompt, set `error.code` to `not_supported`. Another `client_prompt_requested` event can arrive while a prompt is open. Show both, keep the new one until the first is closed, or reply to the new one with `error.code` set to `conflict`. If no other app can answer, the script or block is told that the apps are busy. Don't close the open prompt to make room. A prompt with `block_id` comes from a block, because the person did something in it from this client. No other client receives the prompt. You decide where to show it, such as next to the block, in the block's window, or over the whole app. If you don't show the block, you can reply with `not_supported`. The server sends a prompt without `block_id` to every connected app that can show it, so the same prompt may be open on several devices. The first answer ends it on all of them, and so does a cancel. Every other app then receives a `client_prompt_ended` event with its own `call_id`. Close the prompt whatever the event's `reason` is. A reply after that fails with `not_found`. A reply that sets both `result` and `error`, or neither, fails with `bad_request`. For a call with no result, send `"result": null`. For a call that failed, use the code and message the other server returned, or explain why you couldn't make the call. The waiting action sees only the message. For an action you didn't perform, set `error.code` to `not_supported`, `refused`, or `internal`. The client that sent `client.perform` gets that code unchanged. An empty code is sent as `internal`. If `error.message` is longer than 4096 bytes, the server shortens it and ends it with an ellipsis (...). The reply is still accepted. A reply runs as soon as it arrives. It doesn't wait behind this connection's earlier `client.key` and `client.action` requests, because a `client.action` request that is waiting for the reply holds that line. A `call_id` that nothing is waiting for fails with `not_found`. That includes a call that was already answered and one that timed out. */
 export const reply: (
   input: ReplyRequest,
 ) => Effect.Effect<ReplyResponse, ReplyError, RexConnection> = /*@__PURE__*/ Duplex.request(() => ({
   protocol: RexProtocol,
   type: "client.reply",
-  input: __S(37, __c1, 5) as any as S.Schema<ReplyRequest>,
-  output: __S(38, __c1, 6) as any as S.Schema<ReplyResponse>,
+  input: __S(39, __c1, 7) as any as S.Schema<ReplyRequest>,
+  output: __S(40, __c1, 8) as any as S.Schema<ReplyResponse>,
   errors: [],
 }));
 
@@ -764,8 +834,8 @@ export const setLabel: (
   () => ({
     protocol: RexProtocol,
     type: "client.set_label",
-    input: __S(39, __c1, 7) as any as S.Schema<SetLabelRequest>,
-    output: __S(38, __c1, 6) as any as S.Schema<SetLabelResponse>,
+    input: __S(41, __c1, 9) as any as S.Schema<SetLabelRequest>,
+    output: __S(40, __c1, 8) as any as S.Schema<SetLabelResponse>,
     errors: [],
   }),
 );
@@ -778,8 +848,8 @@ export const setScript: (
   () => ({
     protocol: RexProtocol,
     type: "client.set_script",
-    input: __S(42, __c1, 10) as any as S.Schema<SetScriptRequest>,
-    output: __S(43, __c1, 11) as any as S.Schema<SetScriptResponse>,
+    input: __S(44, __c1, 12) as any as S.Schema<SetScriptRequest>,
+    output: __S(45, __c1, 13) as any as S.Schema<SetScriptResponse>,
     errors: [],
   }),
 );
@@ -792,8 +862,8 @@ export const undoClose: (
   () => ({
     protocol: RexProtocol,
     type: "client.undo_close",
-    input: __S(38, __c1, 6) as any as S.Schema<UndoCloseRequest>,
-    output: __S(44, __c1, 12) as any as S.Schema<UndoCloseResponse>,
+    input: __S(40, __c1, 8) as any as S.Schema<UndoCloseRequest>,
+    output: __S(46, __c1, 14) as any as S.Schema<UndoCloseResponse>,
     errors: [],
   }),
 );
@@ -890,6 +960,15 @@ function __c0(j: number): any {
     case 11:
       return S.suspend(() =>
         S.Struct({
+          key: S.String,
+          args: S.optional(S.Unknown),
+        }),
+      ).annotate({ identifier: "InspectResponseActionsItemKeysItem" });
+    case 12:
+      return S.Array(__S(11, __c0, 11));
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
           name: S.String,
           kind: S.optional(S.String),
           title: S.optional(S.String),
@@ -898,19 +977,21 @@ function __c0(j: number): any {
           keywords: S.optional(S.String),
           args: S.optional(S.Unknown),
           repeats: S.optional(S.Boolean),
+          no_palette: S.optional(S.Boolean),
           source: S.optional(S.String),
+          keys: S.optional(S.NullOr(__S(12, __c0, 12))),
         }),
       ).annotate({ identifier: "InspectResponseActionsItem" });
-    case 12:
-      return S.Array(__S(11, __c0, 11));
-    case 13:
+    case 14:
+      return S.Array(__S(13, __c0, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
           client: __S(10, __c0, 10),
-          actions: S.optional(S.NullOr(__S(12, __c0, 12))),
+          actions: S.optional(S.NullOr(__S(14, __c0, 14))),
         }),
       ).annotate({ identifier: "InspectResponse" });
-    case 14:
+    case 16:
       return S.suspend(() =>
         S.Struct({
           key: S.String,
@@ -922,22 +1003,22 @@ function __c0(j: number): any {
           action: S.String,
         }),
       ).annotate({ identifier: "KeyRequestKey" });
-    case 15:
+    case 17:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
-          key: __S(14, __c0, 14),
+          key: __S(16, __c0, 16),
           block_id: S.optional(S.String),
           prefix: S.optional(S.NullOr(__S(8, __c0, 8))),
         }),
       ).annotate({ identifier: "KeyRequest" });
-    case 16:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           handled: S.Boolean,
         }),
       ).annotate({ identifier: "KeyResponse" });
-    case 17:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           keys: S.NullOr(__S(8, __c0, 8)),
@@ -945,11 +1026,12 @@ function __c0(j: number): any {
           args: S.optional(S.Unknown),
           source: S.optional(S.String),
           mode: S.optional(S.String),
+          block_type: S.optional(S.String),
         }),
       ).annotate({ identifier: "KeymapRequestDefaultsItemBindingsItem" });
-    case 18:
-      return S.Array(__S(17, __c0, 17));
-    case 19:
+    case 20:
+      return S.Array(__S(19, __c0, 19));
+    case 21:
       return S.suspend(() =>
         S.Struct({
           keys: S.NullOr(__S(8, __c0, 8)),
@@ -957,28 +1039,28 @@ function __c0(j: number): any {
           mode: S.optional(S.String),
         }),
       ).annotate({ identifier: "KeymapRequestDefaultsItemRemovalsItem" });
-    case 20:
-      return S.Array(__S(19, __c0, 19));
-    case 21:
-      return S.suspend(() =>
-        S.Struct({
-          name: S.String,
-          bindings: S.optional(S.NullOr(__S(18, __c0, 18))),
-          removals: S.optional(S.NullOr(__S(20, __c0, 20))),
-        }),
-      ).annotate({ identifier: "KeymapRequestDefaultsItem" });
     case 22:
       return S.Array(__S(21, __c0, 21));
     case 23:
       return S.suspend(() =>
         S.Struct({
-          actions: S.optional(S.NullOr(__S(12, __c0, 12))),
+          name: S.String,
+          bindings: S.optional(S.NullOr(__S(20, __c0, 20))),
+          removals: S.optional(S.NullOr(__S(22, __c0, 22))),
+        }),
+      ).annotate({ identifier: "KeymapRequestDefaultsItem" });
+    case 24:
+      return S.Array(__S(23, __c0, 23));
+    case 25:
+      return S.suspend(() =>
+        S.Struct({
+          actions: S.optional(S.NullOr(__S(14, __c0, 14))),
           server_actions: S.optional(S.String),
-          defaults: S.optional(S.NullOr(__S(22, __c0, 22))),
-          overrides: S.optional(S.NullOr(__S(22, __c0, 22))),
+          defaults: S.optional(S.NullOr(__S(24, __c0, 24))),
+          overrides: S.optional(S.NullOr(__S(24, __c0, 24))),
         }),
       ).annotate({ identifier: "KeymapRequest" });
-    case 24:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           severity: S.String,
@@ -989,21 +1071,21 @@ function __c0(j: number): any {
           mode: S.optional(S.String),
         }),
       ).annotate({ identifier: "KeymapResponseDiagnosticsItem" });
-    case 25:
-      return S.Array(__S(24, __c0, 24));
-    case 26:
-      return S.Array(/*@__PURE__*/ S.NullOr(__S(8, __c0, 8)));
     case 27:
+      return S.Array(__S(26, __c0, 26));
+    case 28:
+      return S.Array(/*@__PURE__*/ S.NullOr(__S(8, __c0, 8)));
+    case 29:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
           exclusive: S.Boolean,
-          blocked: S.optional(S.NullOr(__S(26, __c0, 26))),
+          blocked: S.optional(S.NullOr(__S(28, __c0, 28))),
         }),
       ).annotate({ identifier: "KeymapResponseModesItem" });
-    case 28:
-      return S.Array(__S(27, __c0, 27));
-    case 29:
+    case 30:
+      return S.Array(__S(29, __c0, 29));
+    case 31:
       return S.suspend(() =>
         S.Struct({
           path: S.String,
@@ -1013,36 +1095,36 @@ function __c0(j: number): any {
           hash: S.String,
         }),
       ).annotate({ identifier: "KeymapResponseConfig" });
-    case 30:
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
-          bindings: S.NullOr(__S(18, __c0, 18)),
-          diagnostics: S.NullOr(__S(25, __c0, 25)),
-          actions: S.optional(S.NullOr(__S(12, __c0, 12))),
-          modes: S.optional(S.NullOr(__S(28, __c0, 28))),
-          config: __S(29, __c0, 29),
+          bindings: S.NullOr(__S(20, __c0, 20)),
+          diagnostics: S.NullOr(__S(27, __c0, 27)),
+          actions: S.optional(S.NullOr(__S(14, __c0, 14))),
+          modes: S.optional(S.NullOr(__S(30, __c0, 30))),
+          config: __S(31, __c0, 31),
         }),
       ).annotate({ identifier: "KeymapResponse" });
-    case 31:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           session_id: S.optional(S.String),
           kinds: S.optional(S.NullOr(__S(8, __c0, 8))),
         }),
       ).annotate({ identifier: "ListRequest" });
-  }
-}
-function __c1(j: number): any {
-  switch (j) {
-    case 0:
+    case 2:
       return S.Array(__S(10, __c0, 10));
-    case 1:
+    case 3:
       return S.suspend(() =>
         S.Struct({
-          clients: S.NullOr(__S(32, __c1, 0)),
+          clients: S.NullOr(__S(34, __c1, 2)),
         }),
       ).annotate({ identifier: "ListResponse" });
-    case 2:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           client_id: S.String,
@@ -1054,60 +1136,60 @@ function __c1(j: number): any {
           timeout_ms: S.optional(S.Number),
         }),
       ).annotate({ identifier: "PerformRequest" });
-    case 3:
+    case 5:
       return S.suspend(() =>
         S.Struct({
           result: S.optional(S.Unknown),
           performed_by: S.String,
         }),
       ).annotate({ identifier: "PerformResponse" });
-    case 4:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           code: S.String,
           message: S.String,
         }),
       ).annotate({ identifier: "ReplyRequestError" });
-    case 5:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           call_id: S.String,
           result: S.optional(S.Unknown),
-          error: S.optional(S.NullOr(__S(36, __c1, 4))),
+          error: S.optional(S.NullOr(__S(38, __c1, 6))),
         }),
       ).annotate({ identifier: "ReplyRequest" });
-    case 6:
+    case 8:
       return S.suspend(() => S.Struct({})).annotate({ identifier: "ReplyResponse" });
-    case 7:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           label: S.String,
         }),
       ).annotate({ identifier: "SetLabelRequest" });
-    case 8:
+    case 10:
       return S.suspend(() =>
         S.Struct({
           name: S.optional(S.String),
           source: S.String,
         }),
       ).annotate({ identifier: "SetScriptRequestScriptsItem" });
-    case 9:
-      return S.Array(__S(40, __c1, 8));
-    case 10:
+    case 11:
+      return S.Array(__S(42, __c1, 10));
+    case 12:
       return S.suspend(() =>
         S.Struct({
-          scripts: S.NullOr(__S(41, __c1, 9)),
+          scripts: S.NullOr(__S(43, __c1, 11)),
         }),
       ).annotate({ identifier: "SetScriptRequest" });
-    case 11:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           bindings: S.optional(S.NullOr(__S(8, __c0, 8))),
           all_keys: S.optional(S.Boolean),
-          diagnostics: S.optional(S.NullOr(__S(25, __c0, 25))),
+          diagnostics: S.optional(S.NullOr(__S(27, __c0, 27))),
         }),
       ).annotate({ identifier: "SetScriptResponse" });
-    case 12:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           session_id: S.optional(S.String),

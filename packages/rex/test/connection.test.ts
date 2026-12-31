@@ -107,8 +107,8 @@ const welcomeFrame = (overrides: Frame = {}): Frame => ({
   limits: { max_message_bytes: 1048576 },
   client: { id: "client:0001", reconnect_token: "token-1" },
   features: ["device_policy"],
-  api_revision: 48,
-  api_server_revision: 48,
+  api_revision: 77,
+  api_server_revision: 77,
   ...overrides,
 });
 
@@ -240,8 +240,8 @@ describe("handshake", () => {
     );
     expect(hello).toEqual({
       type: "hello",
-      api_revision: 48,
-      api_min_revision: 48,
+      api_revision: 77,
+      api_min_revision: 77,
       reconnect_token: "token-1",
       client: { kind: "agent", name: "rex-test", version: "0.1.0" },
     });
@@ -252,8 +252,8 @@ describe("handshake", () => {
       maxMessageBytes: 1048576,
       features: ["device_policy"],
       carriers: [],
-      apiRevision: 48,
-      apiServerRevision: 48,
+      apiRevision: 77,
+      apiServerRevision: 77,
       apiMinRevision: 30,
     });
     expect(Redacted.isRedacted(welcome.reconnectToken)).toBe(true);
@@ -269,7 +269,7 @@ describe("handshake", () => {
           if (frame.type === "hello") Effect.runSync(self.close);
         });
         const reason =
-          "no common API revision: server speaks 0 to 48, client needs 9000 to 9999; update the server";
+          "no common API revision: server speaks 0 to 77, client needs 9000 to 9999; update the server";
         return yield* Effect.flip(
           connect(closedWith(clientEnd, 1008, reason), { apiRevision: 9999, apiMinRevision: 9000 }),
         );
@@ -279,7 +279,7 @@ describe("handshake", () => {
     expect(failure).toMatchObject({
       closeCode: 1008,
       closeReason:
-        "no common API revision: server speaks 0 to 48, client needs 9000 to 9999; update the server",
+        "no common API revision: server speaks 0 to 77, client needs 9000 to 9999; update the server",
     });
   });
 
@@ -298,7 +298,7 @@ describe("handshake", () => {
 
         const [unused] = yield* memoryPair;
         const misconfigured = yield* Effect.flip(
-          connect(unused, { apiRevision: 40, apiMinRevision: 48 }),
+          connect(unused, { apiRevision: 40, apiMinRevision: 77 }),
         );
         return { outside, silent, misconfigured };
       }),
@@ -377,7 +377,7 @@ describe("errors", () => {
         const [clientEnd, serverEnd] = yield* memoryPair;
         const errors: Record<string, Frame> = {
           a: { code: "conflict", message: "stream is not attached to session", status: 409 },
-          b: { code: "plugin_disabled", message: "the configuration disables it", status: 409 },
+          b: { code: "layout_locked", message: "the layout is locked", status: 409 },
           c: { code: "internal", message: "requires the local Unix socket", status: 403 },
           d: { code: "teapot", message: "short and stout", status: 418 },
         };
@@ -402,8 +402,8 @@ describe("errors", () => {
     });
     expect(byStatus).toBeInstanceOf(Conflict);
     expect(byStatus).toMatchObject({
-      code: "plugin_disabled",
-      message: "the configuration disables it",
+      code: "layout_locked",
+      message: "the layout is locked",
       status: 409,
     });
     expect(codeOverStatus).toBeInstanceOf(InternalError);

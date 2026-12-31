@@ -331,7 +331,7 @@ export type ClientPromptEndedType = "client_prompt_ended";
 export interface ClientPromptEndedPayload {
   /** The call_id of the client_prompt_requested event whose prompt ended. */
   call_id: string;
-  /** Why the prompt ended: answered if another client answered or cancelled it, timeout if its timeout passed, or cancelled if the action stopped waiting. Close the prompt for any reason, including one you don't know. */
+  /** Why the prompt ended: answered if another client answered or cancelled it, timeout if its timeout passed, or cancelled if the action or block stopped waiting. Close the prompt for any reason, including one you don't know. */
   reason: string;
 }
 /** Sent when a prompt that this client is showing ends without this client's answer, such as when another client answers it or its timeout passes. Close the prompt with this call_id, whatever the reason. A later client.reply for it fails with not_found. */
@@ -379,7 +379,11 @@ export interface ClientPromptRequestedPayloadPrompt {
 export interface ClientPromptRequestedPayload {
   /** The ID to send back to client.reply. A connection never reuses one. Each client that shows the same prompt receives its own. */
   call_id: string;
-  /** The name of the action that asks, as rex.action defined it. Show it, or the title client.keymap lists for it, so the person knows what the question is for. Left out when unknown. */
+  /** The session of the block that asks. Left out if an action from the configuration file asks. */
+  session_id?: string | undefined;
+  /** The block that asks. Use it to decide where to show the prompt. Left out if an action from the configuration file asks. */
+  block_id?: string | undefined;
+  /** The name of the action that asks, as client.keymap lists it, such as git_stage or com.superlogical.fs.rename. Show it, or the title client.keymap lists for it, so the person knows what the question is for. Left out when unknown. */
   action?: string | undefined;
   /** The question to show. */
   prompt: ClientPromptRequestedPayloadPrompt;
@@ -437,15 +441,44 @@ export interface HostsChanged {
 }
 export type KeymapChangedType = "keymap_changed";
 export interface KeymapChangedPayload {
-  /** How many times the server has loaded its configuration file since it started, counting this load. The next client.keymap result reports the same number in config.generation, unless the server loads the file again first. */
+  /** How many times the server has loaded its configuration file since it started. It stays the same if only the server's block types changed, so compare hash to find out if your keymap is current. */
   generation: number;
-  /** Identifies the keymap the configuration just produced, as client.keymap reports it in config.hash. If your last client.keymap result from this server has the same hash, your keymap is unchanged. */
+  /** Identifies the server's part of every client's keymap. It matches config.hash in client.keymap. If your last client.keymap result from this server has the same hash, your keymap is current. */
   hash: string;
 }
 /** Sent to every client after server.config_reload reads the configuration file again, which may change any client's keymap. Call client.keymap again, unless your last result from this server has the same hash. */
 export interface KeymapChanged {
   type: KeymapChangedType;
   payload: KeymapChangedPayload;
+}
+export type NetworkPluginsChangedType = "network_plugins_changed";
+/** The plugin's addresses as the user typed them, such as foo://studio. */
+export type NetworkPluginsChangedPayloadNetworkPluginsItemAddressesList = Array<string>;
+export interface NetworkPluginsChangedPayloadNetworkPluginsItem {
+  /** The network's name, which is also the scheme of its addresses, such as foo for foo://studio. */
+  network: string;
+  /** The plugin's addresses as the user typed them, such as foo://studio. */
+  addresses?: NetworkPluginsChangedPayloadNetworkPluginsItemAddressesList | null | undefined;
+  /** 'starting', 'needs_login' (a person must sign in), 'needs_approval' (an administrator of the network must approve this machine), 'running', 'failed' (see error), or 'disabled' (the device policy turned it off, see error). Treat a value you don't know as 'starting'. */
+  state: string;
+  /** Where callers on the network reach this machine, such as its name on the network. Present while running, if the plugin reported it. */
+  address?: string | undefined;
+  /** The link to open to sign in, while state is needs_login. Sent only to callers on the server's Unix socket or named pipe. The network_plugins_changed event never includes it, so call server.status for it. */
+  auth_url?: string | undefined;
+  /** A message for a person. While failed or disabled, why the plugin can't run. In other states, a problem that doesn't stop the plugin, such as a rejected sign-in or an address on the network that the server can't listen on. */
+  error?: string | undefined;
+}
+/** Every network plugin as server.status now lists it, without auth_url. Call server.status for the link. */
+export type NetworkPluginsChangedPayloadNetworkPluginsList =
+  Array<NetworkPluginsChangedPayloadNetworkPluginsItem>;
+export interface NetworkPluginsChangedPayload {
+  /** Every network plugin as server.status now lists it, without auth_url. Call server.status for the link. */
+  network_plugins?: NetworkPluginsChangedPayloadNetworkPluginsList | null | undefined;
+}
+/** Sent when the network plugins that server.status lists change, such as when one needs a sign-in, gets a new sign-in link, or starts running. It carries the complete new list without auth_url. A client on the server's machine calls server.status for the link. Only connections that called session.attach_all or session.bootstrap receive it. */
+export interface NetworkPluginsChanged {
+  type: NetworkPluginsChangedType;
+  payload?: NetworkPluginsChangedPayload | undefined;
 }
 export type PluginsChangedType = "plugins_changed";
 export interface PluginsChangedPayload {
@@ -512,7 +545,7 @@ export interface TailscaleStatusChangedPayloadHttps {
   url?: string | undefined;
 }
 export interface TailscaleStatusChangedPayload {
-  /** Why built-in Tailscale is off when nobody turned it off: its HTTPS listener failed, or it failed to start with the server. The next enable clears it. */
+  /** A message for a person. While disabled: why Tailscale is off when nobody turned it off, such as a security tool that blocked it. The next enable clears it. While starting: what the start is waiting for, such as someone to approve the program that runs Tailscale. It clears by itself. */
   error?: string | undefined;
   /** 'disabled' (off), 'starting', 'needs_login' (see auth_url), 'needs_machine_approval' (a tailnet admin must approve the device), or 'running' (on the tailnet). Treat a value you don't know as 'starting'. */
   state: string;
@@ -597,6 +630,8 @@ export interface BlockClosed {
 export type BlockCreatedType = "block_created";
 /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. This is the list when the block was created, as session.view would show it then. */
 export type BlockCreatedPayloadUiList = Array<string>;
+/** What the block accepts when items are dropped on it, as in session.view when the block was created. */
+export type BlockCreatedPayloadDropList = Array<string>;
 export interface BlockCreatedPayload {
   /** The new block's ID. */
   block_id: string;
@@ -610,6 +645,10 @@ export interface BlockCreatedPayload {
   host?: string | undefined;
   /** The kinds of user interface the block presents, in the order it prefers them. 'terminal' means the block serves the terminal data stream and the methods and events a terminal renderer uses, so draw it as a terminal. More kinds may come later: skip a kind you don't know and use the first one you do. Left out when the block presents none. A server that predates this member never sends it. With such a server, decide by creator_name as before. This is the list when the block was created, as session.view would show it then. */
   ui?: BlockCreatedPayloadUiList | null | undefined;
+  /** True if items can be dragged out of the block, as in session.view when the block was created. */
+  drag?: boolean | undefined;
+  /** What the block accepts when items are dropped on it, as in session.view when the block was created. */
+  drop?: BlockCreatedPayloadDropList | null | undefined;
 }
 /** Sent when a block joins the session. API calls can name the block from then on, though it may not be placed in a window yet. */
 export interface BlockCreated {
@@ -1252,7 +1291,7 @@ export interface BlockOwnerChangedPayload {
   owner?: string | undefined;
   /** The client that owned the block before. Left out when the block had no owner. */
   previous?: string | undefined;
-  /** Why the owner changed: 'create' (the new owner created the block), 'take' or 'request' (the new owner called session.own_block with that mode), 'disown' (the previous owner called session.disown_block), 'lost' (the previous owner's connection dropped), 'disconnect' (the previous owner detached from the session), or 'restore' (the owner reconnected and got the block back). Ignore a value you don't know. */
+  /** Why the owner changed: 'create' (the new owner created the block), 'take' or 'request' (the new owner called session.own_block with that mode), 'disown' (the previous owner called session.disown_block), 'lost' (the previous owner's connection dropped), 'disconnect' (the previous owner detached from the session), 'restore' (the owner reconnected and got the block back), or 'move' (the block's window came from another session, or came back because the other session refused it). Ignore a value you don't know. */
   reason?: string | undefined;
 }
 /** Sent when a block's owner changes, with the new owner, the previous one, and why. It isn't sent when a block closes, because block_closed already says the owner is gone. */
@@ -1510,6 +1549,7 @@ export type RexEvent =
   | EventDropped
   | HostsChanged
   | KeymapChanged
+  | NetworkPluginsChanged
   | PluginsChanged
   | SessionCreated
   | SessionDestroyed
@@ -1529,16 +1569,16 @@ export const rexEvents: () => Stream.Stream<
 > = /*@__PURE__*/ Duplex.events(() => ({
   protocol: RexProtocol,
   type: "event",
-  input: __S(134, __c4, 6) as any as S.Schema<RexEventsRequest>,
+  input: __S(138, __c4, 10) as any as S.Schema<RexEventsRequest>,
 }));
 
 /** Every message the peer sends unasked. */
 export const EVENTS: () => ReadonlyArray<Duplex.Event> = /*@__PURE__*/ Duplex.messages(() => [
-  { type: "event", input: __S(134, __c4, 6) as any as S.Schema<RexEventsRequest> },
+  { type: "event", input: __S(138, __c4, 10) as any as S.Schema<RexEventsRequest> },
 ]);
 
 /** The API revision these modules describe. */
-const API_REVISION = 48;
+const API_REVISION = 77;
 
 /** The methods whose reply holds a secret. */
 const SECRET_REPLIES: ReadonlyArray<string> = [
@@ -1548,6 +1588,7 @@ const SECRET_REPLIES: ReadonlyArray<string> = [
   "com.superlogical.terminal.program_resume_records",
   "com.superlogical.terminal.upload_begin",
   "data.connect",
+  "server.pairing.admit",
   "server.pairing.open",
   "session.bootstrap",
 ];
@@ -1756,6 +1797,8 @@ function __c0(j: number): any {
       return S.suspend(() =>
         S.Struct({
           call_id: S.String,
+          session_id: S.optional(S.String),
+          block_id: S.optional(S.String),
           action: S.optional(S.String),
           prompt: __S(23, __c0, 23),
           timeout_ms: S.Number,
@@ -1835,107 +1878,133 @@ function __c1(j: number): any {
     case 2:
       return S.suspend(() =>
         S.Struct({
+          network: S.String,
+          addresses: S.optional(S.NullOr(__S(5, __c0, 5))),
+          state: S.String,
+          address: S.optional(S.String),
+          auth_url: S.optional(S.String),
+          error: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "NetworkPluginsChangedPayloadNetworkPluginsItem" });
+    case 3:
+      return S.Array(__S(34, __c1, 2));
+    case 4:
+      return S.suspend(() =>
+        S.Struct({
+          network_plugins: S.optional(S.NullOr(__S(35, __c1, 3))),
+        }),
+      ).annotate({ identifier: "NetworkPluginsChangedPayload" });
+    case 5:
+      return S.suspend(() =>
+        S.Struct({
+          type: S.Literal("network_plugins_changed"),
+          payload: S.optional(__S(36, __c1, 4)),
+        }),
+      ).annotate({ identifier: "NetworkPluginsChanged" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
           type: S.Literal("plugins_changed"),
           payload: __S(0, __c0, 0),
         }),
       ).annotate({ identifier: "PluginsChanged" });
-    case 3:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           label: S.String,
         }),
       ).annotate({ identifier: "SessionCreatedPayloadSession" });
-    case 4:
+    case 8:
       return S.suspend(() =>
         S.Struct({
-          session: __S(35, __c1, 3),
+          session: __S(39, __c1, 7),
         }),
       ).annotate({ identifier: "SessionCreatedPayload" });
-    case 5:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("session_created"),
-          payload: __S(36, __c1, 4),
+          payload: __S(40, __c1, 8),
         }),
       ).annotate({ identifier: "SessionCreated" });
-    case 6:
+    case 10:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
         }),
       ).annotate({ identifier: "SessionDestroyedPayload" });
-    case 7:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("session_destroyed"),
-          payload: __S(38, __c1, 6),
+          payload: __S(42, __c1, 10),
         }),
       ).annotate({ identifier: "SessionDestroyed" });
-    case 8:
+    case 12:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           before_session_id: S.optional(S.String),
         }),
       ).annotate({ identifier: "SessionMovedPayload" });
-    case 9:
+    case 13:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("session_moved"),
-          payload: __S(40, __c1, 8),
+          payload: __S(44, __c1, 12),
         }),
       ).annotate({ identifier: "SessionMoved" });
-    case 10:
+    case 14:
       return S.suspend(() =>
         S.Struct({
           login_name: S.String,
         }),
       ).annotate({ identifier: "TailscaleStatusChangedPayloadAccount" });
-    case 11:
+    case 15:
       return S.suspend(() =>
         S.Struct({
           state: S.String,
           url: S.optional(S.String),
         }),
       ).annotate({ identifier: "TailscaleStatusChangedPayloadHttps" });
-    case 12:
+    case 16:
       return S.suspend(() =>
         S.Struct({
           error: S.optional(S.String),
           state: S.String,
           dns_name: S.optional(S.String),
           auth_url: S.optional(S.String),
-          account: S.optional(__S(42, __c1, 10)),
+          account: S.optional(__S(46, __c1, 14)),
           tailnet_name: S.optional(S.String),
           allow_tailnet_members: S.Boolean,
           tags: S.optional(S.NullOr(__S(5, __c0, 5))),
-          https: S.optional(__S(43, __c1, 11)),
+          https: S.optional(__S(47, __c1, 15)),
           control_url: S.optional(S.String),
           outbound: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "TailscaleStatusChangedPayload" });
-    case 13:
+    case 17:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("tailscale_status_changed"),
-          payload: __S(44, __c1, 12),
+          payload: __S(48, __c1, 16),
         }),
       ).annotate({ identifier: "TailscaleStatusChanged" });
-    case 14:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           window_id: S.optional(S.String),
         }),
       ).annotate({ identifier: "ActiveWindowChangedPayload" });
-    case 15:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("active_window_changed"),
-          payload: S.optional(__S(46, __c1, 14)),
+          payload: S.optional(__S(50, __c1, 18)),
         }),
       ).annotate({ identifier: "ActiveWindowChanged" });
-    case 16:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           state: S.String,
@@ -1944,21 +2013,21 @@ function __c1(j: number): any {
           retry_at: S.optional(S.String),
         }),
       ).annotate({ identifier: "BlockAvailabilityChangedPayloadAvailability" });
-    case 17:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
-          availability: S.optional(S.NullOr(__S(48, __c1, 16))),
+          availability: S.optional(S.NullOr(__S(52, __c1, 20))),
         }),
       ).annotate({ identifier: "BlockAvailabilityChangedPayload" });
-    case 18:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("block_availability_changed"),
-          payload: __S(49, __c1, 17),
+          payload: __S(53, __c1, 21),
         }),
       ).annotate({ identifier: "BlockAvailabilityChanged" });
-    case 19:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
@@ -1969,14 +2038,14 @@ function __c1(j: number): any {
           reason: S.optional(S.String),
         }),
       ).annotate({ identifier: "BlockClosedPayload" });
-    case 20:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("block_closed"),
-          payload: __S(51, __c1, 19),
+          payload: __S(55, __c1, 23),
         }),
       ).annotate({ identifier: "BlockClosed" });
-    case 21:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
@@ -1985,25 +2054,27 @@ function __c1(j: number): any {
           label: S.optional(S.String),
           host: S.optional(S.String),
           ui: S.optional(S.NullOr(__S(5, __c0, 5))),
+          drag: S.optional(S.Boolean),
+          drop: S.optional(S.NullOr(__S(5, __c0, 5))),
         }),
       ).annotate({ identifier: "BlockCreatedPayload" });
-    case 22:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("block_created"),
-          payload: __S(53, __c1, 21),
+          payload: __S(57, __c1, 25),
         }),
       ).annotate({ identifier: "BlockCreated" });
-    case 23:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           client_id: S.String,
           streaming: S.Boolean,
         }),
       ).annotate({ identifier: "AudioStatusChangedPayloadSource" });
-    case 24:
+    case 28:
       return S.Array(__S(16, __c0, 16));
-    case 25:
+    case 29:
       return S.suspend(() =>
         S.Struct({
           flavor: S.String,
@@ -2012,20 +2083,20 @@ function __c1(j: number): any {
           device: S.optional(S.String),
           listening: S.Boolean,
           playing: S.optional(S.Boolean),
-          source: S.optional(S.NullOr(__S(55, __c1, 23))),
-          problems: S.optional(S.NullOr(__S(56, __c1, 24))),
+          source: S.optional(S.NullOr(__S(59, __c1, 27))),
+          problems: S.optional(S.NullOr(__S(60, __c1, 28))),
         }),
       ).annotate({ identifier: "AudioStatusChangedPayload" });
-    case 26:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.audio"),
           name: S.Literal("status_changed"),
-          payload: __S(57, __c1, 25),
+          payload: __S(61, __c1, 29),
         }),
       ).annotate({ identifier: "AudioStatusChanged" });
-    case 27:
+    case 31:
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
@@ -2037,25 +2108,29 @@ function __c1(j: number): any {
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "AudioBlockEventOther" });
-    case 28:
-      return S.Union([__S(58, __c1, 26), __S(59, __c1, 27)]);
-    case 29:
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
+      return S.Union([__S(62, __c1, 30), __S(63, __c1, 31)]);
+    case 1:
       return S.suspend(() =>
         S.Struct({
           generation: S.Number,
           step: S.optional(S.String),
         }),
       ).annotate({ identifier: "OnboardingStepChangedPayload" });
-    case 30:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.onboarding"),
           name: S.Literal("step_changed"),
-          payload: __S(61, __c1, 29),
+          payload: __S(65, __c2, 1),
         }),
       ).annotate({ identifier: "OnboardingStepChanged" });
-    case 31:
+    case 3:
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
@@ -2067,13 +2142,9 @@ function __c1(j: number): any {
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "OnboardingBlockEventOther" });
-  }
-}
-function __c2(j: number): any {
-  switch (j) {
-    case 0:
-      return S.Union([__S(62, __c1, 30), __S(63, __c1, 31)]);
-    case 1:
+    case 4:
+      return S.Union([__S(66, __c2, 2), __S(67, __c2, 3)]);
+    case 5:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
@@ -2082,23 +2153,23 @@ function __c2(j: number): any {
           payload: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "TerminalBell" });
-    case 2:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           exit_code: S.Number,
           error: S.optional(S.String),
         }),
       ).annotate({ identifier: "TerminalChildExitedPayload" });
-    case 3:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("child_exited"),
-          payload: __S(66, __c2, 2),
+          payload: __S(70, __c2, 6),
         }),
       ).annotate({ identifier: "TerminalChildExited" });
-    case 4:
+    case 8:
       return S.suspend(() =>
         S.Struct({
           text: S.optional(S.String),
@@ -2106,32 +2177,32 @@ function __c2(j: number): any {
           bytes: S.optional(S.Number),
         }),
       ).annotate({ identifier: "TerminalClipboardWrittenPayload" });
-    case 5:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("clipboard_written"),
-          payload: S.optional(__S(68, __c2, 4)),
+          payload: S.optional(__S(72, __c2, 8)),
         }),
       ).annotate({ identifier: "TerminalClipboardWritten" });
-    case 6:
+    case 10:
       return S.suspend(() =>
         S.Struct({
           title: S.String,
           body: S.String,
         }),
       ).annotate({ identifier: "TerminalDesktopNotificationPayload" });
-    case 7:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("desktop_notification"),
-          payload: __S(70, __c2, 6),
+          payload: __S(74, __c2, 10),
         }),
       ).annotate({ identifier: "TerminalDesktopNotification" });
-    case 8:
+    case 12:
       return S.suspend(() =>
         S.Struct({
           port: S.Number,
@@ -2141,9 +2212,9 @@ function __c2(j: number): any {
           pid: S.optional(S.Number),
         }),
       ).annotate({ identifier: "TerminalPortsChangedPayloadPortsItem" });
-    case 9:
-      return S.Array(__S(72, __c2, 8));
-    case 10:
+    case 13:
+      return S.Array(__S(76, __c2, 12));
+    case 14:
       return S.suspend(() =>
         S.Struct({
           pid: S.Number,
@@ -2157,55 +2228,55 @@ function __c2(j: number): any {
           cwd: S.optional(S.String),
         }),
       ).annotate({ identifier: "TerminalPortsChangedPayloadProcessesItem" });
-    case 11:
-      return S.Array(__S(74, __c2, 10));
-    case 12:
+    case 15:
+      return S.Array(__S(78, __c2, 14));
+    case 16:
       return S.suspend(() =>
         S.Struct({
           status: S.String,
-          ports: __S(73, __c2, 9),
-          processes: __S(75, __c2, 11),
+          ports: __S(77, __c2, 13),
+          processes: __S(79, __c2, 15),
           truncated: S.optional(S.Boolean),
           id: S.optional(S.Number),
         }),
       ).annotate({ identifier: "TerminalPortsChangedPayload" });
-    case 13:
+    case 17:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("ports_changed"),
-          payload: __S(76, __c2, 12),
+          payload: __S(80, __c2, 16),
         }),
       ).annotate({ identifier: "TerminalPortsChanged" });
-    case 14:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           generation: S.Number,
-          foreground: S.NullOr(__S(74, __c2, 10)),
-          ancestors: S.optional(S.NullOr(__S(75, __c2, 11))),
+          foreground: S.NullOr(__S(78, __c2, 14)),
+          ancestors: S.optional(S.NullOr(__S(79, __c2, 15))),
         }),
       ).annotate({ identifier: "TerminalProcessChangedPayload" });
-    case 15:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("process_changed"),
-          payload: __S(78, __c2, 14),
+          payload: __S(82, __c2, 18),
         }),
       ).annotate({ identifier: "TerminalProcessChanged" });
-    case 16:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           pid: S.Number,
           name: S.String,
         }),
       ).annotate({ identifier: "TerminalProgramResumeChangedPayloadRecordsItemOwner" });
-    case 17:
+    case 21:
       return S.suspend(() =>
         S.Struct({
-          owner: __S(80, __c2, 16),
+          owner: __S(84, __c2, 20),
           program: S.String,
           cwd: S.optional(S.String),
           reported_at: S.String,
@@ -2216,25 +2287,25 @@ function __c2(j: number): any {
           untrusted_reason: S.optional(S.String),
         }),
       ).annotate({ identifier: "TerminalProgramResumeChangedPayloadRecordsItem" });
-    case 18:
-      return S.Array(__S(81, __c2, 17));
-    case 19:
+    case 22:
+      return S.Array(__S(85, __c2, 21));
+    case 23:
       return S.suspend(() =>
         S.Struct({
-          records: __S(82, __c2, 18),
+          records: __S(86, __c2, 22),
           reason: S.String,
         }),
       ).annotate({ identifier: "TerminalProgramResumeChangedPayload" });
-    case 20:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("program_resume_changed"),
-          payload: __S(83, __c2, 19),
+          payload: __S(87, __c2, 23),
         }),
       ).annotate({ identifier: "TerminalProgramResumeChanged" });
-    case 21:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
@@ -2246,84 +2317,88 @@ function __c2(j: number): any {
           title: S.optional(S.String),
           msg: S.optional(S.String),
           updated_at: S.String,
-          owner: S.optional(S.NullOr(__S(80, __c2, 16))),
+          owner: S.optional(S.NullOr(__S(84, __c2, 20))),
         }),
       ).annotate({ identifier: "TerminalProgramStatusChangedPayloadRecord" });
-    case 22:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           id: S.String,
-          record: __S(85, __c2, 21),
+          record: __S(89, __c2, 25),
           reason: S.String,
         }),
       ).annotate({ identifier: "TerminalProgramStatusChangedPayload" });
-    case 23:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("program_status_changed"),
-          payload: __S(86, __c2, 22),
+          payload: __S(90, __c2, 26),
         }),
       ).annotate({ identifier: "TerminalProgramStatusChanged" });
-    case 24:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           ids: __S(5, __c0, 5),
           reason: S.String,
         }),
       ).annotate({ identifier: "TerminalProgramStatusRemovedPayload" });
-    case 25:
+    case 29:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("program_status_removed"),
-          payload: __S(88, __c2, 24),
+          payload: __S(92, __c2, 28),
         }),
       ).annotate({ identifier: "TerminalProgramStatusRemoved" });
-    case 26:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           state: S.String,
           progress: S.optional(S.NullOr(S.Number)),
         }),
       ).annotate({ identifier: "TerminalProgressReportPayload" });
-    case 27:
+    case 31:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("progress_report"),
-          payload: __S(90, __c2, 26),
+          payload: __S(94, __c2, 30),
         }),
       ).annotate({ identifier: "TerminalProgressReport" });
-    case 28:
+  }
+}
+function __c3(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           pwd: S.String,
-          owner: S.optional(S.NullOr(__S(80, __c2, 16))),
+          owner: S.optional(S.NullOr(__S(84, __c2, 20))),
         }),
       ).annotate({ identifier: "TerminalPwdChangedPayload" });
-    case 29:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("pwd_changed"),
-          payload: __S(92, __c2, 28),
+          payload: __S(96, __c3, 0),
         }),
       ).annotate({ identifier: "TerminalPwdChanged" });
-    case 30:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
           name: S.Literal("selection_copied"),
-          payload: S.optional(__S(68, __c2, 4)),
+          payload: S.optional(__S(72, __c2, 8)),
         }),
       ).annotate({ identifier: "TerminalSelectionCopied" });
-    case 31:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           columns: S.Number,
@@ -2334,51 +2409,47 @@ function __c2(j: number): any {
           principal: S.optional(__S(6, __c0, 6)),
         }),
       ).annotate({ identifier: "TerminalSizeChangedPayload" });
-  }
-}
-function __c3(j: number): any {
-  switch (j) {
-    case 0:
-      return S.suspend(() =>
-        S.Struct({
-          block_id: S.String,
-          creator_name: S.Literal("com.superlogical.terminal"),
-          name: S.Literal("size_changed"),
-          payload: __S(95, __c2, 31),
-        }),
-      ).annotate({ identifier: "TerminalSizeChanged" });
-    case 1:
-      return S.suspend(() =>
-        S.Struct({
-          title: S.String,
-          owner: S.optional(S.NullOr(__S(80, __c2, 16))),
-        }),
-      ).annotate({ identifier: "TerminalTitleChangedPayload" });
-    case 2:
-      return S.suspend(() =>
-        S.Struct({
-          block_id: S.String,
-          creator_name: S.Literal("com.superlogical.terminal"),
-          name: S.Literal("title_changed"),
-          payload: __S(97, __c3, 1),
-        }),
-      ).annotate({ identifier: "TerminalTitleChanged" });
-    case 3:
-      return S.suspend(() =>
-        S.Struct({
-          url: S.String,
-        }),
-      ).annotate({ identifier: "TerminalUrlClickedPayload" });
     case 4:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.terminal"),
-          name: S.Literal("url_clicked"),
+          name: S.Literal("size_changed"),
           payload: __S(99, __c3, 3),
         }),
-      ).annotate({ identifier: "TerminalUrlClicked" });
+      ).annotate({ identifier: "TerminalSizeChanged" });
     case 5:
+      return S.suspend(() =>
+        S.Struct({
+          title: S.String,
+          owner: S.optional(S.NullOr(__S(84, __c2, 20))),
+        }),
+      ).annotate({ identifier: "TerminalTitleChangedPayload" });
+    case 6:
+      return S.suspend(() =>
+        S.Struct({
+          block_id: S.String,
+          creator_name: S.Literal("com.superlogical.terminal"),
+          name: S.Literal("title_changed"),
+          payload: __S(101, __c3, 5),
+        }),
+      ).annotate({ identifier: "TerminalTitleChanged" });
+    case 7:
+      return S.suspend(() =>
+        S.Struct({
+          url: S.String,
+        }),
+      ).annotate({ identifier: "TerminalUrlClickedPayload" });
+    case 8:
+      return S.suspend(() =>
+        S.Struct({
+          block_id: S.String,
+          creator_name: S.Literal("com.superlogical.terminal"),
+          name: S.Literal("url_clicked"),
+          payload: __S(103, __c3, 7),
+        }),
+      ).annotate({ identifier: "TerminalUrlClicked" });
+    case 9:
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
@@ -2406,26 +2477,26 @@ function __c3(j: number): any {
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "TerminalBlockEventOther" });
-    case 6:
+    case 10:
       return S.Union([
-        __S(65, __c2, 1),
-        __S(67, __c2, 3),
         __S(69, __c2, 5),
         __S(71, __c2, 7),
-        __S(77, __c2, 13),
-        __S(79, __c2, 15),
-        __S(84, __c2, 20),
-        __S(87, __c2, 23),
-        __S(89, __c2, 25),
+        __S(73, __c2, 9),
+        __S(75, __c2, 11),
+        __S(81, __c2, 17),
+        __S(83, __c2, 19),
+        __S(88, __c2, 24),
         __S(91, __c2, 27),
         __S(93, __c2, 29),
-        __S(94, __c2, 30),
-        __S(96, __c3, 0),
+        __S(95, __c2, 31),
+        __S(97, __c3, 1),
         __S(98, __c3, 2),
         __S(100, __c3, 4),
-        __S(101, __c3, 5),
+        __S(102, __c3, 6),
+        __S(104, __c3, 8),
+        __S(105, __c3, 9),
       ]);
-    case 7:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           ref: S.String,
@@ -2433,16 +2504,16 @@ function __c3(j: number): any {
           client: S.String,
         }),
       ).annotate({ identifier: "TunnelConnectionRequestedPayload" });
-    case 8:
+    case 12:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
           creator_name: S.Literal("com.superlogical.tunnel"),
           name: S.Literal("connection_requested"),
-          payload: __S(103, __c3, 7),
+          payload: __S(107, __c3, 11),
         }),
       ).annotate({ identifier: "TunnelConnectionRequested" });
-    case 9:
+    case 13:
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
@@ -2454,9 +2525,9 @@ function __c3(j: number): any {
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "TunnelBlockEventOther" });
-    case 10:
-      return S.Union([__S(104, __c3, 8), __S(105, __c3, 9)]);
-    case 11:
+    case 14:
+      return S.Union([__S(108, __c3, 12), __S(109, __c3, 13)]);
+    case 15:
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
@@ -2475,22 +2546,22 @@ function __c3(j: number): any {
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "RexBlockEventOther" });
-    case 12:
+    case 16:
       return S.Union([
-        __S(60, __c1, 28),
         __S(64, __c2, 0),
-        __S(102, __c3, 6),
+        __S(68, __c2, 4),
         __S(106, __c3, 10),
-        __S(107, __c3, 11),
+        __S(110, __c3, 14),
+        __S(111, __c3, 15),
       ]);
-    case 13:
+    case 17:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("block_event"),
-          payload: __S(108, __c3, 12),
+          payload: __S(112, __c3, 16),
         }),
       ).annotate({ identifier: "BlockEvent" });
-    case 14:
+    case 18:
       return S.suspend(() =>
         S.Struct({
           block_id: S.String,
@@ -2499,14 +2570,14 @@ function __c3(j: number): any {
           reason: S.optional(S.String),
         }),
       ).annotate({ identifier: "BlockOwnerChangedPayload" });
-    case 15:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("block_owner_changed"),
-          payload: __S(110, __c3, 14),
+          payload: __S(114, __c3, 18),
         }),
       ).annotate({ identifier: "BlockOwnerChanged" });
-    case 16:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           client_id: S.String,
@@ -2514,14 +2585,14 @@ function __c3(j: number): any {
           connected_at: S.String,
         }),
       ).annotate({ identifier: "ClientConnectedPayload" });
-    case 17:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("client_connected"),
-          payload: __S(112, __c3, 16),
+          payload: __S(116, __c3, 20),
         }),
       ).annotate({ identifier: "ClientConnected" });
-    case 18:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           client_id: S.String,
@@ -2530,99 +2601,99 @@ function __c3(j: number): any {
           connection_lost_at: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "ClientConnectionChangedPayload" });
-    case 19:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("client_connection_changed"),
-          payload: __S(114, __c3, 18),
+          payload: __S(118, __c3, 22),
         }),
       ).annotate({ identifier: "ClientConnectionChanged" });
-    case 20:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           client_id: S.String,
           principal: __S(6, __c0, 6),
         }),
       ).annotate({ identifier: "ClientDisconnectedPayload" });
-    case 21:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("client_disconnected"),
-          payload: __S(116, __c3, 20),
+          payload: __S(120, __c3, 24),
         }),
       ).annotate({ identifier: "ClientDisconnected" });
-    case 22:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("creator_changed"),
           payload: S.optional(S.Unknown),
         }),
       ).annotate({ identifier: "CreatorChanged" });
-    case 23:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           label: S.String,
         }),
       ).annotate({ identifier: "SessionLabelChangedPayload" });
-    case 24:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("session_label_changed"),
-          payload: __S(119, __c3, 23),
+          payload: __S(123, __c3, 27),
         }),
       ).annotate({ identifier: "SessionLabelChanged" });
-    case 25:
+    case 29:
       return S.suspend(() =>
         S.Struct({
           revision: S.Number,
         }),
       ).annotate({ identifier: "SessionViewChangedPayload" });
-    case 26:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("session_view_changed"),
-          payload: __S(121, __c3, 25),
+          payload: __S(125, __c3, 29),
         }),
       ).annotate({ identifier: "SessionViewChanged" });
-    case 27:
+    case 31:
       return S.suspend(() =>
         S.Struct({
           window_id: S.String,
         }),
       ).annotate({ identifier: "WindowClosedPayload" });
-    case 28:
+  }
+}
+function __c4(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("window_closed"),
-          payload: __S(123, __c3, 27),
+          payload: __S(127, __c3, 31),
         }),
       ).annotate({ identifier: "WindowClosed" });
-    case 29:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           window_id: S.String,
           label: S.String,
         }),
       ).annotate({ identifier: "WindowCreatedPayload" });
-    case 30:
+    case 2:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("window_created"),
-          payload: __S(125, __c3, 29),
+          payload: __S(129, __c4, 1),
         }),
       ).annotate({ identifier: "WindowCreated" });
-    case 31:
+    case 3:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("window_label_changed"),
-          payload: __S(125, __c3, 29),
+          payload: __S(129, __c4, 1),
         }),
       ).annotate({ identifier: "WindowLabelChanged" });
-  }
-}
-function __c4(j: number): any {
-  switch (j) {
-    case 0:
+    case 4:
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
@@ -2648,40 +2719,40 @@ function __c4(j: number): any {
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "RexSessionEventOther" });
-    case 1:
+    case 5:
       return S.Union([
-        __S(47, __c1, 15),
-        __S(50, __c1, 18),
-        __S(52, __c1, 20),
+        __S(51, __c1, 19),
         __S(54, __c1, 22),
-        __S(109, __c3, 13),
-        __S(111, __c3, 15),
+        __S(56, __c1, 24),
+        __S(58, __c1, 26),
         __S(113, __c3, 17),
         __S(115, __c3, 19),
         __S(117, __c3, 21),
-        __S(118, __c3, 22),
-        __S(120, __c3, 24),
+        __S(119, __c3, 23),
+        __S(121, __c3, 25),
         __S(122, __c3, 26),
         __S(124, __c3, 28),
         __S(126, __c3, 30),
-        __S(127, __c3, 31),
         __S(128, __c4, 0),
+        __S(130, __c4, 2),
+        __S(131, __c4, 3),
+        __S(132, __c4, 4),
       ]);
-    case 2:
+    case 6:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
-          event: __S(129, __c4, 1),
+          event: __S(133, __c4, 5),
         }),
       ).annotate({ identifier: "SessionEventPayload" });
-    case 3:
+    case 7:
       return S.suspend(() =>
         S.Struct({
           type: S.Literal("session_event"),
-          payload: __S(130, __c4, 2),
+          payload: __S(134, __c4, 6),
         }),
       ).annotate({ identifier: "SessionEvent" });
-    case 4:
+    case 8:
       return S.suspend(() =>
         S.StructWithRest(
           S.Struct({
@@ -2700,6 +2771,7 @@ function __c4(j: number): any {
               "event_dropped",
               "hosts_changed",
               "keymap_changed",
+              "network_plugins_changed",
               "plugins_changed",
               "session_created",
               "session_destroyed",
@@ -2711,7 +2783,7 @@ function __c4(j: number): any {
           [S.Record(S.String, S.Unknown)],
         ),
       ).annotate({ identifier: "RexEventOther" });
-    case 5:
+    case 9:
       return S.Union([
         __S(1, __c0, 1),
         __S(3, __c0, 3),
@@ -2726,19 +2798,20 @@ function __c4(j: number): any {
         __S(29, __c0, 29),
         __S(31, __c0, 31),
         __S(33, __c1, 1),
-        __S(34, __c1, 2),
         __S(37, __c1, 5),
-        __S(39, __c1, 7),
+        __S(38, __c1, 6),
         __S(41, __c1, 9),
+        __S(43, __c1, 11),
         __S(45, __c1, 13),
-        __S(131, __c4, 3),
-        __S(132, __c4, 4),
+        __S(49, __c1, 17),
+        __S(135, __c4, 7),
+        __S(136, __c4, 8),
       ]);
-    case 6:
+    case 10:
       return S.suspend(() =>
         S.Struct({
           seq: S.Number,
-          event: __S(133, __c4, 5),
+          event: __S(137, __c4, 9),
         }),
       ).annotate({ identifier: "RexEventsRequest" });
   }

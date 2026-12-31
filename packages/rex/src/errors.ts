@@ -137,6 +137,28 @@ export class BlockUnavailable
     Category.withConflictError,
   ) {}
 
+export class PluginNotFound
+  extends /*@__PURE__*/ Schema.TaggedError<PluginNotFound>()("PluginNotFound", wireError).pipe(
+    Category.withNotFoundError,
+  ) {}
+
+export class PluginDisabled
+  extends /*@__PURE__*/ Schema.TaggedError<PluginDisabled>()("PluginDisabled", wireError).pipe(
+    Category.withConflictError,
+  ) {}
+
+export class PluginsNotRunning
+  extends /*@__PURE__*/ Schema.TaggedError<PluginsNotRunning>()(
+    "PluginsNotRunning",
+    wireError,
+  ).pipe(Category.withConflictError) {}
+
+export class BlockedByDevicePolicy
+  extends /*@__PURE__*/ Schema.TaggedError<BlockedByDevicePolicy>()(
+    "BlockedByDevicePolicy",
+    wireError,
+  ).pipe(Category.withAuthError) {}
+
 /** Every service error, by the `code` Rex answers with. */
 export const RexServiceErrors = {
   bad_request: BadRequest,
@@ -152,6 +174,10 @@ export const RexServiceErrors = {
   timeout: Timeout,
   internal: InternalError,
   block_unavailable: BlockUnavailable,
+  plugin_not_found: PluginNotFound,
+  plugin_disabled: PluginDisabled,
+  plugins_not_running: PluginsNotRunning,
+  blocked_by_device_policy: BlockedByDevicePolicy,
 } as const;
 export type RexServiceError = InstanceType<
   (typeof RexServiceErrors)[keyof typeof RexServiceErrors]

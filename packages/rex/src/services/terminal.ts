@@ -93,6 +93,54 @@ export interface DownloadBeginResponse {
   /** An opaque string that changes whenever the file's contents may have, for caching. The same path with the same version has the same contents. Left out when the file changed within the last second, or when the server can't tell, and then the download must not be cached. */
   version?: string | undefined;
 }
+/** The cell the items were dropped on, counted as in a mouse event. Left out when the drop has no position, as for a paste or a picked attachment. A drop with no position is not a drop on the top left cell. */
+export interface DropRequestArgsAt {
+  /** The column, counting from 0 at the block's left edge. */
+  x: number;
+  /** The row, counting from 0 at the block's top edge. */
+  y: number;
+}
+export interface DropRequestArgsItemsItem {
+  /** What the item is: file, directory or data. Treat any other value as data. */
+  kind: string;
+  /** A single file name, such as report.pdf, never a path. Left out for data with no name. */
+  name?: string | undefined;
+  /** The media type without parameters, such as application/pdf. For a file it is usually guessed from the name. Left out when it is not known. */
+  mime?: string | undefined;
+  /** The size in bytes. Left out when it is not known, as for a folder. An empty file has a size of 0. */
+  size?: number | null | undefined;
+  /** The absolute path of the item on the machine that holds it: the source block's machine, or the client's own for an item from the client. Send it to a target only when the target block has the same host_id as that machine. Even then it is only a hint. */
+  path?: string | undefined;
+  /** Small content such as text, base64 encoded. At most 64 KiB in total for all the items of one drag. */
+  data?: string | undefined;
+  /** A data ref on the source block that serves the item's content. Never forward it to the target. */
+  ref?: string | undefined;
+}
+/** The dropped items, from a source block's drag output or from the client's own machine. Include path only when the target block has the same host_id as the machine that holds the item. Never include ref. */
+export type DropRequestArgsItemsList = Array<DropRequestArgsItemsItem>;
+export interface DropRequestArgs {
+  /** The cell the items were dropped on, counted as in a mouse event. Left out when the drop has no position, as for a paste or a picked attachment. A drop with no position is not a drop on the top left cell. */
+  at?: DropRequestArgsAt | null | undefined;
+  /** The dropped items, from a source block's drag output or from the client's own machine. Include path only when the target block has the same host_id as the machine that holds the item. Never include ref. */
+  items?: DropRequestArgsItemsList | null | undefined;
+}
+export interface DropRequest {
+  session_id: string;
+  block_id: string;
+  args?: DropRequestArgs | undefined;
+}
+export interface DropResponseSendItem {
+  /** The index of the item in the drop input's items. */
+  item: number;
+  /** The data ref on the target block to send the item's content to. */
+  ref: string;
+}
+/** The items whose content the target wants, each with the data ref to send it to. Left out when the target needs nothing more. */
+export type DropResponseSendList = Array<DropResponseSendItem>;
+export interface DropResponse {
+  /** The items whose content the target wants, each with the data ref to send it to. Left out when the target needs nothing more. */
+  send?: DropResponseSendList | null | undefined;
+}
 export interface FormatRequestArgsAreaFromCase1 {
   /** Where x and y count from. 'active' counts from the top left of the live screen. 'screen' counts from the first row of the scrollback and continues through the live screen. 'history' counts from the first row of the scrollback and ends at the last row above the live screen. While a full-screen program uses the alternate screen, 'active' and 'screen' both mean that program's screen, and 'history' has no rows. */
   tag?: string | undefined;
@@ -580,7 +628,7 @@ export const blobRead: (
 );
 
 export type ClearError = RexOpError;
-/** Clear the screen and scrollback, keeping the current line at the top. It changes nothing while a full-screen program, such as an editor, is running. Call it as `com.superlogical.terminal.clear` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+/** Clear the screen and scrollback, including images, and keep the current line at the top. It changes nothing while a full-screen program, such as an editor, is running. Call it as `com.superlogical.terminal.clear` with `session_id`, `block_id`, and this method's own arguments under `args`. */
 export const clear: (
   input: ClearRequest,
 ) => Effect.Effect<ClearResponse, ClearError, RexConnection> = /*@__PURE__*/ Duplex.request(() => ({
@@ -617,6 +665,17 @@ export const downloadBegin: (
     errors: [],
   }));
 
+export type DropError = RexOpError;
+/** Tells the block that items were dropped on the cell at. Leave at out for a drop with no position, such as a paste. The output is empty when the block needs nothing more. An error with the code refused means the block declined the items, and its message says why. Call it only on a block whose flavor lists drop. Call it as `com.superlogical.terminal.drop` with `session_id`, `block_id`, and this method's own arguments under `args`. */
+export const drop: (input: DropRequest) => Effect.Effect<DropResponse, DropError, RexConnection> =
+  /*@__PURE__*/ Duplex.request(() => ({
+    protocol: RexProtocol,
+    type: "com.superlogical.terminal.drop",
+    input: __S(12, __c0, 12) as any as S.Schema<DropRequest>,
+    output: __S(15, __c0, 15) as any as S.Schema<DropResponse>,
+    errors: [],
+  }));
+
 export type FormatError = RexOpError;
 /** Get the screen and scrollback as plain text, HTML, or escape sequences. To get only part of the terminal, set area. Its from and to are each 'cursor' or a point such as {"tag": "active", "x": 0, "y": 0}. The tag 'active' counts rows from the top of the live screen, 'screen' counts from the top of the scrollback, and 'history' covers only the scrollback. While a full-screen program runs, 'active' and 'screen' both mean the program's screen. Examples: {"area": {"from": {"tag": "active", "x": 0, "y": 0}}} returns only the live screen. {"area": {"to": "cursor"}, "trim": true, "unwrap": true} returns everything up to the cursor. {"area": {"from": {"tag": "active", "x": 0, "y": 0}, "to": {"tag": "active", "x": 39, "y": 23}, "rectangle": true}} returns the left 40 columns of the live screen. Call it as `com.superlogical.terminal.format` with `session_id`, `block_id`, and this method's own arguments under `args`. */
 export const format: (
@@ -625,8 +684,8 @@ export const format: (
   () => ({
     protocol: RexProtocol,
     type: "com.superlogical.terminal.format",
-    input: __S(12, __c0, 12) as any as S.Schema<FormatRequest>,
-    output: __S(13, __c0, 13) as any as S.Schema<FormatResponse>,
+    input: __S(20, __c0, 20) as any as S.Schema<FormatRequest>,
+    output: __S(21, __c0, 21) as any as S.Schema<FormatResponse>,
     errors: [],
   }),
 );
@@ -638,8 +697,8 @@ export const input: (
 ) => Effect.Effect<InputResponse, InputError, RexConnection> = /*@__PURE__*/ Duplex.request(() => ({
   protocol: RexProtocol,
   type: "com.superlogical.terminal.input",
-  input: __S(17, __c0, 17) as any as S.Schema<InputRequest>,
-  output: __S(18, __c0, 18) as any as S.Schema<InputResponse>,
+  input: __S(25, __c0, 25) as any as S.Schema<InputRequest>,
+  output: __S(26, __c0, 26) as any as S.Schema<InputResponse>,
   errors: [],
 }));
 
@@ -652,7 +711,7 @@ export const inputMode: (
     protocol: RexProtocol,
     type: "com.superlogical.terminal.input_mode",
     input: __S(3, __c0, 3) as any as S.Schema<InputModeRequest>,
-    output: __S(19, __c0, 19) as any as S.Schema<InputModeResponse>,
+    output: __S(27, __c0, 27) as any as S.Schema<InputModeResponse>,
     errors: [],
   }),
 );
@@ -665,8 +724,8 @@ export const listDir: (
   () => ({
     protocol: RexProtocol,
     type: "com.superlogical.terminal.list_dir",
-    input: __S(21, __c0, 21) as any as S.Schema<ListDirRequest>,
-    output: __S(24, __c0, 24) as any as S.Schema<ListDirResponse>,
+    input: __S(29, __c0, 29) as any as S.Schema<ListDirRequest>,
+    output: __S(32, __c1, 0) as any as S.Schema<ListDirResponse>,
     errors: [],
   }),
 );
@@ -679,7 +738,7 @@ export const modes: (
   protocol: RexProtocol,
   type: "com.superlogical.terminal.modes",
   input: __S(3, __c0, 3) as any as S.Schema<ModesRequest>,
-  output: __S(27, __c0, 27) as any as S.Schema<ModesResponse>,
+  output: __S(35, __c1, 3) as any as S.Schema<ModesResponse>,
   errors: [],
 }));
 
@@ -691,7 +750,7 @@ export const ports: (
   protocol: RexProtocol,
   type: "com.superlogical.terminal.ports",
   input: __S(3, __c0, 3) as any as S.Schema<PortsRequest>,
-  output: __S(32, __c1, 0) as any as S.Schema<PortsResponse>,
+  output: __S(40, __c1, 8) as any as S.Schema<PortsResponse>,
   errors: [],
 }));
 
@@ -704,7 +763,7 @@ export const process: (
     protocol: RexProtocol,
     type: "com.superlogical.terminal.process",
     input: __S(3, __c0, 3) as any as S.Schema<ProcessRequest>,
-    output: __S(34, __c1, 2) as any as S.Schema<ProcessResponse>,
+    output: __S(42, __c1, 10) as any as S.Schema<ProcessResponse>,
     errors: [],
   }),
 );
@@ -718,7 +777,7 @@ export const programResumeRecords: (
     protocol: RexProtocol,
     type: "com.superlogical.terminal.program_resume_records",
     input: __S(3, __c0, 3) as any as S.Schema<ProgramResumeRecordsRequest>,
-    output: __S(39, __c1, 7) as any as S.Schema<ProgramResumeRecordsResponse>,
+    output: __S(47, __c1, 15) as any as S.Schema<ProgramResumeRecordsResponse>,
     errors: [],
   }));
 
@@ -731,7 +790,7 @@ export const programStatus: (
     protocol: RexProtocol,
     type: "com.superlogical.terminal.program_status",
     input: __S(3, __c0, 3) as any as S.Schema<ProgramStatusRequest>,
-    output: __S(42, __c1, 10) as any as S.Schema<ProgramStatusResponse>,
+    output: __S(50, __c1, 18) as any as S.Schema<ProgramStatusResponse>,
     errors: [],
   }));
 
@@ -742,7 +801,7 @@ export const pwd: (input: PwdRequest) => Effect.Effect<PwdResponse, PwdError, Re
     protocol: RexProtocol,
     type: "com.superlogical.terminal.pwd",
     input: __S(3, __c0, 3) as any as S.Schema<PwdRequest>,
-    output: __S(43, __c1, 11) as any as S.Schema<PwdResponse>,
+    output: __S(51, __c1, 19) as any as S.Schema<PwdResponse>,
     errors: [],
   }));
 
@@ -766,7 +825,7 @@ export const resize: (
   () => ({
     protocol: RexProtocol,
     type: "com.superlogical.terminal.resize",
-    input: __S(45, __c1, 13) as any as S.Schema<ResizeRequest>,
+    input: __S(53, __c1, 21) as any as S.Schema<ResizeRequest>,
     output: __S(4, __c0, 4) as any as S.Schema<ResizeResponse>,
     errors: [],
   }),
@@ -780,7 +839,7 @@ export const setTheme: (
   () => ({
     protocol: RexProtocol,
     type: "com.superlogical.terminal.set_theme",
-    input: __S(48, __c1, 16) as any as S.Schema<SetThemeRequest>,
+    input: __S(56, __c1, 24) as any as S.Schema<SetThemeRequest>,
     output: __S(4, __c0, 4) as any as S.Schema<SetThemeResponse>,
     errors: [],
   }),
@@ -793,7 +852,7 @@ export const size: (input: SizeRequest) => Effect.Effect<SizeResponse, SizeError
     protocol: RexProtocol,
     type: "com.superlogical.terminal.size",
     input: __S(3, __c0, 3) as any as S.Schema<SizeRequest>,
-    output: __S(51, __c1, 19) as any as S.Schema<SizeResponse>,
+    output: __S(59, __c1, 27) as any as S.Schema<SizeResponse>,
     errors: [],
   }));
 
@@ -805,7 +864,7 @@ export const title: (
   protocol: RexProtocol,
   type: "com.superlogical.terminal.title",
   input: __S(3, __c0, 3) as any as S.Schema<TitleRequest>,
-  output: __S(52, __c1, 20) as any as S.Schema<TitleResponse>,
+  output: __S(60, __c1, 28) as any as S.Schema<TitleResponse>,
   errors: [],
 }));
 
@@ -817,8 +876,8 @@ export const uploadBegin: (
   /*@__PURE__*/ Duplex.request(() => ({
     protocol: RexProtocol,
     type: "com.superlogical.terminal.upload_begin",
-    input: __S(54, __c1, 22) as any as S.Schema<UploadBeginRequest>,
-    output: __S(55, __c1, 23) as any as S.Schema<UploadBeginResponse>,
+    input: __S(62, __c1, 30) as any as S.Schema<UploadBeginRequest>,
+    output: __S(63, __c1, 31) as any as S.Schema<UploadBeginResponse>,
     errors: [],
   }));
 
@@ -829,8 +888,8 @@ export const write: (
 ) => Effect.Effect<WriteResponse, WriteError, RexConnection> = /*@__PURE__*/ Duplex.request(() => ({
   protocol: RexProtocol,
   type: "com.superlogical.terminal.write",
-  input: __S(57, __c1, 25) as any as S.Schema<WriteRequest>,
-  output: __S(18, __c0, 18) as any as S.Schema<WriteResponse>,
+  input: __S(65, __c2, 1) as any as S.Schema<WriteRequest>,
+  output: __S(26, __c0, 26) as any as S.Schema<WriteResponse>,
   errors: [],
 }));
 
@@ -903,26 +962,77 @@ function __c0(j: number): any {
     case 8:
       return S.suspend(() =>
         S.Struct({
+          x: S.Number,
+          y: S.Number,
+        }),
+      ).annotate({ identifier: "DropRequestArgsAt" });
+    case 9:
+      return S.suspend(() =>
+        S.Struct({
+          kind: S.String,
+          name: S.optional(S.String),
+          mime: S.optional(S.String),
+          size: S.optional(S.NullOr(S.Number)),
+          path: S.optional(S.String),
+          data: S.optional(S.String),
+          ref: S.optional(S.String),
+        }),
+      ).annotate({ identifier: "DropRequestArgsItemsItem" });
+    case 10:
+      return S.Array(__S(9, __c0, 9));
+    case 11:
+      return S.suspend(() =>
+        S.Struct({
+          at: S.optional(S.NullOr(__S(8, __c0, 8))),
+          items: S.optional(S.NullOr(__S(10, __c0, 10))),
+        }),
+      ).annotate({ identifier: "DropRequestArgs" });
+    case 12:
+      return S.suspend(() =>
+        S.Struct({
+          session_id: S.String,
+          block_id: S.String,
+          args: S.optional(__S(11, __c0, 11)),
+        }),
+      ).annotate({ identifier: "DropRequest" });
+    case 13:
+      return S.suspend(() =>
+        S.Struct({
+          item: S.Number,
+          ref: S.String,
+        }),
+      ).annotate({ identifier: "DropResponseSendItem" });
+    case 14:
+      return S.Array(__S(13, __c0, 13));
+    case 15:
+      return S.suspend(() =>
+        S.Struct({
+          send: S.optional(S.NullOr(__S(14, __c0, 14))),
+        }),
+      ).annotate({ identifier: "DropResponse" });
+    case 16:
+      return S.suspend(() =>
+        S.Struct({
           tag: S.optional(S.String),
           x: S.optional(S.Number),
           y: S.optional(S.Number),
         }),
       ).annotate({ identifier: "FormatRequestArgsAreaFromCase1" });
-    case 9:
-      return S.Union([S.String, __S(8, __c0, 8)]);
-    case 10:
+    case 17:
+      return S.Union([S.String, __S(16, __c0, 16)]);
+    case 18:
       return S.suspend(() =>
         S.Struct({
-          from: S.optional(S.NullOr(__S(9, __c0, 9))),
-          to: S.optional(S.NullOr(__S(9, __c0, 9))),
+          from: S.optional(S.NullOr(__S(17, __c0, 17))),
+          to: S.optional(S.NullOr(__S(17, __c0, 17))),
           rectangle: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "FormatRequestArgsArea" });
-    case 11:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           format: S.optional(S.String),
-          area: S.optional(S.NullOr(__S(10, __c0, 10))),
+          area: S.optional(S.NullOr(__S(18, __c0, 18))),
           trim: S.optional(S.Boolean),
           unwrap: S.optional(S.Boolean),
           extra_charsets: S.optional(S.Boolean),
@@ -940,15 +1050,15 @@ function __c0(j: number): any {
           max_bytes: S.optional(S.Number),
         }),
       ).annotate({ identifier: "FormatRequestArgs" });
-    case 12:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.String,
-          args: S.optional(__S(11, __c0, 11)),
+          args: S.optional(__S(19, __c0, 19)),
         }),
       ).annotate({ identifier: "FormatRequest" });
-    case 13:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           content: S.String,
@@ -957,7 +1067,7 @@ function __c0(j: number): any {
           eof: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "FormatResponse" });
-    case 14:
+    case 22:
       return S.suspend(() =>
         S.Struct({
           text: S.optional(S.NullOr(S.String)),
@@ -965,29 +1075,29 @@ function __c0(j: number): any {
           key: S.optional(S.NullOr(S.String)),
         }),
       ).annotate({ identifier: "InputRequestArgsPartsItem" });
-    case 15:
-      return S.Array(__S(14, __c0, 14));
-    case 16:
+    case 23:
+      return S.Array(__S(22, __c0, 22));
+    case 24:
       return S.suspend(() =>
         S.Struct({
-          parts: S.NullOr(__S(15, __c0, 15)),
+          parts: S.NullOr(__S(23, __c0, 23)),
         }),
       ).annotate({ identifier: "InputRequestArgs" });
-    case 17:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.String,
-          args: __S(16, __c0, 16),
+          args: __S(24, __c0, 24),
         }),
       ).annotate({ identifier: "InputRequest" });
-    case 18:
+    case 26:
       return S.suspend(() =>
         S.Struct({
           bytes_written: S.Number,
         }),
       ).annotate({ identifier: "InputResponse" });
-    case 19:
+    case 27:
       return S.suspend(() =>
         S.Struct({
           echo: S.Boolean,
@@ -995,7 +1105,7 @@ function __c0(j: number): any {
           signals: S.Boolean,
         }),
       ).annotate({ identifier: "InputModeResponse" });
-    case 20:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           path: S.optional(S.String),
@@ -1004,15 +1114,15 @@ function __c0(j: number): any {
           files: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ListDirRequestArgs" });
-    case 21:
+    case 29:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.String,
-          args: S.optional(__S(20, __c0, 20)),
+          args: S.optional(__S(28, __c0, 28)),
         }),
       ).annotate({ identifier: "ListDirRequest" });
-    case 22:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
@@ -1020,19 +1130,23 @@ function __c0(j: number): any {
           file: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ListDirResponseEntriesItem" });
-    case 23:
-      return S.Array(__S(22, __c0, 22));
-    case 24:
+    case 31:
+      return S.Array(__S(30, __c0, 30));
+  }
+}
+function __c1(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           path: S.String,
           home: S.String,
           status: S.String,
-          entries: S.NullOr(__S(23, __c0, 23)),
+          entries: S.NullOr(__S(31, __c0, 31)),
           truncated: S.Boolean,
         }),
       ).annotate({ identifier: "ListDirResponse" });
-    case 25:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           name: S.String,
@@ -1042,16 +1156,16 @@ function __c0(j: number): any {
           default: S.optional(S.Boolean),
         }),
       ).annotate({ identifier: "ModesResponseModesItem" });
-    case 26:
-      return S.Array(__S(25, __c0, 25));
-    case 27:
+    case 2:
+      return S.Array(__S(33, __c1, 1));
+    case 3:
       return S.suspend(() =>
         S.Struct({
           screen: S.String,
-          modes: S.NullOr(__S(26, __c0, 26)),
+          modes: S.NullOr(__S(34, __c1, 2)),
         }),
       ).annotate({ identifier: "ModesResponse" });
-    case 28:
+    case 4:
       return S.suspend(() =>
         S.Struct({
           port: S.Number,
@@ -1061,9 +1175,9 @@ function __c0(j: number): any {
           pid: S.optional(S.Number),
         }),
       ).annotate({ identifier: "PortsResponsePortsItem" });
-    case 29:
-      return S.Array(__S(28, __c0, 28));
-    case 30:
+    case 5:
+      return S.Array(__S(36, __c1, 4));
+    case 6:
       return S.suspend(() =>
         S.Struct({
           pid: S.Number,
@@ -1077,52 +1191,48 @@ function __c0(j: number): any {
           cwd: S.optional(S.String),
         }),
       ).annotate({ identifier: "PortsResponseProcessesItem" });
-    case 31:
-      return S.Array(__S(30, __c0, 30));
-  }
-}
-function __c1(j: number): any {
-  switch (j) {
-    case 0:
+    case 7:
+      return S.Array(__S(38, __c1, 6));
+    case 8:
       return S.suspend(() =>
         S.Struct({
           status: S.String,
-          ports: __S(29, __c0, 29),
-          processes: __S(31, __c0, 31),
+          ports: __S(37, __c1, 5),
+          processes: __S(39, __c1, 7),
           truncated: S.optional(S.Boolean),
           id: S.optional(S.Number),
         }),
       ).annotate({ identifier: "PortsResponse" });
-    case 1:
+    case 9:
       return S.suspend(() =>
         S.Struct({
           exit_code: S.Number,
           error: S.optional(S.String),
         }),
       ).annotate({ identifier: "ProcessResponseLastExit" });
-    case 2:
+    case 10:
       return S.suspend(() =>
         S.Struct({
-          last_exit: S.NullOr(__S(33, __c1, 1)),
-          child: S.optional(S.NullOr(__S(30, __c0, 30))),
-          foreground: S.optional(S.NullOr(__S(30, __c0, 30))),
-          ancestors: S.optional(S.NullOr(__S(31, __c0, 31))),
+          last_exit: S.NullOr(__S(41, __c1, 9)),
+          child: S.optional(S.NullOr(__S(38, __c1, 6))),
+          foreground: S.optional(S.NullOr(__S(38, __c1, 6))),
+          ancestors: S.optional(S.NullOr(__S(39, __c1, 7))),
           home: S.optional(S.String),
         }),
       ).annotate({ identifier: "ProcessResponse" });
-    case 3:
+    case 11:
       return S.suspend(() =>
         S.Struct({
           pid: S.Number,
           name: S.String,
         }),
       ).annotate({ identifier: "ProgramResumeRecordsResponseRecordsItemOwner" });
-    case 4:
+    case 12:
       return S.Array(/*@__PURE__*/ S.String.pipe(/*@__PURE__*/ T.SensitiveValue({})));
-    case 5:
+    case 13:
       return S.suspend(() =>
         S.Struct({
-          owner: __S(35, __c1, 3),
+          owner: __S(43, __c1, 11),
           program: S.String,
           cwd: S.optional(S.String),
           reported_at: S.String,
@@ -1131,21 +1241,21 @@ function __c1(j: number): any {
           trusted: S.optional(S.Boolean),
           rule: S.optional(S.String),
           untrusted_reason: S.optional(S.String),
-          command: __S(36, __c1, 4),
-          reported_command: S.optional(__S(36, __c1, 4)),
-          env: S.optional(__S(36, __c1, 4)),
+          command: __S(44, __c1, 12),
+          reported_command: S.optional(__S(44, __c1, 12)),
+          env: S.optional(__S(44, __c1, 12)),
           program_path: S.optional(S.String),
         }),
       ).annotate({ identifier: "ProgramResumeRecordsResponseRecordsItem" });
-    case 6:
-      return S.Array(__S(37, __c1, 5));
-    case 7:
+    case 14:
+      return S.Array(__S(45, __c1, 13));
+    case 15:
       return S.suspend(() =>
         S.Struct({
-          records: __S(38, __c1, 6),
+          records: __S(46, __c1, 14),
         }),
       ).annotate({ identifier: "ProgramResumeRecordsResponse" });
-    case 8:
+    case 16:
       return S.suspend(() =>
         S.Struct({
           id: S.optional(S.String),
@@ -1157,25 +1267,25 @@ function __c1(j: number): any {
           title: S.optional(S.String),
           msg: S.optional(S.String),
           updated_at: S.String,
-          owner: S.optional(S.NullOr(__S(35, __c1, 3))),
+          owner: S.optional(S.NullOr(__S(43, __c1, 11))),
         }),
       ).annotate({ identifier: "ProgramStatusResponseRecordsItem" });
-    case 9:
-      return S.Array(__S(40, __c1, 8));
-    case 10:
+    case 17:
+      return S.Array(__S(48, __c1, 16));
+    case 18:
       return S.suspend(() =>
         S.Struct({
-          records: __S(41, __c1, 9),
+          records: __S(49, __c1, 17),
         }),
       ).annotate({ identifier: "ProgramStatusResponse" });
-    case 11:
+    case 19:
       return S.suspend(() =>
         S.Struct({
           pwd: S.optional(S.String),
-          owner: S.optional(S.NullOr(__S(35, __c1, 3))),
+          owner: S.optional(S.NullOr(__S(43, __c1, 11))),
         }),
       ).annotate({ identifier: "PwdResponse" });
-    case 12:
+    case 20:
       return S.suspend(() =>
         S.Struct({
           columns: S.Number,
@@ -1184,35 +1294,35 @@ function __c1(j: number): any {
           cell_height_px: S.optional(S.NullOr(S.Number)),
         }),
       ).annotate({ identifier: "ResizeRequestArgs" });
-    case 13:
+    case 21:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.String,
-          args: __S(44, __c1, 12),
+          args: __S(52, __c1, 20),
         }),
       ).annotate({ identifier: "ResizeRequest" });
-    case 14:
+    case 22:
       return S.Array(S.String);
-    case 15:
+    case 23:
       return S.suspend(() =>
         S.Struct({
           foreground: S.optional(S.String),
           background: S.optional(S.String),
           cursor: S.optional(S.String),
-          palette: S.optional(S.NullOr(__S(46, __c1, 14))),
+          palette: S.optional(S.NullOr(__S(54, __c1, 22))),
           scheme: S.optional(S.String),
         }),
       ).annotate({ identifier: "SetThemeRequestArgs" });
-    case 16:
+    case 24:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.String,
-          args: S.optional(__S(47, __c1, 15)),
+          args: S.optional(__S(55, __c1, 23)),
         }),
       ).annotate({ identifier: "SetThemeRequest" });
-    case 17:
+    case 25:
       return S.suspend(() =>
         S.Struct({
           client_id: S.NullOr(S.String),
@@ -1221,9 +1331,9 @@ function __c1(j: number): any {
           updated_at: S.String,
         }),
       ).annotate({ identifier: "SizeResponseDesiredItem" });
-    case 18:
-      return S.Array(__S(49, __c1, 17));
-    case 19:
+    case 26:
+      return S.Array(__S(57, __c1, 25));
+    case 27:
       return S.suspend(() =>
         S.Struct({
           columns: S.Number,
@@ -1231,17 +1341,17 @@ function __c1(j: number): any {
           cell_width_px: S.Number,
           cell_height_px: S.Number,
           owner: S.NullOr(S.String),
-          desired: __S(50, __c1, 18),
+          desired: __S(58, __c1, 26),
         }),
       ).annotate({ identifier: "SizeResponse" });
-    case 20:
+    case 28:
       return S.suspend(() =>
         S.Struct({
           title: S.String,
-          owner: S.optional(S.NullOr(__S(35, __c1, 3))),
+          owner: S.optional(S.NullOr(__S(43, __c1, 11))),
         }),
       ).annotate({ identifier: "TitleResponse" });
-    case 21:
+    case 29:
       return S.suspend(() =>
         S.Struct({
           ref: S.String,
@@ -1252,33 +1362,37 @@ function __c1(j: number): any {
           count: S.optional(S.Number),
         }),
       ).annotate({ identifier: "UploadBeginRequestArgs" });
-    case 22:
+    case 30:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.String,
-          args: __S(53, __c1, 21),
+          args: __S(61, __c1, 29),
         }),
       ).annotate({ identifier: "UploadBeginRequest" });
-    case 23:
+    case 31:
       return S.suspend(() =>
         S.Struct({
           ticket: S.String.pipe(T.SensitiveValue({})),
           expires_in_ms: S.Number,
         }),
       ).annotate({ identifier: "UploadBeginResponse" });
-    case 24:
+  }
+}
+function __c2(j: number): any {
+  switch (j) {
+    case 0:
       return S.suspend(() =>
         S.Struct({
           data: S.String,
         }),
       ).annotate({ identifier: "WriteRequestArgs" });
-    case 25:
+    case 1:
       return S.suspend(() =>
         S.Struct({
           session_id: S.String,
           block_id: S.String,
-          args: __S(56, __c1, 24),
+          args: __S(64, __c2, 0),
         }),
       ).annotate({ identifier: "WriteRequest" });
   }
