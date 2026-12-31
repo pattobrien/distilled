@@ -40,6 +40,21 @@ describe("privatizeSchemas", () => {
     );
   });
 
+  test("keeps call operations and the schemas they use", () => {
+    const code = [
+      `export const In = S.Struct({});`,
+      `export const Out = S.Struct({});`,
+      `export const ask = API.makeCall(() => ({ input: In, output: Out }));`,
+    ].join("\n");
+    expect(run(code)).toBe(
+      [
+        `const In = S.Struct({});`,
+        `const Out = S.Struct({});`,
+        `export const ask = API.makeCall(() => ({ input: In, output: Out }));`,
+      ].join("\n"),
+    );
+  });
+
   test("removes schemas nothing reaches, with their doc comment", () => {
     const code = [
       `export const Used = S.String;`,
