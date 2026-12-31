@@ -1,8 +1,0 @@
-{
-  "api-schema.json": {
-    "command": "herdr api schema --json",
-    "version": "0.9.5",
-    "protocol": 22,
-    "schema_version": 1
-  }
-}
