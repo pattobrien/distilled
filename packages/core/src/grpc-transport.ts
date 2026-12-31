@@ -206,8 +206,13 @@ export const trailersOf = (
   const reply = repliesByRequest.get(response.request);
   return reply === undefined
     ? Effect.succeed({})
-    : Effect.mapError(reply.trailers, (cause) => withoutCredentials(decodeError(response, cause)));
+    : Effect.mapError(reply.trailers, (cause) =>
+        withoutCredentials(decodeError(response, cause), methodPath(response.request)),
+      );
 };
+
+const methodPath = (request: HttpClientRequest.HttpClientRequest): string | undefined =>
+  Option.getOrUndefined(Option.map(HttpClientRequest.toUrl(request), (url) => url.pathname));
 
 const decodeError = (response: HttpClientResponse.HttpClientResponse, cause: unknown) =>
   new HttpClientError.HttpClientError({
